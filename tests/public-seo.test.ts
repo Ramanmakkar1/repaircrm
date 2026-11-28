@@ -2,8 +2,8 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/auth", () => ({ getSession: async () => null }));
-vi.mock("@/components/landing/repairs-home", () => ({
-  RepairsHome: () => React.createElement("main", null, "Repair shop software"),
+vi.mock("@/components/landing-home/landing-home-client", () => ({
+  LandingHomeClient: () => React.createElement("main", null, "Repair shop software"),
 }));
 vi.mock("@/components/ui/toaster", () => ({ AppToaster: () => null }));
 import RootPage, { metadata } from "@/app/page";

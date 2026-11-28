@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 
 import { getSession } from "@/lib/auth";
 import { homePath } from "@/lib/prefs";
-import { RepairsHome } from "@/components/landing/repairs-home";
+import { LandingHomeClient } from "@/components/landing-home/landing-home-client";
 import { JsonLd } from "@/components/seo/json-ld";
 import { WEBSITE_SCHEMA, SOFTWARE_SCHEMA } from "@/lib/public-site";
 import { organizationSchema } from "@/lib/seo/schema";
@@ -68,7 +68,7 @@ export default async function RootPage() {
       />
       {/* Who operates the product, so search engines can tie the brand to a business. */}
       <JsonLd data={organizationSchema()} />
-      <RepairsHome />
+      <LandingHomeClient year={new Date().getFullYear()} />
     </>
   );
 }

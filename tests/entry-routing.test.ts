@@ -4,7 +4,9 @@ const state = vi.hoisted(() => ({ signedIn: false, login: vi.fn(), redirect: vi.
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: (name: string) => ({ value: name === "rf_home_tab" ? "stock" : JSON.stringify({ simple: false, taskHomeVersion: 1 }) }) }) }));
 vi.mock("next/navigation", () => ({ redirect: (path: string) => { state.redirect(path); throw new Error(`redirect:${path}`); } }));
 vi.mock("@/lib/auth", () => ({ getSession: async () => state.signedIn ? { userId: "test-user" } : null, login: state.login, signup: vi.fn(), signOutCurrentUser: vi.fn() }));
-vi.mock("@/components/landing/repairs-home", () => ({ RepairsHome: () => null }));
+vi.mock("@/components/landing-home/landing-home-client", () => ({
+  LandingHomeClient: () => null,
+}));
 
 import RootPage from "@/app/page";
 import LoginPage from "@/app/(auth)/login/page";
