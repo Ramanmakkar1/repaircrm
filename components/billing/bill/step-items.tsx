@@ -259,7 +259,7 @@ export function ShelfBox({ label, detail, photo, onClick }: { label: string; det
       onClick={onClick}
       className="flex min-h-12 flex-col gap-1.5 rounded-2xl border border-border bg-surface p-1.5 text-left transition-[border-color,transform] hover:border-ring active:scale-[0.98] active:bg-surface-hover motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className={cn("relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-xl", photo ? "bg-white" : "bg-surface-hover")}>
+      <span className={cn("relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-xl", photo ? "rf-photo-frame" : "bg-surface-hover")}>
         {photo ? (
           <Image src={photo} alt="" fill sizes="(max-width: 640px) 45vw, 160px" className="object-contain p-1.5" />
         ) : label === "All products" ? (
@@ -303,7 +303,7 @@ export function ProductTile({ product, count, onClick, bySerial = false }: { pro
           category={product.category}
           catalogImage={product.catalogImage}
           imageUrl={product.imageUrl}
-          className="aspect-[3/2] w-full rounded-none bg-white p-1"
+          className="aspect-[3/2] w-full rounded-none rf-photo-frame p-1"
           sizes="(max-width: 639px) 44vw, (max-width: 1023px) 30vw, 160px"
         />
         {added ? (

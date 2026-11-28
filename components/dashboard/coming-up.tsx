@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { CircleCheck, Plus } from "lucide-react";
 
@@ -9,6 +8,7 @@ import { orderMoreHref, stockLeftWords } from "@/lib/dashboard/logic";
 import type { ShopOverview } from "@/lib/dashboard/overview";
 import { Panel } from "./panel";
 import { ProductThumb } from "./thumbs";
+import { ArtIcon } from "@/components/ui/art";
 
 const CARD_TITLE = "text-lg font-semibold";
 
@@ -30,9 +30,7 @@ export function AppointmentsCard({ appointments, className }: { appointments: Sh
       </div>
       {appointments.length === 0 ? (
         <div className="mt-2 flex items-center gap-4 rounded-xl bg-surface-hover p-3">
-          <span className="relative block size-16 shrink-0 overflow-hidden rounded-xl bg-white">
-            <Image src="/images/home/diary.webp" alt="" fill sizes="64px" className="object-contain p-1" />
-          </span>
+          <ArtIcon art="diary" size="2xl" />
           <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
             <p className="text-[15px] font-medium text-muted-foreground">No appointments booked.</p>
             <Button asChild variant="outline" className="h-12 text-[15px]">

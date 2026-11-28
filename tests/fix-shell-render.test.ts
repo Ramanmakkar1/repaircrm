@@ -26,10 +26,13 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 const html = (node: ReturnType<typeof createElement>) => renderToStaticMarkup(node);
 
 describe("EmptyState: a picture, plain words, one big action", () => {
-  it("draws the picture, an 18px title and the one primary button", () => {
-    const out = html(createElement(EmptyState, { photo: "/images/home/pickup-bag.webp", title: "Nothing ready for pickup", hint: "Repairs marked Ready show up here.", actionLabel: "See all repairs", actionHref: "/tickets" }));
-    expect(out).toContain('src="/images/home/pickup-bag.webp"');
-    expect(out).toContain("text-[18px]");
+  it("draws the picture as an icon, a lead-size title and the one primary button", () => {
+    const out = html(createElement(EmptyState, { photo: "pickup-bag", title: "Nothing ready for pickup", hint: "Repairs marked Ready show up here.", actionLabel: "See all repairs", actionHref: "/tickets" }));
+    expect(out).toContain("lucide-shopping-bag");
+    expect(out).not.toContain("<img");
+    expect(out).toContain("text-lead");
+    // An old picture path still resolves to the same icon.
+    expect(html(createElement(EmptyState, { photo: "/images/home/pickup-bag.webp", title: "x" }))).toContain("lucide-shopping-bag");
     expect(out).toMatch(/<a href="\/tickets"[^>]*min-h-12[^>]*>See all repairs<\/a>/);
   });
 

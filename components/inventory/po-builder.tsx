@@ -615,7 +615,7 @@ function ProductTile({
           category={product.category}
           catalogImage={product.catalogImage}
           imageUrl={product.imageUrl}
-          className="aspect-[3/2] w-full rounded-none bg-white p-1"
+          className="aspect-[3/2] w-full rounded-none rf-photo-frame p-1"
           sizes="(max-width: 639px) 44vw, (max-width: 1023px) 30vw, 180px"
         />
         {added ? (

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Laptop, Monitor, Smartphone, Tablet, Wrench } from "lucide-react";
 import { toast } from "sonner";
@@ -32,6 +31,7 @@ import { toastWithUndo } from "@/components/ui/undo-toast";
 import { cn } from "@/components/ui/cn";
 import { deviceImageSource } from "@/lib/inventory/product-images";
 import { assetLabel } from "./format";
+import { ArtIcon } from "@/components/ui/art";
 
 export type AssetRow = {
   id: string;
@@ -69,26 +69,25 @@ function DeviceTile({ asset, onOpen }: { asset: AssetRow; onOpen: () => void }) 
       onClick={onOpen}
       aria-label={`Edit ${label}`}
       className={cn(
-        // No min height: the 4:3 picture and the name already make every tile taller than any floor would.
-        "group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border bg-surface text-left",
-        "transition-[border-color,transform] duration-150 hover:border-ring active:scale-[0.98]",
+        "group relative flex h-full min-h-36 w-full flex-col overflow-hidden rounded-2xl border border-border bg-surface text-left",
+        "transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md active:scale-[0.98]",
         "motion-reduce:transition-none motion-reduce:active:scale-100",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
       )}
     >
-      <span className={cn("relative block aspect-[4/3] w-full", photo ? "bg-white" : "bg-surface-hover")}>
+      <span className="relative flex items-start justify-between p-4 pb-0">
         {photo ? (
-          <Image src={photo.src} alt="" fill sizes="(max-width: 640px) 45vw, (max-width: 1280px) 22vw, 220px" className="object-contain p-3" />
+          <ArtIcon art={photo.src} size="2xl" />
         ) : (
-          <span aria-hidden className="flex size-full items-center justify-center text-foreground">
-            <DeviceIcon text={`${asset.type} ${label}`} className="size-14" />
+          <span aria-hidden className="flex size-16 items-center justify-center rounded-2xl bg-surface-hover text-muted-foreground">
+            <DeviceIcon text={`${asset.type} ${label}`} className="size-8" />
           </span>
         )}
-        <span aria-hidden className="absolute bottom-2 right-2 flex size-9 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-sm">
+        <span aria-hidden className="flex size-9 items-center justify-center rounded-full bg-accent-soft text-accent-soft-foreground">
           <ACTIONS.edit className="size-4" />
         </span>
       </span>
-      <span className="flex min-w-0 flex-col gap-0.5 px-3 pb-3 pt-2 sm:px-4 sm:pb-4 sm:pt-3">
+      <span className="mt-auto flex min-w-0 flex-col gap-0.5 p-4 pt-3">
         <span className="text-base font-semibold leading-tight sm:text-lg">{label}</span>
         {detail ? <span className="truncate text-[13px] leading-snug text-muted-foreground sm:text-sm">{detail}</span> : null}
         {asset.notes ? <span className="line-clamp-1 text-[13px] leading-snug text-muted-foreground sm:text-sm">{asset.notes}</span> : null}

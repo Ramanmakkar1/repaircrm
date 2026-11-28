@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 
@@ -8,6 +7,7 @@ import { RepairCard } from "@/components/tickets/repair-card";
 import { myQueueSentence } from "@/lib/dashboard/logic";
 import type { MyQueue } from "@/lib/dashboard/overview";
 import { SectionTitle } from "./panel";
+import { ArtIcon } from "@/components/ui/art";
 
 /**
  * A technician's own queue, standing in for the Today section (which is money,
@@ -20,9 +20,7 @@ export function MyQueueSection({ queue, now }: { queue: MyQueue; now: number }) 
       <SectionTitle id="mine-title" title="My repairs" hint={sentence} href={queue.href} linkLabel="All my repairs" />
       {queue.repairs.length === 0 ? (
         <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-surface px-6 py-8 text-center sm:flex-row sm:text-left">
-          <span className="relative block size-24 shrink-0 overflow-hidden rounded-2xl border border-border bg-white">
-            <Image src="/images/products/repair-tools.webp" alt="" fill sizes="96px" className="object-contain p-2" />
-          </span>
+          <ArtIcon art="repair-tools" size="2xl" />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <p className="text-xl font-semibold">Nothing is waiting on you</p>
             <p className="text-base text-muted-foreground">Repairs given to you will show up here, soonest due first.</p>

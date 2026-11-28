@@ -7,6 +7,8 @@ import { Check, ExternalLink, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { Label } from "@/components/ui/label";
+import { IconChip } from "@/components/ui/chip";
+import { ART, artKeyForBox } from "@/components/ui/art";
 
 /**
  * The boxes the check-in is made of. Every one is a real button with
@@ -41,21 +43,24 @@ export function Caption({ title, detail }: { title: string; detail?: string }) {
 }
 
 /**
- * The picture half of a box: a photo on its white canvas (shot on white in every theme), or a clear
- * icon in a soft square when there is no photo. Shared by the check-in tiles and by the editor in
- * Settings, so the owner sees exactly what staff will see.
+ * The picture half of a box: the device or problem as an icon in a soft blue
+ * square (the same in Light and Dark), or a real photo the owner uploaded on
+ * its light frame. Shared by the check-in tiles and by the editor in Settings,
+ * so the owner sees exactly what staff will see.
  */
 export function TileFace({ photo, icon: Icon }: { photo?: string | null; icon?: LucideIcon }) {
-  if (photo) {
+  const art = artKeyForBox(photo);
+  if (photo && !art) {
     return (
-      <span className="relative block aspect-[3/2] w-full bg-white">
+      <span className="rf-photo-frame relative block aspect-[3/2] w-full border-b border-border">
         <Image src={photo} alt="" fill sizes="(max-width: 640px) 45vw, 180px" className="object-contain p-1.5" />
       </span>
     );
   }
+  const Glyph = art ? ART[art] : Icon;
   return (
-    <span className="flex aspect-[3/2] w-full items-center justify-center bg-surface-hover text-foreground">
-      {Icon ? <Icon aria-hidden className="size-10" strokeWidth={1.5} /> : null}
+    <span className="flex aspect-[3/2] w-full items-center justify-center">
+      {Glyph ? <IconChip icon={Glyph} size="2xl" tone="accent" /> : null}
     </span>
   );
 }

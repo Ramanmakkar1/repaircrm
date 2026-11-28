@@ -191,12 +191,12 @@ describe("the What for step", () => {
       createElement(WhatStep, { values, kind, ctx, setValues: noop, change: noop, onKind: noop, more: false, onMore: noop, issues: [], ...extra } as never),
     );
 
-  it("has the five picture tiles, each a real button with its photo on a white canvas", () => {
+  it("has the five picture tiles, each a real button with its icon (same in Light and Dark)", () => {
     const html = drawWhat(blank, "");
     for (const label of ["Drop-off", "Pick-up", "Quote", "Repair check-in", "Other"]) expect(text(html)).toContain(label);
-    for (const photo of ["phone", "pickup-bag", "price-tag", "toolbox", "diary"]) expect(html).toContain(photo);
+    for (const icon of ["smartphone", "shopping-bag", "tag", "toolbox", "calendar-days"]) expect(html).toContain(`lucide-${icon}`);
     expect(html.match(/aria-pressed="false"/g)).toHaveLength(5);
-    expect(html).toContain("bg-white");
+    expect(html).not.toContain("bg-white");
   });
 
   it("marks the chosen box", () => {
@@ -311,12 +311,10 @@ describe("the booking files stay on the theme", () => {
     .filter((file) => /\.(tsx?|ts)$/.test(file))
     .map((file) => [file, readFileSync(new URL(file, dir), "utf8")] as const);
 
-  it("uses no hex colours, and bg-white only as the photo's canvas", () => {
+  it("uses no hex colours and no white boxes (pictures are icons now)", () => {
     for (const [file, source] of sources) {
       expect(source, file).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-      const whites = source.match(/bg-white/g) ?? [];
-      if (file !== "tiles.tsx") expect(whites, file).toHaveLength(0);
-      else expect(whites).toHaveLength(1);
+      expect(source.match(/bg-white/g) ?? [], file).toHaveLength(0);
     }
   });
 

@@ -36,7 +36,7 @@ export function RestockRow({ links }: { links: RestockLink[] }) {
                 link.current ? "border-accent ring-1 ring-accent" : "border-border hover:border-ring",
               )}
             >
-              <span className="relative block size-12 shrink-0 overflow-hidden rounded-xl bg-white">
+              <span className="relative block size-12 shrink-0 overflow-hidden rounded-xl rf-photo-frame">
                 <Image src={link.photo} alt="" fill sizes="48px" className="object-contain p-1" />
               </span>
               <span className="flex min-w-0 flex-col">

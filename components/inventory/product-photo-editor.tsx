@@ -150,7 +150,7 @@ export function NewProductPhoto({ name, category, catalogImage, file, onChange, 
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-      <div className="relative aspect-square size-36 shrink-0 overflow-hidden rounded-lg border bg-white sm:size-40">
+      <div className="relative aspect-square size-36 shrink-0 overflow-hidden rounded-lg border rf-photo-frame sm:size-40">
         {preview ? <Image src={preview} alt={name || "Selected product photo"} fill unoptimized className="object-contain p-2" sizes="160px" /> : <ProductImage name={name} category={category} catalogImage={catalogImage} className="h-full w-full" showFallbackLabel />}
       </div>
       <div className="flex flex-col gap-3">

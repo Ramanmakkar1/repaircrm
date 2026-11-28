@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Laptop, Monitor, Smartphone, Tablet, Wrench } from "lucide-react";
 import { deviceImageSource } from "@/lib/inventory/product-images";
 import { cn } from "@/components/ui/cn";
+import { artIcon } from "@/components/ui/art";
 
 /** Smaller than this and an uploaded image is treated as missing. */
 const MIN_PHOTO_SIDE = 64;
@@ -22,13 +23,14 @@ export function DeviceVisual({ label, type, photoId, className }: { label: strin
   const [failedSources, setFailedSources] = useState<string[]>([]);
   const category = deviceImageSource(`${type} ${label}`);
   const actual = photoId ? `/files/${photoId}` : null;
-  const source = actual && !failedSources.includes(actual) ? actual : category?.src ?? null;
+  // Only a real intake photo is shown as a photo; the device family is an icon (same in Light and Dark).
+  const source = actual && !failedSources.includes(actual) ? actual : null;
   const kind = `${type} ${label}`.toLowerCase();
   const device = /ipad|tablet/.test(kind) ? { Icon: Tablet, name: "Tablet" }
     : /iphone|galaxy|pixel|phone|smartphone|mobile/.test(kind) ? { Icon: Smartphone, name: "Phone" }
     : /macbook|laptop|notebook/.test(kind) ? { Icon: Laptop, name: "Laptop" }
     : /desktop|imac|monitor|computer|pc\b/.test(kind) ? { Icon: Monitor, name: "Computer" }
-    : { Icon: Wrench, name: "Device" };
+    : { Icon: artIcon(category?.src, Wrench), name: "Device" };
   const giveUp = (bad: string) => setFailedSources((previous) => (previous.includes(bad) ? previous : [...previous, bad]));
   // A thumbnail too small to make out (a 32px placeholder, a tracking pixel) is not a photo of the
   // device; the family picture says more. Checked on load, and on mount for an image that finished
@@ -38,7 +40,7 @@ export function DeviceVisual({ label, type, photoId, className }: { label: strin
   };
   const showPhoto = Boolean(source) && !failedSources.includes(source as string);
   return (
-    <span className={cn("relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl sm:size-24", showPhoto ? "bg-white" : "bg-surface-hover", className)}>
+    <span className={cn("relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl sm:size-24", showPhoto ? "rf-photo-frame border border-border" : "bg-accent-soft text-accent-soft-foreground", className)}>
       {showPhoto ? (
         // Uploads require the signed-in session and cannot use the image optimizer.
         // The title above the picture says what it is, so the picture itself is decorative.
@@ -53,9 +55,9 @@ export function DeviceVisual({ label, type, photoId, className }: { label: strin
           className={cn("size-full", source === actual ? "object-cover" : "object-contain p-2")}
         />
       ) : (
-        <span aria-hidden className="flex flex-col items-center gap-1 text-foreground">
-          <device.Icon className="size-9" strokeWidth={1.4} />
-          <span className="text-xs text-muted-foreground">{device.name}</span>
+        <span aria-hidden className="flex flex-col items-center gap-1">
+          <device.Icon className="size-9" strokeWidth={1.6} />
+          <span className="text-xs font-medium">{device.name}</span>
         </span>
       )}
     </span>

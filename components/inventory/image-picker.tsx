@@ -196,7 +196,7 @@ export function PictureThumb({
 function Preview({ choice, className, sizes, iconOnly = false }: { choice: PictureChoice; className?: string; sizes: string; iconOnly?: boolean }) {
   const src = choice.photoUrl ?? choice.entry?.image ?? null;
   return (
-    <div className={cn("relative aspect-square overflow-hidden rounded-2xl border border-border", src ? "bg-white" : "bg-surface-hover", className)}>
+    <div className={cn("relative aspect-square overflow-hidden rounded-2xl border border-border", src ? "rf-photo-frame" : "bg-surface-hover", className)}>
       {src ? (
         // The sentence beside it says what the picture is, so the picture itself is decoration.
         // A photo comes from /files (needs the cookie) or from this browser, so neither goes through the optimiser.
@@ -219,7 +219,7 @@ function SuggestionChip({ entry, onPick }: { entry: CatalogEntry; onPick: () => 
       aria-label={`Use ${entry.label}`}
       className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-border bg-surface py-1 pl-1.5 pr-3 text-sm font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="relative size-9 shrink-0 overflow-hidden rounded-md bg-white">
+      <span className="relative size-9 shrink-0 overflow-hidden rounded-md rf-photo-frame">
         <Image src={entry.image} alt="" fill sizes="36px" className="object-contain p-0.5" />
       </span>
       {entry.label}

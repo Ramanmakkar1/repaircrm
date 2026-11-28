@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Package, Settings2, Wrench } from "lucide-react";
 
 import { cn } from "@/components/ui/cn";
+import { ART, artKeyFromSrc } from "@/components/ui/art";
 import { InitialsVisual } from "@/components/ui/record-card";
 import { deviceImageSource, productImageSource } from "@/lib/inventory/product-images";
 import type { DeviceRef, NeedsYouVisual } from "@/lib/dashboard/logic";
@@ -11,24 +12,21 @@ import type { DeviceRef, NeedsYouVisual } from "@/lib/dashboard/logic";
  * overview draws a dozen of them, and the repair card's DeviceVisual (a client
  * component that swaps pictures on error) is more than a thumbnail needs.
  *
- * Every picture is decorative (the words next to it say what it is) and sits on
- * a white canvas, because the catalog photos are shot on white in every theme.
+ * Every picture is decorative (the words next to it say what it is). A device
+ * family is an icon (the same in Light and Dark); a product's real photo sits
+ * on the light photo frame (globals.css, `.rf-photo-frame`).
  */
 
-const FRAME = "relative block shrink-0 overflow-hidden rounded-xl border border-border bg-white";
+const FRAME = "rf-photo-frame relative block shrink-0 overflow-hidden rounded-xl border border-border";
 
 /** The picture of a device family (phone, laptop, console...), never an exact model. */
 export function DeviceThumb({ device, className }: { device: DeviceRef | null; className?: string }) {
   const source = device ? deviceImageSource([device.type, device.make, device.model].filter(Boolean).join(" ")) : null;
+  const art = artKeyFromSrc(source?.src);
+  const Icon = art ? ART[art] : Wrench;
   return (
-    <span aria-hidden className={cn(FRAME, !source && "bg-surface-hover", className ?? "size-14")}>
-      {source ? (
-        <Image src={source.src} alt="" fill sizes="64px" className="object-contain p-1" />
-      ) : (
-        <span className="flex size-full items-center justify-center text-muted-foreground">
-          <Wrench className="size-1/2" strokeWidth={1.5} />
-        </span>
-      )}
+    <span aria-hidden className={cn("flex shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-foreground", className ?? "size-14")}>
+      <Icon className="size-1/2" strokeWidth={1.7} />
     </span>
   );
 }
@@ -51,7 +49,7 @@ export function ProductThumb({
   // No picture: work gets a spanner, parts a cog, everything else a box (the same placeholders as the Stock list).
   const Fallback = source.kind === "service" ? Wrench : ["part", "display", "port"].includes(source.kind) ? Settings2 : Package;
   return (
-    <span aria-hidden className={cn(FRAME, !source.src && "bg-surface-hover", className ?? "size-14")}>
+    <span aria-hidden className={cn(FRAME, !source.src && "!bg-surface-hover", className ?? "size-14")}>
       {source.src ? (
         // A product photo lives behind the session (/files/...), which the image optimiser cannot read.
         <Image src={source.src} alt="" fill sizes="64px" unoptimized={source.src.startsWith("/files/")} className="object-contain p-1" />

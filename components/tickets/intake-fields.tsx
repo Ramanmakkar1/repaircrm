@@ -3,10 +3,10 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import Image from "next/image";
 import { DEVICE_BOXES, deviceIntakeProfile, deviceModelOptions } from "@/lib/device-intake";
 import { promisedIso, quickPromisedLocal } from "@/lib/intake";
 import { Smartphone, Tablet, Laptop, Tv, Gamepad2, Wrench } from "lucide-react";
+import { ArtIcon } from "@/components/ui/art";
 
 export function NewDeviceFields({ onIdentityChange }: { onIdentityChange?: (device: { type: string; make: string; model: string }) => void }) {
   const [make, setMake] = useState("");
@@ -30,10 +30,10 @@ export function NewDeviceFields({ onIdentityChange }: { onIdentityChange?: (devi
       const Icon = deviceIcons[index];
       const photo = devicePhotos[index];
       const selected = device.type === type;
-      return <button key={device.label} type="button" className={"flex min-w-0 flex-col items-center gap-2 rounded-2xl border bg-surface p-2 pb-3 text-base font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring " + (selected ? "border-2 border-foreground" : "border-border")} aria-pressed={selected} onClick={() => {
+      return <button key={device.label} type="button" className={"flex min-w-0 flex-col items-center gap-2 rounded-2xl border bg-surface p-2 pb-3 text-base font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring " + (selected ? "border-accent ring-1 ring-accent" : "border-border")} aria-pressed={selected} onClick={() => {
         setType(device.type); setMake(device.make); setModel(device.model);
         onIdentityChange?.({ type: device.type, make: device.make, model: device.model });
-      }}><span className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-surface-hover">{photo ? <Image src={`/images/products/${photo}.webp`} alt="" fill sizes="120px" className="object-contain p-2" /> : <Icon className="size-8" aria-hidden />}</span>{device.label}</button>;
+      }}><span className="flex aspect-square w-full items-center justify-center rounded-xl bg-accent-soft text-accent-soft-foreground">{photo ? <ArtIcon art={photo} size="2xl" className="bg-transparent" /> : <Icon className="size-8" aria-hidden />}</span>{device.label}</button>;
     })}</div>
     <details key={type} open={!DEVICE_BOXES.some(device => device.type === type && Boolean(device.model))} className="sm:col-span-2">
     <summary className="flex min-h-12 cursor-pointer items-center text-sm font-medium">{make && model ? `${make} · ${model} — Change details` : "Brand & model · optional"}</summary>

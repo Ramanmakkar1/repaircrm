@@ -283,9 +283,9 @@ describe("AssetsCard in Easy mode", () => {
     expect(html).toContain("Apple MacBook Pro 13");
     expect(html).toContain("Laptop · C02ZK1TXQ05N");
     expect(html).toContain("Coffee spill");
-    // A device picture on its white canvas.
-    expect(html).toContain("laptop.webp");
-    expect(html).toContain("bg-white");
+    // The device family as an icon, the same in Light and Dark.
+    expect(html).toContain("lucide-laptop");
+    expect(html).not.toContain(".webp");
     expect(html).toContain("Edit Apple MacBook Pro 13");
     expect(html.indexOf("Add a device")).toBeGreaterThan(html.indexOf("Apple MacBook Pro 13"));
   });

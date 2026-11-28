@@ -116,9 +116,10 @@ describe("JobHeader", () => {
     expect(out).toContain('src="/files/file_9"');
   });
 
-  it("shows the device-family picture when there is no photo", () => {
+  it("shows the device family as an icon when there is no photo", () => {
     const out = html(h(JobHeader, baseHeader));
-    expect(out).toMatch(/<img[^>]*src="\/images\//);
+    expect(out).not.toContain("<img");
+    expect(out).toMatch(/lucide-(?:smartphone|laptop|tablet|monitor)/);
   });
 
   it("flags an overdue repair in words and an urgent one in the alert tone", () => {

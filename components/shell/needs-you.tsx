@@ -2,12 +2,12 @@
 
 import * as React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { Bell, ChevronRight } from "lucide-react";
 import { countLabel, needsYouLabel, waitingItems, type AttentionItem } from "@/components/counter/attention";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/components/ui/cn";
 import { useAttention } from "./attention-provider";
+import { ArtIcon } from "@/components/ui/art";
 
 /**
  * The bell in the controls row: one number for everything waiting on a
@@ -88,9 +88,7 @@ export function NeedsYouSheet({
                   onClick={() => onOpenChange(false)}
                   className="flex min-h-[4.5rem] items-center gap-4 rounded-2xl border border-border bg-surface p-3 transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-white">
-                    <Image src={item.photo} alt="" fill sizes="56px" className="object-contain p-1.5" />
-                  </span>
+                  <ArtIcon art={item.photo} size="xl" className="size-14 rounded-2xl [&>svg]:size-7" />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="text-[17px] font-semibold leading-tight text-foreground">{item.label}</span>
                     <span className="text-[14px] leading-snug text-muted-foreground">{item.hint}</span>
@@ -103,9 +101,7 @@ export function NeedsYouSheet({
           </ul>
         ) : loaded ? (
           <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-8 text-center">
-            <span className="relative size-24 overflow-hidden rounded-2xl bg-white">
-              <Image src="/images/home/toolbox.webp" alt="" fill sizes="96px" className="object-contain p-2" />
-            </span>
+            <ArtIcon art="toolbox" size="2xl" />
             <p className="text-[17px] font-semibold">All clear</p>
             <p className="text-[15px] text-muted-foreground">Nothing ready, late or unanswered right now.</p>
           </div>

@@ -240,7 +240,9 @@ describe("a pipeline tile", () => {
     expect(text(markup)).toContain("4");
     expect(text(markup)).toContain("In Progress");
     expect(text(markup)).toContain("2 overdue");
-    expect(markup.match(/<img /g)).toHaveLength(3);
+    // The device families, as icons (the same in Light and Dark).
+    expect(markup.match(/bg-accent-soft text-accent-soft-foreground/g)).toHaveLength(3);
+    expect(markup).not.toContain("<img");
   });
 
   it("has no late chip when nothing is late, and no pictures when there are no devices", () => {
@@ -256,10 +258,10 @@ describe("a pipeline tile", () => {
     expect(links(markup)).toHaveLength(1);
   });
 
-  it("paints the device pictures on a white canvas and nothing else in a raw colour", () => {
+  it("paints the device pictures as theme-coloured icons, nothing in a raw colour", () => {
     const markup = html(React.createElement(BenchTile, { tile: tile() }));
-    expect(markup).toContain("bg-white");
-    expect(markup.replace(/bg-white/g, "")).not.toMatch(RAW_COLOUR);
+    expect(markup).not.toContain("bg-white");
+    expect(markup).not.toMatch(RAW_COLOUR);
   });
 });
 
@@ -315,9 +317,9 @@ describe("Needs you now", () => {
     expect(text(markup)).toContain("You are all caught up");
     expect(links(markup)).toEqual(["/tickets/new"]);
     expect(text(markup)).toContain("New repair");
-    // A picture, decorative.
-    expect(markup).toContain("<img");
-    expect(markup).toContain('alt=""');
+    // A picture, decorative: an icon hidden from screen readers.
+    expect(markup).toContain("lucide-shopping-bag");
+    expect(markup).toContain('aria-hidden="true"');
   });
 
   it("shows each thing as a picture, one sentence and one button", () => {

@@ -1,9 +1,9 @@
 import * as React from "react";
-import Image from "next/image";
 import type { LucideIcon } from "lucide-react";
 
 import { StatusPill, type StatusTone } from "@/components/ui/badge";
 import { cn } from "@/components/ui/cn";
+import { ArtIcon } from "@/components/ui/art";
 
 /**
  * The owner's answer for one connection, in the order an owner asks:
@@ -40,9 +40,7 @@ export function StatusTile({
       className={cn("flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-start sm:gap-4", className)}
     >
       {photo ? (
-        <span className="relative block size-20 shrink-0 overflow-hidden rounded-xl bg-white">
-          <Image src={photo} alt="" fill sizes="80px" className="object-contain p-2" />
-        </span>
+        <ArtIcon art={photo} className="size-16 rounded-2xl [&>svg]:size-8" />
       ) : Icon ? (
         <span aria-hidden className="flex size-20 shrink-0 items-center justify-center rounded-xl bg-surface-hover text-foreground">
           <Icon className="size-8" strokeWidth={1.6} />

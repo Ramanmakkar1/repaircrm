@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { EyeOff, Eye } from "lucide-react";
 
@@ -16,6 +15,7 @@ import { TicketTile } from "@/components/display/ticket-tile";
 import { LiveClock } from "@/components/display/live-clock";
 import { AutoRefresh } from "@/components/display/auto-refresh";
 import { FullscreenToggle } from "@/components/display/fullscreen-toggle";
+import { ArtIcon } from "@/components/ui/art";
 
 // The tab title is what a shop names the browser window it leaves running on
 // the wall TV, so it says what the screen is rather than inheriting the shell.
@@ -149,9 +149,7 @@ export default async function DisplayPage({
 
       {tickets.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-          <span className="relative block size-28 overflow-hidden rounded-2xl bg-white">
-            <Image src="/images/home/toolbox.webp" alt="" fill sizes="112px" className="object-contain p-2" />
-          </span>
+          <ArtIcon art="toolbox" className="size-28 rounded-3xl [&>svg]:size-14" />
           <span className="text-3xl font-bold">All caught up</span>
           <span className="text-lg text-muted-foreground">No open repairs right now.</span>
         </div>

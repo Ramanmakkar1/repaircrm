@@ -150,7 +150,7 @@ describe("stock group boxes", () => {
     expect(markup).toContain('href="/inventory?group=batteries"');
     expect(markup).toContain("Batteries");
     expect(markup).toContain("14 in stock · 1 item");
-    expect(markup).toContain("min-h-44");
+    expect(markup).toContain("min-h-36");
   });
 });
 

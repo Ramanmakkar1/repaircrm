@@ -16,7 +16,8 @@ import { resolveScanAction } from "@/app/(app)/scan/actions";
 import type { ScanResult } from "@/lib/scan/types";
 import { OPEN_SEARCH } from "./open-search-button";
 import { arrangeResults, TYPE_LABEL, type SearchGroup, type SearchItem, type SearchResponse } from "./types";
-import { HOME, LIST_FOR, localMatches, PLACES, startTiles, type Row } from "./places";
+import { LIST_FOR, localMatches, PLACES, startTiles, type Row } from "./places";
+import { ArtIcon, artKeyFromSrc } from "@/components/ui/art";
 
 /* -------------------------------------------------------------------------- */
 /* What the sheet offers before anything is typed                              */
@@ -408,22 +409,22 @@ function StartTile({ row, active, ...props }: OptionProps & { row: Row; active: 
       type="button"
       {...props}
       className={cn(
-        "group flex min-h-36 flex-col overflow-hidden rounded-2xl border bg-surface text-left transition-[border-color,transform] duration-150 active:scale-[0.98] motion-reduce:active:scale-100",
+        "group flex min-h-32 flex-col gap-3 rounded-2xl border bg-surface p-4 text-left transition-[border-color,box-shadow] duration-200 hover:shadow-md motion-reduce:transition-none",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        active ? "border-ring" : "border-border hover:border-ring",
+        active ? "border-ring" : "border-border hover:border-border-strong",
       )}
     >
-      <span className="relative block aspect-[16/10] w-full bg-white">
-        {row.picture ? <Image src={row.picture} alt="" fill sizes="(max-width: 640px) 45vw, 180px" className="object-contain p-2" /> : null}
+      <span className="relative w-fit">
+        <ArtIcon art={row.picture} size="xl" />
         {row.add ? (
-          <span className="absolute bottom-1.5 right-1.5 flex size-8 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-sm">
-            <Plus aria-hidden className="size-4" />
+          <span className="absolute -bottom-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full border-2 border-surface bg-accent text-accent-foreground">
+            <Plus aria-hidden className="size-3.5" strokeWidth={2.75} />
           </span>
         ) : null}
       </span>
-      <span className="flex flex-col px-3 pb-3 pt-2">
-        <span className="text-[16px] font-semibold leading-tight text-foreground">{row.title}</span>
-        {row.subtitle ? <span className="text-[13px] leading-snug text-muted-foreground">{row.subtitle}</span> : null}
+      <span className="mt-auto flex flex-col gap-0.5">
+        <span className="text-lead font-semibold leading-tight text-foreground">{row.title}</span>
+        {row.subtitle ? <span className="text-label leading-snug text-muted-foreground">{row.subtitle}</span> : null}
       </span>
     </button>
   );
@@ -467,11 +468,15 @@ function ResultPicture({ row }: { row: Row }) {
   if (row.picture?.startsWith("/files/")) {
     // A shop's own photo needs the signed-in session, so it cannot use the image optimiser.
     // eslint-disable-next-line @next/next/no-img-element
-    return <span className={cn(box, "rounded-xl bg-white")}><img src={row.picture} alt="" loading="lazy" className="size-full object-cover" /></span>;
+    return <span className={cn(box, "rf-photo-frame rounded-xl border border-border")}><img src={row.picture} alt="" loading="lazy" className="size-full object-cover" /></span>;
+  }
+  if (row.picture && artKeyFromSrc(row.picture)) {
+    // A device family or a decorative picture: an icon, the same in both themes.
+    return <ArtIcon art={row.picture} size="xl" className="size-14 rounded-xl [&>svg]:size-7" />;
   }
   if (row.picture) {
     return (
-      <span className={cn(box, "rounded-xl bg-white")}>
+      <span className={cn(box, "rf-photo-frame rounded-xl border border-border")}>
         <Image src={row.picture} alt="" fill sizes="56px" className="object-contain p-1.5" />
       </span>
     );
@@ -531,9 +536,7 @@ function NothingFound({ query, loading, failed }: { query: string; loading: bool
       : "Try a last name, the last 4 digits of a phone, or a number like #1012.";
   return (
     <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-      <span className="relative size-24 overflow-hidden rounded-2xl bg-white">
-        <Image src={`${HOME}/customers-cards.webp`} alt="" fill sizes="96px" className="object-contain p-2" />
-      </span>
+      <ArtIcon art="customers-cards" size="2xl" />
       <p className="text-[18px] font-semibold text-foreground">{title}</p>
       {hint ? <p className="max-w-sm text-[15px] text-muted-foreground">{hint}</p> : null}
     </div>

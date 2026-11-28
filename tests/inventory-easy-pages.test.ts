@@ -444,7 +444,7 @@ describe("Stock page, Easy mode", () => {
     const html = await render(InventoryPage);
 
     expect(html).toContain('aria-label="Inventory groups"');
-    expect(html).toContain("min-h-44");
+    expect(html).toContain("min-h-36");
     expect(html).toContain('href="/inventory?group=screens"');
     expect(html).toContain("Add product");
     expect(html).not.toContain("New Product");

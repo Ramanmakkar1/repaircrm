@@ -91,6 +91,15 @@
   .rf-nav-progress[data-state="done"] > span { transition: none; }
 }
 
+/*
+ * A real photo of a real thing (a product, a part, a customer's device): the
+ * catalog shots are cut out on white, so they sit on a light inner tile in
+ * both themes, softened a touch in Dark so it never glares.
+ */
+.rf-photo-frame { background: #ffffff; }
+:root[data-theme="dark"] .rf-photo-frame { background: #e8edf4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rf-photo-frame { background: #e8edf4; } }
+
 /* Moving between areas: a calm 200ms fade (app/(app)/template.tsx). Opacity only. */
 @keyframes rf-page-enter { from { opacity: 0; } to { opacity: 1; } }
 .rf-page-enter { animation: rf-page-enter 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }

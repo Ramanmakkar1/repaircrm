@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Cpu, Laptop, Printer, Smartphone, Store, Tv } from "lucide-react";
@@ -34,6 +33,7 @@ import { ROLE_BLURB, ROLE_OPTIONS } from "@/components/settings/types";
 import { ShareLinkActions } from "@/components/settings/share-link";
 import { Switch } from "@/components/settings/settings-switch";
 import { STEPS, stepIndex, stepProgress, stepState, stepWords, type StepKey } from "./steps";
+import { ArtIcon } from "@/components/ui/art";
 
 /**
  * The first-run setup, reached straight after signup, built like the New
@@ -166,9 +166,7 @@ export function OnboardingWizard({ data }: { data: WizardData }) {
 
       <section aria-labelledby="setup-step-title" className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-4 sm:p-6">
         <div className="flex items-center gap-4">
-          <span className="relative block size-20 shrink-0 overflow-hidden rounded-xl bg-white sm:size-24">
-            <Image src={STEPS[index].photo} alt="" fill sizes="96px" className="object-contain p-2" />
-          </span>
+          <ArtIcon art={STEPS[index].photo} size="2xl" className="sm:size-20 sm:[&>svg]:size-10" />
           <div className="min-w-0">
             <h2 id="setup-step-title" className="text-[24px] font-semibold leading-tight tracking-tight">
               {STEPS[index].title}
@@ -739,10 +737,10 @@ function MethodTile({
 }) {
   return (
     <li className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface">
-      <span className="relative block aspect-[4/3] w-full bg-white">
-        <Image src={photo} alt="" fill sizes="(max-width: 640px) 90vw, 260px" className="object-contain p-3" />
+      <span className="px-4 pt-4">
+        <ArtIcon art={photo} size="xl" />
       </span>
-      <span className="flex flex-col gap-1.5 p-3">
+      <span className="flex flex-col gap-1.5 p-4 pt-3">
         <span className="text-lg font-semibold leading-tight">{title}</span>
         <StatusPill tone={tone} label={state} className="text-[13px]" />
         <span className="text-[14px] leading-snug text-muted-foreground">{body}</span>
@@ -982,10 +980,10 @@ function ReadyTile({
 }) {
   return (
     <li className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface">
-      <span className="relative block aspect-[16/10] w-full bg-white">
-        <Image src={photo} alt="" fill sizes="(max-width: 768px) 90vw, 280px" className="object-contain p-3" />
+      <span className="px-4 pt-4">
+        <ArtIcon art={photo} size="xl" />
       </span>
-      <span className="flex flex-1 flex-col gap-2 p-3">
+      <span className="flex flex-1 flex-col gap-2 p-4 pt-3">
         <span className="flex flex-wrap items-center gap-2">
           <span className="text-lg font-semibold leading-tight">{title}</span>
           {state ? <StatusPill tone={tone} label={state} className="text-[13px]" /> : null}

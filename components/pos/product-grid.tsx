@@ -386,7 +386,7 @@ function ShelfBox({ label, detail, photo, onClick, compact = false }: { label: s
         className="flex min-h-12 flex-col gap-1.5 rounded-2xl border border-border bg-surface p-1.5 text-left transition-[border-color,transform] hover:border-ring active:scale-[0.98] active:bg-surface-hover motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {/* Product photos are shot on white, so a photo sits on a white canvas in every theme. */}
-        <span className={cn("relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-xl", photo ? "bg-white" : "bg-surface-hover")}>
+        <span className={cn("relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-xl", photo ? "rf-photo-frame" : "bg-surface-hover")}>
           {photo ? <Image src={photo} alt="" fill sizes="(max-width: 640px) 45vw, 160px" className="object-contain p-1.5" />
             : label === "All products" ? <LayoutGrid className="size-8 text-muted-foreground" aria-hidden /> : <Package className="size-8 text-muted-foreground" aria-hidden />}
         </span>
@@ -439,7 +439,7 @@ function CompactProductTile({ product, onClick }: { product: PosProduct; onClick
       )}
     >
       <span className="relative block">
-        <ProductImage productId={product.id} name={product.name} category={product.category} catalogImage={product.catalogImage} imageUrl={product.imageUrl} className="aspect-[3/2] w-full rounded-none bg-white p-1" sizes="(max-width: 639px) 44vw, (max-width: 1023px) 30vw, 160px" />
+        <ProductImage productId={product.id} name={product.name} category={product.category} catalogImage={product.catalogImage} imageUrl={product.imageUrl} className="aspect-[3/2] w-full rounded-none rf-photo-frame p-1" sizes="(max-width: 639px) 44vw, (max-width: 1023px) 30vw, 160px" />
         <span aria-hidden className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-full border border-border-strong bg-accent text-accent-foreground shadow-sm">
           <ACTIONS.add className="size-4" />
         </span>
@@ -500,7 +500,7 @@ function ProductTile({
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         )}
       >
-        <ProductImage productId={product.id} name={product.name} category={product.category} catalogImage={product.catalogImage} imageUrl={product.imageUrl} className="aspect-[1.5] w-full rounded-none bg-white p-3 sm:p-4" sizes="(max-width: 639px) 44vw, (max-width: 1023px) 30vw, 300px" showFallbackLabel />
+        <ProductImage productId={product.id} name={product.name} category={product.category} catalogImage={product.catalogImage} imageUrl={product.imageUrl} className="aspect-[1.5] w-full rounded-none rf-photo-frame p-3 sm:p-4" sizes="(max-width: 639px) 44vw, (max-width: 1023px) 30vw, 300px" showFallbackLabel />
         <span className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
         <span className="line-clamp-2 min-h-10 text-sm font-semibold leading-5 text-foreground">
           {product.name}

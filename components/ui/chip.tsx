@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "./cn";
+import { TONE_CLASS, type StatusTone } from "./badge";
 
 /**
  * The small rounded fact-tags that sit at the bottom of every card: device
@@ -31,42 +32,54 @@ export function Chip({
   );
 }
 
+/** What an icon tile is tinted with: the one accent, quiet neutral, or a status tone. */
+export type IconTone = "accent" | "neutral" | StatusTone;
+
+const ICON_TONE: Record<IconTone, string> = {
+  accent: "bg-accent-soft text-accent-soft-foreground",
+  neutral: "bg-surface-hover text-muted-foreground",
+  info: TONE_CLASS.info.chip,
+  active: TONE_CLASS.active.chip,
+  waiting: TONE_CLASS.waiting.chip,
+  ready: TONE_CLASS.ready.chip,
+  success: TONE_CLASS.success.chip,
+  danger: TONE_CLASS.danger.chip,
+};
+
+const ICON_BOX = {
+  sm: { box: "size-7 rounded-md", glyph: "size-3.5" },
+  md: { box: "size-8 rounded-md", glyph: "size-4" },
+  lg: { box: "size-10 rounded-lg", glyph: "size-5" },
+  xl: { box: "size-12 rounded-xl", glyph: "size-6" },
+  "2xl": { box: "size-16 rounded-2xl", glyph: "size-8" },
+} as const;
+
+export type IconChipSize = keyof typeof ICON_BOX;
+
 /**
- * A small square tile holding a single icon — the anchor on section headers
- * and list rows. Neutral unless you say otherwise: colour it by passing tint
- * classes (e.g. `bg-status-ready-bg text-status-ready-fg`) on the rare card
- * that is genuinely *about* a status.
+ * A square tile holding a single icon: the anchor on section headers, list
+ * rows, Home tiles, empty states and setup steps. It replaces the old stock
+ * photos, so it reads the same in Light and Dark.
+ *
+ * Neutral unless you say otherwise. `tone="accent"` is the one royal blue for
+ * a tile that starts something; a status tone only on a tile that is genuinely
+ * about that status (ready, overdue). Callers' own classes still land last.
  */
 export function IconChip({
   icon: Icon,
   className,
   size = "md",
+  tone = "neutral",
 }: {
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   className?: string;
-  size?: "sm" | "md" | "lg";
+  size?: IconChipSize;
+  tone?: IconTone;
 }) {
-  const box =
-    size === "lg" ? "size-10 rounded-md" : size === "sm" ? "size-7 rounded-sm" : "size-8 rounded-md";
-  const glyph = size === "lg" ? "size-5" : size === "sm" ? "size-3.5" : "size-4";
-
+  const { box, glyph } = ICON_BOX[size];
   return (
-    <span
-      /*
-       * Neutral by default, not indigo. Nineteen call sites paint one of
-       * these, and when the default was accent-tinted every screen carrying a
-       * few of them got a scatter of purple squares that meant nothing in
-       * particular. Callers that pass their own tint — a status colour on a
-       * card that is genuinely about that status — still win, because their
-       * classes land after these.
-       */
-      className={cn(
-        "flex shrink-0 items-center justify-center bg-surface-hover text-muted-foreground",
-        box,
-        className,
-      )}
-    >
-      <Icon className={glyph} strokeWidth={2.25} />
+    <span aria-hidden className={cn("flex shrink-0 items-center justify-center", ICON_TONE[tone], box, className)}>
+      <Icon className={glyph} strokeWidth={size === "xl" || size === "2xl" ? 1.9 : 2.25} />
     </span>
   );
 }

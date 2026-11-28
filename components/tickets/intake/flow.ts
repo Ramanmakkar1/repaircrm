@@ -245,7 +245,6 @@ export type ProblemIcon =
   | "damage" | "intermittent" | "maintenance" | "hardware" | "camera" | "other";
 export type ProblemVisual = { kind: "photo"; src: string } | { kind: "icon"; icon: ProblemIcon };
 
-const IMAGES = "/images";
 
 /**
  * Every problem box is a photo, so the step reads as one row of pictures (a
@@ -254,7 +253,8 @@ const IMAGES = "/images";
  */
 export function problemVisual(label: string): ProblemVisual {
   const text = label.toLowerCase();
-  const photo = (name: string): ProblemVisual => ({ kind: "photo", src: `${IMAGES}/${name}.webp` });
+  // Each default is a picture name from components/ui/art.tsx, drawn as an icon.
+  const photo = (name: string): ProblemVisual => ({ kind: "photo", src: name.split("/").pop() as string });
   if (isOtherProblem(label)) return photo("home/toolbox");
   if (/hdmi/.test(text)) return photo("products/hdmi-port");
   if (/charg/.test(text)) return photo("products/charging-port");

@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 
@@ -7,6 +6,7 @@ import { MetaChip } from "@/components/ui/record-card";
 import type { NeedsYouRow } from "@/lib/dashboard/logic";
 import { SectionTitle } from "./panel";
 import { RowVisual } from "./thumbs";
+import { ArtIcon } from "@/components/ui/art";
 
 /**
  * "Needs you now": the few things most worth doing right now, ranked, each one
@@ -52,9 +52,7 @@ export function NeedsYouList({ rows }: { rows: readonly NeedsYouRow[] }) {
 export function AllCaughtUp() {
   return (
     <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-surface px-6 py-8 text-center sm:flex-row sm:text-left">
-      <span className="relative block size-24 shrink-0 overflow-hidden rounded-2xl border border-border bg-white">
-        <Image src="/images/home/pickup-bag.webp" alt="" fill sizes="96px" className="object-contain p-2" />
-      </span>
+      <ArtIcon art="pickup-bag" size="2xl" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="text-xl font-semibold">You are all caught up</p>
         <p className="text-base text-muted-foreground">Nothing is late, waiting for a reply, unpaid or running out. A good moment to check in the next device.</p>
