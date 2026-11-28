@@ -55,6 +55,7 @@ import { dueTodayRange } from "@/lib/sla";
 import { checklistProgress, parseChecklist } from "@/lib/checklist";
 import { listSavedViews } from "@/lib/saved-views-query";
 import { normalizeViewQuery, savedViewHref } from "@/lib/saved-views";
+import { AreaName } from "@/components/shop-profile/area-name";
 
 export const metadata: Metadata = { title: "Repairs · Repairs helper" };
 
@@ -434,7 +435,7 @@ export default async function TicketsPage({
     return (
       <div className="flex flex-col gap-5">
         <PageHeader
-          title="Repairs"
+          title={<AreaName href="/tickets" fallback="Repairs" />}
           description="Every job, from check-in to pickup."
           actions={
             <Button asChild size="lg" className="w-full sm:w-auto">
@@ -516,7 +517,7 @@ export default async function TicketsPage({
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        title="Repairs"
+        title={<AreaName href="/tickets" fallback="Repairs" />}
         description="Track repair jobs from intake to pickup."
         actions={
           <Button asChild>

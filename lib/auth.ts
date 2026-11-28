@@ -194,12 +194,12 @@ export async function requireUser(): Promise<SessionUser> {
   return { ...session, role: account.role as SessionRole, email: account.email };
 }
 
-/** Role guard. Redirects to the dashboard when the role is not permitted. */
+/** Role guard. Sends a person whose role is not permitted straight to Home (/counter), not via the marketing page. */
 export async function requireRole(
   ...roles: SessionRole[]
 ): Promise<SessionUser> {
   const session = await requireUser();
-  if (!roles.includes(session.role)) redirect("/");
+  if (!roles.includes(session.role)) redirect("/counter");
   return session;
 }
 

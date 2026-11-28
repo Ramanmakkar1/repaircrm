@@ -146,7 +146,7 @@ export function OnboardingWizard({ data }: { data: WizardData }) {
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="text-[15px] font-semibold text-foreground">{stepWords(step)}</p>
           <Button asChild variant="ghost" className="h-12 px-3 text-[15px]">
-            <Link href="/">Leave setup for now</Link>
+            <Link href="/counter">Leave setup for now</Link>
           </Button>
         </div>
         <div

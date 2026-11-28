@@ -29,6 +29,7 @@ import {
   ESTIMATE_STATUSES,
   EstimateStatusBadge,
 } from "@/components/billing/status-badge";
+import { AreaName } from "@/components/shop-profile/area-name";
 
 export const metadata = { title: "Estimates · Repairs helper" };
 
@@ -128,7 +129,7 @@ export default async function EstimatesPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Estimates"
+        title={<AreaName href="/estimates" fallback="Estimates" />}
         description={
           easy
             ? "Quote a job, then send it for a yes."

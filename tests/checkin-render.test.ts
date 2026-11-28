@@ -104,11 +104,11 @@ describe("Easy-mode check-in, first paint", () => {
     expect(html).toContain('name="priority" value="NORMAL"');
   });
 
-  it("has the phone's bar: one line and a Next button, hidden from the large layout up", () => {
+  it("has the phone's bar: one line and a Next button, hidden from an iPad in portrait (md) up, where the summary sits beside the steps", () => {
     const bar = html.slice(html.indexOf('role="region"'));
     expect(text(bar)).toContain("Step 1 of 4");
     expect(text(bar)).toContain("Nothing chosen yet");
-    expect(bar).toMatch(/class="[^"]*\blg:hidden\b/);
+    expect(bar).toMatch(/class="[^"]*\bmd:hidden\b/);
     expect(text(bar)).toContain("Next");
   });
 

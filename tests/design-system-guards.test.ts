@@ -1,0 +1,108 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { areaLabel } from "@/lib/shop-profile-ui";
+import { activeCoreHref, tailoredRail } from "@/components/shell/rail-items";
+import { DEFAULT_DEVICE_KINDS, deviceKindsForShopType, problemExampleForShopType } from "@/lib/intake-options";
+import { ART, artKeyFromSrc } from "@/components/ui/art";
+
+const root = path.resolve(__dirname, "..");
+
+function files(dir: string): string[] {
+  return readdirSync(path.join(root, dir)).flatMap((name) => {
+    const rel = path.join(dir, name);
+    return statSync(path.join(root, rel)).isDirectory() ? files(rel) : /\.(tsx?|css)$/.test(name) ? [rel] : [];
+  });
+}
+
+/** The signed-in app: its pages and the components they are made of (not the marketing site, portal or print). */
+const APP = [...files("app/(app)"), ...files("components")].filter(
+  (file) => !/components[\\/](landing|landing-home|marketing|seo|demo|portal|public|brand|legal)[\\/]/.test(file),
+);
+
+describe("one name per area, the same in the rail, the tab bar and the title", () => {
+  it("says Bench and Parts for a computer shop, Repairs and Stock for a phone shop", () => {
+    expect(areaLabel("computer_laptop", "/tickets", "Repairs")).toBe("Bench");
+    expect(areaLabel("computer_laptop", "/inventory", "Stock")).toBe("Parts");
+    expect(areaLabel("console_microsoldering", "/inventory", "Stock")).toBe("Parts");
+    expect(areaLabel("phone_tablet", "/tickets?status=Ready", "Repairs")).toBe("Repairs");
+    expect(areaLabel("phone_tablet", "/reports", "Reports")).toBe("Reports");
+  });
+
+  it("calls Home 'Home' and selling 'Sell' for every shop type", () => {
+    for (const type of ["phone_tablet", "computer_laptop", "console_microsoldering", "tv_electronics"] as const) {
+      const core = tailoredRail("OWNER", type).core;
+      expect(core[0].label, type).toBe("Home");
+      expect(core.map((item) => item.label), type).not.toContain("Sales");
+      expect(core.map((item) => item.label), type).not.toContain("Components");
+    }
+  });
+
+  it("lights exactly one core place for every screen", () => {
+    const core = tailoredRail("OWNER", "phone_tablet").core;
+    expect(activeCoreHref(core, "/invoices/i1")).toBe("/pos");
+    expect(activeCoreHref(core, "/appointments")).toBe("/tickets");
+    expect(activeCoreHref(core, "/tickets/t1")).toBe("/tickets");
+    expect(activeCoreHref(core, "/counter/tools")).toBe("/counter");
+    expect(activeCoreHref(core, "/settings")).toBe("/counter");
+  });
+});
+
+describe("check-in fits the shop", () => {
+  it("puts the shop's own devices first in the standard list, Other last", () => {
+    const consoleKinds = deviceKindsForShopType(DEFAULT_DEVICE_KINDS, "console_microsoldering").map((kind) => kind.type);
+    expect(consoleKinds.slice(0, 2)).toEqual(["Game console", "Handheld console"]);
+    expect(consoleKinds.at(-1)).toBe("Other");
+    expect(deviceKindsForShopType(DEFAULT_DEVICE_KINDS, "tv_electronics")[0].type).toBe("Television");
+    expect(deviceKindsForShopType(DEFAULT_DEVICE_KINDS, "computer_laptop")[0].type).toBe("Laptop");
+    expect(consoleKinds).toHaveLength(DEFAULT_DEVICE_KINDS.length);
+  });
+
+  it("never re-orders a list the shop edited", () => {
+    const edited = [...DEFAULT_DEVICE_KINDS].reverse();
+    expect(deviceKindsForShopType(edited, "console_microsoldering")).toBe(edited);
+  });
+
+  it("gives an example in the shop's own kind of work", () => {
+    expect(problemExampleForShopType("console_microsoldering")).toContain("HDMI");
+    expect(problemExampleForShopType(undefined)).toContain("iPhone");
+  });
+});
+
+describe("design guards", () => {
+  it("has an icon for every decorative picture file", () => {
+    for (const folder of ["home", "products"]) {
+      for (const file of readdirSync(path.join(root, "public/images", folder))) {
+        expect(artKeyFromSrc(`/images/${folder}/${file}`), file).toBe(file.replace(/\.webp$/, ""));
+      }
+    }
+    expect(Object.keys(ART).length).toBeGreaterThan(40);
+  });
+
+  it("draws no decorative photo as an <Image> in the app", () => {
+    for (const file of APP) {
+      const source = readFileSync(path.join(root, file), "utf8");
+      expect(source, file).not.toMatch(/<Image[^>]*src=["{`]+\/images\/(home|products)\//);
+    }
+  });
+
+  it("keeps raw white boxes to signatures, the email preview, QR codes and Google's own button", () => {
+    const allowed = /(estimates|invoices)[\\/]\[id\][\\/]page\.tsx|signature-dialog|send-dialog|share-link|google-button|[\\/]scan[\\/]/;
+    for (const file of APP) {
+      if (allowed.test(file)) continue;
+      const source = readFileSync(path.join(root, file), "utf8");
+      expect(source, file).not.toMatch(/\bbg-white\b/);
+    }
+  });
+
+  it("keeps toasts bottom-right", () => {
+    const toaster = readFileSync(path.join(root, "components/ui/toaster.tsx"), "utf8");
+    expect(toaster).toContain('position="bottom-right"');
+    expect(toaster).not.toContain("top-center");
+  });
+
+  it("uses the royal-blue accent in both themes", () => {
+    const css = readFileSync(path.join(root, "app/globals.css"), "utf8");
+    expect(css.match(/--accent: #2563eb;/g)?.length).toBe(3);
+  });
+});

@@ -88,10 +88,20 @@ describe("phone tab bar", () => {
     expect(activeTab(tabs, "/invoices/i1")).toBe("sell");
     expect(activeTab(tabs, "/estimates")).toBe("sell");
     expect(activeTab(tabs, "/appointments")).toBe("repairs");
-    expect(activeTab(tabs, "/customers/c1")).toBe("home");
+    expect(activeTab(tabs, "/customers/c1")).toBe("customers");
+    expect(activeTab(tabs, "/leads/l1")).toBe("customers");
     expect(activeTab(tabs, "/settings")).toBe("home");
-    expect(activeTab(tabs, "/inventory/vendors")).toBe("stock");
+    // Stock is one tap away on Home, so its screens light Home on the owner's bar.
+    expect(activeTab(tabs, "/inventory/vendors")).toBe("home");
     expect(activeTab(phoneTabs("TECH"), "/leads/l1")).toBe("customers");
+    expect(activeTab(phoneTabs("TECH"), "/inventory/p1")).toBe("stock");
+  });
+
+  it("has Home, Repairs, Customers and the money place for the counter; Stock instead for a technician", () => {
+    expect(phoneTabs("OWNER").map((tab) => tab.label)).toEqual(["Home", "Repairs", "Customers", "Sell"]);
+    expect(phoneTabs("FRONT_DESK", "computer_laptop").map((tab) => tab.label)).toEqual(["Home", "Bench", "Customers", "Quotes"]);
+    expect(phoneTabs("TECH").map((tab) => tab.label)).toEqual(["Home", "Repairs", "Customers", "Stock"]);
+    expect(phoneTabs("TECH").some((tab) => ["/pos", "/invoices", "/estimates"].includes(tab.href))).toBe(false);
   });
 
   it("calls the assistant Ask, labels at 12.5px, and still renders without the shell's provider", () => {

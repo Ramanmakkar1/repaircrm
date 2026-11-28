@@ -163,7 +163,7 @@ export default async function InvoiceDetailPage({
       customer: true,
       shop: { select: { name: true, settings: true, timezone: true } },
       taxRate: { select: { name: true } },
-      ticket: { select: { id: true, number: true, subject: true, pickedUpAt: true } },
+      ticket: { select: { id: true, number: true, subject: true, pickedUpAt: true, status: true } },
       estimate: { select: { id: true, number: true } },
       lines: { orderBy: { sortOrder: "asc" } },
       payments: {
@@ -213,9 +213,13 @@ export default async function InvoiceDetailPage({
   const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
   const atCounter = Boolean(invoice.ticket) && first(query.from) === "repair";
   const autoPay = atCounter && first(query.pay) === "1" && canTakePayment;
-  // Paid in full at the counter with the device still here: hand it over next.
+  // Paid in full with the device still here: hand it over next. Offered when
+  // the invoice was opened from the repair at the counter, and also whenever
+  // the repair is already Ready, so opening the bill from the invoice list or
+  // a search is never a dead end at pickup time.
+  const repairReady = Boolean(invoice.ticket && /ready/i.test(invoice.ticket.status));
   const handOverNow =
-    atCounter && !isVoid && totals.balanceCents <= 0 && invoice.ticket && invoice.ticket.pickedUpAt === null
+    (atCounter || repairReady) && !isVoid && totals.balanceCents <= 0 && invoice.ticket && invoice.ticket.pickedUpAt === null
       ? { ticketId: invoice.ticket.id, ticketNumber: invoice.ticket.number }
       : null;
   const hasPayments = invoice.payments.length > 0;

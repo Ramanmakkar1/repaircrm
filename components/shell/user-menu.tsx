@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { MessageSquare, Monitor, Moon, Rows2, Rows3, Sun } from "lucide-react";
+import { MessageSquare, Monitor, Moon, Rows2, Rows3, Sun, ArrowLeftRight } from "lucide-react";
 import { setDensityAction, setThemeAction } from "@/app/(app)/prefs-actions";
 import { cn } from "@/components/ui/cn";
 import type { Density, Theme } from "@/lib/prefs";
@@ -92,19 +92,19 @@ export function UserMenu({
               Settings
             </Link>
           </DropdownMenuItem>
+          {/* One entry: name, password and two-step sign-in, with "Delete my login" one link further (profile-tab → /account). */}
           <DropdownMenuItem asChild className="min-h-12 text-[15px]">
             <Link href="/settings?tab=profile">
               <ProfileIcon className="size-5 text-muted-foreground" />
-              Your profile
+              Profile &amp; account
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild className="min-h-12 text-[15px]">
-            <Link href="/account">
-              <ProfileIcon className="size-5 text-muted-foreground" />
-              Account
+            <Link href="/staff-switch">
+              <ArrowLeftRight className="size-5 text-muted-foreground" />
+              Switch staff
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem asChild className="min-h-12 text-[15px]"><Link href="/staff-switch"><ProfileIcon className="size-5" />Switch staff</Link></DropdownMenuItem>
           {/* Offers a native prompt when supported, otherwise installation steps. */}
           <InstallAppItem />
           <DropdownMenuItem asChild className="min-h-12 text-[15px]">

@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { FileUp, MessageCircle, Plus, Search, type LucideIcon } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { canSeeMoney } from "@/lib/money-access";
@@ -13,6 +13,9 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
   const { area } = await params;
   return { title: `${TOUCH_WORKSPACES[area]?.title ?? "Workspace"} · Repairs helper` };
 }
+
+/** The hubs Home links to. Any other hub address goes straight to its real page. */
+const LINKED_HUBS = new Set(["invoices", "tools"]);
 
 /** Round marks that tell look-alike pictures apart by shape: add, find, ask, import. */
 const MARKS: Record<HubMark, LucideIcon> = { add: Plus, find: Search, ask: MessageCircle, import: FileUp };
@@ -29,6 +32,9 @@ export default async function TaskWorkspace({ params }: { params: Promise<{ area
   if (!workspace) notFound();
   // A money hub is a money page: a technician gets the same 404 as /invoices or /pos.
   if (workspace.money && !canSeeMoney(user.role)) notFound();
+  // Only Money (/counter/invoices) and More tools (/counter/tools) are linked from Home.
+  // The other hubs repeated a page that already exists, so an old bookmark lands there.
+  if (!LINKED_HUBS.has(area)) redirect(workspace.route);
   const actions = workspaceActions(workspace, user.role);
   const hero = workspacePhoto(area);
   const counts = await loadHubCounts(hubCountKeys(actions, user.role), user, branch, requestNow());

@@ -13,7 +13,17 @@ import {
  * Leads; Recurring invoices). Pure data so it can be tested on its own.
  */
 export type RailChild = { label: string; href: string; ownerOnly?: boolean; money?: boolean };
-export type RailItem = { label: string; shortLabel?: string; href: string; icon: LucideIcon; money?: boolean; ownerOnly?: boolean; children?: RailChild[] };
+export type RailItem = {
+  label: string;
+  shortLabel?: string;
+  href: string;
+  icon: LucideIcon;
+  money?: boolean;
+  ownerOnly?: boolean;
+  children?: RailChild[];
+  /** Other areas that light this item ("/invoices" and "/estimates" light Sell). */
+  also?: readonly string[];
+};
 export type RailGroup = { label: string; items: RailItem[] };
 
 const GROUPS: RailGroup[] = [
@@ -103,19 +113,32 @@ const SECONDARY_TOOLS: RailItem[] = [
   { label: "Shop overview", href: "/dashboard", icon: ICONS.dashboard },
   { label: "Appointments", href: "/appointments", icon: ICONS.appointment },
   { label: "Enquiries", href: "/leads", icon: ICONS.lead },
-  { label: "Sell (POS)", href: "/pos", icon: ICONS.pos, money: true },
+  { label: "Sell", href: "/pos", icon: ICONS.pos, money: true },
   { label: "Invoices", href: "/invoices", icon: ICONS.invoice, money: true },
-  { label: "Quotes & estimates", href: "/estimates", icon: ICONS.estimate, money: true },
+  { label: "Quotes", href: "/estimates", icon: ICONS.estimate, money: true },
   { label: "Recurring invoices", href: "/invoices/recurring", icon: RefreshCw, money: true },
   { label: "Purchase orders", href: "/inventory/purchase-orders", icon: Truck, ownerOnly: true },
   { label: "Suppliers", href: "/inventory/vendors", icon: ICONS.vendor, ownerOnly: true },
   { label: "Reports", href: "/reports", icon: ICONS.reports },
   { label: "Marketing", href: "/marketing", icon: ICONS.marketing },
-  { label: "Waiting-room display", href: "/display", icon: ICONS.display },
+  { label: "Shop display", href: "/display", icon: ICONS.display },
   { label: "Time clock", href: "/time-clock", icon: ICONS.timeClock },
   { label: "Accounting sync", href: "/settings?tab=integrations", icon: ICONS.integration, ownerOnly: true },
   { label: "AI settings", href: "/settings/assistant", icon: Sparkles },
 ];
+
+/**
+ * Which core item this address belongs to: an exact home (/tickets/123 is
+ * Repairs) beats a borrowed one (/appointments is also under Repairs), and
+ * anything else, Home's hubs included, is Home. Every screen lights exactly one.
+ */
+export function activeCoreHref(core: readonly Pick<RailItem, "href" | "also">[], path: string): string {
+  const under = (href: string) => path === href || path.startsWith(`${href}/`);
+  const own = core.find((item) => item.href !== "/counter" && under(item.href));
+  if (own) return own.href;
+  const borrowed = core.find((item) => item.href !== "/counter" && (item.also ?? []).some(under));
+  return borrowed?.href ?? "/counter";
+}
 
 /**
  * Uncluttered sidebar model:
@@ -147,6 +170,7 @@ export function tailoredRail(
             href: "/invoices",
             icon: ICONS.invoice,
             money: true,
+            also: ["/estimates", "/pos"],
           });
         } else {
           core.push({
@@ -154,6 +178,7 @@ export function tailoredRail(
             href: "/estimates",
             icon: ICONS.estimate,
             money: true,
+            also: ["/invoices", "/pos"],
           });
         }
       }
@@ -169,10 +194,11 @@ export function tailoredRail(
       if (role !== "TECH") {
         if (enabledModules.counter_pos === true) {
           core.push({
-            label: "Sales",
+            label: "Sell",
             href: "/pos",
             icon: ICONS.pos,
             money: true,
+            also: ["/invoices", "/estimates"],
           });
         } else {
           core.push({
@@ -180,6 +206,7 @@ export function tailoredRail(
             href: "/invoices",
             icon: ICONS.invoice,
             money: true,
+            also: ["/estimates", "/pos"],
           });
         }
       }
@@ -230,6 +257,7 @@ export function tailoredRail(
       href: item.href,
       icon: coreIcon(item.iconKey),
       money: item.money,
+      also: item.also,
     });
   }
 

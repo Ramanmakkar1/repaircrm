@@ -18,8 +18,7 @@ import { useShopProfile } from "@/components/shop-profile/shop-profile-provider"
 import { cn } from "@/components/ui/cn";
 import type { LucideIcon } from "@/components/ui/icons";
 import { useAttention } from "./attention-provider";
-import { activeTab, phoneTabs } from "./mobile-navigation";
-import { tailoredRail } from "./rail-items";
+import { activeCoreHref, tailoredRail } from "./rail-items";
 
 /** A route owns the rail row for itself and everything nested beneath it. */
 function isUnder(path: string, href: string) {
@@ -84,31 +83,21 @@ export function SlimRail({ role }: { role: string }) {
   const profileCtx = useShopProfile();
   const total = attention?.total ?? 0;
 
-  // Keep phoneTabs structure for activeTab compatibility while adapting labels/href to shopType.
-  const baseTabs = phoneTabs(role);
   const tailored = tailoredRail(
     role,
     profileCtx?.profile.shopType ?? "phone_tablet",
     profileCtx?.profile.enabledModules,
   );
-  const current = activeTab(baseTabs, path);
+  // One rule for the rail and the tab bar: /invoices lights Sell, /appointments lights Repairs.
+  const current = activeCoreHref(tailored.core, path);
 
-  const items = tailored.core.map((item, idx) => {
-    const fallbackKey = baseTabs[idx]?.key ?? item.href;
-    const isActive =
-      item.href === "/counter"
-        ? path === "/counter" || path.startsWith("/counter/")
-        : isUnder(path, item.href) ||
-          (fallbackKey === current && item.href === baseTabs[idx]?.href);
-    return {
-      key: fallbackKey,
-      label: item.shortLabel ?? item.label,
-      href: item.href,
-      Icon: item.icon,
-      active: isActive,
-      badge: item.href === "/counter" && total > 0 ? total : 0,
-    };
-  });
+  const items = tailored.core.map((item) => ({
+    label: item.shortLabel ?? item.label,
+    href: item.href,
+    Icon: item.icon,
+    active: item.href === current,
+    badge: item.href === "/counter" && total > 0 ? total : 0,
+  }));
 
   return (
     <nav aria-label="App navigation" className="hidden w-24 shrink-0 flex-col gap-1 border-r border-border bg-surface px-2 pb-3 pt-[max(.75rem,env(safe-area-inset-top))] lg:flex print:hidden">
@@ -166,8 +155,8 @@ export function GroupedRail({ role, collapsed }: { role: string; collapsed: bool
   const [moreToggle, setMoreToggle] = React.useState<{ path: string; open: boolean } | null>(null);
   const moreOpen = moreToggle?.path === path ? moreToggle.open : activeInsideMore;
 
-  // Single label span: visible from xl when expanded, sr-only otherwise (no duplicated text).
-  const labelClass = collapsed ? "sr-only" : "sr-only xl:not-sr-only truncate";
+  // Single label span: visible from lg (iPad landscape) when expanded, sr-only otherwise (no duplicated text).
+  const labelClass = collapsed ? "sr-only" : "sr-only lg:not-sr-only truncate";
   const showLabels = !collapsed;
 
   return (
@@ -175,14 +164,14 @@ export function GroupedRail({ role, collapsed }: { role: string; collapsed: bool
       aria-label="All areas"
       className={cn(
         "hidden w-[68px] shrink-0 flex-col overflow-y-auto border-r border-border bg-sidebar-bg px-2 pb-2 pt-[max(.75rem,env(safe-area-inset-top))] md:flex print:hidden",
-        showLabels && "xl:w-60 xl:px-2.5",
+        showLabels && "lg:w-60 lg:px-2.5",
       )}
     >
       <div className="flex flex-1 flex-col gap-3">
         {/* 5 core everyday items */}
         <div className="flex flex-col gap-0.5">
           {profileCtx ? (
-            <p className={cn("px-3 pb-1 text-[11.5px] font-semibold uppercase tracking-wider text-faint-foreground", collapsed ? "hidden" : "hidden xl:block")}>
+            <p className={cn("px-3 pb-1 text-[11.5px] font-semibold uppercase tracking-wider text-faint-foreground", collapsed ? "hidden" : "hidden lg:block")}>
               {profileCtx.preset.shortName}
             </p>
           ) : null}
@@ -206,22 +195,38 @@ export function GroupedRail({ role, collapsed }: { role: string; collapsed: bool
         {/* Collapsible "More tools" section for secondary & advanced features */}
         {more.length > 0 ? (
           <div className="flex flex-col gap-0.5 border-t border-border pt-3">
+            {/*
+              Icons only (an iPad in portrait, or a folded rail): a list of
+              unlabeled icons is a guessing game on a touch screen, where
+              tooltips never show. So "More tools" opens the More tools hub,
+              where every tool has its name.
+            */}
+            <RailRow
+              href="/counter/tools"
+              label="More tools"
+              Icon={FolderKanban}
+              active={path === "/counter/tools"}
+              labelClass="sr-only"
+              showLabels={false}
+              className={collapsed ? undefined : "lg:hidden"}
+            />
             <button
               type="button"
               onClick={() => setMoreToggle({ path, open: !moreOpen })}
               aria-expanded={moreOpen}
               title="More tools"
               className={cn(
-                "flex h-10 items-center justify-center gap-2.5 rounded-md text-[13.5px] font-medium text-muted-foreground transition-colors",
+                collapsed ? "hidden" : "hidden lg:flex",
+                "h-10 items-center justify-center gap-2.5 rounded-md text-[13.5px] font-medium text-muted-foreground transition-colors",
                 "hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
-                showLabels && "xl:justify-between xl:px-3",
+                showLabels && "lg:justify-between lg:px-3",
               )}
             >
               <span className="flex items-center gap-2.5">
                 <FolderKanban className="size-[18px] shrink-0" aria-hidden />
                 <span className={labelClass}>More tools</span>
               </span>
-              <span className={cn("shrink-0", collapsed ? "hidden" : "hidden xl:inline")}>
+              <span className={cn("shrink-0", collapsed ? "hidden" : "hidden lg:inline")}>
                 {moreOpen ? (
                   <ChevronDown className="size-4" aria-hidden />
                 ) : (
@@ -231,7 +236,7 @@ export function GroupedRail({ role, collapsed }: { role: string; collapsed: bool
             </button>
 
             {moreOpen ? (
-              <div className="mt-0.5 flex flex-col gap-0.5">
+              <div className={cn("mt-0.5 flex-col gap-0.5", collapsed ? "hidden" : "hidden lg:flex")}>
                 {more.map((item) => (
                   <RailRow
                     key={item.href}
@@ -274,6 +279,7 @@ function RailRow({
   labelClass,
   showLabels,
   subtle = false,
+  className,
 }: {
   href: string;
   label: string;
@@ -282,6 +288,7 @@ function RailRow({
   labelClass: string;
   showLabels: boolean;
   subtle?: boolean;
+  className?: string;
 }) {
   return (
     <Link
@@ -293,12 +300,13 @@ function RailRow({
         "flex items-center justify-center gap-2.5 rounded-md transition-colors",
         subtle ? "h-9 text-[13px]" : "h-10 text-[13.5px]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
-        showLabels && (subtle ? "xl:justify-start xl:pl-4 xl:pr-2" : "xl:justify-start xl:pl-3 xl:pr-2"),
+        showLabels && (subtle ? "lg:justify-start lg:pl-4 lg:pr-2" : "lg:justify-start lg:pl-3 lg:pr-2"),
         active
           ? "bg-accent font-semibold text-accent-foreground"
           : subtle
             ? "font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground"
             : "font-medium text-foreground hover:bg-surface-hover",
+        className,
       )}
     >
       <Icon className={cn("size-[18px] shrink-0", !active && "text-muted-foreground")} aria-hidden />
@@ -307,7 +315,7 @@ function RailRow({
   );
 }
 
-/** Fold the named rail to icons (from xl, where it has names). Remembered per device. */
+/** Fold the named rail to icons (from lg, where it has names). Remembered per device. */
 function CollapseToggle({ collapsed }: { collapsed: boolean }) {
   const [pending, start] = React.useTransition();
   const Icon = collapsed ? PanelLeftOpen : PanelLeftClose;
@@ -319,9 +327,9 @@ function CollapseToggle({ collapsed }: { collapsed: boolean }) {
       onClick={() => start(() => void setRailCollapsedAction(!collapsed))}
       title={label}
       className={cn(
-        "mt-2 hidden h-9 items-center justify-center gap-2 rounded-md border-t border-border pt-1 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground xl:flex",
+        "mt-2 hidden h-9 items-center justify-center gap-2 rounded-md border-t border-border pt-1 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground lg:flex",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-60",
-        !collapsed && "xl:justify-start xl:px-3",
+        !collapsed && "lg:justify-start lg:px-3",
       )}
     >
       <Icon aria-hidden className="size-4 shrink-0" />

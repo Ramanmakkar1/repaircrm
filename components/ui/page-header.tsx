@@ -91,7 +91,7 @@ export function PageHeader({
   breadcrumbs,
   className,
 }: {
-  title: string;
+  title: React.ReactNode;
   description?: string;
   actions?: React.ReactNode;
   /** Optional trail rendered above the title. Existing callers pass nothing. */

@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, IconTile, IssueLines, MoreToggle, NextButton, OwnerLink, PhotoTile } from "./tiles";
 import { PROBLEM_ICONS } from "./visuals";
+import { useShopProfile } from "@/components/shop-profile/shop-profile-provider";
+import { problemExampleForShopType } from "@/lib/intake-options";
 import {
   deviceTypeOf,
   effectiveSubject,
@@ -43,6 +45,7 @@ export function ProblemStep({
   canEditOptions?: boolean;
 }) {
   const [noteOpen, setNoteOpen] = React.useState(false);
+  const shop = useShopProfile();
   const type = deviceTypeOf(state, ctx);
   const options = React.useMemo(() => problemOptions(type, ctx.problemTypes), [type, ctx.problemTypes]);
   const other = isOtherProblem(state.problemType);
@@ -94,7 +97,7 @@ export function ProblemStep({
                   value={effectiveSubject(state, ctx)}
                   onChange={(event) => setState((current) => ({ ...current, subject: event.target.value }))}
                   maxLength={200}
-                  placeholder="iPhone 14 Pro: cracked screen, touch dead on left edge"
+                  placeholder={problemExampleForShopType(shop?.hydrated ? shop.profile.shopType : null)}
                   className="h-14 text-lg"
                 />
                 {state.subject !== null && state.problemType ? (

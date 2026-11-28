@@ -2,67 +2,68 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AudioLines, FileText, Home, Package, Receipt, ShoppingBag, Users, Wrench } from "lucide-react";
+import { AudioLines, Home, type LucideIcon } from "lucide-react";
 import { OPEN_SHOP_ASSISTANT } from "@/components/assistant/assistant-events";
 import { countLabel } from "@/components/counter/attention";
 import { useShopProfile } from "@/components/shop-profile/shop-profile-provider";
 import { cn } from "@/components/ui/cn";
 import type { EnabledModules, ShopTypeId } from "@/lib/shop-profile-ui";
 import { useAttention } from "./attention-provider";
+import { activeCoreHref, tailoredRail } from "./rail-items";
 
-type Tab = { key: string; label: string; href: string; Icon: typeof Home; /** Other areas that live under this tab. */ also?: string[] };
+type Tab = { key: string; label: string; href: string; Icon: LucideIcon; /** Other areas that live under this tab. */ also?: readonly string[] };
 
 /**
  * Which tab a screen belongs to. Every screen lights exactly one tab, so the
- * person always knows where they are: screens reached from Home (Customers,
- * Reports, Settings...) light Home, and the money screens light Sell.
+ * person always knows where they are: a tab's own pages first, then the areas
+ * it carries (Sell carries Invoices and Quotes), and anything else (Reports,
+ * Settings, Home's hubs) lights Home.
  */
 export function activeTab(tabs: readonly Tab[], path: string): string {
-  const under = (href: string) => path === href || path.startsWith(`${href}/`);
-  const hit = tabs.find((tab) => tab.href !== "/counter" && [tab.href, ...(tab.also ?? [])].some(under));
-  return hit?.key ?? "home";
+  const href = activeCoreHref(tabs, path);
+  return tabs.find((tab) => tab.href === href)?.key ?? "home";
 }
 
+const TAB_KEY: Record<string, string> = {
+  "/counter": "home",
+  "/tickets": "repairs",
+  "/customers": "customers",
+  "/pos": "sell",
+  "/estimates": "quotes",
+  "/invoices": "invoices",
+  "/inventory": "stock",
+};
+
+/**
+ * The phone tab bar: four places and Ask, taken from the same tailored list as
+ * the rail (tailoredRail), so the names always match: Home, Repairs (or Bench),
+ * Customers, then the shop's money place (Sell, Quotes or Invoices). A
+ * technician has no money place, so their fourth tab is Stock (or Parts).
+ * Stock is always one tap away on Home.
+ */
 export function phoneTabs(
   role: string,
   shopType?: ShopTypeId,
   enabledModules?: Partial<EnabledModules>,
 ): Tab[] {
-  const repairsLabel =
-    shopType === "computer_laptop" || shopType === "console_microsoldering"
-      ? "Bench"
-      : "Repairs";
-  const stockLabel =
-    shopType === "computer_laptop" ||
-    shopType === "console_microsoldering" ||
-    shopType === "tv_electronics"
-      ? "Parts"
-      : "Stock";
-
-  let thirdTab: Tab;
-  if (role === "TECH") {
-    thirdTab = { key: "customers", label: "Customers", href: "/customers", Icon: Users, also: ["/leads"] };
-  } else if (
-    !shopType ||
-    (shopType === "phone_tablet" && enabledModules?.counter_pos !== false)
-  ) {
-    thirdTab = { key: "sell", label: "Sell", href: "/pos", Icon: ShoppingBag, also: ["/invoices", "/estimates"] };
-  } else if (enabledModules?.quotes_estimates !== false) {
-    thirdTab = { key: "quotes", label: "Quotes", href: "/estimates", Icon: FileText, also: ["/invoices", "/pos"] };
-  } else {
-    thirdTab = { key: "invoices", label: "Invoices", href: "/invoices", Icon: Receipt, also: ["/estimates", "/pos"] };
-  }
-
-  return [
-    { key: "home", label: "Home", href: "/counter", Icon: Home },
-    { key: "repairs", label: repairsLabel, href: "/tickets", Icon: Wrench, also: ["/appointments"] },
-    thirdTab,
-    { key: "stock", label: stockLabel, href: "/inventory", Icon: Package },
-  ];
+  const core = tailoredRail(role, shopType ?? "phone_tablet", enabledModules).core;
+  const tab = (item: (typeof core)[number]): Tab => ({
+    key: TAB_KEY[item.href] ?? item.href,
+    label: item.shortLabel ?? item.label,
+    href: item.href,
+    Icon: item.href === "/counter" ? Home : item.icon,
+    also: item.also,
+  });
+  const pick = (href: string) => core.find((item) => item.href === href);
+  const money = core.find((item) => item.money);
+  const fourth = money ?? pick("/inventory") ?? core.find((item) => !["/counter", "/tickets", "/customers"].includes(item.href));
+  return [pick("/counter"), pick("/tickets"), pick("/customers"), fourth]
+    .filter((item): item is (typeof core)[number] => Boolean(item))
+    .map(tab);
 }
 
 /**
- * The five tabs along the bottom. Easy mode keeps them up to `lg` (phones and
+ * The five tabs along the bottom (four places and Ask). Easy mode keeps them up to `lg` (phones and
  * counter tablets: at 820px the whole app used to lose its navigation), where
  * the same five become a slim rail (SlimRail). Full view has them on a phone
  * only; from `md` its grouped rail takes over (GroupedRail).

@@ -33,7 +33,8 @@ import {
   type WarrantyOption,
 } from "./flow";
 import type { SearchCustomer } from "@/lib/customers/search-options";
-import { DEFAULT_DEVICE_KINDS, type DeviceKind, type SaveIntakeOptions } from "@/lib/intake-options";
+import { DEFAULT_DEVICE_KINDS, deviceKindsForShopType, type DeviceKind, type SaveIntakeOptions } from "@/lib/intake-options";
+import { useShopProfile } from "@/components/shop-profile/shop-profile-provider";
 
 export type EasyCheckInProps = {
   timeZone?: string;
@@ -86,7 +87,9 @@ export function EasyCheckIn({
   const [server, formAction, pending] = useActionState(createTicketAction, EMPTY_STATE);
   // "Add this to my devices" changes the list without leaving the check-in; the page's own copy follows on its next load.
   const [addedKinds, setAddedKinds] = React.useState<readonly DeviceKind[] | null>(null);
-  const kinds = addedKinds ?? deviceKinds;
+  const shop = useShopProfile();
+  // The standard boxes put this shop's kind of work first; a list edited in Settings is left as it is.
+  const kinds = deviceKindsForShopType(addedKinds ?? deviceKinds, shop?.hydrated ? shop.profile.shopType : null);
   const ctx = React.useMemo<CheckInContext>(
     () => ({ timeZone, customers, assetsByCustomer, warrantiesByCustomer, techs, problemTypes, locations, checklists, deviceKinds: kinds, problemPictures }),
     [timeZone, customers, assetsByCustomer, warrantiesByCustomer, techs, problemTypes, locations, checklists, kinds, problemPictures],
@@ -189,7 +192,7 @@ export function EasyCheckIn({
         <input key={name} type="hidden" name={name} value={value} />
       ))}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-6">
+      <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_17rem] md:gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div ref={leftRef} className="flex min-w-0 flex-col gap-5">
           <div ref={stepperRef}>
             <Stepper step={step} statuses={statuses} onStep={goTo} />
@@ -218,15 +221,15 @@ export function EasyCheckIn({
             {step === 3 ? <DetailsStep state={state} ctx={ctx} setState={setState} issues={issues} slaHint={slaHint} /> : null}
           </section>
 
-          {/* On a phone the summary is not beside the choices, so the last step shows it above the bar. */}
+          {/* On a phone the summary is not beside the choices, so the last step shows it above the bar. From an iPad in portrait (md) it sits beside them. */}
           {step === LAST_STEP ? (
-            <div className="lg:hidden">
+            <div className="md:hidden">
               <SummaryPanel rows={rows} onChange={goTo} reason={reason} pending={pending} showActions={false} />
             </div>
           ) : null}
         </div>
 
-        <aside aria-label="This repair" className="hidden lg:sticky lg:top-2 lg:block">
+        <aside aria-label="This repair" className="hidden md:sticky md:top-2 md:block">
           <SummaryPanel rows={rows} onChange={goTo} reason={reason} pending={pending} />
         </aside>
       </div>

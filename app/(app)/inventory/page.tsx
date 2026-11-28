@@ -41,6 +41,7 @@ import { formatCents } from "@/lib/money";
 import { canSeeMoney } from "@/lib/money-access";
 import { readUiPrefs } from "@/lib/prefs";
 import { inventoryGroups } from "@/lib/inventory/groups";
+import { AreaName } from "@/components/shop-profile/area-name";
 
 export const metadata: Metadata = { title: "Stock · Repairs helper" };
 
@@ -153,7 +154,7 @@ export default async function InventoryPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Stock"
+        title={<AreaName href="/inventory" fallback="Stock" />}
         description="Choose a group, check quantities, or add stock."
         actions={
           <>

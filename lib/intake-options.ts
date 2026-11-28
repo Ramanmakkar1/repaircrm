@@ -666,3 +666,44 @@ export type SaveIntakeOptions = (input: SaveIntakeOptionsInput) => Promise<SaveI
 function settingsValue(settings: unknown, key: string): unknown {
   return settings && typeof settings === "object" && !Array.isArray(settings) ? (settings as Record<string, unknown>)[key] : undefined;
 }
+
+/** The devices each kind of shop sees first, by saved type. Anything not listed keeps its place after them. */
+const SHOP_TYPE_FIRST: Record<string, readonly string[]> = {
+  phone_tablet: ["Phone", "Tablet", "Smartwatch", "Headphones"],
+  computer_laptop: ["Laptop", "Desktop", "Tablet", "Printer"],
+  console_microsoldering: ["Game console", "Handheld console", "Phone", "Tablet"],
+  tv_electronics: ["Television", "Headphones", "Game console", "Camera"],
+};
+
+/**
+ * The standard device boxes, re-ordered so the shop's own kind of work comes
+ * first (a console shop sees Game console and Handheld before Phone). A list
+ * the shop has edited in Settings is theirs and is never re-ordered. Other
+ * always stays last.
+ */
+export function deviceKindsForShopType(kinds: readonly DeviceKind[], shopType: string | null | undefined): readonly DeviceKind[] {
+  const first = shopType ? SHOP_TYPE_FIRST[shopType] : undefined;
+  if (!first) return kinds;
+  const standard = kinds.length === DEFAULT_DEVICE_KINDS.length && kinds.every((kind, index) => kind.id === DEFAULT_DEVICE_KINDS[index].id);
+  if (!standard) return kinds;
+  const rank = (kind: DeviceKind) => {
+    if (kind.type === INTAKE_OTHER_TYPE) return Number.MAX_SAFE_INTEGER;
+    const at = first.indexOf(kind.type);
+    return at === -1 ? first.length + kinds.indexOf(kind) : at;
+  };
+  return [...kinds].sort((a, b) => rank(a) - rank(b));
+}
+
+/** The example in the check-in's "What's wrong?" box, in the shop's own kind of work. */
+export function problemExampleForShopType(shopType: string | null | undefined): string {
+  switch (shopType) {
+    case "computer_laptop":
+      return "Dell XPS 15: won't boot, fan spins then stops";
+    case "console_microsoldering":
+      return "PS5: no HDMI picture, port looks bent";
+    case "tv_electronics":
+      return "Samsung 55\" TV: sound but no picture";
+    default:
+      return "iPhone 14 Pro: cracked screen, touch dead on left edge";
+  }
+}
