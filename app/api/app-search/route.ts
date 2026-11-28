@@ -9,6 +9,7 @@ import {
 } from "@/lib/customers/phone-search";
 import { db } from "@/lib/db";
 import { formatCents } from "@/lib/money";
+import { canSeeMoney } from "@/lib/money-access";
 import { deviceImageSource, PRODUCT_IMAGE_SELECT, productImageSource } from "@/lib/inventory/product-images";
 import type { SearchGroup, SearchItem } from "@/components/search/types";
 import { TYPE_LABEL } from "@/components/search/types";
@@ -26,6 +27,11 @@ import { numberFor, parseRecordQuery } from "@/components/search/record-number";
  *
  * Debouncing is the client's job (200ms in command-palette.tsx); this handler
  * stays dumb and fast.
+ *
+ * Money policy (lib/money-access.ts): a technician's search never runs the
+ * invoice or estimate lookups, never gets a product price, and a sold serial
+ * points at the product, not the invoice it left on. Enforced here, on the
+ * server, because the palette renders whatever this returns.
  */
 
 /** Below this length the palette shows quick actions instead of results. */
@@ -41,6 +47,7 @@ export async function GET(request: Request) {
   }
 
   const { shopId } = session;
+  const money = canSeeMoney(session.role);
   const q = (new URL(request.url).searchParams.get("q") ?? "").trim();
 
   if (q.length < MIN_QUERY) {
@@ -55,8 +62,8 @@ export async function GET(request: Request) {
    */
   const record = parseRecordQuery(q);
   const ticketNumber = numberFor(record, "ticket");
-  const invoiceNumber = numberFor(record, "invoice");
-  const estimateNumber = numberFor(record, "estimate");
+  const invoiceNumber = money ? numberFor(record, "invoice") : null;
+  const estimateNumber = money ? numberFor(record, "estimate") : null;
 
   // "elena m" should find Elena Marsh even though neither column contains the
   // whole string. First term against firstName, last term against lastName.
@@ -157,23 +164,25 @@ export async function GET(request: Request) {
             select: ticketSelect,
           }),
 
-      db.invoice.findMany({
-        where: {
-          shopId,
-          OR: [
-            ...(invoiceNumber !== null ? [{ number: invoiceNumber }] : []),
-            { customer: { OR: customerOr } },
-          ],
-        },
-        select: {
-          id: true,
-          number: true,
-          status: true,
-          customer: { select: customerSelect },
-        },
-        orderBy: { updatedAt: "desc" },
-        take: PER_GROUP,
-      }),
+      money
+        ? db.invoice.findMany({
+          where: {
+            shopId,
+            OR: [
+              ...(invoiceNumber !== null ? [{ number: invoiceNumber }] : []),
+              { customer: { OR: customerOr } },
+            ],
+          },
+          select: {
+            id: true,
+            number: true,
+            status: true,
+            customer: { select: customerSelect },
+          },
+          orderBy: { updatedAt: "desc" },
+          take: PER_GROUP,
+        })
+        : [],
       invoiceNumber === null
         ? null
         : db.invoice.findFirst({
@@ -186,23 +195,25 @@ export async function GET(request: Request) {
             },
           }),
 
-      db.estimate.findMany({
-        where: {
-          shopId,
-          OR: [
-            ...(estimateNumber !== null ? [{ number: estimateNumber }] : []),
-            { customer: { OR: customerOr } },
-          ],
-        },
-        select: {
-          id: true,
-          number: true,
-          status: true,
-          customer: { select: customerSelect },
-        },
-        orderBy: { updatedAt: "desc" },
-        take: PER_GROUP,
-      }),
+      money
+        ? db.estimate.findMany({
+          where: {
+            shopId,
+            OR: [
+              ...(estimateNumber !== null ? [{ number: estimateNumber }] : []),
+              { customer: { OR: customerOr } },
+            ],
+          },
+          select: {
+            id: true,
+            number: true,
+            status: true,
+            customer: { select: customerSelect },
+          },
+          orderBy: { updatedAt: "desc" },
+          take: PER_GROUP,
+        })
+        : [],
       estimateNumber === null
         ? null
         : db.estimate.findFirst({
@@ -226,7 +237,7 @@ export async function GET(request: Request) {
           sku: true,
           stockQty: true,
           active: true,
-          priceCents: true,
+          priceCents: money,
           category: true,
           catalogImage: true,
           attachments: PRODUCT_IMAGE_SELECT,
@@ -352,33 +363,30 @@ export async function GET(request: Request) {
           catalogImage: p.catalogImage,
           imageUrl: p.attachments[0] ? `/files/${p.attachments[0].id}` : null,
         }).src,
-        price: formatCents(p.priceCents),
+        ...(money && p.priceCents != null ? { price: formatCents(p.priceCents) } : {}),
       })),
     ),
 
     group(
       "serial",
-      serials.map((unit) => ({
+      serials.map((unit) => {
+        // A technician is pointed at the product, never at the invoice.
+        const soldOn = money ? unit.invoiceLine?.invoice : undefined;
+        return {
         type: "serial" as const,
         id: unit.id,
         title: unit.serial,
         subtitle:
-          [
-            unit.product.name,
-            unit.invoiceLine?.invoice
-              ? `Invoice #${unit.invoiceLine.invoice.number}`
-              : null,
-          ]
+          [unit.product.name, soldOn ? `Invoice #${soldOn.number}` : null]
             .filter(Boolean)
             .join(" · ") || undefined,
         // A sold unit's story is on its invoice; anything else is answered on
         // the product's serial list.
-        href: unit.invoiceLine?.invoice
-          ? `/invoices/${unit.invoiceLine.invoice.id}`
-          : `/inventory/${unit.product.id}`,
+        href: soldOn ? `/invoices/${soldOn.id}` : `/inventory/${unit.product.id}`,
         badge: serialBadge(unit.status),
         picture: productImageSource({ name: unit.product.name, category: unit.product.category, catalogImage: unit.product.catalogImage }).src,
-      })),
+        };
+      }),
     ),
 
     group(

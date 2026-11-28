@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { FileUp, MessageCircle, Plus, Search, type LucideIcon } from "lucide-react";
 import { requireUser } from "@/lib/auth";
+import { canSeeMoney } from "@/lib/money-access";
 import { locationWhere } from "@/lib/location";
 import { requestNow } from "@/lib/now";
 import { hubTilePhoto, TOUCH_WORKSPACES, workspaceActions, workspacePhoto, type HubMark } from "@/lib/touch-workspace";
@@ -26,6 +27,8 @@ export default async function TaskWorkspace({ params }: { params: Promise<{ area
   const [{ area }, user, branch] = await Promise.all([params, requireUser(), locationWhere()]);
   const workspace = TOUCH_WORKSPACES[area];
   if (!workspace) notFound();
+  // A money hub is a money page: a technician gets the same 404 as /invoices or /pos.
+  if (workspace.money && !canSeeMoney(user.role)) notFound();
   const actions = workspaceActions(workspace, user.role);
   const hero = workspacePhoto(area);
   const counts = await loadHubCounts(hubCountKeys(actions, user.role), user, branch, requestNow());

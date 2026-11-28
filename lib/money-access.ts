@@ -22,3 +22,17 @@ export function canSeeMoney(role: string | null | undefined): boolean {
 
 /** What a money action says to a technician, returned as data (Next hides thrown messages). */
 export const MONEY_REFUSED = "Only the owner or front desk can do that.";
+
+/**
+ * The pages a technician may never open (each one 404s for TECH through
+ * requireMoneyUser). Lists of links (hub tiles, search places) use this as a
+ * safety net, so a new money tile is hidden from a technician even when its
+ * own `money` flag was forgotten.
+ */
+export const MONEY_PATHS = ["/invoices", "/estimates", "/pos", "/print/invoices", "/print/estimates", "/print/receipts", "/print/drawers", "/print/deposits"] as const;
+
+/** True for a link into a money page ("/invoices?status=unpaid", "/pos/drawers", ...). */
+export function isMoneyHref(href: string): boolean {
+  const path = href.split(/[?#]/)[0];
+  return MONEY_PATHS.some((root) => path === root || path.startsWith(`${root}/`));
+}

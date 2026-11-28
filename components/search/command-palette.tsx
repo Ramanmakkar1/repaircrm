@@ -16,7 +16,7 @@ import { resolveScanAction } from "@/app/(app)/scan/actions";
 import type { ScanResult } from "@/lib/scan/types";
 import { OPEN_SEARCH } from "./open-search-button";
 import { arrangeResults, TYPE_LABEL, type SearchGroup, type SearchItem, type SearchResponse } from "./types";
-import { HOME, LIST_FOR, localMatches, PLACES, START_TILES, type Row } from "./places";
+import { HOME, LIST_FOR, localMatches, PLACES, startTiles, type Row } from "./places";
 
 /* -------------------------------------------------------------------------- */
 /* What the sheet offers before anything is typed                              */
@@ -186,7 +186,7 @@ export function CommandPalette({
 
   const sections = React.useMemo<Section[]>(() => {
     if (q.length === 0) {
-      const out: Section[] = [{ key: "start", label: "Start", rows: START_TILES, tiles: true }];
+      const out: Section[] = [{ key: "start", label: "Start", rows: startTiles(showMoney), tiles: true }];
       if (recent.length > 0) out.push({ key: "recent", label: "Opened lately", rows: recent });
       return out;
     }

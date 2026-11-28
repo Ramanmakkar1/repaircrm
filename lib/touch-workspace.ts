@@ -1,3 +1,5 @@
+import { canSeeMoney, isMoneyHref } from "@/lib/money-access";
+
 /** A small round mark over a hub picture, so look-alike tiles (add vs find) differ by shape, not colour. */
 export type HubMark = "add" | "find" | "ask" | "import";
 
@@ -28,7 +30,15 @@ export type WorkspaceAction = {
   /** Money: hidden from technicians. The rule itself lives in lib/money-access.ts and is enforced on the server; this only keeps them from tapping into a page that will refuse them. */
   money?: boolean;
 };
-export type Workspace = { title: string; description: string; route: string; steps: string[]; actions: WorkspaceAction[] };
+export type Workspace = {
+  title: string;
+  description: string;
+  route: string;
+  steps: string[];
+  actions: WorkspaceAction[];
+  /** A money hub (Invoices, Sell): the hub page 404s for a technician (requireMoneyUser). */
+  money?: boolean;
+};
 
 const PRODUCTS = "/images/products";
 const HOME = "/images/home";
@@ -46,6 +56,7 @@ export const TOUCH_WORKSPACES: Record<string, Workspace> = {
     ],
   },
   invoices: {
+    money: true,
     title: "Invoices", description: "Create a bill, collect payment, and keep track of what is owed.", route: "/invoices",
     steps: ["Choose customer", "Add items", "Review", "Send or collect"],
     actions: [
@@ -58,6 +69,7 @@ export const TOUCH_WORKSPACES: Record<string, Workspace> = {
     ],
   },
   sales: {
+    money: true,
     title: "Sell & payments", description: "Tap a product, choose a customer, and take payment.", route: "/pos",
     steps: ["Add products or repair", "Choose customer", "Take payment", "Receipt"],
     actions: [
@@ -106,7 +118,7 @@ export const TOUCH_WORKSPACES: Record<string, Workspace> = {
       { label: "Time clock", description: "Clock in or out and view time entries.", href: "/time-clock", photo: `${HOME}/time-clock.webp` },
       { label: "Shop display", description: "Open the customer-facing display.", href: "/display", photo: `${HOME}/display-screen.webp` },
       { label: "Assistant settings", description: "Set up the shop assistant.", href: "/settings/assistant", ownerOnly: true, photo: `${CATALOG}/microphone.webp` },
-      { label: "New estimate", description: "Prepare a quote for a customer.", href: "/estimates/new", photo: `${HOME}/price-tag.webp`, mark: "add" },
+      { label: "New estimate", description: "Prepare a quote for a customer.", href: "/estimates/new", photo: `${HOME}/price-tag.webp`, mark: "add", money: true },
       { label: "Shop overview", description: "Priorities, queues and money at a glance.", href: "/dashboard", photo: `${PRODUCTS}/tablet.webp` },
       { label: "Enquiries", description: "Questions and booking requests.", href: "/leads", photo: `${CATALOG}/gaming-headset.webp`, mark: "ask", count: "enquiries-new", alert: true },
       { label: "Purchase orders", description: "Order parts and receive deliveries.", href: "/inventory/purchase-orders", ownerOnly: true, photo: `${HOME}/delivery-boxes.webp`, count: "orders-open" },
@@ -120,7 +132,14 @@ export const TOUCH_WORKSPACES: Record<string, Workspace> = {
 };
 
 export function workspaceActions(workspace: Workspace, role: string) {
-  return workspace.actions.filter((action) => (!action.ownerOnly || role === "OWNER") && (!action.hideForTech || role !== "TECH") && (!action.money || role !== "TECH"));
+  const tech = !canSeeMoney(role);
+  return workspace.actions.filter(
+    (action) =>
+      (!action.ownerOnly || role === "OWNER") &&
+      (!action.hideForTech || !tech) &&
+      // A money tile, flagged or not, never reaches a technician.
+      (!tech || (!action.money && !isMoneyHref(action.href))),
+  );
 }
 
 /* -------------------------------------------------------------------------- */
