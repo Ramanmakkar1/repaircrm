@@ -27,7 +27,7 @@ import {
   Laptop,
   Layers,
   Lightbulb,
-  LockOpen,
+  Bug,
   MapPin,
   Megaphone,
   MessagesSquare,
@@ -152,7 +152,7 @@ export const ART = {
   "parts-box": Package2,
   // problems (the check-in's problem boxes)
   "water-damage": Droplets,
-  "unlock-service": LockOpen,
+  "unlock-service": Bug, // virus / malware
   "external-hard-drive": HardDrive,
   "pc-power-supply": Power,
   "laptop-lcd": MonitorOff,
