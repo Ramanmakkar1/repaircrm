@@ -19,7 +19,7 @@ export function AuthFrame({ children, aside }: { children: ReactNode; aside: Rea
       }
     >
       {wide ? <div className="hidden lg:block">{aside}</div> : null}
-      <div className="rounded-3xl border border-border bg-white p-6 shadow-[0_1px_2px_rgb(16_24_40/0.04),0_12px_32px_-12px_rgb(16_24_40/0.12)] sm:p-8">
+      <div className="rounded-3xl border border-border bg-surface p-6 shadow-lg sm:p-8">
         {children}
       </div>
     </div>

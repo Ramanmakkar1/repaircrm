@@ -28,7 +28,7 @@ export function HeaderActions() {
       {onSignup ? null : (
         <Link
           href="/signup"
-          className="inline-flex min-h-12 items-center gap-1.5 rounded-full bg-(--site-accent-fill) px-4 text-sm font-semibold text-white transition-colors hover:bg-(--site-accent-ink) sm:px-5"
+          className="inline-flex min-h-12 items-center gap-1.5 rounded-xl bg-accent px-4 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent-hover sm:px-5"
         >
           Start free
           <ChevronRight aria-hidden="true" className="size-4" />

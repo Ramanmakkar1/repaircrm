@@ -1,42 +1,30 @@
 /*
  * The signed-out look outside the landing page (sign-in family, legal pages,
- * feedback, 404, customer portal): the landing page's Manrope type, blue pill
- * buttons and light palette, applied by re-pointing the app's own tokens for
- * this subtree. Combined with `.rf-landing` (globals.css), which pins the light
- * values over the dark-mode media query.
+ * feedback, 404, customer portal). The app's own tokens (globals.css) already
+ * carry the homepage's royal blue and slate in Light and Dark, so this subtree
+ * only adds the `--site-*` names its components use, pointed at those tokens,
+ * and follows the theme like the signed-in app does.
  *
  * Plain (unlayered) CSS on purpose: it has to win over Tailwind utilities.
  * The signed-in app never renders `.public-site`, so it is untouched.
  */
 .rf-landing.public-site {
-  --site-accent: #2563eb;
-  --site-accent-fill: #1d4ed8;
-  --site-accent-ink: #1e40af;
-  --site-ink: #111827;
-  --site-muted: #4b5563;
-  --site-tray: #f8f9fb;
-  --site-line: #d4dae3;
-
-  --foreground: var(--site-ink);
-  --muted-foreground: var(--site-muted);
-  --border: #e3e8ee;
-  --border-strong: #c3ccd8;
-  --surface-hover: #f4f6f8;
-  --accent: var(--site-accent-fill);
-  --accent-hover: var(--site-accent-ink);
-  --accent-foreground: #ffffff;
-  --accent-soft: #eff6ff;
-  --accent-soft-foreground: var(--site-accent-ink);
-  --ring: var(--site-accent);
+  --site-accent: var(--ring);
+  --site-accent-fill: var(--accent);
+  --site-accent-ink: var(--accent-soft-foreground);
+  --site-ink: var(--foreground);
+  --site-muted: var(--muted-foreground);
+  --site-tray: var(--surface-hover);
+  --site-line: var(--border-strong);
 
   font-family: var(--site-font-sans), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Buttons: the landing page's pill shape. */
+/* Buttons: the homepage's soft 12px shape (landing.css --lp-radius-btn). */
 .public-site [data-slot="button"] {
-  border-radius: 999px;
+  border-radius: 12px;
 }
 
 /* One visible focus ring for every control, as on the landing page. */
@@ -52,7 +40,7 @@
   z-index: 60;
   border-radius: 8px;
   background: var(--site-ink);
-  color: white;
+  color: var(--background);
   padding: 12px 20px;
   font-size: 14px;
   font-weight: 600;

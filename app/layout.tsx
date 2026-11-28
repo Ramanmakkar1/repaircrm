@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { readUiPrefs } from "@/lib/prefs";
 import { AppToaster } from "@/components/ui/toaster";
+import { manrope } from "@/components/landing/fonts";
 import { Clarity } from "@/components/analytics/clarity";
 import { NativeBridge } from "@/components/native/native-bridge";
 import "./globals.css";
@@ -50,7 +51,7 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0c0e" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1120" },
   ],
 };
 
@@ -63,7 +64,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className="h-full antialiased"
+      className={`${manrope.variable} h-full antialiased`}
       data-theme={prefs.theme !== "system" ? prefs.theme : undefined}
     >
       <body className="flex min-h-full flex-col">

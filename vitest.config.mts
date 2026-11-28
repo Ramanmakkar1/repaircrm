@@ -31,6 +31,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/**/*.test.{ts,tsx}"],
+    setupFiles: ["tests/setup/next-font.ts"],
     // Explicit imports of describe/it/expect keep the test files honest under
     // `tsc --noEmit` without adding vitest's globals to the app's type space.
     globals: false,

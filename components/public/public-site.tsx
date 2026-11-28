@@ -31,7 +31,7 @@ export function PublicSite({
   className?: string;
 }) {
   return (
-    <div className={cn(PUBLIC_SCOPE, "flex min-h-dvh w-full flex-1 flex-col bg-white text-(--site-ink)", className)}>
+    <div className={cn(PUBLIC_SCOPE, "flex min-h-dvh w-full flex-1 flex-col bg-background text-(--site-ink)", className)}>
       <a href="#main" className="public-skip">
         Skip to content
       </a>
@@ -64,7 +64,7 @@ export function PublicHeader({ actions }: { actions?: ReactNode }) {
         <ul className="hidden items-center gap-7 lg:flex">
           {NAV.map((item) => (
             <li key={item.href}>
-              <Link href={item.href} className="inline-flex min-h-12 items-center text-sm text-neutral-900 hover:text-black hover:underline underline-offset-4">
+              <Link href={item.href} className="inline-flex min-h-12 items-center text-sm text-foreground hover:text-accent-soft-foreground hover:underline underline-offset-4">
                 {item.label}
               </Link>
             </li>

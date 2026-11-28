@@ -169,9 +169,11 @@ describe("toasts", () => {
     expect(original.mock.calls[0][1]).toMatchObject({ duration: Number.POSITIVE_INFINITY });
   });
 
-  it("sits top centre, clear of the tab bar, the Next bars and the Ask button", () => {
+  it("sits bottom-right, clear of headers, the tab bar and the Ask button", () => {
     const toaster = read("components/ui/toaster.tsx");
-    expect(toaster).toContain('position="top-center"');
+    expect(toaster).toContain('position="bottom-right"');
+    expect(toaster).toContain("var(--rf-dock-space");
+    expect(toaster).toContain("4rem + env(safe-area-inset-bottom)");
     expect(read("app/layout.tsx")).toContain("<AppToaster theme={prefs.theme} />");
     const css = read("app/globals.css");
     expect(css).toMatch(/\[data-close-button\] \{[^}]*width: 48px;[^}]*height: 48px;/);

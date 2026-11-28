@@ -23,7 +23,7 @@ export interface Crumb {
  *     never jumps between screens.
  */
 export const PAGE_TITLE_CLASS =
-  "text-balance text-[22px] font-semibold leading-[1.12] tracking-[-0.03em] text-foreground sm:text-[24px]";
+  "text-balance text-[22px] font-bold leading-[1.15] tracking-[-0.025em] text-foreground sm:text-title";
 
 /**
  * The trail above a page title: where this record sits, and one click back to

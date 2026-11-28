@@ -91,14 +91,22 @@
   .rf-nav-progress[data-state="done"] > span { transition: none; }
 }
 
+/* Moving between areas: a calm 200ms fade (app/(app)/template.tsx). Opacity only. */
+@keyframes rf-page-enter { from { opacity: 0; } to { opacity: 1; } }
+.rf-page-enter { animation: rf-page-enter 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .rf-page-enter { animation: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
+
 /*
- * Toasts (Sonner): top centre under the controls row (components/ui/toaster.tsx),
+ * Toasts (Sonner): bottom-right, above the Ask button (components/ui/toaster.tsx),
  * 16px words, a 48px close and a 44px Undo, coloured from the theme tokens so
  * Dark mode gets dark toasts. Sonner injects its own unlayered CSS, so these
  * selectors carry one more element than Sonner's to win in every theme.
  */
 html [data-sonner-toaster][data-sonner-theme] {
-  --width: min(480px, calc(100vw - 24px)) !important;
+  --width: min(420px, calc(100vw - 24px)) !important;
   --border-radius: 14px;
   --normal-bg: var(--surface);
   --normal-bg-hover: var(--surface-hover);
@@ -191,13 +199,13 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
 }
 
 /*
- * Repairs helper design tokens (the signed-in app; the landing page has its
- * own scoped set under .rf-landing / .rh-home below)
+ * Repairs helper design tokens (the signed-in app, sign-in and the portal;
+ * the homepage has its own --lp-* set in components/landing-home/landing.css,
+ * kept in step with these values)
  * ------------------------
- * White and neutral palette with a solid black action accent (--accent
- * #111111: the one primary button, the active tab, the active rail row),
- * a darker blue only for small accent text (--accent-soft-foreground) and
- * focus rings, and six semantic status colors used consistently across the
+ * White cards on a whisper-slate canvas with one royal-blue action accent
+ * (--accent #2563eb: the primary button, the active tab, the active rail row,
+ * links and focus rings), and six semantic status colors used consistently across the
  * app. Every small-text foreground below is at least 4.5:1 on the surface it
  * sits on (WCAG AA at 12-13px) in light and dark:
  *   new         → blue     (fresh, untouched)
@@ -207,9 +215,9 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
  *   resolved    → green    (done, closed out)
  *   overdue     → red      (stale / past due — needs attention)
  *
- * The canvas, the sidebar rail and every card are all #ffffff. Definition
- * comes from crisp hairline borders plus very soft, layered shadows — never
- * from a tinted background. Nothing in the palette carries a warm cast.
+ * Cards and the rail are #ffffff on a #f8fafc canvas. Definition comes from
+ * crisp 1px borders plus very soft, layered shadows. Nothing in the palette
+ * carries a warm cast.
  *
  * Raw values live on :root / dark media query. The @theme inline block below
  * maps them to Tailwind v4 utility tokens (bg-background, text-foreground,
@@ -217,34 +225,34 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
  */
 
 :root {
-  /* surfaces — all white: canvas, rail and cards; hairlines do the separating */
-  --background: #ffffff; /* app canvas */
-  --sidebar-bg: #ffffff; /* Full view's rail, divided from the page by its border */
+  /* surfaces — white cards and rail on a whisper-slate canvas; hairlines do the separating */
+  --background: #f8fafc; /* app canvas: a breath of slate, so white cards read as cards */
+  --sidebar-bg: #ffffff; /* the rail, divided from the page by its border */
   --surface: #ffffff; /* cards, topbar, popovers */
-  --surface-hover: #f1f4f8; /* hovers, chips, table header bands */
-  --overlay: rgb(15 18 26 / 0.4);
+  --surface-hover: #f1f5f9; /* hovers, chips, table header bands */
+  --overlay: rgb(15 23 42 / 0.45);
 
   /* borders — cool hairlines, still the main source of card definition */
-  --border: #e3e8ee;
-  --border-strong: #cfd7e3;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
 
   /* text — the cool blue-gray ramp that reads as "financial software" */
-  --foreground: #111214;
-  --muted-foreground: #565a60; /* 6.6:1 on white, 6.0:1 on surface-hover */
-  --faint-foreground: #686d75; /* 5.2:1 on white: AA at 12px */
+  --foreground: #0f172a;
+  --muted-foreground: #475569; /* 7.6:1 on white, 6.9:1 on surface-hover */
+  --faint-foreground: #64748b; /* 4.8:1 on white: AA at 12px */
 
   /*
-   * Primary actions and the active page use solid black for a clear,
-   * predictable hierarchy. Status colors remain distinct so the repair board
-   * still communicates urgency at a glance.
+   * One confident royal blue, the same as the homepage (landing.css --lp-accent):
+   * the primary button, the active tab, the active rail row, links and focus.
+   * Status colors stay distinct so the repair board still reads at a glance.
    */
-  --accent: #111111;
-  --accent-hover: #333333;
+  --accent: #2563eb; /* white text on it: 5.2:1 */
+  --accent-hover: #1d4ed8;
   --accent-foreground: #ffffff;
-  --accent-soft: #f3f6ff;
-  --accent-soft-foreground: #0058d6; /* 5.8:1 on accent-soft (#006aff was 4.3) */
+  --accent-soft: #eff6ff;
+  --accent-soft-foreground: #1d4ed8; /* 6.3:1 on accent-soft */
 
-  --ring: #006aff;
+  --ring: #2563eb;
 
   /* destructive (also doubles as the "overdue" status color) */
   --destructive: #b91c1c; /* 6.5:1 on white, 5.3:1 on destructive-soft (#dc2626 was 4.0) */
@@ -282,41 +290,64 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
   --status-overdue-bg: #fde3e2;
   --status-overdue-fg: #991b1b;
 
-  /* cool blue-black, so shadows never muddy the white */
-  --shadow-color: 16 24 40;
+  /* cool slate, so shadows never muddy the white */
+  --shadow-color: 15 23 42;
 
   /* soft tinted "chip" surfaces for icon badges on cards */
-  --chip-accent-bg: #f0f1f2;
-  --chip-accent-fg: #24262a;
+  --chip-accent-bg: #f1f5f9;
+  --chip-accent-fg: #1e293b;
 }
 
 @theme inline {
+  /* Manrope everywhere (loaded once in app/layout.tsx), the homepage's face. */
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
-    Arial, "Helvetica Neue", sans-serif;
+    var(--site-font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, Helvetica, Arial, sans-serif;
 
   --font-mono:
     ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     "Liberation Mono", monospace;
 
   /*
-   * Tight, engineered geometry.
-   *
-   * The scale names are Tailwind's own, so every existing `rounded-md` /
-   * `rounded-lg` in the app tightens without a single class rename:
-   *   sm 4px · md 6px · lg 8px · 2xl 12px
-   *
-   * Nothing in the app chrome goes above 12px. `rounded-full` stays legal for
-   * avatars and status dots — but NOT for status pills, which are 6px rects
-   * with a dot in them (see components/ui/badge.tsx).
+   * Soft, calm geometry. The scale names are Tailwind's own, so every
+   * existing `rounded-*` picks this up without a rename:
+   *   sm 6px · md 8px (buttons, inputs, pills) · lg 10px (small cards, tiles)
+   *   xl 12px (cards, tables, panels) · 2xl 16px (big tiles, dialogs) · 3xl 20px
    */
-  --radius-xs: 0.1875rem; /* 3px  */
-  --radius-sm: 0.25rem; /*    4px  */
-  --radius-md: 0.375rem; /*   6px  — buttons, inputs, badges */
-  --radius-lg: 0.5rem; /*     8px  — cards, tables, panels */
-  --radius-xl: 0.5rem; /*     8px  */
-  --radius-2xl: 0.75rem; /*  12px  — dialogs, the largest shape in the app */
-  --radius-3xl: 0.75rem; /*  12px  */
+  --radius-xs: 0.25rem; /*   4px  */
+  --radius-sm: 0.375rem; /*  6px  */
+  --radius-md: 0.5rem; /*    8px  — buttons, inputs, badges */
+  --radius-lg: 0.625rem; /* 10px  — small cards, tiles */
+  --radius-xl: 0.75rem; /*  12px  — cards, tables, panels */
+  --radius-2xl: 1rem; /*    16px  — big tiles, dialogs */
+  --radius-3xl: 1.25rem; /* 20px  — hero panels */
+
+  /*
+   * One type scale. Use these instead of text-[15px] and friends:
+   *   caption 12 · label 13 · body 15 · lead 17 · heading 20 · title 24 · display 30
+   */
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.125rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.4rem;
+  --text-lead: 1.0625rem;
+  --text-lead--line-height: 1.55rem;
+  --text-heading: 1.25rem;
+  --text-heading--line-height: 1.65rem;
+  --text-heading--letter-spacing: -0.015em;
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.95rem;
+  --text-title--letter-spacing: -0.02em;
+  --text-display: 1.875rem;
+  --text-display--line-height: 2.3rem;
+  --text-display--letter-spacing: -0.025em;
+
+  /* Gentle motion: one easing, short durations (reduced-motion turns it off). */
+  --ease-calm: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --default-transition-duration: 180ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /*
    * Shadow is now reserved for things that genuinely float. A card on the gray
@@ -399,26 +430,27 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
  */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --background: #0a0b0d; /* canvas sits BELOW the rail and cards */
-    --sidebar-bg: #101216;
-    --surface: #15171c;
-    --surface-hover: #1e2128;
-    --overlay: rgb(0 0 0 / 0.6);
+    --background: #0b1120; /* canvas sits BELOW the rail and cards (homepage night navy) */
+    --sidebar-bg: #0e1526;
+    --surface: #111827;
+    --surface-hover: #1a2436;
+    --overlay: rgb(2 6 23 / 0.65);
 
-    --border: #262b33;
-    --border-strong: #363c46;
+    --border: #24324a;
+    --border-strong: #364969;
 
-    --foreground: #f2f3f4;
-    --muted-foreground: #a4a7ad;
-    --faint-foreground: #858a92;
+    --foreground: #f8fafc;
+    --muted-foreground: #a8b4c7; /* 8.4:1 on surface */
+    --faint-foreground: #8696ad; /* 5.9:1 on surface */
 
-    --accent: #f1f2f3;
-    --accent-hover: #d9dbde;
-    --accent-foreground: #111214;
-    --accent-soft: #292c31;
-    --accent-soft-foreground: #f1f2f3;
+    /* Same blue as Light: white text on #3b82f6 is only 3.7:1, too faint for 15px words. */
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-foreground: #ffffff;
+    --accent-soft: rgb(59 130 246 / 0.16);
+    --accent-soft-foreground: #93c5fd;
 
-    --ring: #aeb2b9;
+    --ring: #60a5fa;
 
     --destructive: #f4736c;
     --destructive-hover: #f78e88;
@@ -451,33 +483,34 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
 
     --shadow-color: 0 0 0;
 
-    --chip-accent-bg: #292c31;
-    --chip-accent-fg: #f1f2f3;
+    --chip-accent-bg: #1e293b;
+    --chip-accent-fg: #e2e8f0;
   }
 }
 
 :root[data-theme="dark"],
 [data-theme="dark"] {
-  --background: #0a0b0d; /* canvas sits BELOW the rail and cards */
-  --sidebar-bg: #101216;
-  --surface: #15171c;
-  --surface-hover: #1e2128;
-  --overlay: rgb(0 0 0 / 0.6);
+  --background: #0b1120; /* canvas sits BELOW the rail and cards (homepage night navy) */
+  --sidebar-bg: #0e1526;
+  --surface: #111827;
+  --surface-hover: #1a2436;
+  --overlay: rgb(2 6 23 / 0.65);
 
-  --border: #262b33;
-  --border-strong: #363c46;
+  --border: #24324a;
+  --border-strong: #364969;
 
-  --foreground: #f2f3f4;
-  --muted-foreground: #a4a7ad;
-  --faint-foreground: #858a92;
+  --foreground: #f8fafc;
+  --muted-foreground: #a8b4c7; /* 8.4:1 on surface */
+  --faint-foreground: #8696ad; /* 5.9:1 on surface */
 
-  --accent: #f1f2f3;
-  --accent-hover: #d9dbde;
-  --accent-foreground: #111214;
-  --accent-soft: #292c31;
-  --accent-soft-foreground: #f1f2f3;
+  /* Same blue as Light: white text on #3b82f6 is only 3.7:1, too faint for 15px words. */
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-foreground: #ffffff;
+  --accent-soft: rgb(59 130 246 / 0.16);
+  --accent-soft-foreground: #93c5fd;
 
-  --ring: #aeb2b9;
+  --ring: #60a5fa;
 
   --destructive: #f4736c;
   --destructive-hover: #f78e88;
@@ -510,8 +543,8 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
 
   --shadow-color: 0 0 0;
 
-  --chip-accent-bg: #292c31;
-  --chip-accent-fg: #f1f2f3;
+  --chip-accent-bg: #1e293b;
+  --chip-accent-fg: #e2e8f0;
 }
 
 /*
@@ -545,7 +578,7 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
     background: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -776,81 +809,11 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
 /* ---------------------------------------------------------------------- */
 
 /*
- * The landing page is deliberately LIGHT-ONLY.
- *
- * Rationale: the marketing page is a single, art-directed composition whose
- * whole point is to look like the product — a white canvas, hairline borders
- * and the six status colors used as accents. Those status tints are the light
- * ramp (#e0ebfe, #fceed3, …) and the product vignettes place them next to a
- * deliberately dark "shop wall display" panel. Auto-inverting all of that
- * would either wash the vignettes out or force a second, parallel set of
- * art-direction decisions for a page that is one screenful of pure marketing.
- * The app itself keeps its full dark mode; only "/" opts out.
- *
- * Everything below is ADDITIVE — no token declared above is modified. The
- * light values are simply re-declared, scoped to `.rf-landing`, so they win
- * over the dark `@media (prefers-color-scheme: dark)` block for this subtree.
+ * `.rf-landing` (sign-in, portal, legal, check-in desk via PUBLIC_SCOPE) used
+ * to pin a light palette. The app's own tokens now carry the homepage look in
+ * both themes, so this subtree simply follows Light / Dark like everything else.
  */
-
-html:has(.rf-landing) {
-  color-scheme: light;
-}
-
-body:has(.rf-landing) {
-  background: #ffffff;
-  color: #101114;
-}
-
 .rf-landing {
-  color-scheme: light;
-
-  --background: #ffffff;
-  --surface: #ffffff;
-  --surface-hover: #f5f6f8;
-  --overlay: rgb(15 18 26 / 0.4);
-
-  --border: #e7e7ea;
-  --border-strong: #d3d4d9;
-
-  --foreground: #111214;
-  --muted-foreground: #5f6368;
-  --faint-foreground: #7b8088;
-
-  --accent: #111111;
-  --accent-hover: #333333;
-  --accent-foreground: #ffffff;
-  --accent-soft: #f3f6ff;
-  --accent-soft-foreground: #006aff;
-  --ring: #006aff;
-
-  --destructive: #dc2626;
-  --destructive-hover: #b91c1c;
-  --destructive-foreground: #ffffff;
-  --destructive-soft: #fde3e2;
-
-  --status-new: #2563eb;
-  --status-new-bg: #e0ebfe;
-  --status-new-fg: #1d4ed8;
-  --status-in-progress: #d97706;
-  --status-in-progress-bg: #fceed3;
-  --status-in-progress-fg: #b45309;
-  --status-waiting: #7c3aed;
-  --status-waiting-bg: #eee4fd;
-  --status-waiting-fg: #6d28d9;
-  --status-ready: #0d9488;
-  --status-ready-bg: #d5f1ed;
-  --status-ready-fg: #0f766e;
-  --status-resolved: #16a34a;
-  --status-resolved-bg: #dbf2e3;
-  --status-resolved-fg: #15803d;
-  --status-overdue: #dc2626;
-  --status-overdue-bg: #fde3e2;
-  --status-overdue-fg: #b91c1c;
-
-  --shadow-color: 16 24 40;
-  --chip-accent-bg: #f0f1f2;
-  --chip-accent-fg: #24262a;
-
   background: var(--background);
   color: var(--foreground);
 }
@@ -933,104 +896,6 @@ body:has(.rf-landing) {
 .overflow-x-auto,
 .overflow-auto {
   position: relative;
-}
-
-/* Repairs helper: calm work surfaces and a green action language. */
-.rh-dashboard [data-card="header"] { padding: 1.15rem 1.25rem; }
-/* Landing layout from Figma 10:2, adapted to the requested solid white palette. */
-.rh-home { background:#fff; color:#111; --foreground:#111; --muted-foreground:#646464; --border:#e5e5e5; --accent:#111; --accent-hover:#333; }
-.rh-home a,.rh-home button,.rh-home summary { -webkit-tap-highlight-color:transparent; }
-.rh-home :is(a,button,input,summary):focus-visible { outline:2px solid #006aff; outline-offset:4px; }
-.rh-home h1,.rh-home h2 { font-weight:400; letter-spacing:-.045em; text-wrap:balance; }
-.rh-home h2 { font-size:clamp(34px,3.65vw,52px); line-height:1.08; }
-.rh-container { width:calc(100% - 80px); max-width:1200px; margin-inline:auto; }
-.rh-nav { height:80px; padding-inline:48px; display:flex; align-items:center; justify-content:space-between; gap:24px; border-bottom:1px solid #eee; }
-.rh-brand { display:flex; align-items:center; gap:9px; flex-shrink:0; }
-.rh-nav nav { display:flex; gap:30px; font-size:14px; color:#444; }
-.rh-nav a:hover,.rh-footer a:hover { color:#006aff; }
-.rh-nav-actions { display:flex; align-items:center; gap:24px; font-size:14px; }
-.rh-button { display:inline-flex; align-items:center; justify-content:center; border-radius:8px; padding:13px 22px; min-height:44px; background:#111; color:white; font-size:15px; font-weight:500; white-space:nowrap; transition:background .15s; }
-.rh-home .rh-button:hover { background:#333; color:#fff; }
-.rh-nav .rh-button { min-height:38px; padding:9px 17px; font-size:14px; }
-.rh-button-secondary { background:#fff; color:#111; border:1px solid #dedede; }
-.rh-home .rh-button-secondary:hover { background:#f5f5f5; color:#111; }
-.rh-hero { padding:72px 40px 0; text-align:center; }
-.rh-hero h1 { font-size:clamp(40px,4.75vw,68px); line-height:1.04; margin:0 auto; }
-.rh-hero > p { margin:22px auto 0; max-width:630px; color:#646464; font-size:17.5px; line-height:1.5; }
-.rh-hero-actions { display:flex; justify-content:center; align-items:center; gap:8px; margin-top:30px; }
-.rh-email-form { display:flex; align-items:center; gap:12px; border:1px solid #dedede; border-radius:10px; padding:6px; padding-left:18px; background:#fff; max-width:100%; }
-.rh-email-form input { width:190px; min-width:0; font-size:15px; border:0; background:white; outline:none; }
-.rh-email-form .rh-button { padding:10px 18px; min-height:40px; }
-.rh-hero > small { display:block; margin-top:16px; font-size:13px; color:#737373; }
-.rh-figma-image { position:relative; overflow:hidden; width:100%; }
-.rh-dashboard-preview { max-width:1080px; aspect-ratio:1080/560; margin:56px auto 0; border:1px solid #dedede; border-radius:14px 14px 0 0; }
-.rh-made-for { padding:56px 24px; text-align:center; border-bottom:1px solid #eee; }
-.rh-made-for p { font-size:14px; color:#737373; }
-.rh-made-for div { display:flex; flex-wrap:wrap; justify-content:center; gap:24px 56px; margin-top:22px; color:#717171; font-size:22px; font-weight:500; letter-spacing:-.02em; }
-.rh-section { padding-block:120px; }
-.rh-counter-photo { margin-top:56px; aspect-ratio:2; border-radius:16px; }
-.rh-jobs { display:grid; grid-template-columns:repeat(3,1fr); gap:40px; margin-top:56px; }
-.rh-jobs article { border-top:1px solid #dedede; padding-top:22px; }
-.rh-jobs span { font-size:13px; color:#737373; }
-.rh-jobs h3 { font-size:22px; font-weight:500; margin:12px 0; letter-spacing:-.02em; }
-.rh-jobs p,.rh-section-intro { font-size:17px; line-height:1.55; color:#646464; }
-.rh-assistant { border-block:1px solid #eee; text-align:center; padding-bottom:0; }
-.rh-eyebrow { font-size:12px; letter-spacing:.08em; font-weight:600; color:#006aff; margin-bottom:20px; }
-.rh-assistant h2 { font-size:clamp(36px,4vw,56px); }
-.rh-section-intro { margin-top:20px; }
-.rh-prompts { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:28px; list-style:none; padding:0; }
-.rh-prompts li { border:1px solid #d9e5ff; background:#fff; border-radius:8px; color:#0054cd; padding:9px 16px; font-size:15px; }
-.rh-assistant-preview { max-width:1080px; aspect-ratio:1080/600; margin:56px auto 0; border:1px solid #dedede; border-radius:14px 14px 0 0; }
-.rh-caption { padding:14px; font-size:12px; color:#737373; line-height:1.5; }
-.rh-payments { display:grid; grid-template-columns: minmax(0,500fr) minmax(0,620fr); gap:80px; align-items:center; }
-.rh-payments h2 { font-size:clamp(34px,3.4vw,48px); }
-.rh-payment-options { margin-top:36px; }
-.rh-payment-options > div { display:grid; grid-template-columns:150px 1fr; gap:24px; padding-block:18px; border-top:1px solid #dedede; }
-.rh-payment-options dt { font-size:16px; font-weight:500; }
-.rh-payment-options dd { font-size:15px; line-height:1.5; color:#646464; }
-.rh-pos-preview { aspect-ratio:620/520; border:1px solid #dedede; border-radius:14px; }
-.rh-bench { position:relative; min-height:760px; }
-.rh-bench-content { position:relative; width:calc(100% - 80px); max-width:1200px; margin:auto; min-height:760px; display:flex; align-items:center; justify-content:space-between; gap:40px; }
-.rh-bench-copy { width:540px; background:white; padding:36px; border-radius:12px; }
-.rh-bench-copy h2 { font-size:clamp(34px,3.65vw,52px); }
-.rh-bench-copy p { font-size:17px; line-height:1.55; color:#646464; margin-top:20px; }
-.rh-bench-copy small { display:block; font-size:14px; line-height:1.5; color:#737373; margin-top:24px; }
-.rh-phone { position:relative; width:250px; height:520px; flex-shrink:0; border:9px solid #111; border-radius:38px; overflow:hidden; }
-.rh-leads { display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; }
-.rh-leads h2 { font-size:clamp(34px,3.1vw,44px); }
-.rh-text-link { display:inline-flex; align-items:center; gap:10px; margin-top:22px; font-size:15px; font-weight:500; color:#006aff; }
-.rh-lead-list { border:1px solid #dedede; border-radius:14px; overflow:hidden; }
-.rh-lead-list > div { display:flex; gap:16px; justify-content:space-between; align-items:center; padding:18px 22px; border-bottom:1px solid #eee; }
-.rh-lead-list strong { display:block; font-size:15px; font-weight:500; }
-.rh-lead-list small { display:block; color:#737373; font-size:13px; margin-top:3px; flex-shrink:0; }
-.rh-pricing { border-block:1px solid #dedede; padding-block:100px; }
-.rh-pricing .rh-container { display:flex; justify-content:space-between; align-items:center; gap:50px; }
-.rh-price strong { display:block; font-size:96px; font-weight:300; line-height:1.15; letter-spacing:-.04em; }
-.rh-price span { display:block; margin-top:14px; color:#646464; }
-.rh-pricing ul { display:grid; gap:14px; padding:0; list-style:none; }
-.rh-pricing li { display:flex; gap:12px; align-items:center; font-size:17px; }
-.rh-pricing li svg { width:16px; height:16px; color:#006aff; }
-.rh-faq { display:grid; grid-template-columns:420px 1fr; gap:80px; }
-.rh-faq h2 { font-size:44px; }
-.rh-faq details { border-bottom:1px solid #dedede; padding-block:22px; }
-.rh-faq details:first-child { border-top:1px solid #dedede; }
-.rh-faq summary { display:flex; justify-content:space-between; align-items:center; gap:20px; list-style:none; cursor:pointer; font-size:18px; font-weight:500; }
-.rh-faq summary::-webkit-details-marker { display:none; }
-.rh-faq summary svg { flex-shrink:0; transition:transform .15s; }
-.rh-faq details[open] svg { transform:rotate(180deg); }
-.rh-faq details p { color:#646464; font-size:16px; line-height:1.55; margin-top:12px; }
-.rh-final { display:flex; flex-direction:column; align-items:center; padding:80px 24px 140px; text-align:center; }
-.rh-final h2 { font-size:clamp(36px,4vw,56px); }
-.rh-final .rh-email-form { margin-top:30px; }
-.rh-final > p { font-size:13px; color:#737373; margin-top:16px; }
-.rh-footer { border-top:1px solid #dedede; padding:64px 0 48px; background:white; }
-.rh-footer-main { display:flex; justify-content:space-between; align-items:flex-start; gap:40px; }
-.rh-footer nav { display:flex; flex-direction:column; gap:10px; font-size:15px; }
-.rh-footer nav > span { color:#737373; font-size:13px; }
-.rh-footer-bottom { border-top:1px solid #dedede; margin-top:40px; padding-top:24px; display:flex; justify-content:space-between; gap:20px; color:#737373; font-size:13px; }
-@media(max-width:1024px) { .rh-nav { padding-inline:24px; }.rh-nav nav { gap:18px; }.rh-payments,.rh-leads,.rh-faq { gap:40px; }.rh-faq { grid-template-columns:1fr 1.5fr; }.rh-payment-options > div { grid-template-columns:1fr; gap:8px; }.rh-bench-copy { width:480px; }.rh-section { padding-block:90px; }.rh-assistant { padding-bottom:0; } }
-@media(max-width:767px) {
- .rh-container { width:calc(100% - 40px); }.rh-nav { height:72px; padding-inline:20px; gap:10px; }.rh-nav nav { display:none; }.rh-nav-actions { gap:12px; }.rh-nav-actions > .rh-button { display:none; }.rh-hero { padding:56px 20px 0; }.rh-hero h1 { font-size:42px; }.rh-hero > p { font-size:16px; }.rh-hero-actions { flex-direction:column; gap:14px; }.rh-email-form { width:100%; max-width:360px; }.rh-email-form input { width:100%; }.rh-hero-actions > a { width:100%; max-width:360px; }.rh-dashboard-preview { margin-top:40px; }.rh-made-for { padding:40px 20px; }.rh-made-for div { gap:18px 30px; font-size:18px; }.rh-section { padding-block:64px; }.rh-counter-photo { margin-top:32px; aspect-ratio:1.4; }.rh-jobs { grid-template-columns:1fr; gap:28px; margin-top:32px; }.rh-jobs h3 { margin-block:8px; }.rh-assistant { padding-bottom:0; }.rh-prompts li { font-size:13px; padding:8px 10px; }.rh-assistant-preview { margin-top:32px; }.rh-payments,.rh-leads,.rh-faq { grid-template-columns:1fr; gap:32px; }.rh-payment-options > div { grid-template-columns:100px 1fr; gap:18px; }.rh-bench { min-height:0; }.rh-bench-content { width:calc(100% - 40px); padding-block:40px; min-height:0; flex-direction:column; gap:30px; }.rh-bench-copy { width:100%; padding:24px; }.rh-phone { width:232px; height:502px; }.rh-pricing { padding-block:56px; }.rh-pricing .rh-container { flex-direction:column; align-items:flex-start; gap:28px; }.rh-price strong { font-size:76px; }.rh-pricing li { font-size:15px; }.rh-faq h2 { font-size:36px; }.rh-faq summary { font-size:16px; }.rh-final { padding:32px 20px 72px; }.rh-footer { padding:40px 0 28px; }.rh-footer-main { display:grid; grid-template-columns:repeat(3,1fr); gap:32px 20px; }.rh-footer-main > .rh-brand { grid-column:1/-1; }.rh-footer nav { font-size:13px; }.rh-footer-bottom { flex-direction:column; font-size:12px; }
 }
 
 /* Phone lists keep quantities, status and money visible without sideways panning. */
