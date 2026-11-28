@@ -24,7 +24,7 @@ export function BenchSection({ bench }: { bench: ShopOverview["bench"] }) {
           <h2 id="bench-title" className="text-xl font-semibold leading-tight tracking-tight">
             Repairs on the bench
           </h2>
-          <p className="mt-0.5 text-[15px] text-muted-foreground" data-testid="bench-sentence">
+          <p className="mt-0.5 text-body text-muted-foreground" data-testid="bench-sentence">
             <span className="font-semibold text-foreground">{bench.sentence}</span>
             {bench.finish ? <> Average time to finish: {bench.finish.words} (last 30 days).</> : null}
           </p>
@@ -79,7 +79,7 @@ export function BenchTile({ tile }: { tile: PipelineTile }) {
           {tile.status}
         </span>{" "}
         {tile.overdue > 0 ? (
-          <span className="inline-flex items-center gap-1 rounded-lg bg-status-overdue-bg px-2 py-1 text-[13px] font-semibold leading-none text-status-overdue-fg">
+          <span className="inline-flex items-center gap-1 rounded-lg bg-status-overdue-bg px-2 py-1 text-label font-semibold leading-none text-status-overdue-fg">
             <Clock className="size-3.5" aria-hidden />
             {tile.overdue} overdue
           </span>

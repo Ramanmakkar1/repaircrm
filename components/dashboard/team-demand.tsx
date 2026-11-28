@@ -40,7 +40,7 @@ export function WorkloadCard({ workload, className }: { workload: ShopOverview["
       </h2>
       <p className={CARD_NOTE}>Open repairs per person.</p>
       {rows.length === 0 ? (
-        <p className="mt-4 flex items-center gap-2 rounded-xl bg-surface-hover px-3 py-4 text-[15px] font-medium text-muted-foreground">
+        <p className="mt-4 flex items-center gap-2 rounded-xl bg-surface-hover px-3 py-4 text-body font-medium text-muted-foreground">
           <Users className="size-5 shrink-0" aria-hidden />
           No open repairs, so nobody is busy.
         </p>
@@ -54,7 +54,7 @@ export function WorkloadCard({ workload, className }: { workload: ShopOverview["
         </ul>
       )}
       {hidden > 0 ? (
-        <Link href="/tickets" data-touch-control className="mt-2 inline-flex min-h-11 items-center text-[15px] font-semibold text-accent-soft-foreground hover:underline">
+        <Link href="/tickets" data-touch-control className="mt-2 inline-flex min-h-11 items-center text-body font-semibold text-accent-soft-foreground hover:underline">
           And {hidden} more →
         </Link>
       ) : null}
@@ -71,7 +71,7 @@ function WorkloadRowLink({ row, max }: { row: WorkloadRow; max: number }) {
       className="flex min-h-12 flex-col justify-center gap-1.5 rounded-xl px-2 py-1.5 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="flex items-baseline justify-between gap-3">
-        <span className={cn("min-w-0 truncate text-[15px] font-semibold", row.userId === null && "italic")}>{row.name}</span>
+        <span className={cn("min-w-0 truncate text-body font-semibold", row.userId === null && "italic")}>{row.name}</span>
         <span className="rf-num shrink-0 text-sm text-muted-foreground">{row.open > 0 ? `${row.open} open${row.late > 0 ? `, ${row.late} late` : ""}` : "nothing open"}</span>
       </span>
       <Bar value={row.open} max={max} late={row.late} className={row.userId === null ? "bg-faint-foreground" : undefined} />
@@ -88,7 +88,7 @@ export function SellingCard({ selling, className }: { selling: NonNullable<ShopO
       </h2>
       <p className={CARD_NOTE}>Top products by sales, last 7 days.</p>
       {rows.length === 0 ? (
-        <p className="mt-4 rounded-xl bg-surface-hover px-3 py-4 text-[15px] font-medium text-muted-foreground">No products sold yet this week.</p>
+        <p className="mt-4 rounded-xl bg-surface-hover px-3 py-4 text-body font-medium text-muted-foreground">No products sold yet this week.</p>
       ) : (
         <ol className="mt-3 flex flex-col gap-1">
           {rows.map((row, index) => {
@@ -97,10 +97,10 @@ export function SellingCard({ selling, className }: { selling: NonNullable<ShopO
                 <ProductThumb name={row.name} category={row.category} catalogImage={row.catalogImage} imageUrl={row.imageUrl} className="size-12" />
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-tight">
                   {/* The name gets the whole width (up to three lines); the count and the money share the line below. */}
-                  <span className="line-clamp-3 break-words text-[15px] font-semibold">{row.name}</span>
+                  <span className="line-clamp-3 break-words text-body font-semibold">{row.name}</span>
                   <span className="flex items-baseline justify-between gap-3 text-sm">
                     <span className="text-muted-foreground">{row.units} sold</span>
-                    <span className="rf-num text-[15px] font-semibold">{formatCents(row.cents)}</span>
+                    <span className="rf-num text-body font-semibold">{formatCents(row.cents)}</span>
                   </span>
                 </span>
               </>
@@ -120,7 +120,7 @@ export function SellingCard({ selling, className }: { selling: NonNullable<ShopO
           })}
         </ol>
       )}
-      <Link href={href} data-touch-control className="mt-2 inline-flex min-h-11 items-center text-[15px] font-semibold text-accent-soft-foreground hover:underline">
+      <Link href={href} data-touch-control className="mt-2 inline-flex min-h-11 items-center text-body font-semibold text-accent-soft-foreground hover:underline">
         This week in Reports →
       </Link>
     </Panel>
@@ -136,13 +136,13 @@ export function PopularCard({ popular, className }: { popular: readonly PopularR
       </h2>
       <p className={CARD_NOTE}>What people brought in, last 30 days.</p>
       {popular.length === 0 ? (
-        <p className="mt-4 rounded-xl bg-surface-hover px-3 py-4 text-[15px] font-medium text-muted-foreground">No repairs checked in over the last 30 days.</p>
+        <p className="mt-4 rounded-xl bg-surface-hover px-3 py-4 text-body font-medium text-muted-foreground">No repairs checked in over the last 30 days.</p>
       ) : (
         <ul className="mt-3 flex flex-col gap-3">
           {popular.map((row) => (
             <li key={row.label} className="flex flex-col gap-1.5">
               <span className="flex items-baseline justify-between gap-3">
-                <span className="min-w-0 truncate text-[15px] font-semibold">{row.label}</span>
+                <span className="min-w-0 truncate text-body font-semibold">{row.label}</span>
                 <span className="rf-num shrink-0 text-sm text-muted-foreground">{row.count} {row.count === 1 ? "repair" : "repairs"}</span>
               </span>
               <Bar value={row.count} max={max} />

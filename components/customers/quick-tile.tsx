@@ -15,7 +15,7 @@ export const QUICK_TILE_CLASS = cn(
   "transition-[border-color,transform] duration-150 hover:border-ring active:scale-[0.98]",
   "motion-reduce:transition-none motion-reduce:active:scale-100",
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-  "sm:justify-center sm:px-3 sm:pt-0 sm:text-[15px]",
+  "sm:justify-center sm:px-3 sm:pt-0 sm:text-body",
   "[&_svg]:size-6 [&_svg]:shrink-0 [&_svg]:text-accent-soft-foreground",
 );
 

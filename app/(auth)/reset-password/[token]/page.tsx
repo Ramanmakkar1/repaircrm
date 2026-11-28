@@ -46,13 +46,13 @@ export default async function ResetPasswordPage({
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
             This link has expired
           </h1>
-          <p className="text-[15px] leading-relaxed text-muted-foreground">
+          <p className="text-body leading-relaxed text-muted-foreground">
             Reset links work once, and only for a short time. Request a fresh
             one and it will arrive in a moment.
           </p>
         </div>
 
-        <Button asChild size="lg" className="h-12 min-h-12 w-full text-[15px]">
+        <Button asChild size="lg" className="h-12 min-h-12 w-full text-body">
           <Link href="/forgot-password">Send me a new link</Link>
         </Button>
       </>
@@ -65,7 +65,7 @@ export default async function ResetPasswordPage({
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
           Choose a new password
         </h1>
-        <p className="text-[15px] text-muted-foreground">
+        <p className="text-body text-muted-foreground">
           Signing in as {resolved.email}. You&apos;ll go straight to your shop
           afterwards.
         </p>

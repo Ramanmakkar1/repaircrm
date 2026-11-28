@@ -19,7 +19,7 @@ export function TooltipContent({
         sideOffset={sideOffset}
         className={cn(
           // no border: a hairline around a near-black chip only muddies its edge
-          "rf-pop-content z-50 rounded-md bg-foreground px-2.5 py-1.5 text-[12.5px] font-medium text-background shadow-md",
+          "rf-pop-content z-50 rounded-md bg-foreground px-2.5 py-1.5 text-caption font-medium text-background shadow-md",
           className,
         )}
         {...props}

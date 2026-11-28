@@ -163,7 +163,7 @@ function ModeOption({
       )}
     >
       <span className="flex items-center justify-between gap-2">
-        <span className="text-[15px] font-bold text-foreground">{title}</span>
+        <span className="text-body font-bold text-foreground">{title}</span>
         {selected ? (
           <span className="flex items-center gap-1 text-[14px] font-semibold text-accent">
             <CheckCircle2 className="size-4" /> In use

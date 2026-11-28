@@ -304,7 +304,7 @@ export function SendDocumentDialog({
               "pl-0.5 text-muted-foreground",
               // In the big header the hint wraps under the buttons at their width
               // instead of stretching the whole action row to fit one long line.
-              big ? "w-0 min-w-full text-[13px] leading-snug" : "text-[12px] leading-none",
+              big ? "w-0 min-w-full text-label leading-snug" : "text-caption leading-none",
             )}
           >
             {doc.lastSentHint}
@@ -362,7 +362,7 @@ export function SendDocumentDialog({
                     placeholder={doc.email ?? "name@example.com"}
                     inputMode="email"
                   />
-                  <p className="text-[12.5px] text-muted-foreground">
+                  <p className="text-caption text-muted-foreground">
                     Leave blank to use the address on the customer record.
                   </p>
                 </div>
@@ -386,7 +386,7 @@ export function SendDocumentDialog({
                   disabled={!channels.email}
                 />
                 {!channels.email ? (
-                  <p className="text-[12.5px] text-muted-foreground">
+                  <p className="text-caption text-muted-foreground">
                     An SMS has no subject line.
                   </p>
                 ) : null}
@@ -401,7 +401,7 @@ export function SendDocumentDialog({
                   rows={4}
                   className="min-h-24"
                 />
-                <p className="text-[12.5px] text-muted-foreground">
+                <p className="text-caption text-muted-foreground">
                   Sits above the document summary. The totals and the link are
                   added for you.
                 </p>
@@ -428,7 +428,7 @@ export function SendDocumentDialog({
               </div>
 
               {previewError ? (
-                <p className="rounded-md border border-destructive/40 bg-destructive-soft px-3 py-2 text-[13.5px] font-medium text-destructive">
+                <p className="rounded-md border border-destructive/40 bg-destructive-soft px-3 py-2 text-label font-medium text-destructive">
                   {previewError}
                 </p>
               ) : null}
@@ -444,7 +444,7 @@ export function SendDocumentDialog({
               )}
 
               {preview ? (
-                <p className="flex items-start gap-1.5 break-all text-[12px] leading-snug text-muted-foreground">
+                <p className="flex items-start gap-1.5 break-all text-caption leading-snug text-muted-foreground">
                   <ACTIONS.copyLink className="mt-0.5 size-3.5 shrink-0" />
                   <span>
                     {preview.linkUrl}
@@ -456,7 +456,7 @@ export function SendDocumentDialog({
               ) : null}
 
               {preview?.payOnline ? (
-                <p className="flex items-center gap-1.5 rounded-md bg-chip-accent-bg px-3 py-2 text-[12.5px] font-medium text-chip-accent-fg">
+                <p className="flex items-center gap-1.5 rounded-md bg-chip-accent-bg px-3 py-2 text-caption font-medium text-chip-accent-fg">
                   <ACTIONS.pay className="size-3.5 shrink-0" />
                   Includes a card payment button for the outstanding balance.
                 </p>
@@ -548,12 +548,12 @@ function ChannelRow({
         </span>
         {/* The address is a chip so it reads as a destination, not a caption. */}
         {address ? (
-          <span className="w-fit truncate rounded-md bg-surface-hover px-2 py-0.5 text-[12.5px] font-medium text-foreground">
+          <span className="w-fit truncate rounded-md bg-surface-hover px-2 py-0.5 text-caption font-medium text-foreground">
             {address}
           </span>
         ) : null}
         {blocked ? (
-          <span className="text-[12.5px] leading-snug text-status-overdue-fg">
+          <span className="text-caption leading-snug text-status-overdue-fg">
             {blocked}
           </span>
         ) : null}
@@ -588,7 +588,7 @@ function PaneToggle({
           type="button"
           onClick={() => onChange(option.key)}
           className={cn(
-            "rounded-[5px] px-2.5 py-1 text-[12.5px] font-semibold transition-colors",
+            "rounded-[5px] px-2.5 py-1 text-caption font-semibold transition-colors",
             value === option.key
               ? "bg-surface text-foreground shadow-xs"
               : "text-muted-foreground hover:text-foreground",
@@ -615,13 +615,13 @@ function EmailPreview({
   return (
     <div className="flex flex-col gap-2">
       <div className="rounded-t-lg border border-b-0 border-border bg-surface-hover px-3 py-2">
-        <p className="truncate text-[13px] font-semibold text-foreground">
+        <p className="truncate text-label font-semibold text-foreground">
           {preview.subject}
         </p>
       </div>
 
       {plainText ? (
-        <pre className="-mt-2 max-h-[300px] overflow-auto whitespace-pre-wrap break-words rounded-b-lg border border-border bg-surface p-3 font-mono text-[12px] leading-relaxed text-muted-foreground">
+        <pre className="-mt-2 max-h-[300px] overflow-auto whitespace-pre-wrap break-words rounded-b-lg border border-border bg-surface p-3 font-mono text-caption leading-relaxed text-muted-foreground">
           {preview.emailText}
         </pre>
       ) : (
@@ -638,7 +638,7 @@ function EmailPreview({
       <button
         type="button"
         onClick={onTogglePlainText}
-        className="w-fit text-[12px] font-semibold text-accent hover:underline"
+        className="w-fit text-caption font-semibold text-accent hover:underline"
       >
         {plainText ? "Show the formatted email" : "Show the plain-text version"}
       </button>
@@ -653,13 +653,13 @@ function SmsPreview({ text, length }: { text: string | null; length: number }) {
   return (
     <div className="flex flex-col gap-2">
       <div className="rounded-lg border border-border bg-surface-hover p-3">
-        <p className="w-fit max-w-full whitespace-pre-wrap break-words rounded-2xl rounded-bl-sm bg-accent px-3.5 py-2.5 text-[13.5px] leading-relaxed text-accent-foreground">
+        <p className="w-fit max-w-full whitespace-pre-wrap break-words rounded-2xl rounded-bl-sm bg-accent px-3.5 py-2.5 text-label leading-relaxed text-accent-foreground">
           {text}
         </p>
       </div>
       {/* Segments, not just characters: past 160 the carrier bills twice, and
           that is a number a shop owner has an opinion about. */}
-      <p className="text-[12px] text-muted-foreground">
+      <p className="text-caption text-muted-foreground">
         {length} characters · {segments} {segments === 1 ? "segment" : "segments"}
         {segments > 1 ? " — this will be billed as multiple messages." : ""}
       </p>
@@ -669,7 +669,7 @@ function SmsPreview({ text, length }: { text: string | null; length: number }) {
 
 function PreviewSkeleton() {
   return (
-    <div className="flex h-[300px] items-center justify-center rounded-lg border border-dashed border-border text-[13px] text-faint-foreground">
+    <div className="flex h-[300px] items-center justify-center rounded-lg border border-dashed border-border text-label text-faint-foreground">
       Rendering preview…
     </div>
   );

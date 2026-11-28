@@ -45,7 +45,7 @@ export function CustomerShowcase() {
                   <QrCode className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <span
-                  className="text-[12.5px] font-semibold"
+                  className="text-caption font-semibold"
                   style={{ color: "var(--lp-faint)" }}
                 >
                   Lobby QR
@@ -58,7 +58,7 @@ export function CustomerShowcase() {
                 1. Walk-in Check-in
               </h3>
               <p
-                className="mt-2 text-[15px] leading-[1.6]"
+                className="mt-2 text-body leading-[1.6]"
                 style={{ color: "var(--lp-muted)" }}
               >
                 Customers scan a counter QR or tap a lobby iPad to log their
@@ -67,7 +67,7 @@ export function CustomerShowcase() {
             </div>
 
             <div
-              className="mt-6 rounded-[14px] border p-4 text-[13px]"
+              className="mt-6 rounded-[14px] border p-4 text-label"
               style={{
                 backgroundColor: "var(--lp-surface)",
                 borderColor: "var(--lp-border)",
@@ -119,7 +119,7 @@ export function CustomerShowcase() {
                   <Smartphone className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <span
-                  className="text-[12.5px] font-semibold"
+                  className="text-caption font-semibold"
                   style={{ color: "var(--lp-faint)" }}
                 >
                   Customer phone link
@@ -132,7 +132,7 @@ export function CustomerShowcase() {
                 2. Live Status &amp; Quote Approval
               </h3>
               <p
-                className="mt-2 text-[15px] leading-[1.6]"
+                className="mt-2 text-body leading-[1.6]"
                 style={{ color: "var(--lp-muted)" }}
               >
                 Send a portal link so customers watch real-time bench progress
@@ -141,7 +141,7 @@ export function CustomerShowcase() {
             </div>
 
             <div
-              className="mt-6 rounded-[14px] border p-4 text-[13px]"
+              className="mt-6 rounded-[14px] border p-4 text-label"
               style={{
                 backgroundColor: "var(--lp-surface)",
                 borderColor: "var(--lp-border)",
@@ -185,7 +185,7 @@ export function CustomerShowcase() {
                   <CreditCard className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <span
-                  className="text-[12.5px] font-semibold"
+                  className="text-caption font-semibold"
                   style={{ color: "var(--lp-faint)" }}
                 >
                   POS &amp; Handover
@@ -198,7 +198,7 @@ export function CustomerShowcase() {
                 3. Fast Pickup &amp; Payment
               </h3>
               <p
-                className="mt-2 text-[15px] leading-[1.6]"
+                className="mt-2 text-body leading-[1.6]"
                 style={{ color: "var(--lp-muted)" }}
               >
                 Scan the pickup tag, settle the remaining balance by card or
@@ -208,7 +208,7 @@ export function CustomerShowcase() {
             </div>
 
             <div
-              className="mt-6 rounded-[14px] border p-4 text-[13px]"
+              className="mt-6 rounded-[14px] border p-4 text-label"
               style={{
                 backgroundColor: "var(--lp-surface)",
                 borderColor: "var(--lp-border)",

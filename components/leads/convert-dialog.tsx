@@ -206,7 +206,7 @@ export function ConvertLeadDialog({
                 <span className={cn("font-semibold text-foreground", easy ? "text-base" : "text-sm")}>
                   {words.ticket}
                 </span>
-                <span className="text-[13px] text-muted-foreground">{words.ticketMeta}</span>
+                <span className="text-label text-muted-foreground">{words.ticketMeta}</span>
               </span>
             </label>
 
@@ -317,7 +317,7 @@ function ChoiceRow({
             </span>
           ) : null}
         </span>
-        <span className="text-[13px] text-muted-foreground">{meta}</span>
+        <span className="text-label text-muted-foreground">{meta}</span>
       </span>
     </button>
   );

@@ -86,7 +86,7 @@ export function MobileNavigation({ role, simple = true }: { role: string; simple
       // Home carries the "Needs you" number: Home is where that list lives.
       const badge = key === "home" && total > 0 ? total : 0;
       // The current tab is shown by shape as well as colour: a bar on top and a heavier icon, in both themes.
-      return <Link key={href} href={href} aria-current={active ? "page" : undefined} aria-label={badge ? `${label}, ${countLabel(badge)} need you` : undefined} className={cn("relative flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg text-[12.5px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", active ? "text-foreground" : "text-muted-foreground")}>
+      return <Link key={href} href={href} aria-current={active ? "page" : undefined} aria-label={badge ? `${label}, ${countLabel(badge)} need you` : undefined} className={cn("relative flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg text-caption font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", active ? "text-foreground" : "text-muted-foreground")}>
         {active ? <span aria-hidden className="absolute inset-x-4 top-0 h-[3px] rounded-full bg-current" /> : null}
         <span className="relative">
           <Icon className="size-6" strokeWidth={active ? 2.75 : 2} aria-hidden />
@@ -95,6 +95,6 @@ export function MobileNavigation({ role, simple = true }: { role: string; simple
         {label}
       </Link>;
     })}
-    <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SHOP_ASSISTANT))} aria-haspopup="dialog" className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg text-[12.5px] font-semibold text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><AudioLines className="size-6" aria-hidden />Ask</button>
+    <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SHOP_ASSISTANT))} aria-haspopup="dialog" className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg text-caption font-semibold text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><AudioLines className="size-6" aria-hidden />Ask</button>
   </nav>;
 }

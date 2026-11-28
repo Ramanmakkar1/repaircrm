@@ -9,7 +9,7 @@ import { cn } from "./cn";
  * `rounded-full` is still correct for avatars and bare dots — just not here.
  */
 const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-md px-2 py-[3px] text-[12px] font-semibold leading-none w-fit",
+  "inline-flex items-center gap-1.5 rounded-md px-2 py-[3px] text-caption font-semibold leading-none w-fit",
   {
     variants: {
       variant: {
@@ -130,7 +130,7 @@ export function StatusPill({
         "inline-flex w-fit items-center leading-none",
         small
           ? "gap-1.5 rounded-sm px-1.5 py-0.5 text-[11.5px] font-medium"
-          : "gap-1.5 rounded-md px-2 py-[3px] text-[12px] font-semibold",
+          : "gap-1.5 rounded-md px-2 py-[3px] text-caption font-semibold",
         meta.chip,
         className,
       )}

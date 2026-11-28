@@ -129,7 +129,7 @@ export default async function PurchaseOrdersPage({
       {easy ? null : (
         <Link
           href="/inventory"
-          className="flex w-fit items-center gap-1.5 text-[13.5px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
+          className="flex w-fit items-center gap-1.5 text-label font-semibold text-muted-foreground transition-colors hover:text-foreground"
         >
           <ACTIONS.back className="size-4" />
           All inventory
@@ -172,7 +172,7 @@ export default async function PurchaseOrdersPage({
                 href={hrefFor(filter === "all" ? "open" : "all", vendorId, query)}
                 data-touch-control
                 aria-current={filter === "all" ? "page" : undefined}
-                className="inline-flex min-h-12 items-center whitespace-nowrap rounded-xl px-3 text-[15px] font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex min-h-12 items-center whitespace-nowrap rounded-xl px-3 text-body font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {filter === "all" ? "Show open orders" : `All orders (${counts.all})`}
               </Link>
@@ -329,10 +329,10 @@ export default async function PurchaseOrdersPage({
                           struck={meta.struck}
                         />
                       </Td>
-                      <Td className="text-[13.5px] text-muted-foreground">
+                      <Td className="text-label text-muted-foreground">
                         {formatDate(order.orderedAt ?? order.createdAt, zone)}
                       </Td>
-                      <Td className="text-[13.5px] text-muted-foreground">
+                      <Td className="text-label text-muted-foreground">
                         {order.expectedAt ? formatDate(order.expectedAt) : "—"}
                       </Td>
                       <Td className="text-right tabular-nums text-muted-foreground">

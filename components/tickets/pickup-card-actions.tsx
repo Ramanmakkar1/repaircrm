@@ -31,7 +31,7 @@ import {
 } from "./pickup-card-facts";
 
 const BIG = "h-14 w-full text-base [&_svg]:size-5";
-const SMALL = "h-12 flex-1 basis-40 text-[15px]";
+const SMALL = "h-12 flex-1 basis-40 text-body";
 const DIALOG = "w-[calc(100%-2rem)] max-w-md";
 
 /**

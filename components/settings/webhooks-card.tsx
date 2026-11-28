@@ -385,7 +385,7 @@ function DeliveryRow({ delivery }: { delivery: WebhookDeliveryItem }) {
           />
           {delivery.lastError ? (
             <span
-              className="max-w-[200px] truncate text-[12px] text-muted-foreground"
+              className="max-w-[200px] truncate text-caption text-muted-foreground"
               title={delivery.lastError}
             >
               {delivery.lastError}

@@ -31,7 +31,7 @@ export function DeviceStrip() {
       <div className="lp-container flex flex-col items-center gap-6 text-center">
         <h2
           id="device-strip-title"
-          className="text-[16px] font-bold tracking-[-0.015em] sm:text-[17px]"
+          className="text-[16px] font-bold tracking-[-0.015em] sm:text-lead"
           style={{ color: "var(--lp-muted)" }}
         >
           Built for every bench

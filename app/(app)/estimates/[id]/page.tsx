@@ -823,7 +823,7 @@ export default async function EstimateDetailPage({
                         <Td className="text-right text-muted-foreground">
                           {formatCents(line.unitPriceCents)}
                         </Td>
-                        <Td className="text-center text-[13px] text-muted-foreground">
+                        <Td className="text-center text-label text-muted-foreground">
                           {line.taxable ? "Yes" : "No"}
                         </Td>
                         <Td className="text-right font-semibold text-foreground">
@@ -838,7 +838,7 @@ export default async function EstimateDetailPage({
 
             {estimate.lines.length > 0 ? (
               <CardFooter className="justify-end bg-surface-hover py-4">
-                <div className="flex w-full max-w-[280px] flex-col gap-2 text-[13.5px]">
+                <div className="flex w-full max-w-[280px] flex-col gap-2 text-label">
                   <TotalsRow
                     label="Subtotal"
                     value={formatCents(totals.subtotalCents)}
@@ -906,7 +906,7 @@ export default async function EstimateDetailPage({
             <Card>
               <CardHeader icon={ICONS.message} title="Notes" />
               <CardContent>
-                <p className="whitespace-pre-wrap text-[13.5px] leading-relaxed text-muted-foreground">
+                <p className="whitespace-pre-wrap text-label leading-relaxed text-muted-foreground">
                   {estimate.notes}
                 </p>
               </CardContent>
@@ -932,7 +932,7 @@ export default async function EstimateDetailPage({
           */}
           <Card>
             <CardHeader icon={ICONS.estimate} title="Details" />
-            <CardContent className="flex flex-col gap-3 text-[13.5px]">
+            <CardContent className="flex flex-col gap-3 text-label">
               <Fact label="Email">
                 {estimate.customer.email ? (
                   <a
@@ -994,7 +994,7 @@ function Fact({
       <span className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-faint-foreground">
         {label}
       </span>
-      <span className="truncate text-[13.5px] text-foreground">{children}</span>
+      <span className="truncate text-label text-foreground">{children}</span>
     </div>
   );
 }

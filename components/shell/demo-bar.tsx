@@ -63,7 +63,7 @@ export function DemoBar() {
       className="shrink-0 border-b border-border bg-accent-soft text-foreground print:hidden"
     >
       <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 py-1.5 sm:px-6 xl:px-12">
-        <div className="flex min-w-0 items-center gap-2 text-[13px] font-semibold">
+        <div className="flex min-w-0 items-center gap-2 text-label font-semibold">
           <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground">
             <Sparkles className="size-3" aria-hidden />
           </span>
@@ -78,7 +78,7 @@ export function DemoBar() {
               <button
                 type="button"
                 className={cn(
-                  "inline-flex !min-h-9 h-9 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-2.5 text-[13px] font-semibold text-foreground transition-colors sm:px-3",
+                  "inline-flex !min-h-9 h-9 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-2.5 text-label font-semibold text-foreground transition-colors sm:px-3",
                   "hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 )}
               >
@@ -88,7 +88,7 @@ export function DemoBar() {
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-72">
-              <DropdownMenuLabel className="text-[12px] font-semibold text-muted-foreground">
+              <DropdownMenuLabel className="text-caption font-semibold text-muted-foreground">
                 Preview another repair shop type
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
@@ -110,10 +110,10 @@ export function DemoBar() {
                       className="mt-0.5 size-4 shrink-0 text-accent-soft-foreground"
                     />
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="text-[13.5px] font-semibold text-foreground">
+                      <span className="text-label font-semibold text-foreground">
                         {item.name}
                       </span>
-                      <span className="line-clamp-1 text-[12px] text-muted-foreground">
+                      <span className="line-clamp-1 text-caption text-muted-foreground">
                         {item.highlights.join(" · ")}
                       </span>
                     </span>
@@ -129,7 +129,7 @@ export function DemoBar() {
           <Link
             href="/setup"
             className={cn(
-              "inline-flex !min-h-9 h-9 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-2.5 text-[13px] font-semibold text-foreground transition-colors sm:px-3",
+              "inline-flex !min-h-9 h-9 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-2.5 text-label font-semibold text-foreground transition-colors sm:px-3",
               "hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             )}
           >
@@ -146,7 +146,7 @@ export function DemoBar() {
               });
             }}
             className={cn(
-              "inline-flex !min-h-9 h-9 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-muted-foreground transition-colors sm:px-2.5",
+              "inline-flex !min-h-9 h-9 items-center gap-1.5 rounded-md px-2 text-label font-medium text-muted-foreground transition-colors sm:px-2.5",
               "hover:bg-surface hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             )}
           >

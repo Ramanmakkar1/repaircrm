@@ -64,7 +64,7 @@ export function PurchaseOrderHeader({
           <div className="flex min-w-0 items-start gap-4">
             <IconVisual icon={Package} className="hidden sm:flex" />
             <div className="flex min-w-0 flex-col gap-2">
-              <h1 className="text-balance text-[28px] font-semibold leading-tight tracking-tight">{title}</h1>
+              <h1 className="text-balance text-display font-semibold leading-tight tracking-tight">{title}</h1>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-0">
                 {status}
                 {supplier ? <div className="text-base text-muted-foreground">{supplier}</div> : null}
@@ -83,7 +83,7 @@ export function PurchaseOrderHeader({
             </div>
           </div>
           <div className="flex flex-col sm:items-end">
-            <span className="rf-num text-[28px] font-semibold leading-tight tabular-nums">{total}</span>
+            <span className="rf-num text-display font-semibold leading-tight tabular-nums">{total}</span>
             <span className="text-sm text-muted-foreground">order total</span>
           </div>
         </div>

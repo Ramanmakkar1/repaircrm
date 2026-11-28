@@ -136,7 +136,7 @@ export function CreditDialog({
                   onClick={() => setDirection(option)}
                   aria-pressed={active}
                   className={cn(
-                    "inline-flex h-10 items-center justify-center gap-1.5 rounded-full border text-[13.5px] font-semibold transition-colors",
+                    "inline-flex h-10 items-center justify-center gap-1.5 rounded-full border text-label font-semibold transition-colors",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                     active
                       ? "border-transparent bg-accent text-accent-foreground shadow-sm"
@@ -212,7 +212,7 @@ export function CreditDialog({
 function CreditHistory({ history, timeZone }: { history: CreditHistoryItem[]; timeZone: string | null }) {
   if (history.length === 0) {
     return (
-      <p className="border-t border-border pt-4 text-[13px] text-muted-foreground">
+      <p className="border-t border-border pt-4 text-label text-muted-foreground">
         No adjustments recorded yet.
       </p>
     );
@@ -227,10 +227,10 @@ function CreditHistory({ history, timeZone }: { history: CreditHistoryItem[]; ti
         {history.map((entry) => (
           <li key={entry.id} className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-0.5">
-              <span className="truncate text-[13.5px] font-semibold text-foreground">
+              <span className="truncate text-label font-semibold text-foreground">
                 {entry.reason}
               </span>
-              <span className="text-[12.5px] text-muted-foreground">
+              <span className="text-caption text-muted-foreground">
                 {formatDateTime(entry.createdAt, timeZone)}
                 {entry.userName ? ` · ${entry.userName}` : ""}
               </span>

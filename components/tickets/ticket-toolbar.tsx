@@ -24,6 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { searchField } from "@/components/ui/search-field";
 
 export type TicketFilterValues = {
   q: string;
@@ -116,14 +117,14 @@ export function TicketToolbar({
           push({ q: queryRef.current?.value.trim() ?? "" });
         }}
       >
-        <ICONS.search className={simple ? "pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-faint-foreground" : "pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint-foreground"} />
+        <ICONS.search className={searchField(simple).icon} />
         <Input
           ref={queryRef}
           name="q"
           defaultValue={values.q}
           placeholder={simple ? "Search name, phone or #" : "Search ticket #, customer, phone or IMEI…"}
           aria-label={simple ? "Search repairs" : "Search tickets"}
-          className={simple ? "h-12 rounded-xl pl-11 text-base" : "pl-9"}
+          className={searchField(simple).input}
         />
       </form>
 

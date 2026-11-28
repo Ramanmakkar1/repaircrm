@@ -25,7 +25,7 @@ type Proof = { password: string; emailChallenge: string; emailCode: string; totp
 const EMPTY: Proof = { password: "", emailChallenge: "", emailCode: "", totp: "" };
 
 const FIELD = "h-12 text-base";
-const BIG = "h-12 min-h-12 px-5 text-[15px]";
+const BIG = "h-12 min-h-12 px-5 text-body";
 
 function proofReady(needs: Needs, proof: Proof): boolean {
   if (needs.password && !proof.password) return false;
@@ -68,7 +68,7 @@ function ProofFields({
     <div className="flex flex-col gap-4">
       {needs.password ? (
         <div className="flex flex-col gap-2">
-          <Label htmlFor={`${idPrefix}-password`} className="text-[15px]">Your password</Label>
+          <Label htmlFor={`${idPrefix}-password`} className="text-body">Your password</Label>
           <Input
             id={`${idPrefix}-password`}
             type="password"
@@ -93,7 +93,7 @@ function ProofFields({
           {codeNote ? <p className="text-[14px] text-muted-foreground" aria-live="polite">{codeNote}</p> : null}
           {proof.emailChallenge ? (
             <>
-              <Label htmlFor={`${idPrefix}-email-code`} className="text-[15px]">Code from the email</Label>
+              <Label htmlFor={`${idPrefix}-email-code`} className="text-body">Code from the email</Label>
               <Input
                 id={`${idPrefix}-email-code`}
                 inputMode="numeric"
@@ -111,7 +111,7 @@ function ProofFields({
 
       {needs.totp ? (
         <div className="flex flex-col gap-2">
-          <Label htmlFor={`${idPrefix}-totp`} className="text-[15px]">Code from your authenticator app</Label>
+          <Label htmlFor={`${idPrefix}-totp`} className="text-body">Code from your authenticator app</Label>
           <Input
             id={`${idPrefix}-totp`}
             inputMode="text"
@@ -274,7 +274,7 @@ export function DeleteShopButton({
           </DialogHeader>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="shop-name-confirm" className="text-[15px]">
+            <Label htmlFor="shop-name-confirm" className="text-body">
               Type <span className="font-semibold">{shopName}</span> to confirm
             </Label>
             <Input

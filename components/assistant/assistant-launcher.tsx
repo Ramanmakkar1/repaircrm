@@ -397,7 +397,7 @@ export function AssistantLauncher({
               <DialogTitle className="text-[19px] font-bold leading-tight tracking-tight">
                 {firstName ? `Hi ${firstName}, what do you need?` : "Hi, what do you need?"}
               </DialogTitle>
-              <DialogDescription className="mt-1 text-[13.5px] leading-snug">
+              <DialogDescription className="mt-1 text-label leading-snug">
                 Ask me about repairs, stock, customers or today&rsquo;s numbers — or tell me what to do.
               </DialogDescription>
             </div>
@@ -446,7 +446,7 @@ export function AssistantLauncher({
                     </span>
                     <span className="min-w-0">
                       <span className="block text-[14px] font-bold leading-tight text-foreground">{starter.title}</span>
-                      <span className="mt-0.5 block truncate text-[12.5px] text-muted-foreground">
+                      <span className="mt-0.5 block truncate text-caption text-muted-foreground">
                         {starter.run ? starter.say : `${starter.say.trim()}…`}
                       </span>
                     </span>
@@ -475,7 +475,7 @@ export function AssistantLauncher({
             )}
 
             {pending ? (
-              <div className="flex items-center gap-2.5 text-[13.5px] text-muted-foreground" role="status">
+              <div className="flex items-center gap-2.5 text-label text-muted-foreground" role="status">
                 <RepairPilotMark className="size-7 shrink-0 rounded-full" />
                 <span className="flex items-center gap-1.5 rounded-2xl rounded-bl-md bg-surface-hover px-4 py-2.5">
                   <Loader2 className="size-4 animate-spin" aria-hidden /> On it…
@@ -550,7 +550,7 @@ export function AssistantLauncher({
                 <ArrowUp className="size-5" aria-hidden />
               </Button>
             </form>
-            <div className="mt-2 flex items-start justify-between gap-3 px-1 text-[12.5px] text-muted-foreground">
+            <div className="mt-2 flex items-start justify-between gap-3 px-1 text-caption text-muted-foreground">
               <p role="status">{status}</p>
               {collapsed ? (
                 <button
@@ -649,7 +649,7 @@ function AssistantBubble({
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14px] font-semibold">{link.label}</span>
                     {link.detail ? (
-                      <span className="block truncate text-[12.5px] text-muted-foreground">{link.detail}</span>
+                      <span className="block truncate text-caption text-muted-foreground">{link.detail}</span>
                     ) : null}
                   </span>
                   <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />

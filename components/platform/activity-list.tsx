@@ -37,7 +37,7 @@ export function ActivityList({
   empty?: string;
 }) {
   if (items.length === 0) {
-    return <p className="rounded-md border border-dashed border-border px-4 py-6 text-center text-[15px] text-muted-foreground">{empty}</p>;
+    return <p className="rounded-md border border-dashed border-border px-4 py-6 text-center text-body text-muted-foreground">{empty}</p>;
   }
   return (
     <ol className="divide-y divide-border">
@@ -46,7 +46,7 @@ export function ActivityList({
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <KindPill kind={item.kind} />
-              <p className="min-w-0 break-words text-[15px] font-medium leading-6">{item.title}</p>
+              <p className="min-w-0 break-words text-body font-medium leading-6">{item.title}</p>
             </div>
             {item.actor || (showShop && item.shop) ? (
               <p className="mt-0.5 break-words text-sm text-muted-foreground">

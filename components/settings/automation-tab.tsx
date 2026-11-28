@@ -379,7 +379,7 @@ function Stat({
       >
         {value}
       </span>
-      <span className="text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
+      <span className="text-caption font-medium uppercase tracking-wide text-muted-foreground">
         {label}
       </span>
     </div>

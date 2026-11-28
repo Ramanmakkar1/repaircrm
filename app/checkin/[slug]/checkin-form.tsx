@@ -185,15 +185,15 @@ export function CheckinForm({
           <CheckCircle2 className="size-16 text-status-resolved" aria-hidden />
           <div className="flex flex-col gap-2">
             <h1 className="text-[32px] font-bold leading-tight tracking-tight">You are checked in</h1>
-            <p className="text-[17px] text-muted-foreground">
+            <p className="text-lead text-muted-foreground">
               {kiosk ? "Please take a seat. We will call your name." : `${shop.name} has your ${deviceLabel || "device"}.`}
             </p>
           </div>
           <div className="rounded-2xl bg-surface-hover px-10 py-5">
-            <div className="text-[15px] font-semibold text-muted-foreground">Your repair number</div>
+            <div className="text-body font-semibold text-muted-foreground">Your repair number</div>
             <div className="text-5xl font-bold tabular-nums">#{repairNumber}</div>
           </div>
-          <p className="max-w-md text-[15px] leading-relaxed text-muted-foreground">
+          <p className="max-w-md text-body leading-relaxed text-muted-foreground">
             {messaged
               ? "We sent you a message with a link to follow your repair. "
               : "Keep this number: the shop uses it when you ask about your repair. "}
@@ -213,7 +213,7 @@ export function CheckinForm({
               <Button asChild size="lg" className={HUGE_BUTTON}>
                 <Link href={`/portal?shop=${slug}`}>Follow my repair</Link>
               </Button>
-              <Button type="button" size="lg" variant="outline" className="h-12 min-h-12 w-full rounded-xl text-[15px]" onClick={reset}>
+              <Button type="button" size="lg" variant="outline" className="h-12 min-h-12 w-full rounded-xl text-body" onClick={reset}>
                 Check in another device
               </Button>
             </div>
@@ -271,7 +271,7 @@ export function CheckinForm({
 
               {isOtherKind(state) ? (
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="checkin-device" className="text-[15px]">What is it?</Label>
+                  <Label htmlFor="checkin-device" className="text-body">What is it?</Label>
                   <Input
                     id="checkin-device"
                     value={state.otherText}
@@ -286,7 +286,7 @@ export function CheckinForm({
 
               {fields.make && makes.length > 0 ? (
                 <div role="group" aria-labelledby="checkin-brand" className="flex flex-col gap-2">
-                  <span id="checkin-brand" className="text-[15px] font-semibold">
+                  <span id="checkin-brand" className="text-body font-semibold">
                     Brand <span className="font-normal text-muted-foreground">(if you know it)</span>
                   </span>
                   <div className="flex flex-wrap gap-2">
@@ -301,7 +301,7 @@ export function CheckinForm({
 
               {fields.make && makes.length === 0 ? (
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="checkin-make" className="text-[15px]">
+                  <Label htmlFor="checkin-make" className="text-body">
                     Brand <span className="font-normal text-muted-foreground">(if you know it)</span>
                   </Label>
                   <Input id="checkin-make" value={state.make} maxLength={60} onChange={(event) => update({ make: event.target.value })} className={field} />
@@ -310,7 +310,7 @@ export function CheckinForm({
 
               {fields.model ? (
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="checkin-model" className="text-[15px]">
+                  <Label htmlFor="checkin-model" className="text-body">
                     Model <span className="font-normal text-muted-foreground">(if you know it)</span>
                   </Label>
                   <Input
@@ -334,14 +334,14 @@ export function CheckinForm({
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       {fields.serial ? (
                         <div className="flex flex-col gap-1.5">
-                          <Label htmlFor="checkin-serial" className="text-[15px]">Serial number</Label>
+                          <Label htmlFor="checkin-serial" className="text-body">Serial number</Label>
                           <Input id="checkin-serial" value={state.serial} maxLength={80} autoComplete="off" onChange={(event) => update({ serial: event.target.value })} className={field} />
                           <p className="text-[14px] text-muted-foreground">Usually on a sticker or in Settings, About.</p>
                         </div>
                       ) : null}
                       {fields.unlockCode ? (
                         <div className="flex flex-col gap-1.5">
-                          <Label htmlFor="checkin-code" className="text-[15px]">Passcode</Label>
+                          <Label htmlFor="checkin-code" className="text-body">Passcode</Label>
                           <Input id="checkin-code" value={state.unlockCode} maxLength={60} autoComplete="off" onChange={(event) => update({ unlockCode: event.target.value })} className={field} />
                           <p className="text-[14px] text-muted-foreground">So we can test the repair. Kept with your repair, never shown in public.</p>
                         </div>
@@ -379,7 +379,7 @@ export function CheckinForm({
             <div className="flex flex-col gap-5">
               <Chosen label={state.problem} onChange={() => update({ problem: "" })} />
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="checkin-note" className="text-[15px]">
+                <Label htmlFor="checkin-note" className="text-body">
                   Anything else we should know? <span className="font-normal text-muted-foreground">(optional)</span>
                 </Label>
                 <Textarea
@@ -412,16 +412,16 @@ export function CheckinForm({
         {step === 2 ? (
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="checkin-name" className="text-[15px]">Your name</Label>
+              <Label htmlFor="checkin-name" className="text-body">Your name</Label>
               <Input id="checkin-name" value={state.name} maxLength={120} autoComplete="name" onChange={(event) => update({ name: event.target.value })} placeholder="First and last name" className={field} />
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="checkin-phone" className="text-[15px]">Mobile number</Label>
+                <Label htmlFor="checkin-phone" className="text-body">Mobile number</Label>
                 <Input id="checkin-phone" type="tel" inputMode="tel" value={state.phone} maxLength={40} autoComplete="tel" onChange={(event) => update({ phone: event.target.value })} placeholder="(512) 555-0142" className={field} />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="checkin-email" className="text-[15px]">Email</Label>
+                <Label htmlFor="checkin-email" className="text-body">Email</Label>
                 <Input id="checkin-email" type="email" inputMode="email" value={state.email} maxLength={160} autoComplete="email" onChange={(event) => update({ email: event.target.value })} placeholder="you@example.com" className={field} />
               </div>
             </div>
@@ -432,23 +432,23 @@ export function CheckinForm({
         {/* ---------------------------------------------------- 4. sign -- */}
         {step === 3 ? (
           <div className="flex flex-col gap-5">
-            <div className="max-h-48 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border bg-surface px-4 py-3.5 text-[15px] leading-relaxed text-muted-foreground" tabIndex={0} aria-label="The shop's terms">
+            <div className="max-h-48 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border bg-surface px-4 py-3.5 text-body leading-relaxed text-muted-foreground" tabIndex={0} aria-label="The shop's terms">
               {terms}
             </div>
 
             <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3">
               <Checkbox checked={state.accepted} onCheckedChange={(value) => update({ accepted: value === true })} className="size-6" />
-              <span className={cn("font-semibold", kiosk ? "text-lg" : "text-[15px]")}>I have read and accept these terms</span>
+              <span className={cn("font-semibold", kiosk ? "text-lg" : "text-body")}>I have read and accept these terms</span>
             </label>
 
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[15px] font-semibold">Sign here</span>
+                <span className="text-body font-semibold">Sign here</span>
                 <Button
                   type="button"
                   variant="outline"
                   size="lg"
-                  className="h-12 rounded-xl px-4 text-[15px]"
+                  className="h-12 rounded-xl px-4 text-body"
                   onClick={() => {
                     padRef.current?.clear();
                     update({ signature: "" });
@@ -511,7 +511,7 @@ export function CheckinForm({
         </StepBar>
 
         {!kiosk && hubLive && step === 0 ? (
-          <p className="text-center text-[15px] text-muted-foreground">
+          <p className="text-center text-body text-muted-foreground">
             Checking on a repair you already left?{" "}
             <Link href={`/s/${slug}#status`} className="inline-flex min-h-12 items-center font-semibold text-foreground underline underline-offset-4">
               Check your repair
@@ -532,7 +532,7 @@ function Chosen({ label, onChange }: { label: string; onChange: () => void }) {
       className="flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border border-accent bg-surface px-4 text-left ring-1 ring-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="min-w-0 text-lg font-semibold [overflow-wrap:anywhere]">{label}</span>
-      <span className="flex shrink-0 items-center gap-1.5 text-[15px] font-medium text-muted-foreground">
+      <span className="flex shrink-0 items-center gap-1.5 text-body font-medium text-muted-foreground">
         <Pencil aria-hidden className="size-4" />
         Change
       </span>

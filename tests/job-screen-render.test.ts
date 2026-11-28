@@ -279,7 +279,7 @@ describe("JobPrimaryAction", () => {
 
   it("pins only the big button above the tab bar on a phone, and never on a tablet", () => {
     const out = render("Ready for Pickup", { invoice, placement: "pinned" });
-    expect(out).toContain("fixed");
+    expect(out).toContain("rf-sticky-bar"); // pinned above the tab bar (globals.css)
     expect(out).toContain("sm:hidden");
     expect(out).toContain("Take payment");
     expect(out).not.toContain("Hand over anyway");

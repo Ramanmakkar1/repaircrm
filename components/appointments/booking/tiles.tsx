@@ -56,7 +56,7 @@ export function VisitTileButton({
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-base font-semibold leading-tight [overflow-wrap:anywhere] sm:text-lg">{tile.label}</span>
-        <span className="hidden text-[13px] leading-snug text-muted-foreground sm:block">{tile.detail}</span>
+        <span className="hidden text-label leading-snug text-muted-foreground sm:block">{tile.detail}</span>
       </span>
     </button>
   );
@@ -85,8 +85,8 @@ export function DayTile({
         selected ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface hover:border-ring",
       )}
     >
-      <span className="whitespace-nowrap text-[15px] font-semibold leading-tight">{title}</span>
-      <span className={cn("text-[13px] leading-tight", selected ? "text-accent-foreground/80" : "text-muted-foreground")}>
+      <span className="whitespace-nowrap text-body font-semibold leading-tight">{title}</span>
+      <span className={cn("text-label leading-tight", selected ? "text-accent-foreground/80" : "text-muted-foreground")}>
         {detail}
       </span>
     </button>
@@ -136,7 +136,7 @@ export function ChoiceChip({
       onClick={onClick}
       className={cn(
         BASE,
-        "min-h-12 justify-center px-1.5 text-center text-[15px] font-semibold leading-tight",
+        "min-h-12 justify-center px-1.5 text-center text-body font-semibold leading-tight",
         selected ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface hover:border-ring",
       )}
     >

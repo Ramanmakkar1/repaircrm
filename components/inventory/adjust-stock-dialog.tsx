@@ -168,7 +168,7 @@ export function AdjustStockDialog({
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-xl">Change stock</DialogTitle>
-          <DialogDescription className="text-[15px]">
+          <DialogDescription className="text-body">
             {productName ? `${productName}. ` : ""}Every change is kept in the product&rsquo;s stock history.
           </DialogDescription>
         </DialogHeader>
@@ -196,7 +196,7 @@ export function AdjustStockDialog({
                   }}
                   aria-pressed={active}
                   className={cn(
-                    "min-h-12 rounded-xl px-2 text-[15px] font-semibold transition-colors",
+                    "min-h-12 rounded-xl px-2 text-body font-semibold transition-colors",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                     active ? "bg-surface text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
                   )}
@@ -208,7 +208,7 @@ export function AdjustStockDialog({
           </div>
 
           {state.error ? (
-            <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-[15px] font-medium text-destructive">
+            <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive">
               {state.error}
             </p>
           ) : null}
@@ -216,7 +216,7 @@ export function AdjustStockDialog({
           {/* The result first, big: what the shelf will say after Save. */}
           <div className="flex flex-col items-center gap-0.5 rounded-2xl border border-border py-3" aria-live="polite">
             <span className="rf-num text-4xl font-semibold tabular-nums tracking-tight">{preview ? preview.line : `${stockQty} on the shelf`}</span>
-            <span className="text-[15px] text-muted-foreground">{preview ? preview.change : mode === "count" ? "Type what is on the shelf" : "Tap plus or minus"}</span>
+            <span className="text-body text-muted-foreground">{preview ? preview.change : mode === "count" ? "Type what is on the shelf" : "Tap plus or minus"}</span>
           </div>
 
           {serialized ? (
@@ -232,7 +232,7 @@ export function AdjustStockDialog({
               <fieldset className="flex flex-col gap-2">
                 <legend className="mb-2 text-base font-semibold">Which units left the shelf?</legend>
                 {serials.length === 0 ? (
-                  <p className="rounded-xl border border-border bg-surface-hover px-4 py-3 text-[15px] text-muted-foreground">
+                  <p className="rounded-xl border border-border bg-surface-hover px-4 py-3 text-body text-muted-foreground">
                     Nothing is in stock for this product right now.
                   </p>
                 ) : (
@@ -341,8 +341,8 @@ export function AdjustStockDialog({
                       active ? "border-accent ring-1 ring-accent" : "border-border hover:border-ring",
                     )}
                   >
-                    <span className="pr-6 text-[15px] font-semibold leading-tight">{tile.label}</span>
-                    <span className="text-[13px] leading-snug text-muted-foreground">{tile.hint}</span>
+                    <span className="pr-6 text-body font-semibold leading-tight">{tile.label}</span>
+                    <span className="text-label leading-snug text-muted-foreground">{tile.hint}</span>
                     {active ? (
                       <span aria-hidden className="absolute right-2 top-2 flex size-6 items-center justify-center rounded-full bg-accent text-accent-foreground">
                         <Check className="size-3.5" strokeWidth={3} />
@@ -371,7 +371,7 @@ export function AdjustStockDialog({
               />
             </div>
           ) : (
-            <Button type="button" variant="outline" className="h-12 self-start px-4 text-[15px]" onClick={() => setNoteOpen(true)}>
+            <Button type="button" variant="outline" className="h-12 self-start px-4 text-body" onClick={() => setNoteOpen(true)}>
               <Plus aria-hidden />
               Add a note
             </Button>

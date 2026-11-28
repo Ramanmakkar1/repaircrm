@@ -313,7 +313,7 @@ export function PaymentDialog({
           </div>
 
           {method === "CARD" ? (
-            <p className="rounded-md bg-surface-hover px-4 py-3 text-[15px] leading-relaxed text-muted-foreground">
+            <p className="rounded-md bg-surface-hover px-4 py-3 text-body leading-relaxed text-muted-foreground">
               Key{" "}
               <span className="font-bold tabular-nums text-foreground">
                 {formatCents(amountCents)}
@@ -359,8 +359,8 @@ export function PaymentDialog({
             <p
               className={
                 creditShort
-                  ? "rounded-md bg-destructive-soft px-4 py-3 text-[15px] font-medium text-destructive"
-                  : "rounded-md bg-surface-hover px-4 py-3 text-[15px] text-muted-foreground"
+                  ? "rounded-md bg-destructive-soft px-4 py-3 text-body font-medium text-destructive"
+                  : "rounded-md bg-surface-hover px-4 py-3 text-body text-muted-foreground"
               }
             >
               Store credit available: {formatCents(customerCreditCents)}
@@ -510,7 +510,7 @@ function ReaderButtons({
           type="button"
           variant={quiet ? "outline" : "soft"}
           size="lg"
-          className={quiet ? "h-11 flex-1 text-[13.5px]" : "h-13"}
+          className={quiet ? "h-11 flex-1 text-label" : "h-13"}
           onClick={() => onPick(option.id)}
         >
           <ACTIONS.pay />
@@ -525,7 +525,7 @@ function ReaderButtons({
 function MachineTroubleNote({ onManual }: { onManual: () => void }) {
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface px-4 py-3.5">
-      <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+      <p className="text-label leading-relaxed text-muted-foreground">
         <span className="font-semibold text-foreground">Machine not working?</span>{" "}
         Take the card on any machine you have, then record it here. Nothing was
         charged by Repairs helper.

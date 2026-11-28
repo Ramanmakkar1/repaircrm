@@ -12,8 +12,8 @@ export function PageTitle({ title, intro, children }: { title: string; intro?: R
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.02em] sm:text-[32px]">{title}</h1>
-        {intro ? <p className="mt-1.5 max-w-2xl text-[15px] leading-6 text-muted-foreground">{intro}</p> : null}
+        <h1 className="text-display font-semibold leading-tight tracking-[-0.02em] sm:text-[32px]">{title}</h1>
+        {intro ? <p className="mt-1.5 max-w-2xl text-body leading-6 text-muted-foreground">{intro}</p> : null}
       </div>
       {children ? <div className="flex flex-wrap items-center gap-2">{children}</div> : null}
     </div>
@@ -37,10 +37,10 @@ export function StatTile({
   const body = (
     <>
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[15px] font-medium text-muted-foreground">{label}</p>
+        <p className="text-body font-medium text-muted-foreground">{label}</p>
         {Icon ? <Icon aria-hidden="true" className="size-5 shrink-0 text-faint-foreground" /> : null}
       </div>
-      <p className="mt-2 break-words text-[30px] font-semibold leading-tight tracking-tight tabular-nums">{value}</p>
+      <p className="mt-2 break-words text-display font-semibold leading-tight tracking-tight tabular-nums">{value}</p>
       {detail ? <div className="mt-1.5 text-sm leading-5 text-muted-foreground">{detail}</div> : null}
       {href ? (
         <ChevronRight aria-hidden="true" className="absolute bottom-4 right-4 size-5 text-faint-foreground transition-transform group-hover:translate-x-0.5" />
@@ -105,7 +105,7 @@ const STATUS_STYLES: Record<ShopStatus, { pill: string; dot: string }> = {
 export function StatusPill({ status }: { status: ShopStatus }) {
   const style = STATUS_STYLES[status];
   return (
-    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[13px] font-semibold", style.pill)}>
+    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-label font-semibold", style.pill)}>
       <span aria-hidden="true" className={cn("size-1.5 rounded-full", style.dot)} />
       {SHOP_STATUS_LABELS[status]}
     </span>
@@ -114,7 +114,7 @@ export function StatusPill({ status }: { status: ShopStatus }) {
 
 export function NewPill() {
   return (
-    <span className="inline-flex items-center whitespace-nowrap rounded-full bg-status-new-bg px-2.5 py-0.5 text-[13px] font-semibold text-status-new-fg">
+    <span className="inline-flex items-center whitespace-nowrap rounded-full bg-status-new-bg px-2.5 py-0.5 text-label font-semibold text-status-new-fg">
       New
     </span>
   );

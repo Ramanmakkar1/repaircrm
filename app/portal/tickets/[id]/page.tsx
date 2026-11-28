@@ -192,8 +192,8 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
                 <StatusPill size="md" tone={words.tone} label={words.label} />
                 <span className="text-[14px] text-muted-foreground">Repair #{ticket.number}</span>
               </div>
-              <h1 className="text-[26px] font-bold leading-tight tracking-tight [overflow-wrap:anywhere]">{words.headline}</h1>
-              <p className="text-[15px] leading-relaxed text-muted-foreground">{words.next}</p>
+              <h1 className="text-title font-bold leading-tight tracking-tight [overflow-wrap:anywhere]">{words.headline}</h1>
+              <p className="text-body leading-relaxed text-muted-foreground">{words.next}</p>
             </div>
           </div>
 
@@ -264,11 +264,11 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
         <section id="message" aria-labelledby="messages-title" className="flex scroll-mt-4 flex-col gap-3">
           <div>
             <h2 id="messages-title" className="text-xl font-semibold">Messages</h2>
-            <p className="text-[15px] text-muted-foreground">Everything {shop.name} has told you about this repair, and your replies.</p>
+            <p className="text-body text-muted-foreground">Everything {shop.name} has told you about this repair, and your replies.</p>
           </div>
           <PortalCard>
             {ticket.comments.length === 0 ? (
-              <p className="px-4 py-8 text-center text-[15px] text-muted-foreground sm:px-6">
+              <p className="px-4 py-8 text-center text-body text-muted-foreground sm:px-6">
                 No messages yet. The shop posts here as the work moves on, and emails you each time.
               </p>
             ) : (
@@ -277,12 +277,12 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
                   const mine = comment.authorId === null;
                   return (
                     <li key={comment.id} className={cn("flex max-w-[88%] flex-col gap-1", mine ? "items-end self-end" : "items-start")}>
-                      <span className="px-1 text-[13px] text-muted-foreground">
+                      <span className="px-1 text-label text-muted-foreground">
                         {mine ? "You" : shop.name} · {whenWords(comment.createdAt, now, zone)}
                       </span>
                       <div
                         className={cn(
-                          "rounded-2xl px-4 py-3 text-[15px] leading-relaxed",
+                          "rounded-2xl px-4 py-3 text-body leading-relaxed",
                           mine ? "rounded-br-md bg-accent text-accent-foreground" : "rounded-bl-md bg-surface-hover text-foreground",
                         )}
                       >
@@ -304,7 +304,7 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
         <section aria-labelledby="photos-title" className="flex flex-col gap-3">
           <div>
             <h2 id="photos-title" className="text-xl font-semibold">Your photos</h2>
-            <p className="text-[15px] text-muted-foreground">A picture of the problem often saves a phone call.</p>
+            <p className="text-body text-muted-foreground">A picture of the problem often saves a phone call.</p>
           </div>
           <PortalCard>
             {ticket.attachments.length > 0 ? (
@@ -322,12 +322,12 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={`/files/${file.id}`} alt={file.fileName} className="aspect-square w-full rounded-xl border border-border object-cover" />
                       ) : (
-                        <span className="flex aspect-square w-full items-center justify-center rounded-xl border border-border bg-surface-hover text-[13px] font-semibold text-muted-foreground">
+                        <span className="flex aspect-square w-full items-center justify-center rounded-xl border border-border bg-surface-hover text-label font-semibold text-muted-foreground">
                           File
                         </span>
                       )}
-                      <span className="truncate text-[13px] font-medium">{file.fileName}</span>
-                      <span className="text-[13px] text-muted-foreground">
+                      <span className="truncate text-label font-medium">{file.fileName}</span>
+                      <span className="text-label text-muted-foreground">
                         {formatBytes(file.sizeBytes)} · {whenWords(file.createdAt, now, zone)}
                       </span>
                     </a>

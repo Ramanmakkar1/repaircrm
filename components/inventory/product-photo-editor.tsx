@@ -28,7 +28,7 @@ function PhotoStatus({ name, category, catalogImage, photoUrl }: ProductPhotoPro
   return (
     <div className="flex flex-col gap-0.5" role="status" aria-live="polite">
       <p className="text-sm font-medium">{choice.short}</p>
-      {choice.fallbackSentence ? <p className="text-[13px] text-muted-foreground">{choice.fallbackSentence}</p> : null}
+      {choice.fallbackSentence ? <p className="text-label text-muted-foreground">{choice.fallbackSentence}</p> : null}
     </div>
   );
 }

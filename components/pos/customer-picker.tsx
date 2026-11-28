@@ -102,7 +102,7 @@ export function CustomerPicker({
                   <span className="truncate text-base font-semibold text-foreground">
                     {selected ? selected.label : "Add customer"}
                   </span>
-                  {!selected ? <span className="text-[13px] text-muted-foreground">Optional · walk-in if left empty</span> : null}
+                  {!selected ? <span className="text-label text-muted-foreground">Optional · walk-in if left empty</span> : null}
                   {selected && (selected.creditBalanceCents > 0 || selected.taxExempt) ? (
                     <span className="flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
                       {selected.creditBalanceCents > 0 ? (
@@ -148,7 +148,7 @@ export function CustomerPicker({
         </div>
 
         {disabled && ticketNumber ? (
-          <p className="text-[12px] leading-snug text-muted-foreground">
+          <p className="text-caption leading-snug text-muted-foreground">
             The customer is set by ticket #{ticketNumber}. Remove the ticket to
             change it.
           </p>
@@ -208,7 +208,7 @@ export function CustomerPicker({
                   <span className="block text-[14px] text-foreground">
                     Walk-in Customer
                   </span>
-                  <span className="block text-[12px] text-muted-foreground">
+                  <span className="block text-caption text-muted-foreground">
                     Anonymous sale (no customer record)
                   </span>
                 </div>
@@ -261,7 +261,7 @@ export function CustomerPicker({
                           </div>
 
                           {(c.phone || c.email) && (
-                            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12.5px] text-muted-foreground">
+                            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-caption text-muted-foreground">
                               {c.phone ? <span>{c.phone}</span> : null}
                               {c.phone && c.email ? <span>·</span> : null}
                               {c.email ? (
@@ -282,7 +282,7 @@ export function CustomerPicker({
             )}
           </div>
 
-          <div className="flex items-center justify-between text-[12px] text-muted-foreground">
+          <div className="flex items-center justify-between text-caption text-muted-foreground">
             <span>
               {visible.length} customer{visible.length === 1 ? "" : "s"} available
             </span>
@@ -342,18 +342,18 @@ function CustomerChip({
                 </span>
               )}
               <span className="flex min-w-0 flex-col">
-                <span className="truncate text-[15px] font-semibold leading-tight text-foreground">
+                <span className="truncate text-body font-semibold leading-tight text-foreground">
                   {info.name}
                 </span>
                 {info.facts.length > 0 ? (
-                  <span className="truncate text-[12px] leading-tight text-muted-foreground">
+                  <span className="truncate text-caption leading-tight text-muted-foreground">
                     {info.facts.join(" · ")}
                   </span>
                 ) : null}
               </span>
             </span>
             {disabled ? null : (
-              <span className="shrink-0 text-[13px] font-semibold text-accent-soft-foreground">
+              <span className="shrink-0 text-label font-semibold text-accent-soft-foreground">
                 {selected ? "Change" : "Add customer"}
               </span>
             )}
@@ -379,7 +379,7 @@ function CustomerChip({
         // One line on the tablet register, where every pixel of height goes to the
         // lines: the "Remove" button sits in the repair's header right below, so the
         // rest of the sentence is kept for screen readers there.
-        <p className="text-[12px] leading-snug text-muted-foreground">
+        <p className="text-caption leading-snug text-muted-foreground">
           The customer is set by repair #{ticketNumber}.
           <span className="lg:sr-only"> Remove the repair to change it.</span>
         </p>

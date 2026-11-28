@@ -492,7 +492,7 @@ export default async function AppointmentsPage({
         />
       ) : view === "calendar" ? (
         <section aria-label="Calendar" className="flex flex-col gap-2">
-          <p className="text-[15px] text-muted-foreground">Tap an empty hour to book an appointment into it. Tap one to open it.</p>
+          <p className="text-body text-muted-foreground">Tap an empty hour to book an appointment into it. Tap one to open it.</p>
           <WeekGrid
             days={days}
             appointments={appointments}

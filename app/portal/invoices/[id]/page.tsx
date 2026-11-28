@@ -176,18 +176,18 @@ export default async function PortalInvoicePage({
 
           {owing ? (
             <div>
-              <p className="text-[15px] font-semibold text-muted-foreground">To pay</p>
+              <p className="text-body font-semibold text-muted-foreground">To pay</p>
               <h1 className="text-[44px] font-bold leading-none tracking-tight tabular-nums">{formatCents(balance)}</h1>
-              {due ? <p className={cn("mt-2 text-[15px] font-semibold", due.state === "overdue" ? "text-destructive" : "text-foreground")}>{due.text}</p> : null}
+              {due ? <p className={cn("mt-2 text-body font-semibold", due.state === "overdue" ? "text-destructive" : "text-foreground")}>{due.text}</p> : null}
             </div>
           ) : (
             <div className="flex items-start gap-3">
               <CheckCircle2 className={cn("mt-1 size-8 shrink-0", isVoid ? "text-muted-foreground" : "text-status-resolved")} aria-hidden />
               <div>
-                <h1 className="text-[28px] font-bold leading-tight tracking-tight">
+                <h1 className="text-display font-bold leading-tight tracking-tight">
                   {isVoid ? "Cancelled, nothing to pay" : "Paid, thank you"}
                 </h1>
-                <p className="mt-1 text-[15px] text-muted-foreground">
+                <p className="mt-1 text-body text-muted-foreground">
                   {isVoid ? "The shop cancelled this invoice." : `Total ${formatCents(totals.totalCents)}, paid in full.`}
                 </p>
               </div>
@@ -205,10 +205,10 @@ export default async function PortalInvoicePage({
                     Call {shop.phone} to pay
                   </a>
                 </Button>
-                <p className="text-[15px] text-muted-foreground">Or pay at the counter when you collect your device.</p>
+                <p className="text-body text-muted-foreground">Or pay at the counter when you collect your device.</p>
               </div>
             ) : (
-              <p className="text-[15px] text-muted-foreground">Pay at the counter when you collect your device.</p>
+              <p className="text-body text-muted-foreground">Pay at the counter when you collect your device.</p>
             )
           ) : null}
 
@@ -262,7 +262,7 @@ export default async function PortalInvoicePage({
             <PortalCard>
               <ul className="divide-y divide-border">
                 {invoice.payments.map((payment) => (
-                  <li key={payment.id} className="flex items-center justify-between gap-4 px-4 py-3.5 text-[15px] sm:px-6">
+                  <li key={payment.id} className="flex items-center justify-between gap-4 px-4 py-3.5 text-body sm:px-6">
                     <div className="min-w-0">
                       <div className="font-medium">
                         {isStripeReference(payment.reference) ? "Card (online)" : (METHOD_LABELS[payment.method] ?? payment.method)}
@@ -284,7 +284,7 @@ export default async function PortalInvoicePage({
         {invoice.notes ? (
           <section aria-labelledby="notes-title" className="flex flex-col gap-2">
             <h2 id="notes-title" className="text-xl font-semibold">Notes from the shop</h2>
-            <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{invoice.notes}</p>
+            <p className="whitespace-pre-wrap text-body leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{invoice.notes}</p>
           </section>
         ) : null}
       </div>
@@ -309,8 +309,8 @@ function Banner({
     <div role="status" className="flex items-start gap-3 rounded-2xl border border-border-strong bg-surface px-5 py-4">
       <Icon className="mt-0.5 size-5 shrink-0" />
       <div>
-        <div className="text-[15px] font-semibold">{title}</div>
-        <p className="mt-0.5 text-[15px] leading-relaxed text-muted-foreground">{body}</p>
+        <div className="text-body font-semibold">{title}</div>
+        <p className="mt-0.5 text-body leading-relaxed text-muted-foreground">{body}</p>
       </div>
     </div>
   );

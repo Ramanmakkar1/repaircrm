@@ -89,8 +89,8 @@ function DeviceTile({ asset, onOpen }: { asset: AssetRow; onOpen: () => void }) 
       </span>
       <span className="mt-auto flex min-w-0 flex-col gap-0.5 p-4 pt-3">
         <span className="text-base font-semibold leading-tight sm:text-lg">{label}</span>
-        {detail ? <span className="truncate text-[13px] leading-snug text-muted-foreground sm:text-sm">{detail}</span> : null}
-        {asset.notes ? <span className="line-clamp-1 text-[13px] leading-snug text-muted-foreground sm:text-sm">{asset.notes}</span> : null}
+        {detail ? <span className="truncate text-label leading-snug text-muted-foreground sm:text-sm">{detail}</span> : null}
+        {asset.notes ? <span className="line-clamp-1 text-label leading-snug text-muted-foreground sm:text-sm">{asset.notes}</span> : null}
       </span>
     </button>
   );
@@ -421,12 +421,12 @@ export function AssetsCard({
                     <Badge variant="secondary">{asset.type}</Badge>
                   </div>
                   {asset.serial ? (
-                    <span className="font-mono text-[13px] text-muted-foreground">
+                    <span className="font-mono text-label text-muted-foreground">
                       {asset.serial}
                     </span>
                   ) : null}
                   {asset.notes ? (
-                    <span className="text-[13.5px] text-muted-foreground">
+                    <span className="text-label text-muted-foreground">
                       {asset.notes}
                     </span>
                   ) : null}

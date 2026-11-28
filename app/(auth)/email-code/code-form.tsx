@@ -19,7 +19,7 @@ export function EmailCodeForm({ purpose }: { purpose: EmailCodePurpose }) {
       <ErrorBanner message={state.error} />
       {state.challenge ? (
         <>
-          <p className="text-[15px] leading-relaxed text-muted-foreground" role="status">
+          <p className="text-body leading-relaxed text-muted-foreground" role="status">
             If an account uses <strong className="text-foreground">{state.email}</strong>, a 6-digit code is on its way. Check your inbox and
             your spam folder.
           </p>
@@ -46,7 +46,7 @@ export function EmailCodeForm({ purpose }: { purpose: EmailCodePurpose }) {
             disabled={pending}
             variant="outline"
             size="lg"
-            className="h-12 min-h-12 w-full text-[15px]"
+            className="h-12 min-h-12 w-full text-body"
           >
             Send me a new code
           </Button>

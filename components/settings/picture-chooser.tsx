@@ -53,8 +53,8 @@ export function PictureChoice({
         </span>
       )}
       <span className="flex flex-col gap-0.5 px-2 pb-2 pt-1.5">
-        <span className="text-[13px] font-semibold leading-tight [overflow-wrap:anywhere]">{entry.label}</span>
-        {selected ? <span className="text-[12px] font-semibold text-muted-foreground">Selected</span> : hint ? <span className="text-[12px] text-muted-foreground">{hint}</span> : null}
+        <span className="text-label font-semibold leading-tight [overflow-wrap:anywhere]">{entry.label}</span>
+        {selected ? <span className="text-caption font-semibold text-muted-foreground">Selected</span> : hint ? <span className="text-caption text-muted-foreground">{hint}</span> : null}
       </span>
       {selected ? (
         <span aria-hidden className="absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-sm">
@@ -82,8 +82,8 @@ export function NoPictureChoice({ selected, onClick, detail }: { selected: boole
         <ImageOff aria-hidden className="size-8" strokeWidth={1.5} />
       </span>
       <span className="flex flex-col gap-0.5 px-2 pb-2 pt-1.5">
-        <span className="text-[13px] font-semibold leading-tight">No picture</span>
-        {selected ? <span className="text-[12px] font-semibold text-muted-foreground">Selected</span> : detail ? <span className="text-[12px] text-muted-foreground">{detail}</span> : null}
+        <span className="text-label font-semibold leading-tight">No picture</span>
+        {selected ? <span className="text-caption font-semibold text-muted-foreground">Selected</span> : detail ? <span className="text-caption text-muted-foreground">{detail}</span> : null}
       </span>
       {selected ? (
         <span aria-hidden className="absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-sm">
@@ -160,7 +160,7 @@ export function PictureChooser({
                 setGroup(item.name);
               }}
               className={cn(
-                "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-xl border px-4 text-[15px] font-semibold transition-colors",
+                "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-xl border px-4 text-body font-semibold transition-colors",
                 FOCUS,
                 active ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-muted-foreground hover:border-ring hover:text-foreground",
               )}

@@ -437,21 +437,21 @@ export function MakeInvoiceButton({
                 Bill {unbilledTimeCount} time{" "}
                 {unbilledTimeCount === 1 ? "entry" : "entries"}
               </span>
-              <span className="text-[13px] text-muted-foreground">
+              <span className="text-label text-muted-foreground">
                 {unbilledTimeLabel} of labour · {unbilledTimeValue}
               </span>
               {hasFlatLabour ? (
-                <span className="text-[13px] font-medium text-status-in-progress-fg">
+                <span className="text-label font-medium text-status-in-progress-fg">
                   There is already a labour charge on this repair. Tick this only to bill the time as well.
                 </span>
               ) : null}
               {!includeTime ? (
-                <span className="text-[13px] text-muted-foreground">Left unticked, the time stays on the repair as not billed.</span>
+                <span className="text-label text-muted-foreground">Left unticked, the time stays on the repair as not billed.</span>
               ) : null}
             </span>
           </label>
         ) : (
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-label text-muted-foreground">
             No unbilled time on this repair.
           </p>
         )}

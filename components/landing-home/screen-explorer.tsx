@@ -281,13 +281,13 @@ export function ScreenExplorer() {
                     aria-hidden="true"
                   />
                   <span
-                    className="lp-nums shrink-0 text-[13.5px] font-extrabold tracking-[-0.01em]"
+                    className="lp-nums shrink-0 text-label font-extrabold tracking-[-0.01em]"
                     style={{ color: "var(--lp-accent-ink)" }}
                   >
                     {formatStepNumber(activeIndex)} / {totalStepsFormatted}
                   </span>
                   <span
-                    className="text-[13.5px]"
+                    className="text-label"
                     style={{ color: "var(--lp-faint)" }}
                     aria-hidden="true"
                   >
@@ -446,7 +446,7 @@ export function ScreenExplorer() {
                           }}
                         />
 
-                        <span className="flex items-center gap-2 text-[13px] font-bold">
+                        <span className="flex items-center gap-2 text-label font-bold">
                           <span
                             className="lp-nums"
                             style={{
@@ -475,14 +475,14 @@ export function ScreenExplorer() {
                         </span>
 
                         <span
-                          className="mt-2 block text-[20px] font-extrabold tracking-[-0.025em] xl:text-[21px]"
+                          className="mt-2 block text-heading font-extrabold tracking-[-0.025em] xl:text-[21px]"
                           style={{ color: "var(--lp-ink)" }}
                         >
                           {item.title}
                         </span>
 
                         <span
-                          className="mt-2 block text-[15px] leading-[1.6]"
+                          className="mt-2 block text-body leading-[1.6]"
                           style={{ color: "var(--lp-muted)" }}
                         >
                           {item.description}
@@ -508,7 +508,7 @@ export function ScreenExplorer() {
 
                       {/* Mobile Stacked Card (< lg): Clean Theme-Aware Card + Dot-Grid Borderless Screenshot */}
                       <article className="lp-card overflow-hidden p-5 sm:p-6 lg:hidden">
-                        <div className="flex items-center gap-2 text-[13px] font-bold">
+                        <div className="flex items-center gap-2 text-label font-bold">
                           <span
                             className="lp-nums"
                             style={{ color: "var(--lp-accent-ink)" }}
@@ -527,14 +527,14 @@ export function ScreenExplorer() {
                         </div>
 
                         <h3
-                          className="mt-2 text-[20px] font-extrabold tracking-[-0.025em]"
+                          className="mt-2 text-heading font-extrabold tracking-[-0.025em]"
                           style={{ color: "var(--lp-ink)" }}
                         >
                           {item.title}
                         </h3>
 
                         <p
-                          className="mt-2 text-[15px] leading-[1.6]"
+                          className="mt-2 text-body leading-[1.6]"
                           style={{ color: "var(--lp-muted)" }}
                         >
                           {item.description}

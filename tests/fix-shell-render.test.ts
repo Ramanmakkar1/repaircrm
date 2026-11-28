@@ -108,7 +108,7 @@ describe("phone tab bar", () => {
     nav.path = "/invoices/i1";
     const out = html(createElement(MobileNavigation, { role: "OWNER" }));
     expect(out).toContain(">Ask</button>");
-    expect(out).toContain("text-[12.5px]");
+    expect(out).toContain("text-caption");
     expect(out).toMatch(/<a href="\/pos" aria-current="page"/);
     expect(out).not.toContain("Assistant");
   });

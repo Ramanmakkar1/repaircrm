@@ -285,7 +285,7 @@ export function IntakeOptionsEditor({
     <section aria-labelledby="intake-options-title" className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
         <h3 id="intake-options-title" className="text-lg font-semibold tracking-tight">Your devices and your problems</h3>
-        <p className="text-[15px] text-muted-foreground">
+        <p className="text-body text-muted-foreground">
           These are the boxes your staff tap when they check a repair in. Change them here and the New repair screen changes too.
           Your changes save as you make them.
         </p>
@@ -323,7 +323,7 @@ export function IntakeOptionsEditor({
                   {other ? (
                     <>
                       <TileButton icon={Pencil} label={`Edit ${kind.label}`} onClick={(event) => openSheet({ kind: "device", mode: "edit", id: kind.id }, event.currentTarget)}>Edit</TileButton>
-                      <p className="flex min-h-12 items-center px-1 text-[13px] text-muted-foreground">Always last</p>
+                      <p className="flex min-h-12 items-center px-1 text-label text-muted-foreground">Always last</p>
                     </>
                   ) : (
                     <>
@@ -462,7 +462,7 @@ function OptionTile({
           <TileFace photo={photo} icon={icon} />
         </div>
         {hidden ? (
-          <span className="absolute left-2 top-2 rounded-full border border-border-strong bg-surface px-2.5 py-1 text-[13px] font-semibold">Hidden</span>
+          <span className="absolute left-2 top-2 rounded-full border border-border-strong bg-surface px-2.5 py-1 text-label font-semibold">Hidden</span>
         ) : null}
       </div>
       <Caption title={title} />
@@ -505,7 +505,7 @@ function AddTile({ kind, label, detail, disabled, onClick }: { kind: "device" | 
           <Plus className="size-6" />
         </span>
         <span>{label}</span>
-        {detail ? <span className="text-[13px] font-normal text-muted-foreground">{detail}</span> : null}
+        {detail ? <span className="text-label font-normal text-muted-foreground">{detail}</span> : null}
       </button>
     </li>
   );

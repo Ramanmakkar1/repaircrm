@@ -40,21 +40,21 @@ export function SummaryPanel({
           <span className="line-clamp-2 break-words text-xl font-semibold leading-tight">
             {name || <span className="font-normal text-muted-foreground">No name yet</span>}
           </span>
-          {mobile.trim() ? <span className="truncate text-[15px] text-muted-foreground">{mobile.trim()}</span> : null}
+          {mobile.trim() ? <span className="truncate text-body text-muted-foreground">{mobile.trim()}</span> : null}
         </div>
       </div>
       <dl className="divide-y divide-border border-t border-border">
         {rows.map((row) => (
           <div key={row.label} className="flex min-h-11 items-center gap-3 py-1">
             <dt className="w-24 shrink-0 text-sm text-muted-foreground">{row.label}</dt>
-            <dd className="min-w-0 flex-1 truncate text-[15px] font-semibold leading-snug">
+            <dd className="min-w-0 flex-1 truncate text-body font-semibold leading-snug">
               {row.value || <span className="font-normal text-muted-foreground">Not added</span>}
             </dd>
           </div>
         ))}
       </dl>
       <div className="flex flex-col gap-2">
-        {hint ? <p id="cf-reason" role="status" className="text-[15px] font-medium text-muted-foreground">{hint}</p> : null}
+        {hint ? <p id="cf-reason" role="status" className="text-body font-medium text-muted-foreground">{hint}</p> : null}
         <SubmitButton
           pendingLabel="Saving…"
           aria-describedby={hint ? "cf-reason" : undefined}
@@ -63,7 +63,7 @@ export function SummaryPanel({
         >
           {saveLabel}
         </SubmitButton>
-        <Button asChild variant="ghost" className="h-12 text-[15px]">
+        <Button asChild variant="ghost" className="h-12 text-body">
           <Link href={cancelHref}>Cancel</Link>
         </Button>
       </div>
@@ -93,14 +93,14 @@ export function MobileBar({
       // Fixed just above the phone's tab bar (4rem tall; there is none from sm up, where the
       // assistant button sits at the right, hence the extra padding there). <main> keeps 7rem
       // of bottom padding, so the last of the page is never hidden behind it.
-      className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 flex items-center gap-3 border-t border-border-strong bg-surface py-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:bottom-0 sm:pb-[max(.75rem,env(safe-area-inset-bottom))] sm:pr-24 lg:hidden print:hidden"
+      className="rf-sticky-bar flex items-center gap-3 sm:pr-24 lg:hidden print:hidden"
     >
       <InitialsVisual name={name} className="size-12 text-lg sm:size-14 sm:text-xl" />
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-[15px] font-semibold">
+        <span className="truncate text-body font-semibold">
           {name || <span className="font-normal text-muted-foreground">New customer</span>}
         </span>
-        {hint || mobile.trim() ? <span className="truncate text-[13px] text-muted-foreground">{hint ?? mobile.trim()}</span> : null}
+        {hint || mobile.trim() ? <span className="truncate text-label text-muted-foreground">{hint ?? mobile.trim()}</span> : null}
       </div>
       <SubmitButton pendingLabel="Saving…" aria-disabled={hint ? true : undefined} className={cn("h-14 shrink-0 px-6 text-base", hint && "opacity-60")}>
         {saveLabel}

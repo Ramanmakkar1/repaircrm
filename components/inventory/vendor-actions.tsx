@@ -98,7 +98,7 @@ export function VendorActions({
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="text-lg">Deactivate {vendor.name}?</DialogTitle>
-            <DialogDescription className="text-[15px]">
+            <DialogDescription className="text-body">
               They will not be offered for new orders. Their past orders stay on file, and you can reactivate them at any time.
             </DialogDescription>
           </DialogHeader>

@@ -35,11 +35,11 @@ function Row({
   return (
     <div className="flex min-h-12 items-center gap-3 py-1">
       <dt className="w-24 shrink-0 text-sm text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 flex-1 break-words text-[15px] font-semibold leading-snug">
+      <dd className="min-w-0 flex-1 break-words text-body font-semibold leading-snug">
         {value || <span className="font-normal text-muted-foreground">{empty}</span>}
       </dd>
       {onChange ? (
-        <Button type="button" variant="ghost" className="h-12 shrink-0 px-3 text-[15px]" aria-label={changeLabel} onClick={onChange}>
+        <Button type="button" variant="ghost" className="h-12 shrink-0 px-3 text-body" aria-label={changeLabel} onClick={onChange}>
           Change
         </Button>
       ) : null}
@@ -61,12 +61,12 @@ function ItemList({ state, label }: { state: BillState; label: string }) {
       {state.lines.map((line) => {
         const serial = line.serial.trim();
         return (
-          <li key={line.key} className="flex items-baseline gap-3 py-2 text-[15px]">
+          <li key={line.key} className="flex items-baseline gap-3 py-2 text-body">
             <span className="w-10 shrink-0 text-right tabular-nums text-muted-foreground">{line.quantity} ×</span>
             <span className="min-w-0 flex-1 leading-snug [overflow-wrap:anywhere]">
               <span className="font-semibold">{line.description}</span>
-              {serial ? <span className="ml-2 font-mono text-[13px] font-semibold text-accent-soft-foreground">Serial {serial}</span> : null}
-              {line.taxable ? null : <span className="ml-2 text-[13px] text-muted-foreground">No tax</span>}
+              {serial ? <span className="ml-2 font-mono text-label font-semibold text-accent-soft-foreground">Serial {serial}</span> : null}
+              {line.taxable ? null : <span className="ml-2 text-label text-muted-foreground">No tax</span>}
             </span>
             <span className="shrink-0 font-semibold tabular-nums">{formatCents(line.quantity * line.unitPriceCents)}</span>
           </li>
@@ -133,7 +133,7 @@ export function ReviewStep({
               count > 0 ? (
                 <>
                   {formatCents(totals.totalCents)}
-                  {totals.taxCents !== 0 ? <span className="ml-2 text-[13px] font-normal text-muted-foreground">includes {formatCents(totals.taxCents)} tax</span> : null}
+                  {totals.taxCents !== 0 ? <span className="ml-2 text-label font-normal text-muted-foreground">includes {formatCents(totals.taxCents)} tax</span> : null}
                 </>
               ) : (
                 ""
@@ -164,7 +164,7 @@ export function ReviewStep({
         />
       </section>
 
-      <p className="px-1 text-[15px] text-muted-foreground">{copy.saveNote}</p>
+      <p className="px-1 text-body text-muted-foreground">{copy.saveNote}</p>
     </div>
   );
 }

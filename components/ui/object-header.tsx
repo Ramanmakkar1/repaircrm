@@ -64,7 +64,7 @@ export function ObjectHeader({
       {back ? (
         <Link
           href={back.href}
-          className="inline-flex w-fit items-center gap-1.5 rounded-sm text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          className="inline-flex w-fit items-center gap-1.5 rounded-sm text-label font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           <ArrowLeft aria-hidden className="size-3.5 shrink-0" />
           {back.label}
@@ -76,7 +76,7 @@ export function ObjectHeader({
           <div className="flex min-w-0 flex-col gap-1.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               {value !== undefined ? (
-                <span className="rf-num text-[26px] font-semibold leading-none tracking-[-0.02em] text-foreground">
+                <span className="rf-num text-title font-semibold leading-none tracking-[-0.02em] text-foreground">
                   {value}
                 </span>
               ) : null}
@@ -88,14 +88,14 @@ export function ObjectHeader({
                   "min-w-0 break-words text-pretty text-foreground sm:truncate",
                   // when there is no headline figure the title IS the headline
                   value === undefined
-                    ? "text-[20px] font-semibold leading-tight tracking-[-0.01em]"
-                    : "text-[13.5px] font-medium",
+                    ? "text-heading font-semibold leading-tight tracking-[-0.01em]"
+                    : "text-label font-medium",
                 )}
               >
                 {title}
               </h1>
               {subtitle ? (
-                <p className="min-w-0 text-[13px] text-muted-foreground sm:truncate">
+                <p className="min-w-0 text-label text-muted-foreground sm:truncate">
                   {subtitle}
                 </p>
               ) : null}
@@ -162,7 +162,7 @@ export function ObjectHeader({
                 */}
                 <div
                   className={cn(
-                    "min-w-0 truncate text-[13.5px] text-foreground",
+                    "min-w-0 truncate text-label text-foreground",
                     "has-[[data-inline-edit]]:overflow-visible has-[[data-inline-edit]]:whitespace-normal",
                   )}
                 >

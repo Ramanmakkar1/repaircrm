@@ -62,7 +62,7 @@ export function DemoGuidePanel({
       <div className="flex flex-col gap-3.5">
         {/* Progress bar & clickable step pills */}
         <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between text-[12px] font-semibold">
+          <div className="flex items-center justify-between text-caption font-semibold">
             <span style={{ color: "var(--lp-accent-ink)" }}>
               Step {step.step} of {steps.length}
             </span>
@@ -129,7 +129,7 @@ export function DemoGuidePanel({
         {/* Step heading & description */}
         <div className="pt-1">
           <h2
-            className="text-[18px] font-extrabold leading-snug tracking-[-0.02em]"
+            className="text-lead font-extrabold leading-snug tracking-[-0.02em]"
             style={{ color: "var(--lp-ink)" }}
           >
             {step.title}
@@ -144,7 +144,7 @@ export function DemoGuidePanel({
 
         {/* Tip / reassurance callout */}
         <div
-          className="rounded-[14px] border p-3 text-[13px] leading-[1.5]"
+          className="rounded-[14px] border p-3 text-label leading-[1.5]"
           style={{
             backgroundColor: isLast
               ? "var(--lp-green-bg)"
@@ -170,7 +170,7 @@ export function DemoGuidePanel({
           <button
             type="button"
             onClick={handleShowMeClick}
-            className="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-2 rounded-[11px] border px-3.5 py-2 text-[13.5px] font-bold transition-colors"
+            className="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-2 rounded-[11px] border px-3.5 py-2 text-label font-bold transition-colors"
             style={{
               backgroundColor: "var(--lp-card-subtle)",
               borderColor: "var(--lp-border-strong)",
@@ -185,7 +185,7 @@ export function DemoGuidePanel({
             <button
               type="button"
               onClick={onToggleRolePreview}
-              className="inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border px-3 py-1.5 text-[12.5px] font-semibold transition-colors"
+              className="inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border px-3 py-1.5 text-caption font-semibold transition-colors"
               style={{
                 backgroundColor:
                   rolePreview === "TECH"
@@ -217,7 +217,7 @@ export function DemoGuidePanel({
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-[11px] border px-3.5 text-[13.5px] font-semibold transition-colors"
+              className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-[11px] border px-3.5 text-label font-semibold transition-colors"
               style={{
                 backgroundColor: "var(--lp-card)",
                 borderColor: "var(--lp-border-strong)",
@@ -232,7 +232,7 @@ export function DemoGuidePanel({
           <button
             type="button"
             onClick={isLast ? onSkip : onNext}
-            className="lp-btn-primary !min-h-[42px] flex-1 !rounded-[11px] !px-4 !text-[13.5px]"
+            className="lp-btn-primary !min-h-[42px] flex-1 !rounded-[11px] !px-4 !text-label"
           >
             {isLast ? "Explore iPad freely" : "Next"}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -242,7 +242,7 @@ export function DemoGuidePanel({
         {isLast ? (
           <Link
             href="/signup"
-            className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-[11px] border px-3.5 text-[13.5px] font-bold transition-colors"
+            className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-[11px] border px-3.5 text-label font-bold transition-colors"
             style={{
               backgroundColor: "var(--lp-accent-soft)",
               borderColor: "var(--lp-brand-badge-border)",
@@ -256,7 +256,7 @@ export function DemoGuidePanel({
           <button
             type="button"
             onClick={onSkip}
-            className="w-full cursor-pointer rounded-lg py-1.5 text-center text-[12.5px] font-semibold transition-colors hover:underline"
+            className="w-full cursor-pointer rounded-lg py-1.5 text-center text-caption font-semibold transition-colors hover:underline"
             style={{ color: "var(--lp-faint)" }}
           >
             Skip guide &amp; explore freely
@@ -334,7 +334,7 @@ export function DemoGuidePanel({
             className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
           >
             <span
-              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[12px] font-bold"
+              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-caption font-bold"
               style={{
                 backgroundColor: "var(--lp-accent)",
                 color: "var(--lp-accent-fg)",
@@ -344,7 +344,7 @@ export function DemoGuidePanel({
             </span>
             <span className="min-w-0 flex-1">
               <span
-                className="block truncate text-[13.5px] font-bold leading-tight"
+                className="block truncate text-label font-bold leading-tight"
                 style={{ color: "var(--lp-ink)" }}
               >
                 {step.title}
@@ -364,7 +364,7 @@ export function DemoGuidePanel({
               <button
                 type="button"
                 onClick={isLast ? onSkip : onNext}
-                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg px-2.5 text-[12px] font-bold"
+                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg px-2.5 text-caption font-bold"
                 style={{
                   backgroundColor: "var(--lp-accent)",
                   color: "var(--lp-accent-fg)",

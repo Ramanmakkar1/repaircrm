@@ -36,8 +36,8 @@ export function Tick() {
 export function Caption({ title, detail }: { title: string; detail?: string }) {
   return (
     <span className="flex flex-col gap-0.5 px-2 pb-3 pt-2 sm:px-3">
-      <span className="text-[15px] font-semibold leading-tight [overflow-wrap:anywhere] sm:text-base lg:text-sm">{title}</span>
-      {detail ? <span className="text-[13px] leading-snug text-muted-foreground [overflow-wrap:anywhere]">{detail}</span> : null}
+      <span className="text-body font-semibold leading-tight [overflow-wrap:anywhere] sm:text-base lg:text-sm">{title}</span>
+      {detail ? <span className="text-label leading-snug text-muted-foreground [overflow-wrap:anywhere]">{detail}</span> : null}
     </span>
   );
 }
@@ -168,7 +168,7 @@ export function TextTile({
         {selected ? <Check aria-hidden className="size-4 shrink-0" strokeWidth={3} /> : null}
         {title}
       </span>
-      {detail ? <span className="text-[13px] leading-snug text-muted-foreground">{detail}</span> : null}
+      {detail ? <span className="text-label leading-snug text-muted-foreground">{detail}</span> : null}
     </button>
   );
 }
@@ -194,7 +194,7 @@ export function ChipButton({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-12 items-center gap-2 rounded-xl border px-4 text-[15px] font-semibold transition-colors",
+        "inline-flex min-h-12 items-center gap-2 rounded-xl border px-4 text-body font-semibold transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         selected ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-foreground hover:border-ring",
         className,
@@ -244,7 +244,7 @@ export function MoreToggle({
       type="button"
       aria-expanded={open}
       onClick={onToggle}
-      className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 text-left text-[15px] font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 text-left text-body font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span>{children}</span>
       <span aria-hidden className="text-lg leading-none text-muted-foreground">{open ? "−" : "+"}</span>
@@ -268,9 +268,9 @@ export function Field({
 }) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <Label htmlFor={htmlFor} className="text-[15px]">{label}</Label>
+      <Label htmlFor={htmlFor} className="text-body">{label}</Label>
       {children}
-      {hint ? <p className="text-[13px] text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="text-label text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
@@ -288,7 +288,7 @@ export function IssueLines({ messages }: { messages: string[] }) {
     <div
       role="alert"
       data-issues=""
-      className="flex scroll-mt-28 scroll-mb-44 flex-col gap-1 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-[15px] font-medium text-destructive"
+      className="flex scroll-mt-28 scroll-mb-44 flex-col gap-1 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive"
     >
       {Array.from(new Set(messages)).map((message) => <p key={message}>{message}</p>)}
     </div>
@@ -317,7 +317,7 @@ export function OwnerLink({ href, children }: { href: string; children: React.Re
       href={href}
       target="_blank"
       rel="noopener"
-      className="inline-flex min-h-12 items-center gap-1.5 self-start rounded-xl px-1 text-[15px] font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="inline-flex min-h-12 items-center gap-1.5 self-start rounded-xl px-1 text-body font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {children}
       <ExternalLink aria-hidden className="size-3.5" />

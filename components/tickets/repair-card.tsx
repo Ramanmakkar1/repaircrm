@@ -80,7 +80,7 @@ export function RepairCard({
       subtitle={repairSubtitle(repair.subject, device)}
       meta={
         <>
-          <StatusPill tone={STATUS_TONE[normalizeStatus(repair.status)]} label={repair.status} className="py-1 text-[13px]" />
+          <StatusPill tone={STATUS_TONE[normalizeStatus(repair.status)]} label={repair.status} className="py-1 text-label" />
           {chips.due ? (
             <MetaChip icon={Clock} tone={chips.due.alert ? "alert" : "neutral"}>
               {chips.due.label}
@@ -103,7 +103,7 @@ export function RepairCard({
       // they ride at the end of the facts instead.
       trailing={
         <span className="hidden h-full items-center sm:flex">
-          <TechMark tech={tech} className="size-9 text-[13px]" />
+          <TechMark tech={tech} className="size-9 text-label" />
         </span>
       }
     />

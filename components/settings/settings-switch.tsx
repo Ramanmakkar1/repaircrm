@@ -52,7 +52,7 @@ export function Switch({
     <span className="inline-flex shrink-0 items-center gap-2.5">
       {root}
       {/* The switch already announces its state; this is the same word for the eye. */}
-      <span aria-hidden data-switch-word="" className="min-w-8 text-[15px] font-semibold text-foreground">
+      <span aria-hidden data-switch-word="" className="min-w-8 text-body font-semibold text-foreground">
         {props.checked ? on : off}
       </span>
     </span>

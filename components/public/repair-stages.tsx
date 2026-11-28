@@ -22,7 +22,7 @@ export function RepairStages({ stage, className }: { stage: RepairStage | null; 
             <span aria-hidden className={cn("h-2 rounded-full", done || current ? "bg-accent" : "bg-border")} />
             <span
               className={cn(
-                "flex min-w-0 items-center gap-1 text-[13px] leading-tight sm:text-[15px]",
+                "flex min-w-0 items-center gap-1 text-label leading-tight sm:text-body",
                 current ? "font-bold text-foreground" : done ? "font-medium text-foreground" : "text-muted-foreground",
               )}
             >
@@ -31,7 +31,7 @@ export function RepairStages({ stage, className }: { stage: RepairStage | null; 
               {done ? <span className="sr-only">(done)</span> : null}
             </span>
             {current ? (
-              <span className="w-fit rounded-md bg-accent px-1.5 py-0.5 text-[12px] font-semibold leading-none text-accent-foreground">
+              <span className="w-fit rounded-md bg-accent px-1.5 py-0.5 text-caption font-semibold leading-none text-accent-foreground">
                 Now
               </span>
             ) : null}

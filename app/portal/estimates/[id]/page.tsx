@@ -92,7 +92,7 @@ export default async function PortalEstimatePage({ params }: { params: Promise<{
             <span className="text-[14px] text-muted-foreground">Estimate #{estimate.number}</span>
           </div>
           <h1 className="text-[40px] font-bold leading-none tracking-tight tabular-nums">{total}</h1>
-          <p className="text-[15px] leading-relaxed text-muted-foreground">
+          <p className="text-body leading-relaxed text-muted-foreground">
             {open
               ? `This is what ${shop.name} would charge. No work starts and nothing is charged until you approve.`
               : `Sent ${dayWords(estimate.createdAt, now, zone)}.`}
@@ -110,7 +110,7 @@ export default async function PortalEstimatePage({ params }: { params: Promise<{
             )}
             <div className="min-w-0">
               <h2 className="text-lg font-bold">{STATUS_HEADLINE[estimate.status] ?? "This estimate is closed"}</h2>
-              <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">
+              <p className="mt-1 text-body leading-relaxed text-muted-foreground">
                 {estimate.approvedAt ? `Approved ${whenWords(estimate.approvedAt, now, zone)}. ` : ""}
                 {STATUS_BLURB[estimate.status] ?? "Call the shop if you need to change anything."}
               </p>
@@ -120,7 +120,7 @@ export default async function PortalEstimatePage({ params }: { params: Promise<{
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={estimate.approvalSignatureDataUrl} alt="Your signature" className="h-[60px] w-full object-contain object-left" />
                   {/* Paper colours on purpose: the signature is shown on its white sheet in every theme. */}
-                  <figcaption className="mt-1 border-t border-neutral-300 pt-1 text-[12px] text-neutral-600">Your signature</figcaption>
+                  <figcaption className="mt-1 border-t border-neutral-300 pt-1 text-caption text-neutral-600">Your signature</figcaption>
                 </figure>
               ) : null}
             </div>
@@ -147,7 +147,7 @@ export default async function PortalEstimatePage({ params }: { params: Promise<{
         {estimate.notes ? (
           <section aria-labelledby="notes-title" className="flex flex-col gap-2">
             <h2 id="notes-title" className="text-xl font-semibold">Notes from the shop</h2>
-            <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{estimate.notes}</p>
+            <p className="whitespace-pre-wrap text-body leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{estimate.notes}</p>
           </section>
         ) : null}
 

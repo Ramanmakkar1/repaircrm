@@ -386,7 +386,7 @@ export default async function CustomersPage({
               </Table>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-2.5">
-                <p className="rf-num text-[12.5px] font-medium text-muted-foreground">
+                <p className="rf-num text-caption font-medium text-muted-foreground">
                   {firstRow}–{lastRow} of {plural(total, "customer")}
                 </p>
                 {pageCount > 1 ? (
@@ -399,7 +399,7 @@ export default async function CustomersPage({
                       <ACTIONS.back />
                       Previous
                     </PageLink>
-                    <span className="rf-num px-1 text-[12.5px] font-medium text-muted-foreground">
+                    <span className="rf-num px-1 text-caption font-medium text-muted-foreground">
                       {page} / {pageCount}
                     </span>
                     <PageLink

@@ -67,7 +67,7 @@ export function ScannerDialog({
               <DialogPrimitive.Title className="text-lg font-bold tracking-tight text-foreground">
                 {title}
               </DialogPrimitive.Title>
-              <DialogPrimitive.Description className="text-[13.5px] text-muted-foreground">
+              <DialogPrimitive.Description className="text-label text-muted-foreground">
                 {description}
               </DialogPrimitive.Description>
             </div>
@@ -88,15 +88,15 @@ export function ScannerDialog({
             >
               <CheckCircle2 className="size-4 shrink-0 text-status-resolved-fg" />
               <span className="flex min-w-0 flex-col">
-                <span className="truncate text-[13.5px] font-semibold text-status-resolved-fg">
+                <span className="truncate text-label font-semibold text-status-resolved-fg">
                   {scanner.lastHit.note}
                 </span>
-                <span className="truncate font-mono text-[12px] text-status-resolved-fg/80">
+                <span className="truncate font-mono text-caption text-status-resolved-fg/80">
                   {scanner.lastHit.value}
                 </span>
               </span>
               {continuous && scanner.count > 0 ? (
-                <span className="ml-auto shrink-0 rounded-full bg-status-resolved/15 px-2.5 py-1 text-[12px] font-bold tabular-nums text-status-resolved-fg">
+                <span className="ml-auto shrink-0 rounded-full bg-status-resolved/15 px-2.5 py-1 text-caption font-bold tabular-nums text-status-resolved-fg">
                   {scanner.count}
                 </span>
               ) : null}
@@ -107,7 +107,7 @@ export function ScannerDialog({
             onSubmit={(value) => scanner.submit({ value, format: "Typed" })}
           />
 
-          <p className="flex items-center gap-1.5 text-[12px] text-faint-foreground">
+          <p className="flex items-center gap-1.5 text-caption text-faint-foreground">
             <ACTIONS.scan className="size-3.5 shrink-0" />
             {continuous
               ? "Keeps scanning — close it when you're done."

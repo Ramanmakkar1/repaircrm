@@ -17,7 +17,7 @@ import type { Section } from "@/lib/customers/form-sections";
 /** Inputs here are 56px tall on a phone, 64px from a tablet, with 20px text. `!` because Easy mode pins every input to 16px. */
 export const BIG_INPUT = "h-14 rounded-xl px-4 text-xl! sm:h-16";
 /** The optional sections' inputs: still big, a step quieter. */
-export const FIELD_INPUT = "h-14 rounded-xl text-[17px]!";
+export const FIELD_INPUT = "h-14 rounded-xl text-lead!";
 
 export const SECTION_TILES: {
   section: Section;
@@ -57,7 +57,7 @@ export function Field({
       <Label htmlFor={htmlFor} className={big ? "text-lg" : "text-base"}>{label}</Label>
       {children}
       {error ? (
-        <p className="text-[15px] font-medium text-destructive">{error}</p>
+        <p className="text-body font-medium text-destructive">{error}</p>
       ) : hint ? (
         <p className="text-sm text-muted-foreground">{hint}</p>
       ) : null}
@@ -108,9 +108,9 @@ export function SectionTile({
         <Icon className="size-5 sm:size-6" strokeWidth={1.8} />
       </span>
       <span className="flex min-w-0 flex-col sm:items-center">
-        <span className="text-[15px] font-semibold leading-tight sm:text-base">{title}</span>
+        <span className="text-body font-semibold leading-tight sm:text-base">{title}</span>
         {open ? (
-          <span className="inline-flex items-center gap-1 text-[13px] font-semibold leading-snug">
+          <span className="inline-flex items-center gap-1 text-label font-semibold leading-snug">
             <Check aria-hidden className="size-3.5" strokeWidth={3} />
             Added
           </span>
@@ -170,7 +170,7 @@ export function TextUpdatesRow({
           Text updates:{" "}
           <span
             className={cn(
-              "ml-0.5 inline-block rounded-md px-2 py-0.5 text-[15px]",
+              "ml-0.5 inline-block rounded-md px-2 py-0.5 text-body",
               on ? "bg-accent text-accent-foreground" : "border border-border-strong bg-surface text-foreground",
             )}
           >

@@ -52,14 +52,14 @@ export function ReplyBox({ ticketId }: { ticketId: string }) {
       {error ? (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-[15px] font-medium text-destructive"
+          className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive"
         >
           <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>{error}</span>
         </div>
       ) : null}
 
-      <Label htmlFor={`reply-${ticketId}`} className="text-[15px]">
+      <Label htmlFor={`reply-${ticketId}`} className="text-body">
         Message the shop
       </Label>
       <Textarea

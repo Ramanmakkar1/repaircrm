@@ -67,7 +67,7 @@ export function SlaCard({
           const id = `sla-${priority}`;
           return (
             <div key={priority} className="flex flex-col gap-2">
-              <span id={`${id}-label`} className="text-[15px] font-semibold">
+              <span id={`${id}-label`} className="text-body font-semibold">
                 {PRIORITY_META[priority].label} priority
               </span>
               <div className="flex flex-wrap items-center gap-2">
@@ -82,7 +82,7 @@ export function SlaCard({
                         aria-checked={chosen}
                         onClick={() => onChange({ ...values, [priority]: String(choice.hours) })}
                         className={cn(
-                          "inline-flex min-h-12 items-center gap-1.5 rounded-xl border px-3.5 text-[15px] font-semibold transition-colors",
+                          "inline-flex min-h-12 items-center gap-1.5 rounded-xl border px-3.5 text-body font-semibold transition-colors",
                           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           chosen ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-foreground hover:border-ring",
                         )}
@@ -93,7 +93,7 @@ export function SlaCard({
                     );
                   })}
                 </div>
-                <label htmlFor={id} className="flex items-center gap-2 text-[15px] text-muted-foreground">
+                <label htmlFor={id} className="flex items-center gap-2 text-body text-muted-foreground">
                   or
                   <Input
                     id={id}

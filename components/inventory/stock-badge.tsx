@@ -29,7 +29,7 @@ export function StockBadge({
       label={meta.label(product.stockQty)}
       className={cn(
         "tabular-nums",
-        size === "sm" && "px-2 py-1 text-[12px]",
+        size === "sm" && "px-2 py-1 text-caption",
         className,
       )}
     />

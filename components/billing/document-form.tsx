@@ -248,7 +248,7 @@ function ClassicDocumentForm({
               type="date"
               defaultValue={initial?.date ?? ""}
             />
-            <p className="text-[13.5px] text-muted-foreground">
+            <p className="text-label text-muted-foreground">
               {isInvoice
                 ? "Optional — leave blank for due on receipt."
                 : "Optional — after this date the quote is no longer honoured."}

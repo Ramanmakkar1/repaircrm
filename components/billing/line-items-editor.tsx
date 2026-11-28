@@ -496,7 +496,7 @@ export function LineItemsEditor({
             <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Total
             </dt>
-            <dd className="text-[26px] font-bold leading-none tabular-nums tracking-tight text-foreground">
+            <dd className="text-title font-bold leading-none tabular-nums tracking-tight text-foreground">
               {formatCents(totals.totalCents)}
             </dd>
           </div>

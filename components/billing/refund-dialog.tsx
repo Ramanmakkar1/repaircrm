@@ -273,7 +273,7 @@ export function RefundDialog({
           </div>
 
           {overCeiling ? (
-            <p role="alert" className="rounded-md bg-destructive-soft px-4 py-3 text-[15px] font-medium text-destructive">
+            <p role="alert" className="rounded-md bg-destructive-soft px-4 py-3 text-body font-medium text-destructive">
               Only {formatCents(refundableCents)} came in on this invoice, so no
               more than that can go back.
             </p>
@@ -327,7 +327,7 @@ export function RefundDialog({
 
           {method !== "CARD" && payments.length > 1 ? (
             <details className="rounded-xl border border-border">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 text-body font-semibold [&::-webkit-details-marker]:hidden">
                 Which payment was it? (optional)
               </summary>
               <div role="radiogroup" aria-label="Which payment was it" className="flex flex-col gap-2 border-t border-border p-3">
@@ -368,7 +368,7 @@ export function RefundDialog({
             </div>
           </div>
 
-          <div role="status" className="flex flex-col gap-1 rounded-xl bg-surface-hover px-4 py-3 text-[15px] leading-relaxed">
+          <div role="status" className="flex flex-col gap-1 rounded-xl bg-surface-hover px-4 py-3 text-body leading-relaxed">
             <span className="font-semibold text-foreground">
               {refundOutcome({
                 amountCents: typedCents,
@@ -387,7 +387,7 @@ export function RefundDialog({
           </div>
 
           {stripeInvolved && method !== "CREDIT" ? (
-            <p className="flex items-start gap-2.5 rounded-md bg-status-waiting-bg px-4 py-3 text-[15px] font-medium text-status-waiting-fg">
+            <p className="flex items-start gap-2.5 rounded-md bg-status-waiting-bg px-4 py-3 text-body font-medium text-status-waiting-fg">
               <Info className="mt-0.5 size-4 shrink-0" />
               <span>
                 {linked
@@ -456,7 +456,7 @@ function ChoiceRow({
         {selected ? <span className="size-2.5 rounded-full bg-accent" /> : null}
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-[15px] font-semibold text-foreground [overflow-wrap:anywhere]">{title}</span>
+        <span className="text-body font-semibold text-foreground [overflow-wrap:anywhere]">{title}</span>
         {detail ? <span className="text-[14px] leading-snug text-muted-foreground">{detail}</span> : null}
       </span>
     </button>

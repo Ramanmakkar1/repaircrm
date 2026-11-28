@@ -60,7 +60,7 @@ export function FriendlyScreen({
 
           <div className="flex flex-col gap-2 px-6 pt-6 text-center">
             <h1 className="text-2xl font-bold leading-tight tracking-tight">{title}</h1>
-            <div className="text-[15px] leading-relaxed text-muted-foreground">{body}</div>
+            <div className="text-body leading-relaxed text-muted-foreground">{body}</div>
           </div>
 
           {children ? <div className="flex flex-col gap-3 p-6">{children}</div> : <div className="pb-6" />}

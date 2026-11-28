@@ -136,7 +136,7 @@ export function HubCards({
         <button
           type="button"
           onClick={backToBoxes}
-          className="-ml-1 inline-flex min-h-12 items-center gap-2 self-start rounded-xl px-1 text-[15px] font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="-ml-1 inline-flex min-h-12 items-center gap-2 self-start rounded-xl px-1 text-body font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ArrowLeft aria-hidden className="size-5" />
           All options
@@ -146,8 +146,8 @@ export function HubCards({
             <Image src={meta.photo} alt="" fill sizes="80px" className="object-contain p-1.5" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-[26px] font-bold leading-tight tracking-tight">{meta.title}</h1>
-            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">{meta.blurb}</p>
+            <h1 className="text-title font-bold leading-tight tracking-tight">{meta.title}</h1>
+            <p className="mt-1 text-body leading-relaxed text-muted-foreground">{meta.blurb}</p>
           </div>
         </div>
         <div className="rounded-2xl border border-border bg-surface p-4 sm:p-6">
@@ -162,7 +162,7 @@ export function HubCards({
 
   return (
     <div ref={rootRef} className="flex flex-col gap-4">
-      <h1 className="text-[26px] font-bold leading-tight tracking-tight">How can we help?</h1>
+      <h1 className="text-title font-bold leading-tight tracking-tight">How can we help?</h1>
       {anything ? (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {checkinEnabled ? (
@@ -195,7 +195,7 @@ export function HubCards({
             ))}
         </ul>
       ) : (
-        <p className="rounded-2xl border border-border bg-surface px-5 py-6 text-center text-[15px] leading-relaxed text-muted-foreground">
+        <p className="rounded-2xl border border-border bg-surface px-5 py-6 text-center text-body leading-relaxed text-muted-foreground">
           {shopName} has not switched anything on here yet.{" "}
           {shopPhone ? (
             <a href={telHref(shopPhone)} className="inline-flex min-h-12 items-center font-semibold text-foreground underline underline-offset-4">
@@ -247,7 +247,7 @@ function HubTile({
       </span>
       <span className="flex flex-col gap-0.5 px-3 pb-3 pt-2 sm:px-4 sm:pb-4 sm:pt-3">
         <span className="text-base font-semibold leading-tight sm:text-lg">{title}</span>
-        <span className="text-[13px] leading-snug text-muted-foreground sm:text-sm">{detail}</span>
+        <span className="text-label leading-snug text-muted-foreground sm:text-sm">{detail}</span>
       </span>
     </a>
   );
@@ -270,7 +270,7 @@ function Honeypot() {
 function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id} className="text-[15px]">
+      <Label htmlFor={id} className="text-body">
         {label}
       </Label>
       {children}
@@ -283,14 +283,14 @@ function Done({ children }: { children: React.ReactNode }) {
   return (
     <div role="status" className="flex flex-col items-center gap-3 py-4 text-center">
       <CheckCircle2 className="size-12 text-status-resolved" aria-hidden />
-      <p className="max-w-md text-[17px] leading-relaxed">{children}</p>
+      <p className="max-w-md text-lead leading-relaxed">{children}</p>
     </div>
   );
 }
 
 function Problem({ children }: { children: React.ReactNode }) {
   return (
-    <p role="alert" className="rounded-xl bg-destructive-soft px-4 py-3 text-[15px] font-medium leading-relaxed text-destructive">
+    <p role="alert" className="rounded-xl bg-destructive-soft px-4 py-3 text-body font-medium leading-relaxed text-destructive">
       {children}
     </p>
   );

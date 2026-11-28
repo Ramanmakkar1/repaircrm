@@ -98,7 +98,7 @@ export function WarrantiesCard({
                   <span className="block truncate font-semibold text-foreground">
                     {row.description}
                   </span>
-                  <span className="text-[12.5px] text-muted-foreground">
+                  <span className="text-caption text-muted-foreground">
                     {warrantyLabel(row.days)} cover
                   </span>
                 </Td>
@@ -130,7 +130,7 @@ function WarrantyPill({ row, timeZone }: { row: WarrantyRow; timeZone?: string |
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-semibold",
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold",
         row.active ? "bg-status-resolved-bg text-status-resolved-fg" : "bg-surface-hover text-muted-foreground",
       )}
     >

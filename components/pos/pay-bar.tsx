@@ -73,7 +73,7 @@ export function PayBar({
         className,
       )}
     >
-      <p className="flex min-w-0 flex-1 items-baseline gap-2 text-[15px] font-semibold text-muted-foreground">
+      <p className="flex min-w-0 flex-1 items-baseline gap-2 text-body font-semibold text-muted-foreground">
         <span className="shrink-0">
           {itemCount} {itemCount === 1 ? "item" : "items"}
         </span>

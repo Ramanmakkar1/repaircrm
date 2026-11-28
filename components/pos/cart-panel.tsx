@@ -121,7 +121,7 @@ export function CartPanel({
         <h2 className="text-base font-bold tracking-tight text-foreground">
           Current sale
           {itemCount > 0 ? (
-            <span className="rf-num ml-2 rounded-md bg-accent-soft px-2 py-0.5 text-[12px] font-semibold text-accent-soft-foreground">
+            <span className="rf-num ml-2 rounded-md bg-accent-soft px-2 py-0.5 text-caption font-semibold text-accent-soft-foreground">
               {itemCount}
             </span>
           ) : null}
@@ -131,7 +131,7 @@ export function CartPanel({
             type="button"
             onClick={onClear}
             disabled={disabled}
-            className="rounded-sm px-1 text-[13px] font-semibold text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
+            className="rounded-sm px-1 text-label font-semibold text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
           >
             Clear
           </button>
@@ -152,7 +152,7 @@ export function CartPanel({
             {ticketLines.length > 0 ? (
               <section className="border-b border-border bg-accent-soft/25">
                 <div className="flex items-center justify-between gap-3 px-5 py-2.5">
-                  <span className="flex items-center gap-1.5 text-[13px] font-bold text-accent-soft-foreground">
+                  <span className="flex items-center gap-1.5 text-label font-bold text-accent-soft-foreground">
                     <ICONS.ticket className="size-3.5" />
                     Ticket #{ticketNumber}
                     <Lock className="size-3 opacity-60" />
@@ -161,7 +161,7 @@ export function CartPanel({
                     type="button"
                     onClick={onRemoveTicket}
                     disabled={disabled}
-                    className="rounded-sm px-1 text-[12.5px] font-semibold text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
+                    className="rounded-sm px-1 text-caption font-semibold text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
                   >
                     Remove
                   </button>
@@ -172,7 +172,7 @@ export function CartPanel({
                   ))}
                 </ul>
                 <div className="flex items-baseline justify-between gap-4 border-t border-border px-5 py-2.5">
-                  <span className="text-[13px] font-semibold text-muted-foreground">
+                  <span className="text-label font-semibold text-muted-foreground">
                     Repair subtotal
                   </span>
                   <span className="text-[14px] font-bold tabular-nums text-foreground">
@@ -233,7 +233,7 @@ export function CartPanel({
           value={formatCents(totals.taxCents)}
         />
         <div className="mt-1 flex items-baseline justify-between gap-4 border-t border-border pt-3">
-          <span className="text-[15px] font-bold text-foreground">Total</span>
+          <span className="text-body font-bold text-foreground">Total</span>
           <span
             className={cn(
               "font-bold tabular-nums tracking-tight text-foreground",
@@ -248,7 +248,7 @@ export function CartPanel({
           <>
             <Row label="Deposit on file" value={`−${formatCents(depositCents)}`} />
             <div className="flex items-baseline justify-between gap-4 border-t border-border pt-3">
-              <span className="text-[15px] font-bold text-foreground">Due now</span>
+              <span className="text-body font-bold text-foreground">Due now</span>
               <span className="text-3xl font-bold tabular-nums tracking-tight text-foreground">
                 {formatCents(dueCents)}
               </span>
@@ -269,7 +269,7 @@ export function CartPanel({
               variant={method === "CASH" ? "default" : "soft"}
               onClick={() => onTender(method)}
               disabled={empty || disabled}
-              className="h-14 text-[15px]"
+              className="h-14 text-body"
             >
               <Icon />
               {METHOD_LABELS[method]}
@@ -281,7 +281,7 @@ export function CartPanel({
           variant="outline"
           onClick={() => onTender("CREDIT")}
           disabled={empty || disabled || !creditReady}
-          className="h-14 text-[15px]"
+          className="h-14 text-body"
           title={
             creditReady
               ? undefined
@@ -314,11 +314,11 @@ function TicketCartRow({ line }: { line: CartLine }) {
         <span className="text-[14px] font-bold leading-snug text-foreground">
           {line.name}
         </span>
-        <span className="text-[12.5px] tabular-nums text-faint-foreground">
+        <span className="text-caption tabular-nums text-faint-foreground">
           {line.quantity} × {formatCents(line.unitPriceCents)}
         </span>
       </div>
-      <span className="shrink-0 text-[15px] font-bold tabular-nums text-foreground">
+      <span className="shrink-0 text-body font-bold tabular-nums text-foreground">
         {formatCents(line.quantity * line.unitPriceCents)}
       </span>
     </li>
@@ -329,7 +329,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-4">
       <span className="text-[14px] text-muted-foreground">{label}</span>
-      <span className="text-[15px] font-semibold tabular-nums text-foreground">
+      <span className="text-body font-semibold tabular-nums text-foreground">
         {value}
       </span>
     </div>
@@ -380,7 +380,7 @@ function CartRow({
 
       {product && !serialised ? <span className="text-xs text-muted-foreground">{formatCents(line.unitPriceCents)} each</span> : null}
       {serialised ? (
-        <span className="flex items-center gap-1.5 font-mono text-[12.5px] font-semibold text-accent-soft-foreground">
+        <span className="flex items-center gap-1.5 font-mono text-caption font-semibold text-accent-soft-foreground">
           <ICONS.serial className="size-3.5" />
           {line.serial}
         </span>
@@ -389,7 +389,7 @@ function CartRow({
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-1.5">
           {serialised ? (
-            <span className="text-[12.5px] tabular-nums text-faint-foreground">
+            <span className="text-caption tabular-nums text-faint-foreground">
               1 × {formatCents(line.unitPriceCents)}
             </span>
           ) : (
@@ -400,7 +400,7 @@ function CartRow({
                 disabled={disabled}
                 onClick={() => onQuantityChange(line.key, line.quantity - 1)}
               />
-              <span className="w-9 text-center text-[15px] font-bold tabular-nums text-foreground">
+              <span className="w-9 text-center text-body font-bold tabular-nums text-foreground">
                 {line.quantity}
               </span>
               <Stepper
@@ -411,20 +411,20 @@ function CartRow({
               />
               {/* The cart is a third of a 1024px tablet, less the sidebar: there
                   the unit price pushed the line total off the card's edge. */}
-              {product ? null : <span className="ml-1.5 whitespace-nowrap text-[12.5px] tabular-nums text-faint-foreground lg:hidden xl:inline">
+              {product ? null : <span className="ml-1.5 whitespace-nowrap text-caption tabular-nums text-faint-foreground lg:hidden xl:inline">
                 × {formatCents(line.unitPriceCents)}
               </span>}
             </>
           )}
         </div>
 
-        <span className="shrink-0 text-[15px] font-bold tabular-nums text-foreground">
+        <span className="shrink-0 text-body font-bold tabular-nums text-foreground">
           {formatCents(lineTotal)}
         </span>
       </div>
 
       {oversold ? (
-        <span className="text-[12px] font-semibold text-status-overdue-fg">
+        <span className="text-caption font-semibold text-status-overdue-fg">
           Only {Math.max(line.stockQty ?? 0, 0)} in stock — selling anyway.
         </span>
       ) : null}

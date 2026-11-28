@@ -96,7 +96,7 @@ export default async function DrawersPage({
       >
         <IconVisual icon={Banknote} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p className="text-[15px] font-semibold text-muted-foreground">Today&rsquo;s drawer</p>
+          <p className="text-body font-semibold text-muted-foreground">Today&rsquo;s drawer</p>
           {openSession ? (
             <>
               <p className="text-2xl font-semibold leading-tight tracking-tight text-foreground">
@@ -171,7 +171,7 @@ export default async function DrawersPage({
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex min-w-0 flex-col gap-0.5">
                         <p className="rf-num text-xl font-semibold leading-tight text-foreground">{words.title}</p>
-                        <p className="text-[15px] text-muted-foreground">{words.when}</p>
+                        <p className="text-body text-muted-foreground">{words.when}</p>
                       </div>
                       <StatusPill
                         className="shrink-0"
@@ -191,7 +191,7 @@ export default async function DrawersPage({
                     </div>
 
                     {session.note ? (
-                      <p className="rounded-xl bg-surface-hover px-3.5 py-2.5 text-[15px] leading-relaxed text-muted-foreground">
+                      <p className="rounded-xl bg-surface-hover px-3.5 py-2.5 text-body leading-relaxed text-muted-foreground">
                         {session.note}
                       </p>
                     ) : null}
@@ -202,7 +202,7 @@ export default async function DrawersPage({
                         {session.closedBy ? ` → ${session.closedBy.name}` : ""}
                       </span>
                       {session.closedAt ? (
-                        <Button asChild variant="outline" className="h-12 px-4 text-[15px]">
+                        <Button asChild variant="outline" className="h-12 px-4 text-body">
                           <Link href={`/print/drawers/${session.id}`} target="_blank">
                             <ACTIONS.print />
                             End-of-day report

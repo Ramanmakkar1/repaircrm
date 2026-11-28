@@ -213,7 +213,7 @@ export function PhotoCaptureDialog({
           <div className="flex flex-col gap-3">
             <p
               role="alert"
-              className="rounded-md bg-destructive-soft px-3.5 py-2.5 text-[13.5px] text-destructive"
+              className="rounded-md bg-destructive-soft px-3.5 py-2.5 text-label text-destructive"
             >
               {error}
             </p>

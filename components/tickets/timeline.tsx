@@ -183,15 +183,15 @@ function EasyTimeline({
                 <Avatar className="size-8">
                   <AvatarFallback className="text-xs">{initials(entry.authorName ?? "System")}</AvatarFallback>
                 </Avatar>
-                <span className="text-[15px] font-semibold text-foreground">{entry.authorName ?? "System"}</span>
+                <span className="text-body font-semibold text-foreground">{entry.authorName ?? "System"}</span>
 
                 {entry.updateType ? (
-                  <Badge variant="default" className="text-[13px]">
+                  <Badge variant="default" className="text-label">
                     {statuses.includes(entry.updateType) ? `Status → ${entry.updateType}` : entry.updateType}
                   </Badge>
                 ) : null}
 
-                <span className="ml-auto flex items-center gap-2 text-[13px] text-muted-foreground">
+                <span className="ml-auto flex items-center gap-2 text-label text-muted-foreground">
                   {entry.isPublic ? (
                     <span className="flex items-center gap-1 text-accent-soft-foreground">
                       <Send className="size-3.5" />
@@ -209,9 +209,9 @@ function EasyTimeline({
                 </span>
               </div>
 
-              {entry.subject ? <p className="mt-2 text-[15px] font-semibold text-foreground">{entry.subject}</p> : null}
+              {entry.subject ? <p className="mt-2 text-body font-semibold text-foreground">{entry.subject}</p> : null}
 
-              <p className="mt-1 whitespace-pre-wrap text-[15px] leading-relaxed text-foreground">{entry.body}</p>
+              <p className="mt-1 whitespace-pre-wrap text-body leading-relaxed text-foreground">{entry.body}</p>
             </li>
           ))}
         </ol>

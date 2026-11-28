@@ -106,3 +106,19 @@ describe("design guards", () => {
     expect(css.match(/--accent: #2563eb;/g)?.length).toBe(3);
   });
 });
+
+describe("pinned bottom bars", () => {
+  it("sit above the tab bar wherever it shows: Easy mode up to lg, Full view up to md", () => {
+    const css = readFileSync(path.join(root, "app/globals.css"), "utf8");
+    expect(css).toMatch(/@media \(min-width: 48rem\) \{[^@]*\[data-touch-workspace="true"\] \{ --rf-tabbar: calc\(4rem/);
+    expect(css).toMatch(/@media \(min-width: 64rem\) \{[^@]*--rf-tabbar: 0px/);
+    expect(css).toMatch(/\.rf-sticky-bar \{[^}]*bottom: var\(--rf-tabbar\)/);
+  });
+
+  it("never hard-code the old phone-only offset", () => {
+    for (const file of APP) {
+      const source = readFileSync(path.join(root, file), "utf8");
+      expect(source, file).not.toContain("bottom-[calc(4rem+env(safe-area-inset-bottom))]");
+    }
+  });
+});

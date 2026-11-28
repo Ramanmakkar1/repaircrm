@@ -226,7 +226,7 @@ export function PhoneScanDialog({
         {phase.status === "starting" ? (
           <div className="flex flex-col items-center gap-3 py-10 text-muted-foreground">
             <Loader2 className="size-6 animate-spin" />
-            <p className="text-[13.5px] font-medium">Opening a pairing…</p>
+            <p className="text-label font-medium">Opening a pairing…</p>
           </div>
         ) : null}
 
@@ -256,7 +256,7 @@ export function PhoneScanDialog({
             />
 
             {phase.pairing.reachable ? null : (
-              <p className="rounded-md border border-status-in-progress/30 bg-status-in-progress-bg px-3.5 py-2.5 text-[13px] font-medium text-status-in-progress-fg">
+              <p className="rounded-md border border-status-in-progress/30 bg-status-in-progress-bg px-3.5 py-2.5 text-label font-medium text-status-in-progress-fg">
                 This till is on <span className="font-mono">localhost</span>, which
                 a phone cannot reach. Set NEXT_PUBLIC_APP_URL to an address the
                 phone can open, or use Repairs helper from the shop&apos;s own URL.
@@ -271,28 +271,28 @@ export function PhoneScanDialog({
                 height={200}
                 className="rounded-lg border border-border bg-white p-2"
               />
-              <p className="text-center text-[13px] text-muted-foreground">
+              <p className="text-center text-label text-muted-foreground">
                 Or open{" "}
                 <span className="font-mono text-foreground">
                   {shortUrl(phase.pairing.url)}
                 </span>{" "}
                 and enter
               </p>
-              <p className="font-mono text-[26px] font-bold tracking-[0.28em] text-foreground">
+              <p className="font-mono text-title font-bold tracking-[0.28em] text-foreground">
                 {phase.pairing.code}
               </p>
             </div>
 
             {received.length > 0 ? (
               <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-surface-hover px-3.5 py-3">
-                <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                <span className="text-caption font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                   Just scanned
                 </span>
                 <ul className="flex flex-col gap-1">
                   {received.map((value, index) => (
                     <li
                       key={`${value}-${index}`}
-                      className="truncate font-mono text-[13px] text-foreground"
+                      className="truncate font-mono text-label text-foreground"
                     >
                       {value}
                     </li>
@@ -302,7 +302,7 @@ export function PhoneScanDialog({
             ) : null}
 
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[12.5px] text-faint-foreground">
+              <p className="text-caption text-faint-foreground">
                 Pairing ends {expiryLabel(phase.pairing.expiresAtISO)}.
               </p>
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
@@ -360,7 +360,7 @@ function ConnectionState({
         </span>
         <span
           className={cn(
-            "text-[12.5px]",
+            "text-caption",
             connected ? "text-status-resolved-fg/80" : "text-muted-foreground",
           )}
         >

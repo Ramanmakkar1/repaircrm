@@ -147,18 +147,18 @@ export function LeadActions({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-56">
-              <DropdownMenuItem className="min-h-12 text-[15px]" onSelect={() => setEditing(true)}>
+              <DropdownMenuItem className="min-h-12 text-body" onSelect={() => setEditing(true)}>
                 <ACTIONS.edit className="size-4 text-muted-foreground" />
                 Edit details
               </DropdownMenuItem>
               {isOpen ? (
-                <DropdownMenuItem className="min-h-12 text-[15px]" onSelect={() => startConvert(false)}>
+                <DropdownMenuItem className="min-h-12 text-body" onSelect={() => startConvert(false)}>
                   <UserPlus className="size-4 text-muted-foreground" />
                   Save as a customer only
                 </DropdownMenuItem>
               ) : null}
               {isOpen ? (
-                <DropdownMenuItem className="min-h-12 text-[15px]" onSelect={() => setClosing(true)}>
+                <DropdownMenuItem className="min-h-12 text-body" onSelect={() => setClosing(true)}>
                   <ACTIONS.archive className="size-4 text-muted-foreground" />
                   Close enquiry
                 </DropdownMenuItem>
@@ -167,7 +167,7 @@ export function LeadActions({
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
-                    className="min-h-12 text-[15px] text-destructive focus:bg-destructive-soft"
+                    className="min-h-12 text-body text-destructive focus:bg-destructive-soft"
                     onSelect={(event) => {
                       event.preventDefault();
                       setDeleting(true);

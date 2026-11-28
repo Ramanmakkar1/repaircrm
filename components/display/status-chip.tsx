@@ -20,7 +20,7 @@ export function StatusChip({
   const palette = TONE_CLASS[tone];
   return (
     <div className={cn("flex min-h-14 items-center justify-between gap-3 rounded-xl border border-border bg-surface px-3 py-2", className)}>
-      <span className="flex min-w-0 items-center gap-2 text-[15px] font-semibold leading-tight">
+      <span className="flex min-w-0 items-center gap-2 text-body font-semibold leading-tight">
         <span aria-hidden className={cn("size-3 shrink-0 rounded-full", palette.dot)} />
         <span className="min-w-0">{label}</span>
       </span>

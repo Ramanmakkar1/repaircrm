@@ -16,7 +16,7 @@ export function Brand({ compact = false }: { compact?: boolean }) {
       <RepairPilotMark className="size-9" />
       {compact ? null : (
         <span className="flex flex-col leading-tight">
-          <RepairPilotWordmark className="text-[15px] text-foreground" />
+          <RepairPilotWordmark className="text-body text-foreground" />
           <span className="text-xs font-medium text-muted-foreground">
             Repair shop
           </span>

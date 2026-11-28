@@ -47,7 +47,7 @@ export function OwedCard({ owed, className }: { owed: OwedSection; className?: s
 
       {nothingOwed ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-hover px-3 py-3">
-          <p className="flex items-center gap-2 text-[15px] font-medium text-muted-foreground">
+          <p className="flex items-center gap-2 text-body font-medium text-muted-foreground">
             <CircleCheck className="size-5 shrink-0" aria-hidden />
             <span>
               <span className="font-semibold text-foreground">Nothing owed.</span> Nobody owes you anything right now.
@@ -56,7 +56,7 @@ export function OwedCard({ owed, className }: { owed: OwedSection; className?: s
           <Link
             href="/invoices"
             data-touch-control
-            className="inline-flex min-h-12 items-center rounded-lg px-1 text-[15px] font-semibold text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-12 items-center rounded-lg px-1 text-body font-semibold text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             All invoices <span aria-hidden className="ml-1">→</span>
           </Link>
@@ -70,13 +70,13 @@ export function OwedCard({ owed, className }: { owed: OwedSection; className?: s
                 data-touch-control
                 className="flex min-h-12 min-w-0 flex-1 flex-col justify-center rounded-lg leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span className="truncate text-[15px] font-semibold">{customer.name}</span>
+                <span className="truncate text-body font-semibold">{customer.name}</span>
                 <span className="rf-num truncate text-sm text-muted-foreground">
                   {formatCents(customer.cents)} owed{customer.invoices > 1 ? ` · ${customer.invoices} invoices` : ""}
                 </span>
               </Link>
               {customer.callHref ? (
-                <Button asChild variant="outline" className="h-12 min-w-24 shrink-0 text-[15px]">
+                <Button asChild variant="outline" className="h-12 min-w-24 shrink-0 text-body">
                   <a href={customer.callHref} aria-label={`Call ${customer.name}`}>
                     <Phone aria-hidden />
                     Call

@@ -82,15 +82,15 @@ export function LineRow({
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start justify-between gap-3">
-          <span className="line-clamp-2 min-w-0 flex-1 text-[15px] font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">
+          <span className="line-clamp-2 min-w-0 flex-1 text-body font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">
             {line.description}
           </span>
-          <span className="shrink-0 text-[15px] font-bold tabular-nums text-foreground">
+          <span className="shrink-0 text-body font-bold tabular-nums text-foreground">
             {formatCents(line.quantity * line.unitPriceCents)}
           </span>
         </div>
         {each || serial || !line.taxable ? (
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-muted-foreground">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-label text-muted-foreground">
             {each ? <span className="tabular-nums">{formatCents(line.unitPriceCents)} each</span> : null}
             {serial ? <span className="font-mono font-semibold text-accent-soft-foreground [overflow-wrap:anywhere]">Serial {serial}</span> : null}
             {line.taxable ? null : <span className="font-semibold">No tax</span>}
@@ -98,11 +98,11 @@ export function LineRow({
         ) : null}
         <div data-line-controls="" className="flex items-center gap-1">
           {unit ? (
-            <span className="min-w-0 flex-1 truncate text-[13px] tabular-nums text-muted-foreground">One unit · {formatCents(line.unitPriceCents)}</span>
+            <span className="min-w-0 flex-1 truncate text-label tabular-nums text-muted-foreground">One unit · {formatCents(line.unitPriceCents)}</span>
           ) : (
             <>
               <Step label={`Fewer ${line.description}`} icon={Minus} onClick={() => onQuantity(line.quantity - 1)} />
-              <span className="w-8 text-center text-[17px] font-bold tabular-nums text-foreground" aria-live="polite">{line.quantity}</span>
+              <span className="w-8 text-center text-lead font-bold tabular-nums text-foreground" aria-live="polite">{line.quantity}</span>
               <Step label={`More ${line.description}`} icon={Plus} onClick={() => onQuantity(line.quantity + 1)} />
               <span className="min-w-0 flex-1" />
             </>

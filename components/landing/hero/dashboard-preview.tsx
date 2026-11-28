@@ -5,7 +5,7 @@ import { SHOTS } from "../media";
 export function DashboardPreview() {
   return (
     <figure className="site-counter-preview mx-auto px-4 sm:px-6">
-      <figcaption className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[13px] font-medium text-(--site-muted)">
+      <figcaption className="mb-3 flex flex-wrap items-center justify-between gap-2 text-label font-medium text-(--site-muted)">
         <span>Your counter, ready for the day</span>
         <span>Actual app · Demo shop data</span>
       </figcaption>

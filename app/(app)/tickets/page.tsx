@@ -678,7 +678,7 @@ export default async function TicketsPage({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="rf-num text-[12.5px] font-medium text-muted-foreground">
+              <p className="rf-num text-caption font-medium text-muted-foreground">
                 {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, total)} of{" "}
                 {total}
               </p>
@@ -696,7 +696,7 @@ export default async function TicketsPage({
                     </span>
                   )}
                 </Button>
-                <span className="rf-num px-1 text-[12.5px] font-medium text-muted-foreground">
+                <span className="rf-num px-1 text-caption font-medium text-muted-foreground">
                   {page} / {pageCount}
                 </span>
                 <Button

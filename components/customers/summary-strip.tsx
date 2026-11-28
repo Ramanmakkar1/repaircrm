@@ -56,7 +56,7 @@ export function SummaryStrip({ items, creditAction }: { items: SummaryItem[]; cr
             <dt className={cn("text-xs text-muted-foreground sm:text-sm", credit && "col-start-1 sm:basis-full")}>{item.label}</dt>
             {/* A 48px row when the "Add credit" button is there, so every amount in the strip lines up with it. */}
             <dd className={cn("flex items-center", creditAction && "sm:min-h-12", credit && "col-start-1")}>
-              <span className={cn("rf-num text-[15px] font-semibold leading-snug sm:text-xl", VALUE_TONE[item.tone])}>{item.value}</span>
+              <span className={cn("rf-num text-body font-semibold leading-snug sm:text-xl", VALUE_TONE[item.tone])}>{item.value}</span>
             </dd>
             {credit && creditAction ? <dd className="col-start-2 row-span-2 row-start-1 justify-self-end sm:justify-self-auto">{creditAction}</dd> : null}
             {item.detail ? <dd className="text-xs text-muted-foreground sm:text-sm">{item.detail}</dd> : null}

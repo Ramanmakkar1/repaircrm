@@ -77,7 +77,7 @@ export function PickupCard({
                 {`#${card.number} · ${customer}`}
               </Link>
             </h2>
-            <p className="line-clamp-2 break-words text-[15px] leading-snug text-muted-foreground">
+            <p className="line-clamp-2 break-words text-body leading-snug text-muted-foreground">
               {repairSubtitle(card.subject, device)}
             </p>
           </div>

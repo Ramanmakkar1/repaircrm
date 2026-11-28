@@ -138,7 +138,7 @@ export function TerminalCart({
           <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
             Current sale
             {itemCount > 0 ? (
-              <span className="rf-num rounded-md bg-accent-soft px-2 py-0.5 text-[13px] font-semibold text-accent-soft-foreground">
+              <span className="rf-num rounded-md bg-accent-soft px-2 py-0.5 text-label font-semibold text-accent-soft-foreground">
                 {itemCount}
               </span>
             ) : null}
@@ -194,7 +194,7 @@ export function TerminalCart({
                       type="button"
                       onClick={onRemoveTicket}
                       disabled={disabled}
-                      className="min-h-12 rounded-md px-3 text-[13px] font-semibold text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
+                      className="min-h-12 rounded-md px-3 text-label font-semibold text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
                     >
                       Remove
                     </button>
@@ -207,18 +207,18 @@ export function TerminalCart({
                         <span className="text-[14px] font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">
                           {repairLineLabel(line)}
                         </span>
-                        <span className="text-[13px] tabular-nums text-muted-foreground">
+                        <span className="text-label tabular-nums text-muted-foreground">
                           {line.quantity} × {formatCents(line.unitPriceCents)}
                         </span>
                       </span>
-                      <span className="shrink-0 text-[15px] font-bold tabular-nums text-foreground">
+                      <span className="shrink-0 text-body font-bold tabular-nums text-foreground">
                         {formatCents(line.quantity * line.unitPriceCents)}
                       </span>
                     </li>
                   ))}
                 </ul>
                 <div className="flex items-baseline justify-between gap-4 border-t border-border px-4 py-2 md:py-1.5">
-                  <span className="text-[13px] font-semibold text-muted-foreground">Repair subtotal</span>
+                  <span className="text-label font-semibold text-muted-foreground">Repair subtotal</span>
                   <span className="text-[14px] font-bold tabular-nums text-foreground">
                     {formatCents(ticketTotalCents)}
                   </span>
@@ -262,11 +262,11 @@ export function TerminalCart({
           value={formatCents(totals.taxCents)}
         />
         <div className="mt-1 flex items-baseline justify-between gap-4 border-t border-border pt-1">
-          <span className="text-[15px] font-bold text-foreground">Total</span>
+          <span className="text-body font-bold text-foreground">Total</span>
           <span
             className={cn(
               "font-bold tabular-nums tracking-tight text-foreground",
-              depositCents > 0 ? "text-lg leading-6" : "text-[28px] leading-9",
+              depositCents > 0 ? "text-lg leading-6" : "text-display leading-9",
             )}
           >
             {formatCents(totals.totalCents)}
@@ -278,13 +278,13 @@ export function TerminalCart({
           <div className="mt-1 flex items-end justify-between gap-4 border-t border-border pt-1">
             <div className="flex min-w-0 flex-col">
               <span className="text-[14px] leading-5 text-muted-foreground">Deposit on file</span>
-              <span className="text-[15px] font-semibold leading-6 tabular-nums text-foreground">
+              <span className="text-body font-semibold leading-6 tabular-nums text-foreground">
                 {`−${formatCents(depositCents)}`}
               </span>
             </div>
             <div className="flex min-w-0 flex-col items-end">
-              <span className="text-[15px] font-bold leading-5 text-foreground">Due now</span>
-              <span className="text-[28px] font-bold leading-8 tabular-nums tracking-tight text-foreground">
+              <span className="text-body font-bold leading-5 text-foreground">Due now</span>
+              <span className="text-display font-bold leading-8 tabular-nums tracking-tight text-foreground">
                 {formatCents(dueCents)}
               </span>
             </div>
@@ -324,7 +324,7 @@ function TotalsRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-4 leading-6 md:leading-5">
       <span className="text-[14px] text-muted-foreground">{label}</span>
-      <span className="text-[15px] font-semibold tabular-nums text-foreground">{value}</span>
+      <span className="text-body font-semibold tabular-nums text-foreground">{value}</span>
     </div>
   );
 }
@@ -366,13 +366,13 @@ function MoreTenders({
               key={option.method}
               disabled={option.disabled}
               onSelect={() => onTender(option.method)}
-              className="min-h-12 px-3 text-[15px]"
+              className="min-h-12 px-3 text-body"
             >
               <Icon className="size-5 shrink-0" aria-hidden />
               <span className="flex min-w-0 flex-col">
                 <span>{option.label}</span>
                 {option.hint ? (
-                  <span className="whitespace-normal text-[12px] font-normal leading-snug text-muted-foreground">
+                  <span className="whitespace-normal text-caption font-normal leading-snug text-muted-foreground">
                     {option.hint}
                   </span>
                 ) : null}
@@ -427,13 +427,13 @@ function TerminalLine({
           <span className="line-clamp-2 min-w-0 flex-1 text-[14px] font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">
             {line.name}
           </span>
-          <span className="shrink-0 text-[15px] font-bold tabular-nums text-foreground">
+          <span className="shrink-0 text-body font-bold tabular-nums text-foreground">
             {formatCents(lineTotal)}
           </span>
         </div>
 
         {serialised ? (
-          <span className="flex items-center gap-1.5 font-mono text-[12.5px] font-semibold text-accent-soft-foreground">
+          <span className="flex items-center gap-1.5 font-mono text-caption font-semibold text-accent-soft-foreground">
             <ICONS.serial className="size-3.5" aria-hidden />
             {line.serial}
           </span>
@@ -441,7 +441,7 @@ function TerminalLine({
 
         <div className="flex items-center gap-1">
           {serialised ? (
-            <span className="flex-1 text-[13px] tabular-nums text-muted-foreground">
+            <span className="flex-1 text-label tabular-nums text-muted-foreground">
               1 × {formatCents(line.unitPriceCents)}
             </span>
           ) : (
@@ -461,7 +461,7 @@ function TerminalLine({
                 disabled={disabled}
                 onClick={() => onQuantityChange(line.key, line.quantity + 1)}
               />
-              <span className="ml-1.5 min-w-0 flex-1 truncate text-[13px] tabular-nums text-muted-foreground">
+              <span className="ml-1.5 min-w-0 flex-1 truncate text-label tabular-nums text-muted-foreground">
                 {formatCents(line.unitPriceCents)} each
               </span>
             </>
@@ -478,7 +478,7 @@ function TerminalLine({
         </div>
 
         {oversold ? (
-          <span className="text-[12px] font-semibold text-status-overdue-fg">
+          <span className="text-caption font-semibold text-status-overdue-fg">
             Only {Math.max(line.stockQty ?? 0, 0)} in stock — selling anyway.
           </span>
         ) : null}

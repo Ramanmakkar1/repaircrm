@@ -204,13 +204,13 @@ export default async function CampaignDetailPage({
         <details className="group/how rounded-2xl border border-border bg-surface">
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 text-base font-semibold [&::-webkit-details-marker]:hidden">
             How it works, and every message
-            <span className="text-[15px] text-accent-soft-foreground">
+            <span className="text-body text-accent-soft-foreground">
               <span className="group-open/how:hidden">Show</span>
               <span className="hidden group-open/how:inline">Hide</span>
             </span>
           </summary>
           <div className="flex flex-col gap-4 border-t border-border p-4">
-            <p className="text-[15px] leading-relaxed text-muted-foreground">
+            <p className="text-body leading-relaxed text-muted-foreground">
               {TRIGGER_HINT[trigger]} Customers who said no to {channel === "SMS" ? "texts" : "email"}, or who have no{" "}
               {channel === "SMS" ? "mobile number" : "email address"} on file, are left out, and the reason is written down. Anything more
               than {MAX_BACKFILL_DAYS} days late is left out rather than sent late.
@@ -264,7 +264,7 @@ export default async function CampaignDetailPage({
                   label={campaign.active ? "Live" : "Paused"}
                 />
               </div>
-              <p className="text-[15px] leading-snug text-muted-foreground">
+              <p className="text-body leading-snug text-muted-foreground">
                 {TRIGGER_LABEL[trigger]} · {delayLabel(campaign.delayDays)} ·{" "}
                 {CHANNEL_LABEL[channel]}
               </p>
@@ -324,14 +324,14 @@ export default async function CampaignDetailPage({
             <Row label="Trigger" value={TRIGGER_LABEL[trigger]} />
             <Row label="Wait" value={delayLabel(campaign.delayDays)} />
             <Row label="Channel" value={CHANNEL_LABEL[channel]} />
-            <p className="border-t border-border pt-3.5 text-[13.5px] leading-relaxed text-muted-foreground">
+            <p className="border-t border-border pt-3.5 text-label leading-relaxed text-muted-foreground">
               {TRIGGER_HINT[trigger]} Sync looks back {LOOKBACK_DAYS} days for
               qualifying events, and anything whose send date is already more
               than {MAX_BACKFILL_DAYS} days past is filed as{" "}
               <span className="font-semibold text-foreground">too old</span>{" "}
               rather than sent late.
             </p>
-            <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+            <p className="text-label leading-relaxed text-muted-foreground">
               Customers who opted out of{" "}
               {channel === "SMS" ? "texts" : "email"}, or who have no{" "}
               {channel === "SMS" ? "mobile number" : "email address"} on file,
@@ -347,7 +347,7 @@ export default async function CampaignDetailPage({
           <CardContent className="flex flex-col gap-3">
             <div className="rounded-md border border-border bg-surface-hover/60 px-4 py-3.5">
               {channel === "EMAIL" && previewSubject ? (
-                <p className="mb-2.5 border-b border-border pb-2.5 text-[15px] font-bold leading-snug text-foreground">
+                <p className="mb-2.5 border-b border-border pb-2.5 text-body font-bold leading-snug text-foreground">
                   {previewSubject}
                 </p>
               ) : null}
@@ -355,7 +355,7 @@ export default async function CampaignDetailPage({
                 {previewBody}
               </p>
             </div>
-            <p className="text-[13px] leading-relaxed text-muted-foreground">
+            <p className="text-label leading-relaxed text-muted-foreground">
               Shown with sample values. Each message is rendered against the real
               customer and the ticket or invoice that triggered it, at the moment
               it goes out.
@@ -450,7 +450,7 @@ export default async function CampaignDetailPage({
           )}
 
           {campaign._count.sends > SEND_LIMIT ? (
-            <p className="border-t border-border px-5 py-3 text-[13.5px] text-muted-foreground">
+            <p className="border-t border-border px-5 py-3 text-label text-muted-foreground">
               Showing the {SEND_LIMIT} most recent of {campaign._count.sends}{" "}
               messages.
             </p>
@@ -474,7 +474,7 @@ function EasyStat({ label, value }: { label: string; value: number }) {
   return (
     <li className="flex flex-col gap-1 rounded-2xl border border-border bg-surface p-4">
       <span className="rf-num text-3xl font-semibold leading-none">{value}</span>
-      <span className="text-[15px] text-muted-foreground">{label}</span>
+      <span className="text-body text-muted-foreground">{label}</span>
     </li>
   );
 }
@@ -495,7 +495,7 @@ function Stat({
       </span>
       <span
         className={cn(
-          "text-[26px] font-bold leading-none tabular-nums tracking-tight",
+          "text-title font-bold leading-none tabular-nums tracking-tight",
           value === 0
             ? "text-faint-foreground"
             : tone === "resolved"

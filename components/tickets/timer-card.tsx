@@ -129,11 +129,11 @@ export function TimerCard({
 
         {unbilled.length > 0 ? (
           <div className="flex items-baseline justify-between gap-3 border-t border-border pt-3">
-            <span className="text-[13px] font-semibold text-muted-foreground">
+            <span className="text-label font-semibold text-muted-foreground">
               {unbilled.length} unbilled · {formatHm(unbilledSeconds)}
             </span>
             {showMoney ? (
-              <span className="text-[15px] font-bold tabular-nums text-foreground">
+              <span className="text-body font-bold tabular-nums text-foreground">
                 {formatCents(unbilledCents)}
               </span>
             ) : null}

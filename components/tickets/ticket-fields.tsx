@@ -103,7 +103,7 @@ export function TicketDueDate({
         return chip && chip.tone !== "later" ? (
           <span
             className={cn(
-              "inline-block rounded-sm px-1.5 py-0.5 text-[12.5px] leading-none",
+              "inline-block rounded-sm px-1.5 py-0.5 text-caption leading-none",
               DUE_TONE_CLASS[chip.tone],
             )}
           >

@@ -177,7 +177,7 @@ export function TemplateRow({ enabledNames }: { enabledNames: string[] }) {
     <div className="flex flex-col gap-3 rounded-lg border border-dashed border-border-strong bg-surface-hover/40 px-5 py-4">
       <div className="flex items-center gap-2">
         <Sparkles className="size-4 text-accent-soft-foreground" />
-        <span className="text-[13.5px] font-bold uppercase tracking-wide text-muted-foreground">
+        <span className="text-label font-bold uppercase tracking-wide text-muted-foreground">
           Add from a template
         </span>
       </div>
@@ -210,7 +210,7 @@ export function TemplateRow({ enabledNames }: { enabledNames: string[] }) {
                 <span className="text-sm font-bold text-foreground">
                   {template.name}
                 </span>
-                <span className="text-[12.5px] text-muted-foreground">
+                <span className="text-caption text-muted-foreground">
                   {TRIGGER_LABEL[template.trigger]} · {delayLabel(template.delayDays)}
                 </span>
               </span>

@@ -481,7 +481,7 @@ export function DemoIpadSandbox({
                   </span>
                   <div className="min-w-0">
                     <div
-                      className="truncate text-[13.5px] font-bold leading-tight"
+                      className="truncate text-label font-bold leading-tight"
                       style={{ color: "var(--lp-ink)" }}
                       data-ipad-shop-name="true"
                     >
@@ -510,7 +510,7 @@ export function DemoIpadSandbox({
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder="Search tickets, parts…"
                       aria-label="Search sandbox tickets and parts"
-                      className="lp-input h-8 w-40 rounded-lg border pl-8 pr-2.5 text-[12px] lg:w-44"
+                      className="lp-input h-8 w-40 rounded-lg border pl-8 pr-2.5 text-caption lg:w-44"
                       style={{
                         backgroundColor: "var(--lp-surface)",
                         borderColor: "var(--lp-border)",
@@ -564,7 +564,7 @@ export function DemoIpadSandbox({
                     type="button"
                     onClick={() => onSetNewRepairOpen(true)}
                     data-ipad-new-repair="true"
-                    className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg px-2.5 text-[12px] font-bold transition-opacity hover:opacity-95 sm:px-3"
+                    className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg px-2.5 text-caption font-bold transition-opacity hover:opacity-95 sm:px-3"
                     style={{
                       backgroundColor: "var(--lp-accent)",
                       color: "var(--lp-accent-fg)",
@@ -591,7 +591,7 @@ export function DemoIpadSandbox({
                       key={item.id}
                       type="button"
                       onClick={() => onChangeView(item.id)}
-                      className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-bold"
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-caption font-bold"
                       style={{
                         backgroundColor: active ? "var(--lp-accent)" : "var(--lp-card)",
                         color: active ? "var(--lp-accent-fg)" : "var(--lp-muted)",
@@ -611,13 +611,13 @@ export function DemoIpadSandbox({
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                       <div>
                         <h2
-                          className="text-[20px] font-extrabold leading-tight tracking-[-0.02em]"
+                          className="text-heading font-extrabold leading-tight tracking-[-0.02em]"
                           style={{ color: "var(--lp-ink)" }}
                         >
                           Hello, Alex
                         </h2>
                         <p
-                          className="mt-0.5 text-[13px]"
+                          className="mt-0.5 text-label"
                           style={{ color: "var(--lp-muted)" }}
                         >
                           {canSeeMoney
@@ -658,11 +658,11 @@ export function DemoIpadSandbox({
                           <Plus className="h-5 w-5" aria-hidden="true" />
                         </span>
                         <span className="min-w-0">
-                          <span className="block text-[15px] font-bold leading-tight">
+                          <span className="block text-body font-bold leading-tight">
                             {preset.primaryAction.label}
                           </span>
                           <span
-                            className="mt-0.5 block text-[12px]"
+                            className="mt-0.5 block text-caption"
                             style={{ color: "var(--lp-accent-fg-muted)" }}
                           >
                             {preset.primaryAction.subtitle}
@@ -702,11 +702,11 @@ export function DemoIpadSandbox({
                               )}
                             </span>
                             <span className="min-w-0">
-                              <span className="block text-[15px] font-bold leading-tight">
+                              <span className="block text-body font-bold leading-tight">
                                 {sec.label}
                               </span>
                               <span
-                                className="mt-0.5 block text-[12px]"
+                                className="mt-0.5 block text-caption"
                                 style={{ color: "var(--lp-muted)" }}
                               >
                                 {sec.subtitle}
@@ -724,7 +724,7 @@ export function DemoIpadSandbox({
                           key={pill.id}
                           type="button"
                           onClick={() => handleCardDestination(pill.href)}
-                          className="inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-[12.5px] font-semibold transition-colors"
+                          className="inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-caption font-semibold transition-colors"
                           style={{
                             backgroundColor: "var(--lp-card)",
                             borderColor: "var(--lp-border)",
@@ -735,7 +735,7 @@ export function DemoIpadSandbox({
                             {pill.label}
                           </span>
                           <span
-                            className="lp-nums rounded-md px-1.5 py-0.5 text-[12px] font-extrabold"
+                            className="lp-nums rounded-md px-1.5 py-0.5 text-caption font-extrabold"
                             style={{
                               backgroundColor: "var(--lp-accent-soft)",
                               color: "var(--lp-accent-ink)",
@@ -819,7 +819,7 @@ export function DemoIpadSandbox({
                                 )}
                               </div>
                               <span
-                                className="text-[12px] leading-snug"
+                                className="text-caption leading-snug"
                                 style={{ color: "var(--lp-muted)" }}
                               >
                                 {card.subtitle}
@@ -838,7 +838,7 @@ export function DemoIpadSandbox({
                       }}
                     >
                       <div
-                        className="flex items-center justify-between border-b px-3.5 py-2 text-[12px] font-bold"
+                        className="flex items-center justify-between border-b px-3.5 py-2 text-caption font-bold"
                         style={{
                           backgroundColor: "var(--lp-surface)",
                           borderColor: "var(--lp-border)",
@@ -868,7 +868,7 @@ export function DemoIpadSandbox({
                       >
                         {matchingTickets.length === 0 ? (
                           <div
-                            className="flex items-center justify-between gap-2 px-3.5 py-4 text-[12.5px]"
+                            className="flex items-center justify-between gap-2 px-3.5 py-4 text-caption"
                             style={{ color: "var(--lp-muted)" }}
                           >
                             <span>No tickets match &ldquo;{search}&rdquo;.</span>
@@ -897,19 +897,19 @@ export function DemoIpadSandbox({
                                 <div className="min-w-0 flex-1">
                                   <div className="flex flex-wrap items-center gap-2">
                                     <span
-                                      className="lp-nums text-[12px] font-bold"
+                                      className="lp-nums text-caption font-bold"
                                       style={{ color: "var(--lp-accent-ink)" }}
                                     >
                                       #{ticket.number}
                                     </span>
                                     <span
-                                      className="text-[13.5px] font-bold"
+                                      className="text-label font-bold"
                                       style={{ color: "var(--lp-ink)" }}
                                     >
                                       {ticket.device}
                                     </span>
                                     <span
-                                      className="hidden text-[12px] sm:inline"
+                                      className="hidden text-caption sm:inline"
                                       style={{ color: "var(--lp-faint)" }}
                                     >
                                       · {ticket.issue}
@@ -925,7 +925,7 @@ export function DemoIpadSandbox({
                                 <div className="flex items-center gap-2">
                                   {canSeeMoney ? (
                                     <span
-                                      className="lp-nums text-[12px] font-bold"
+                                      className="lp-nums text-caption font-bold"
                                       style={{ color: "var(--lp-ink)" }}
                                     >
                                       {formatCents(ticket.priceCents)}
@@ -959,7 +959,7 @@ export function DemoIpadSandbox({
                               key={status}
                               type="button"
                               onClick={() => onSetTicketFilter(status)}
-                              className="cursor-pointer rounded-lg border px-2.5 py-1 text-[12px] font-bold transition-colors"
+                              className="cursor-pointer rounded-lg border px-2.5 py-1 text-caption font-bold transition-colors"
                               style={{
                                 backgroundColor: active
                                   ? "var(--lp-accent)"
@@ -991,7 +991,7 @@ export function DemoIpadSandbox({
                       >
                         {filteredTickets.length === 0 ? (
                           <div
-                            className="p-6 text-center text-[13px]"
+                            className="p-6 text-center text-label"
                             style={{ color: "var(--lp-muted)" }}
                           >
                             No tickets match this filter. Try &ldquo;All&rdquo; or check in a new repair.
@@ -1019,20 +1019,20 @@ export function DemoIpadSandbox({
                                   <div className="min-w-0 flex-1">
                                     <div className="flex flex-wrap items-center gap-1.5">
                                       <span
-                                        className="lp-nums text-[12px] font-extrabold"
+                                        className="lp-nums text-caption font-extrabold"
                                         style={{ color: "var(--lp-accent-ink)" }}
                                       >
                                         #{ticket.number}
                                       </span>
                                       <span
-                                        className="text-[13.5px] font-bold"
+                                        className="text-label font-bold"
                                         style={{ color: "var(--lp-ink)" }}
                                       >
                                         {ticket.device}
                                       </span>
                                     </div>
                                     <p
-                                      className="mt-0.5 line-clamp-1 text-[12px]"
+                                      className="mt-0.5 line-clamp-1 text-caption"
                                       style={{ color: "var(--lp-muted)" }}
                                     >
                                       {ticket.issue}
@@ -1085,7 +1085,7 @@ export function DemoIpadSandbox({
                           <div className="flex items-start justify-between gap-2">
                             <div>
                               <span
-                                className="lp-nums text-[12px] font-extrabold"
+                                className="lp-nums text-caption font-extrabold"
                                 style={{ color: "var(--lp-accent-ink)" }}
                               >
                                 #{activeTicket.number}
@@ -1109,7 +1109,7 @@ export function DemoIpadSandbox({
                           </div>
 
                           <p
-                            className="text-[12.5px] leading-relaxed"
+                            className="text-caption leading-relaxed"
                             style={{ color: "var(--lp-muted)" }}
                           >
                             {activeTicket.issue}
@@ -1151,7 +1151,7 @@ export function DemoIpadSandbox({
 
                           {/* Bench note */}
                           <div
-                            className="rounded-xl border p-2.5 text-[12px] leading-snug"
+                            className="rounded-xl border p-2.5 text-caption leading-snug"
                             style={{
                               backgroundColor: "var(--lp-surface)",
                               borderColor: "var(--lp-border)",
@@ -1169,7 +1169,7 @@ export function DemoIpadSandbox({
 
                           {/* Customer & financial summary (financials hidden in TECH view) */}
                           <div
-                            className="flex flex-col gap-1 border-t pt-2.5 text-[12.5px]"
+                            className="flex flex-col gap-1 border-t pt-2.5 text-caption"
                             style={{ borderColor: "var(--lp-border)" }}
                           >
                             <div className="flex justify-between">
@@ -1213,7 +1213,7 @@ export function DemoIpadSandbox({
                                 type="button"
                                 onClick={() => onAdvanceTicket(activeTicket.id)}
                                 data-ipad-advance-ticket="true"
-                                className="inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[12.5px] font-bold"
+                                className="inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-caption font-bold"
                                 style={{
                                   backgroundColor: "var(--lp-accent)",
                                   color: "var(--lp-accent-fg)",
@@ -1228,7 +1228,7 @@ export function DemoIpadSandbox({
                               <button
                                 type="button"
                                 onClick={() => onApproveQuote(activeTicket.id)}
-                                className="inline-flex min-h-[36px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-[12.5px] font-bold"
+                                className="inline-flex min-h-[36px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-caption font-bold"
                                 style={{
                                   backgroundColor: "var(--lp-green-bg)",
                                   borderColor: "var(--lp-green-fg)",
@@ -1244,7 +1244,7 @@ export function DemoIpadSandbox({
                               <button
                                 type="button"
                                 onClick={() => onMarkPaid(activeTicket.id)}
-                                className="inline-flex min-h-[36px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-[12.5px] font-bold"
+                                className="inline-flex min-h-[36px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-caption font-bold"
                                 style={{
                                   backgroundColor: "var(--lp-card-subtle)",
                                   borderColor: "var(--lp-border-strong)",
@@ -1262,7 +1262,7 @@ export function DemoIpadSandbox({
                                 onSelectTicket(activeTicket.id);
                                 onChangeView("portal");
                               }}
-                              className="inline-flex min-h-[34px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-[12px] font-semibold hover:underline"
+                              className="inline-flex min-h-[34px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-caption font-semibold hover:underline"
                               style={{ color: "var(--lp-accent-ink)" }}
                             >
                               <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1290,13 +1290,13 @@ export function DemoIpadSandbox({
                         <h3 className="mt-2 text-[16px] font-extrabold">
                           Hidden for Technician (TECH) accounts
                         </h3>
-                        <p className="mx-auto mt-1 max-w-md text-[13px] opacity-90">
+                        <p className="mx-auto mt-1 max-w-md text-label opacity-90">
                           Bench technicians focus strictly on diagnostics and repairs — they never see POS totals, quotes, or payment balances.
                         </p>
                         <button
                           type="button"
                           onClick={() => onChangeRolePreview("OWNER")}
-                          className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-[13px] font-bold"
+                          className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-label font-bold"
                           style={{
                             backgroundColor: "var(--lp-accent)",
                             color: "var(--lp-accent-fg)",
@@ -1316,7 +1316,7 @@ export function DemoIpadSandbox({
                               borderColor: "var(--lp-border)",
                             }}
                           >
-                            <div className="text-[12px] font-semibold" style={{ color: "var(--lp-muted)" }}>
+                            <div className="text-caption font-semibold" style={{ color: "var(--lp-muted)" }}>
                               Quotes awaiting approval
                             </div>
                             <div
@@ -1333,7 +1333,7 @@ export function DemoIpadSandbox({
                               borderColor: "var(--lp-border)",
                             }}
                           >
-                            <div className="text-[12px] font-semibold" style={{ color: "var(--lp-muted)" }}>
+                            <div className="text-caption font-semibold" style={{ color: "var(--lp-muted)" }}>
                               Unpaid repair balances
                             </div>
                             <div
@@ -1350,7 +1350,7 @@ export function DemoIpadSandbox({
                               borderColor: "var(--lp-green-fg)",
                             }}
                           >
-                            <div className="text-[12px] font-semibold" style={{ color: "var(--lp-green-fg)" }}>
+                            <div className="text-caption font-semibold" style={{ color: "var(--lp-green-fg)" }}>
                               Collected in sandbox
                             </div>
                             <div
@@ -1379,7 +1379,7 @@ export function DemoIpadSandbox({
                                 Quick Accessory POS
                               </h3>
                               <span
-                                className="text-[12px] font-medium"
+                                className="text-caption font-medium"
                                 style={{ color: "var(--lp-faint)" }}
                               >
                                 Tap an accessory to add to register
@@ -1400,12 +1400,12 @@ export function DemoIpadSandbox({
                                     }}
                                   >
                                     <span
-                                      className="text-[13px] font-bold leading-snug"
+                                      className="text-label font-bold leading-snug"
                                       style={{ color: "var(--lp-ink)" }}
                                     >
                                       {item.name}
                                     </span>
-                                    <span className="flex items-center justify-between text-[12px]">
+                                    <span className="flex items-center justify-between text-caption">
                                       <span style={{ color: "var(--lp-faint)" }}>
                                         {item.category}
                                       </span>
@@ -1429,14 +1429,14 @@ export function DemoIpadSandbox({
                               >
                                 <div>
                                   <div
-                                    className="text-[12px] font-bold uppercase tracking-wide"
+                                    className="text-caption font-bold uppercase tracking-wide"
                                     style={{ color: "var(--lp-faint)" }}
                                   >
                                     Register cart
                                   </div>
                                   {state.posCart.length === 0 ? (
                                     <p
-                                      className="mt-2 text-[12.5px]"
+                                      className="mt-2 text-caption"
                                       style={{ color: "var(--lp-muted)" }}
                                     >
                                       Tap an item on the left to ring up a quick counter sale.
@@ -1446,7 +1446,7 @@ export function DemoIpadSandbox({
                                       {state.posCart.map((line) => (
                                         <li
                                           key={line.itemId}
-                                          className="flex items-center justify-between gap-2 text-[12px]"
+                                          className="flex items-center justify-between gap-2 text-caption"
                                         >
                                           <span
                                             className="min-w-0 flex-1 truncate font-semibold"
@@ -1476,7 +1476,7 @@ export function DemoIpadSandbox({
                                   className="border-t pt-2.5"
                                   style={{ borderColor: "var(--lp-border)" }}
                                 >
-                                  <div className="mb-2 flex items-center justify-between text-[13px] font-extrabold">
+                                  <div className="mb-2 flex items-center justify-between text-label font-extrabold">
                                     <span style={{ color: "var(--lp-muted)" }}>Total</span>
                                     <span className="lp-nums" style={{ color: "var(--lp-ink)" }}>
                                       {formatCents(posSubtotal)}
@@ -1486,7 +1486,7 @@ export function DemoIpadSandbox({
                                     type="button"
                                     disabled={state.posCart.length === 0}
                                     onClick={onCheckoutPos}
-                                    className="inline-flex min-h-[36px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] font-bold disabled:cursor-not-allowed disabled:opacity-45"
+                                    className="inline-flex min-h-[36px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-caption font-bold disabled:cursor-not-allowed disabled:opacity-45"
                                     style={{
                                       backgroundColor: "var(--lp-accent)",
                                       color: "var(--lp-accent-fg)",
@@ -1510,7 +1510,7 @@ export function DemoIpadSandbox({
                           }}
                         >
                           <div
-                            className="border-b px-4 py-2.5 text-[13px] font-bold"
+                            className="border-b px-4 py-2.5 text-label font-bold"
                             style={{
                               backgroundColor: "var(--lp-surface)",
                               borderColor: "var(--lp-border)",
@@ -1531,26 +1531,26 @@ export function DemoIpadSandbox({
                                 <div className="min-w-0 flex-1">
                                   <div className="flex flex-wrap items-center gap-2">
                                     <span
-                                      className="lp-nums text-[12px] font-bold"
+                                      className="lp-nums text-caption font-bold"
                                       style={{ color: "var(--lp-accent-ink)" }}
                                     >
                                       #{t.number}
                                     </span>
                                     <span
-                                      className="text-[13.5px] font-bold"
+                                      className="text-label font-bold"
                                       style={{ color: "var(--lp-ink)" }}
                                     >
                                       {t.device}
                                     </span>
                                     <span
-                                      className="text-[12px]"
+                                      className="text-caption"
                                       style={{ color: "var(--lp-faint)" }}
                                     >
                                       · {t.customerName}
                                     </span>
                                   </div>
                                   <div
-                                    className="mt-0.5 text-[12px]"
+                                    className="mt-0.5 text-caption"
                                     style={{ color: "var(--lp-muted)" }}
                                   >
                                     {t.issue}
@@ -1559,7 +1559,7 @@ export function DemoIpadSandbox({
 
                                 <div className="flex flex-wrap items-center gap-2">
                                   <span
-                                    className="lp-nums text-[13.5px] font-extrabold"
+                                    className="lp-nums text-label font-extrabold"
                                     style={{ color: "var(--lp-ink)" }}
                                   >
                                     {formatCents(t.priceCents)}
@@ -1570,7 +1570,7 @@ export function DemoIpadSandbox({
                                       type="button"
                                       onClick={() => onApproveQuote(t.id)}
                                       data-ipad-approve-quote={t.id}
-                                      className="cursor-pointer rounded-lg border px-2.5 py-1.5 text-[12px] font-bold"
+                                      className="cursor-pointer rounded-lg border px-2.5 py-1.5 text-caption font-bold"
                                       style={{
                                         backgroundColor: "var(--lp-amber-bg)",
                                         borderColor: "var(--lp-amber-fg)",
@@ -1597,7 +1597,7 @@ export function DemoIpadSandbox({
                                       type="button"
                                       onClick={() => onMarkPaid(t.id)}
                                       data-ipad-take-payment={t.id}
-                                      className="cursor-pointer rounded-lg px-3 py-1.5 text-[12px] font-bold"
+                                      className="cursor-pointer rounded-lg px-3 py-1.5 text-caption font-bold"
                                       style={{
                                         backgroundColor: "var(--lp-accent)",
                                         color: "var(--lp-accent-fg)",
@@ -1623,7 +1623,7 @@ export function DemoIpadSandbox({
                         <button
                           type="button"
                           onClick={() => setLowStockOnly(false)}
-                          className="cursor-pointer rounded-lg border px-3 py-1.5 text-[12px] font-bold"
+                          className="cursor-pointer rounded-lg border px-3 py-1.5 text-caption font-bold"
                           style={{
                             backgroundColor: !lowStockOnly
                               ? "var(--lp-accent)"
@@ -1641,7 +1641,7 @@ export function DemoIpadSandbox({
                         <button
                           type="button"
                           onClick={() => setLowStockOnly(true)}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12px] font-bold"
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-caption font-bold"
                           style={{
                             backgroundColor: lowStockOnly
                               ? "var(--lp-amber-bg)"
@@ -1658,7 +1658,7 @@ export function DemoIpadSandbox({
                           Low stock ({metrics.low})
                         </button>
                       </div>
-                      <span className="text-[12px]" style={{ color: "var(--lp-faint)" }}>
+                      <span className="text-caption" style={{ color: "var(--lp-faint)" }}>
                         Tap Use or Restock to test live alerts
                       </span>
                     </div>
@@ -1684,7 +1684,7 @@ export function DemoIpadSandbox({
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-2">
                                   <span
-                                    className="text-[13.5px] font-bold"
+                                    className="text-label font-bold"
                                     style={{ color: "var(--lp-ink)" }}
                                   >
                                     {part.name}
@@ -1712,7 +1712,7 @@ export function DemoIpadSandbox({
                                   )}
                                 </div>
                                 <div
-                                  className="mt-0.5 flex flex-wrap items-center gap-2 text-[12px]"
+                                  className="mt-0.5 flex flex-wrap items-center gap-2 text-caption"
                                   style={{ color: "var(--lp-faint)" }}
                                 >
                                   <span className="lp-nums">{part.sku}</span>
@@ -1733,7 +1733,7 @@ export function DemoIpadSandbox({
 
                               <div className="flex items-center gap-2">
                                 <span
-                                  className="lp-nums min-w-[46px] text-center text-[15px] font-extrabold"
+                                  className="lp-nums min-w-[46px] text-center text-body font-extrabold"
                                   style={{ color: "var(--lp-ink)" }}
                                 >
                                   {part.qty}
@@ -1742,7 +1742,7 @@ export function DemoIpadSandbox({
                                   type="button"
                                   disabled={part.qty === 0}
                                   onClick={() => onAdjustPartQty(part.id, -1)}
-                                  className="cursor-pointer rounded-lg border px-2.5 py-1 text-[12px] font-bold disabled:opacity-40"
+                                  className="cursor-pointer rounded-lg border px-2.5 py-1 text-caption font-bold disabled:opacity-40"
                                   style={{
                                     backgroundColor: "var(--lp-surface)",
                                     borderColor: "var(--lp-border-strong)",
@@ -1754,7 +1754,7 @@ export function DemoIpadSandbox({
                                 <button
                                   type="button"
                                   onClick={() => onAdjustPartQty(part.id, 5)}
-                                  className="cursor-pointer rounded-lg px-2.5 py-1 text-[12px] font-bold"
+                                  className="cursor-pointer rounded-lg px-2.5 py-1 text-caption font-bold"
                                   style={{
                                     backgroundColor: "var(--lp-accent-soft)",
                                     color: "var(--lp-accent-ink)",
@@ -1776,12 +1776,12 @@ export function DemoIpadSandbox({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <h3
-                          className="text-[15px] font-extrabold"
+                          className="text-body font-extrabold"
                           style={{ color: "var(--lp-ink)" }}
                         >
                           Live Customer Portal Preview
                         </h3>
-                        <p className="text-[12.5px]" style={{ color: "var(--lp-muted)" }}>
+                        <p className="text-caption" style={{ color: "var(--lp-muted)" }}>
                           What your customer sees when they tap their repair link — interactive!
                         </p>
                       </div>
@@ -1793,7 +1793,7 @@ export function DemoIpadSandbox({
                               key={t.id}
                               type="button"
                               onClick={() => onSelectTicket(t.id)}
-                              className="lp-nums cursor-pointer rounded-lg border px-2.5 py-1 text-[12px] font-bold"
+                              className="lp-nums cursor-pointer rounded-lg border px-2.5 py-1 text-caption font-bold"
                               style={{
                                 backgroundColor: active
                                   ? "var(--lp-accent)"
@@ -1840,13 +1840,13 @@ export function DemoIpadSandbox({
                             </div>
 
                             <h4
-                              className="mt-2 text-[17px] font-extrabold leading-snug"
+                              className="mt-2 text-lead font-extrabold leading-snug"
                               style={{ color: "var(--lp-ink)" }}
                             >
                               {activeTicket.device}
                             </h4>
                             <p
-                              className="mt-0.5 text-[12.5px]"
+                              className="mt-0.5 text-caption"
                               style={{ color: "var(--lp-muted)" }}
                             >
                               {activeTicket.issue}
@@ -1902,7 +1902,7 @@ export function DemoIpadSandbox({
                             </div>
 
                             <div
-                              className="mt-3.5 rounded-xl border p-3 text-[12px]"
+                              className="mt-3.5 rounded-xl border p-3 text-caption"
                               style={{
                                 backgroundColor: "var(--lp-surface)",
                                 borderColor: "var(--lp-border)",
@@ -1922,7 +1922,7 @@ export function DemoIpadSandbox({
                                   <button
                                     type="button"
                                     onClick={() => onApproveQuote(activeTicket.id)}
-                                    className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-bold"
+                                    className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-label font-bold"
                                     style={{
                                       backgroundColor: "var(--lp-accent)",
                                       color: "var(--lp-accent-fg)",
@@ -1935,7 +1935,7 @@ export function DemoIpadSandbox({
 
                                 {activeTicket.paid ? (
                                   <div
-                                    className="rounded-xl p-3 text-[12.5px] font-bold"
+                                    className="rounded-xl p-3 text-caption font-bold"
                                     style={{
                                       backgroundColor: "var(--lp-green-bg)",
                                       color: "var(--lp-green-fg)",
@@ -1950,7 +1950,7 @@ export function DemoIpadSandbox({
                                   <button
                                     type="button"
                                     onClick={() => onMarkPaid(activeTicket.id)}
-                                    className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[13px] font-bold"
+                                    className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-label font-bold"
                                     style={{
                                       backgroundColor: "var(--lp-green-bg)",
                                       borderColor: "var(--lp-green-fg)",
@@ -2083,12 +2083,12 @@ function SandboxNewRepairDialog({
           <div>
             <h3
               id="sandbox-new-repair-title"
-              className="text-[17px] font-extrabold"
+              className="text-lead font-extrabold"
               style={{ color: "var(--lp-ink)" }}
             >
               {preset.primaryAction.label}
             </h3>
-            <p className="text-[12.5px]" style={{ color: "var(--lp-muted)" }}>
+            <p className="text-caption" style={{ color: "var(--lp-muted)" }}>
               Sandbox intake — updates your iPad live with zero DB writes.
             </p>
           </div>
@@ -2106,7 +2106,7 @@ function SandboxNewRepairDialog({
         <button
           type="button"
           onClick={fillSample}
-          className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[12.5px] font-bold"
+          className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-caption font-bold"
           style={{
             backgroundColor: "var(--lp-accent-soft)",
             borderColor: "var(--lp-brand-badge-border)",
@@ -2118,14 +2118,14 @@ function SandboxNewRepairDialog({
         </button>
 
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          <label className="flex flex-col gap-1 text-[12px] font-semibold">
+          <label className="flex flex-col gap-1 text-caption font-semibold">
             <span style={{ color: "var(--lp-muted)" }}>Customer name</span>
             <input
               type="text"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
               placeholder={sample.customerName}
-              className="lp-input h-10 rounded-lg border px-3 text-[13.5px]"
+              className="lp-input h-10 rounded-lg border px-3 text-label"
               style={{
                 backgroundColor: "var(--lp-surface)",
                 borderColor: "var(--lp-border-strong)",
@@ -2134,14 +2134,14 @@ function SandboxNewRepairDialog({
             />
           </label>
 
-          <label className="flex flex-col gap-1 text-[12px] font-semibold">
+          <label className="flex flex-col gap-1 text-caption font-semibold">
             <span style={{ color: "var(--lp-muted)" }}>Phone</span>
             <input
               type="tel"
               value={customerPhone}
               onChange={(e) => setCustomerPhone(e.target.value)}
               placeholder={sample.customerPhone}
-              className="lp-input h-10 rounded-lg border px-3 text-[13.5px]"
+              className="lp-input h-10 rounded-lg border px-3 text-label"
               style={{
                 backgroundColor: "var(--lp-surface)",
                 borderColor: "var(--lp-border-strong)",
@@ -2151,14 +2151,14 @@ function SandboxNewRepairDialog({
           </label>
         </div>
 
-        <label className="flex flex-col gap-1 text-[12px] font-semibold">
+        <label className="flex flex-col gap-1 text-caption font-semibold">
           <span style={{ color: "var(--lp-muted)" }}>Device / model</span>
           <input
             type="text"
             value={device}
             onChange={(e) => setDevice(e.target.value)}
             placeholder={sample.device}
-            className="lp-input h-10 rounded-lg border px-3 text-[13.5px]"
+            className="lp-input h-10 rounded-lg border px-3 text-label"
             style={{
               backgroundColor: "var(--lp-surface)",
               borderColor: "var(--lp-border-strong)",
@@ -2167,14 +2167,14 @@ function SandboxNewRepairDialog({
           />
         </label>
 
-        <label className="flex flex-col gap-1 text-[12px] font-semibold">
+        <label className="flex flex-col gap-1 text-caption font-semibold">
           <span style={{ color: "var(--lp-muted)" }}>Issue / fault description</span>
           <input
             type="text"
             value={issue}
             onChange={(e) => setIssue(e.target.value)}
             placeholder={sample.issue}
-            className="lp-input h-10 rounded-lg border px-3 text-[13.5px]"
+            className="lp-input h-10 rounded-lg border px-3 text-label"
             style={{
               backgroundColor: "var(--lp-surface)",
               borderColor: "var(--lp-border-strong)",
@@ -2184,7 +2184,7 @@ function SandboxNewRepairDialog({
         </label>
 
         {canSeeMoney ? (
-          <label className="flex flex-col gap-1 text-[12px] font-semibold">
+          <label className="flex flex-col gap-1 text-caption font-semibold">
             <span style={{ color: "var(--lp-muted)" }}>Estimated price ($)</span>
             <input
               type="text"
@@ -2192,7 +2192,7 @@ function SandboxNewRepairDialog({
               value={priceDollars}
               onChange={(e) => setPriceDollars(e.target.value)}
               placeholder={sample.priceDollars}
-              className="lp-input h-10 w-36 rounded-lg border px-3 text-[13.5px]"
+              className="lp-input h-10 w-36 rounded-lg border px-3 text-label"
               style={{
                 backgroundColor: "var(--lp-surface)",
                 borderColor: "var(--lp-border-strong)",
@@ -2206,7 +2206,7 @@ function SandboxNewRepairDialog({
           <button
             type="button"
             onClick={onClose}
-            className="h-10 cursor-pointer rounded-xl border px-4 text-[13px] font-semibold"
+            className="h-10 cursor-pointer rounded-xl border px-4 text-label font-semibold"
             style={{
               backgroundColor: "var(--lp-surface)",
               borderColor: "var(--lp-border)",
@@ -2218,7 +2218,7 @@ function SandboxNewRepairDialog({
           <button
             type="submit"
             data-ipad-submit-repair="true"
-            className="h-10 cursor-pointer rounded-xl px-4 text-[13px] font-bold"
+            className="h-10 cursor-pointer rounded-xl px-4 text-label font-bold"
             style={{
               backgroundColor: "var(--lp-accent)",
               color: "var(--lp-accent-fg)",

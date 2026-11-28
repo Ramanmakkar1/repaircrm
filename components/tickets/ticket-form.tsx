@@ -332,7 +332,7 @@ function FullTicketForm({
               <div className="flex items-start justify-between gap-4">
                 <div className="flex flex-col gap-1">
                   <Label htmlFor="isWarranty">Warranty claim</Label>
-                  <p className="text-[13px] text-muted-foreground">
+                  <p className="text-label text-muted-foreground">
                     This customer has {warranties.length} purchase
                     {warranties.length === 1 ? "" : "s"} still under warranty.
                   </p>

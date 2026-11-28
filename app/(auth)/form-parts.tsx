@@ -52,7 +52,7 @@ export function Field({
   }
   return (
     <div className="space-y-2">
-      <Label htmlFor={name} className="text-[15px]">
+      <Label htmlFor={name} className="text-body">
         {label}
       </Label>
       <Input
@@ -89,7 +89,7 @@ export function PasswordField({
   const [shown, setShown] = React.useState(false);
   return (
     <div className="space-y-2">
-      <Label htmlFor={name} className="text-[15px]">
+      <Label htmlFor={name} className="text-body">
         {label}
       </Label>
       <div className="relative">
@@ -138,7 +138,7 @@ export function CodeField({
 }) {
   return (
     <div className="space-y-2">
-      <Label htmlFor={name} className="text-[15px]">
+      <Label htmlFor={name} className="text-body">
         {label}
       </Label>
       <Input
@@ -163,7 +163,7 @@ export function ErrorBanner({ message }: { message?: string }) {
   return (
     <p
       role="alert"
-      className="flex items-start gap-2.5 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-[15px] font-medium text-destructive"
+      className="flex items-start gap-2.5 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive"
     >
       <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
       <span>{message}</span>
@@ -178,7 +178,7 @@ export function ErrorBanner({ message }: { message?: string }) {
  */
 export function SubmitButton({ children, pendingLabel }: { children: React.ReactNode; pendingLabel: string }) {
   return (
-    <UiSubmitButton size="lg" pendingLabel={pendingLabel} className="h-12 min-h-12 w-full text-[15px]">
+    <UiSubmitButton size="lg" pendingLabel={pendingLabel} className="h-12 min-h-12 w-full text-body">
       {children}
     </UiSubmitButton>
   );

@@ -31,6 +31,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/components/ui/cn";
 import { LinkPending } from "@/components/ui/link-pending";
+import { TILE_SHELL } from "@/components/ui/action-tile";
+import { StatusPill, TONE_CLASS, type StatusTone as BadgeTone } from "@/components/ui/badge";
 import { useShopProfile } from "@/components/shop-profile/shop-profile-provider";
 import { SetupProgressBar } from "@/components/onboarding/setup-progress-bar";
 import { HomeTabs, type HomeTab } from "@/components/counter/home-tabs";
@@ -103,43 +105,20 @@ function CardGlyph({
   }
 }
 
-function toneChipClasses(tone: StatusTone): string {
-  switch (tone) {
-    case "new":
-      return "bg-status-new-bg text-status-new-fg";
-    case "in-progress":
-      return "bg-status-in-progress-bg text-status-in-progress-fg";
-    case "waiting":
-      return "bg-status-waiting-bg text-status-waiting-fg";
-    case "ready":
-      return "bg-status-ready-bg text-status-ready-fg";
-    case "resolved":
-      return "bg-status-resolved-bg text-status-resolved-fg";
-    case "overdue":
-      return "bg-status-overdue-bg text-status-overdue-fg";
-    case "neutral":
-      return "bg-surface-hover text-foreground";
-  }
-}
-
-function toneDotClasses(tone: StatusTone): string {
-  switch (tone) {
-    case "new":
-      return "bg-status-new";
-    case "in-progress":
-      return "bg-status-in-progress";
-    case "waiting":
-      return "bg-status-waiting";
-    case "ready":
-      return "bg-status-ready";
-    case "resolved":
-      return "bg-status-resolved";
-    case "overdue":
-      return "bg-status-overdue";
-    case "neutral":
-      return "bg-muted-foreground";
-  }
-}
+/**
+ * The shop profile's status words, as the app's one set of status tones
+ * (components/ui/badge.tsx), so "Ready" is the same teal here as on every
+ * repair card.
+ */
+const BADGE_TONE: Record<StatusTone, BadgeTone> = {
+  new: "info",
+  "in-progress": "active",
+  waiting: "waiting",
+  ready: "ready",
+  resolved: "success",
+  overdue: "danger",
+  neutral: "neutral",
+};
 
 /**
  * Modern, icon-and-status counter card (48px+ touch target, clean hairline
@@ -164,34 +143,18 @@ function CounterActionCard({
       href={card.href}
       prefetch={prefetch}
       data-touch-control
-      className={cn(
-        "rf-lift group relative flex min-h-[124px] flex-col justify-between gap-3 rounded-xl border border-border bg-surface p-4 text-left",
-        "hover:border-border-strong hover:bg-surface-hover",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-      )}
+      className={cn(TILE_SHELL, "min-h-32 justify-between gap-3 p-4")}
     >
       <div className="flex items-start justify-between gap-2">
-        <span
-          className={cn(
-            "flex size-10 shrink-0 items-center justify-center rounded-lg",
-            toneChipClasses(card.tone),
-          )}
-        >
+        {/* One calm accent for every tile; colour that means something is kept for the count. */}
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-foreground">
           <CardGlyph icon={card.icon} className="size-5" />
         </span>
 
         {showAlert ? (
-          <span
-            className={cn(
-              "rf-num inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[12px] font-semibold",
-              toneChipClasses(card.tone),
-            )}
-          >
-            <span className={cn("size-1.5 rounded-full", toneDotClasses(card.tone))} aria-hidden />
-            {alertCount} {card.alertSuffix ?? ""}
-          </span>
+          <StatusPill className="rf-num" tone={BADGE_TONE[card.tone]} label={`${alertCount} ${card.alertSuffix ?? ""}`.trim()} />
         ) : showMetric ? (
-          <span className="rf-num inline-flex items-center rounded-md bg-surface-hover px-2 py-0.5 text-[12px] font-semibold text-muted-foreground">
+          <span className="rf-num inline-flex items-center rounded-md bg-surface-hover px-2 py-0.5 text-caption font-semibold text-muted-foreground">
             {metricCount} {card.metricSuffix ?? ""}
           </span>
         ) : (
@@ -203,10 +166,10 @@ function CounterActionCard({
       </div>
 
       <div className="min-w-0">
-        <span className="block text-[15.5px] font-semibold leading-snug text-foreground">
+        <span className="block text-body font-semibold text-foreground">
           {card.title}
         </span>
-        <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">
+        <span className="mt-0.5 block text-label text-muted-foreground">
           {card.subtitle}
         </span>
       </div>
@@ -530,7 +493,7 @@ export function TailoredCounter({
         <aside className="flex min-w-0 flex-col gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-[24px] font-bold leading-8 tracking-tight text-foreground sm:text-[26px]">
+              <h1 className="text-title font-bold leading-8 tracking-tight text-foreground sm:text-title">
                 {firstName ? `Hello, ${firstName}` : ctx?.displayShopName || "Counter"}
               </h1>
             </div>
@@ -555,10 +518,10 @@ export function TailoredCounter({
                 <CardGlyph icon={primaryAction.icon} className="size-5" />
               </span>
               <span className="min-w-0">
-                <span className="block text-[17px] font-semibold leading-tight">
+                <span className="block text-lead font-semibold leading-tight">
                   {primaryAction.label}
                 </span>
-                <span className="mt-0.5 block text-[13px] opacity-80">
+                <span className="mt-0.5 block text-label opacity-80">
                   <span className="lg:hidden">{primaryAction.shortSubtitle}</span>
                   <span className="hidden lg:inline">{primaryAction.subtitle}</span>
                 </span>
@@ -579,10 +542,10 @@ export function TailoredCounter({
                   <CardGlyph icon={secondaryAction.icon} className="size-5" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[17px] font-semibold leading-tight">
+                  <span className="block text-lead font-semibold leading-tight">
                     {secondaryAction.label}
                   </span>
-                  <span className="mt-0.5 block text-[13px] text-muted-foreground">
+                  <span className="mt-0.5 block text-label text-muted-foreground">
                     <span className="lg:hidden">{secondaryAction.shortSubtitle}</span>
                     <span className="hidden lg:inline">{secondaryAction.subtitle}</span>
                   </span>
@@ -613,10 +576,10 @@ export function TailoredCounter({
                   key={pill.id}
                   href={pill.href}
                   data-touch-control
-                  className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-surface px-3 py-1.5 text-[13.5px] font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-surface px-3 py-1.5 text-label font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span
-                    className={cn("size-2 shrink-0 rounded-full", toneDotClasses(pill.tone))}
+                    className={cn("size-2 shrink-0 rounded-full", TONE_CLASS[BADGE_TONE[pill.tone]].dot)}
                     aria-hidden
                   />
                   <span className="text-muted-foreground">{pill.label}</span>

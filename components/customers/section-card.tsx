@@ -43,7 +43,7 @@ export function SectionCard({
             {viewAllHref && !isEmpty ? (
               <Link
                 href={viewAllHref}
-                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-hover px-3 py-1.5 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-accent-soft hover:text-accent-soft-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-hover px-3 py-1.5 text-label font-semibold text-muted-foreground transition-colors hover:bg-accent-soft hover:text-accent-soft-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 {viewAllLabel}
                 <ArrowUpRight className="size-3.5" />
@@ -59,7 +59,7 @@ export function SectionCard({
             <span className="flex size-10 items-center justify-center rounded-lg bg-surface-hover">
               <Icon className="size-[18px] text-faint-foreground" />
             </span>
-            <p className="max-w-xs text-[13.5px] leading-snug text-muted-foreground">
+            <p className="max-w-xs text-label leading-snug text-muted-foreground">
               {empty}
             </p>
           </div>

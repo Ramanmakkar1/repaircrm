@@ -87,7 +87,7 @@ export function SaveBar({
           role="status"
           aria-live="polite"
           className={cn(
-            "min-w-0 flex-1 text-[15px] font-medium leading-snug sm:flex-none",
+            "min-w-0 flex-1 text-body font-medium leading-snug sm:flex-none",
             tone === "problem" ? "text-destructive" : tone === "dirty" ? "text-foreground" : "text-muted-foreground",
           )}
         >
@@ -100,7 +100,7 @@ export function SaveBar({
           )}
         </p>
         {state === "dirty" && onDiscard ? (
-          <Button type="button" variant="ghost" onClick={onDiscard} className="h-12 px-4 text-[15px]">
+          <Button type="button" variant="ghost" onClick={onDiscard} className="h-12 px-4 text-body">
             Undo changes
           </Button>
         ) : null}

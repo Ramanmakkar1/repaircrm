@@ -186,7 +186,7 @@ function SectionLabel({
 }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <h2 className="text-[17px] font-semibold leading-snug text-foreground">
+      <h2 className="text-lead font-semibold leading-snug text-foreground">
         {children}
       </h2>
       <p className="text-[14px] text-muted-foreground">{hint}</p>
@@ -248,7 +248,7 @@ function ProviderCard({ card }: { card: IntegrationCard }) {
 
       <CardContent className="flex flex-1 flex-col gap-4">
         {!card.configured ? (
-          <p className="text-[15px] leading-relaxed text-muted-foreground">
+          <p className="text-body leading-relaxed text-muted-foreground">
             {card.label} is not switched on for your shop yet. Ask your
             installer to connect it; what they need is under Technical details
             below. Until then, your books can be kept with the spreadsheet
@@ -263,7 +263,7 @@ function ProviderCard({ card }: { card: IntegrationCard }) {
         ) : connected ? (
           <ConnectedBody card={card} />
         ) : (
-          <p className="text-[15px] leading-relaxed text-muted-foreground">
+          <p className="text-body leading-relaxed text-muted-foreground">
             Sends your customers, products, invoices and payments across so the
             books match the shop without anyone typing them twice. Nothing comes
             back the other way: Repairs helper stays where the work is recorded.

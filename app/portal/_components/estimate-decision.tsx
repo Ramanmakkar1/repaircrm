@@ -75,7 +75,7 @@ export function EstimateDecision({
       {state.error ? (
         <p
           role="alert"
-          className="mb-3 flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive-soft px-4 py-3 text-[15px] leading-relaxed text-destructive"
+          className="mb-3 flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive-soft px-4 py-3 text-body leading-relaxed text-destructive"
         >
           <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>{state.error}</span>
@@ -85,7 +85,7 @@ export function EstimateDecision({
       {step === "idle" ? (
         <div className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between gap-3">
-            <span className="text-[15px] font-semibold">Total</span>
+            <span className="text-body font-semibold">Total</span>
             <span className="text-2xl font-bold tabular-nums">{totalLabel}</span>
           </div>
           {expired ? (
@@ -109,7 +109,7 @@ export function EstimateDecision({
             <h2 data-confirm-title tabIndex={-1} className="text-xl font-bold leading-tight focus-visible:outline-none">
               {step === "approve" ? "Go ahead with this repair?" : "Say no to this estimate?"}
             </h2>
-            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">
+            <p className="mt-1 text-body leading-relaxed text-muted-foreground">
               {step === "approve"
                 ? `The shop gets the go-ahead to do this work for ${totalLabel}.`
                 : "Nothing will be done and nothing is charged. Call the shop if you change your mind."}
@@ -119,8 +119,8 @@ export function EstimateDecision({
           {step === "approve" ? (
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[15px] font-semibold">Sign here (optional)</span>
-                <Button type="button" variant="ghost" size="lg" className="h-12 px-3 text-[15px]" onClick={clear}>
+                <span className="text-body font-semibold">Sign here (optional)</span>
+                <Button type="button" variant="ghost" size="lg" className="h-12 px-3 text-body" onClick={clear}>
                   Clear
                 </Button>
               </div>

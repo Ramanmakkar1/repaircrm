@@ -143,7 +143,7 @@ export function MetaChip({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[13px] font-medium leading-none",
+        "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-label font-medium leading-none",
         tone === "alert" ? "bg-destructive-soft text-destructive" : "bg-surface-hover text-muted-foreground",
       )}
     >

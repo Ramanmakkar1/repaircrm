@@ -18,12 +18,12 @@ export default async function EmailCodePage({ searchParams }: { searchParams: Pr
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
           {purpose === "reset" ? "Reset with an email code" : "Sign in with an email code"}
         </h1>
-        <p className="text-[15px] leading-relaxed text-muted-foreground">
+        <p className="text-body leading-relaxed text-muted-foreground">
           We email a 6-digit code to the address on your account. No password needed.
         </p>
       </div>
       <EmailCodeForm purpose={purpose} />
-      <p className="mt-6 text-center text-[15px]">
+      <p className="mt-6 text-center text-body">
         <Link href="/login" className={AUTH_LINK}>
           Back to sign in
         </Link>

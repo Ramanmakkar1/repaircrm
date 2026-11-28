@@ -23,17 +23,17 @@ export default async function ForgotPasswordPage() {
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
           Reset your password
         </h1>
-        <p className="text-[15px] text-muted-foreground">
+        <p className="text-body text-muted-foreground">
           Enter the email you sign in with and we&apos;ll send you a link.
         </p>
       </div>
 
       <ForgotForm />
-      <Button asChild size="lg" variant="outline" className="mt-3 h-12 min-h-12 w-full text-[15px]">
+      <Button asChild size="lg" variant="outline" className="mt-3 h-12 min-h-12 w-full text-body">
         <Link href="/email-code?purpose=reset">Use a 6-digit email code instead</Link>
       </Button>
 
-      <p className="mt-6 text-center text-[15px] text-muted-foreground">
+      <p className="mt-6 text-center text-body text-muted-foreground">
         Remembered it?{" "}
         <Link href="/login" className={AUTH_LINK}>
           Back to sign in

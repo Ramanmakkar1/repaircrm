@@ -75,7 +75,7 @@ export function PickupCounter({
           <h1
             id={PICKUP_TITLE_ID}
             tabIndex={-1}
-            className="text-balance text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] text-foreground outline-none sm:text-[34px]"
+            className="text-balance text-display font-semibold leading-[1.1] tracking-[-0.03em] text-foreground outline-none sm:text-[34px]"
           >
             Ready for pickup
           </h1>

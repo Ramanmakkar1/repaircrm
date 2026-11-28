@@ -28,7 +28,7 @@ export function ScreenStyleSwitch({ simple }: { simple: boolean }) {
 
   return (
     <div role="presentation">
-      <DropdownMenuLabel className="flex items-center justify-between gap-2 px-2.5 pb-1 pt-2 text-[13px] font-semibold text-muted-foreground">
+      <DropdownMenuLabel className="flex items-center justify-between gap-2 px-2.5 pb-1 pt-2 text-label font-semibold text-muted-foreground">
         Screen style
         {pending ? <Loader2 aria-hidden className="size-4 animate-spin" /> : null}
       </DropdownMenuLabel>
@@ -52,13 +52,13 @@ export function ScreenStyleSwitch({ simple }: { simple: boolean }) {
           >
             <style.icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
             <span className="flex min-w-0 flex-col">
-              <span className="text-[15px] font-semibold leading-tight">{style.title}</span>
-              <span className="text-[13px] font-normal leading-snug text-muted-foreground">{style.line}</span>
+              <span className="text-body font-semibold leading-tight">{style.title}</span>
+              <span className="text-label font-normal leading-snug text-muted-foreground">{style.line}</span>
             </span>
           </DropdownMenuRadioItem>
         ))}
       </DropdownMenuRadioGroup>
-      <p className="px-2.5 pb-1.5 pt-1 text-[12.5px] leading-snug text-muted-foreground">Changes this device only, for everyone who uses it.</p>
+      <p className="px-2.5 pb-1.5 pt-1 text-caption leading-snug text-muted-foreground">Changes this device only, for everyone who uses it.</p>
     </div>
   );
 }

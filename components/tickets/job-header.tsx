@@ -123,7 +123,7 @@ export function JobHeader({
                   <Phone aria-hidden />
                   <span className="flex flex-col items-start leading-tight sm:flex-row sm:items-center sm:gap-2">
                     <span>Call</span>
-                    <span className="rf-num text-[13px] font-medium text-muted-foreground sm:text-base sm:text-foreground">{phone.display}</span>
+                    <span className="rf-num text-label font-medium text-muted-foreground sm:text-base sm:text-foreground">{phone.display}</span>
                   </span>
                 </a>
               </Button>

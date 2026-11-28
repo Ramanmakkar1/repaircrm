@@ -124,7 +124,7 @@ export default async function DisplayPage({
           <Link
             href={hideNames ? "/display" : "/display?private=1"}
             data-touch-control
-            className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-[15px] font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-body font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {hideNames ? <Eye className="size-5" aria-hidden /> : <EyeOff className="size-5" aria-hidden />}
             {hideNames ? "Show names" : "Hide names"}

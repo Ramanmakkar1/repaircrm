@@ -53,7 +53,7 @@ export function StatusSteps({
               aria-disabled={step.state === "current" ? true : undefined}
               onClick={step.state === "current" ? undefined : () => openStatus(step.status)}
               className={cn(
-                "flex h-full min-h-14 w-full items-center justify-center rounded-xl border px-2 py-2 text-center text-[13.5px] font-semibold leading-tight transition-colors",
+                "flex h-full min-h-14 w-full items-center justify-center rounded-xl border px-2 py-2 text-center text-label font-semibold leading-tight transition-colors",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 STEP_CLASS[step.state],
               )}

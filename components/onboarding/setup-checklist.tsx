@@ -120,7 +120,7 @@ export async function SetupChecklist() {
             <h3 className="text-base font-bold tracking-tight text-foreground">
               Set up your shop
             </h3>
-            <p className="text-[13.5px] text-muted-foreground">
+            <p className="text-label text-muted-foreground">
               {done} of {rows.length} done. {outstanding.length} left, none of
               them long.
             </p>
@@ -138,7 +138,7 @@ export async function SetupChecklist() {
 
       <CardContent className="px-0 py-0">
         <details>
-        <summary className="flex min-h-12 cursor-pointer items-center px-5 text-[15px] font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Show what&rsquo;s left</summary>
+        <summary className="flex min-h-12 cursor-pointer items-center px-5 text-body font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Show what&rsquo;s left</summary>
         <ul className="divide-y divide-border">
           {rows.map((row) => (
             <li
@@ -159,7 +159,7 @@ export async function SetupChecklist() {
                 <div className="flex min-w-0 flex-col">
                   <span
                     className={cn(
-                      "text-[15px] font-semibold",
+                      "text-body font-semibold",
                       row.done
                         ? "text-muted-foreground line-through"
                         : "text-foreground",
@@ -169,7 +169,7 @@ export async function SetupChecklist() {
                     {row.done ? <span className="sr-only"> (done)</span> : null}
                   </span>
                   {!row.done ? (
-                    <span className="text-[13px] text-muted-foreground">
+                    <span className="text-label text-muted-foreground">
                       {row.hint}
                     </span>
                   ) : null}

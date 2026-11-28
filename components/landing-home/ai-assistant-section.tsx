@@ -104,7 +104,7 @@ export function AiAssistantSection() {
                       : "AI & Voice Shop Assistant"}
                   </div>
                   <div
-                    className="text-[13px]"
+                    className="text-label"
                     style={{ color: "var(--lp-faint)" }}
                   >
                     Tap a prompt below or click the mic
@@ -212,7 +212,7 @@ export function AiAssistantSection() {
                     &ldquo;{activeDemo.prompt}&rdquo;
                   </div>
                   <span
-                    className="shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold"
+                    className="shrink-0 rounded-full px-2.5 py-0.5 text-caption font-semibold"
                     style={{
                       backgroundColor: "var(--lp-accent-soft)",
                       color: "var(--lp-accent-ink)",
@@ -224,7 +224,7 @@ export function AiAssistantSection() {
 
                 {/* Assistant structured output */}
                 <p
-                  className="mt-4 text-[15px] font-medium"
+                  className="mt-4 text-body font-medium"
                   style={{ color: "var(--lp-muted)" }}
                 >
                   {activeDemo.summary}
@@ -245,7 +245,7 @@ export function AiAssistantSection() {
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span
-                              className="lp-nums text-[12.5px] font-bold"
+                              className="lp-nums text-caption font-bold"
                               style={{ color: "var(--lp-accent-ink)" }}
                             >
                               {item.ref}
@@ -258,14 +258,14 @@ export function AiAssistantSection() {
                             </span>
                           </div>
                           <div
-                            className="mt-0.5 text-[13.5px]"
+                            className="mt-0.5 text-label"
                             style={{ color: "var(--lp-muted)" }}
                           >
                             {item.detail}
                           </div>
                         </div>
                         <span
-                          className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold"
+                          className="shrink-0 rounded-full px-2.5 py-1 text-caption font-semibold"
                           style={{
                             backgroundColor: pillStyle.bg,
                             color: pillStyle.fg,
@@ -279,7 +279,7 @@ export function AiAssistantSection() {
                 </div>
 
                 <div
-                  className="mt-5 flex items-center gap-2.5 rounded-[12px] border px-4 py-3 text-[13.5px]"
+                  className="mt-5 flex items-center gap-2.5 rounded-[12px] border px-4 py-3 text-label"
                   style={{
                     backgroundColor: "var(--lp-card-subtle)",
                     borderColor: "var(--lp-border)",

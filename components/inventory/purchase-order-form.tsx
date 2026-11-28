@@ -216,7 +216,7 @@ export function PurchaseOrderForm({
               value={expectedAt}
               onChange={(event) => setExpectedAt(event.target.value)}
             />
-            <p className="text-[13px] text-muted-foreground">
+            <p className="text-label text-muted-foreground">
               When the vendor said it would land. Optional.
             </p>
           </div>
@@ -282,7 +282,7 @@ export function PurchaseOrderForm({
                           </SelectContent>
                         </Select>
                         {product ? (
-                          <p className="mt-1.5 text-[12.5px] text-muted-foreground tabular-nums">
+                          <p className="mt-1.5 text-caption text-muted-foreground tabular-nums">
                             {product.stockQty} on hand
                             {product.lowStockAt != null
                               ? ` · reorder at ${product.lowStockAt}`
@@ -306,7 +306,7 @@ export function PurchaseOrderForm({
                           product record, and this is what gets printed on the
                           order the vendor reads. Change it on the product. */}
                       <Cell>
-                        <span className="inline-flex h-10 items-center font-mono text-[13px] text-muted-foreground">
+                        <span className="inline-flex h-10 items-center font-mono text-label text-muted-foreground">
                           {row.vendorSku || "—"}
                         </span>
                       </Cell>
@@ -416,7 +416,7 @@ export function PurchaseOrderForm({
                 <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Total
                 </dt>
-                <dd className="text-[26px] font-bold leading-none tabular-nums tracking-tight text-foreground">
+                <dd className="text-title font-bold leading-none tabular-nums tracking-tight text-foreground">
                   {formatCents(subtotal + shippingCents)}
                 </dd>
               </div>

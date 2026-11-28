@@ -68,7 +68,7 @@ export function DateRangeForm({
     >
       <summary
         className={cn(
-          "flex min-h-12 cursor-pointer list-none items-center justify-between gap-6 rounded-2xl px-4 text-[15px] font-semibold",
+          "flex min-h-12 cursor-pointer list-none items-center justify-between gap-6 rounded-2xl px-4 text-body font-semibold",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden",
         )}
       >
@@ -101,7 +101,7 @@ function Field({
 }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-[13px] font-semibold text-muted-foreground">
+      <span className="text-label font-semibold text-muted-foreground">
         {label}
       </span>
       <input
@@ -109,7 +109,7 @@ function Field({
         name={name}
         defaultValue={value}
         className={cn(
-          "h-12 rounded-xl border border-border-strong bg-surface px-3.5 text-[15px] font-semibold text-foreground",
+          "h-12 rounded-xl border border-border-strong bg-surface px-3.5 text-body font-semibold text-foreground",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
         )}
       />

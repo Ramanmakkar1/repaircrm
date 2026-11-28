@@ -121,7 +121,7 @@ describe("PinnedAction", () => {
     expect(html).toContain('href="/tickets/new?customerId=cus_1"');
     expect(html).toContain("New repair");
     expect(html).toContain("sm:hidden");
-    expect(html).toContain("bottom-[calc(4rem+env(safe-area-inset-bottom))]");
+    expect(html).toContain("rf-sticky-bar"); // globals.css: always just above the tab bar (--rf-tabbar)
   });
 });
 

@@ -59,7 +59,7 @@ export function PublicHeader({ actions }: { actions?: ReactNode }) {
       <nav aria-label="Main" className="mx-auto flex w-full max-w-[1280px] items-center gap-3 py-2">
         <Link href="/" aria-label="Repairs helper home" className="mr-auto flex min-h-12 shrink-0 items-center gap-2 rounded-lg">
           <BrandMark priority className="size-9 sm:size-10" />
-          <RepairPilotWordmark className="text-[17px] sm:text-lg" />
+          <RepairPilotWordmark className="text-lead sm:text-lg" />
         </Link>
         <ul className="hidden items-center gap-7 lg:flex">
           {NAV.map((item) => (
@@ -123,7 +123,7 @@ export function PublicFooter() {
               <BrandMark className="size-10" />
               <RepairPilotWordmark className="text-xl" />
             </Link>
-            <p className="mt-4 max-w-sm text-[15px] leading-7 text-(--site-muted)">
+            <p className="mt-4 max-w-sm text-body leading-7 text-(--site-muted)">
               Repairs, sales, stock and an AI helper for independent phone, computer and device repair shops.
             </p>
           </div>
@@ -154,7 +154,7 @@ export function PublicFooter() {
             ))}
           </div>
         </div>
-        <div className="flex flex-col gap-2 border-t border-(--site-line) pt-5 text-[13px] text-(--site-muted) md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-4">
+        <div className="flex flex-col gap-2 border-t border-(--site-line) pt-5 text-label text-(--site-muted) md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-4">
           <span>© {new Date().getFullYear()} Repairs helper · Town Media Labs, Edmonton, Alberta, Canada</span>
           <span>Free during early access. No credit card needed.</span>
           <a

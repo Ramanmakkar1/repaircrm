@@ -49,9 +49,9 @@ export function StatusTile({
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="text-lg font-semibold leading-tight text-foreground">{title}</h3>
-          <StatusPill tone={tone} label={state} className="text-[13px]" />
+          <StatusPill tone={tone} label={state} className="text-label" />
         </div>
-        <div className="text-[15px] leading-snug text-muted-foreground">{detail}</div>
+        <div className="text-body leading-snug text-muted-foreground">{detail}</div>
         {children ? <div className="mt-1 flex flex-wrap items-center gap-2">{children}</div> : null}
       </div>
     </section>

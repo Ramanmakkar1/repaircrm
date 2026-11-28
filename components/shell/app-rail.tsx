@@ -109,14 +109,14 @@ export function SlimRail({ role }: { role: string }) {
           aria-current={active ? "page" : undefined}
           aria-label={badge ? `${label}, ${countLabel(badge)} need you` : undefined}
           className={cn(
-            "relative flex h-16 shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-center text-[12.5px] font-semibold leading-tight transition-colors",
+            "relative flex h-16 shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-center text-caption font-semibold leading-tight transition-colors",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
           )}
         >
           <span className="relative">
             <Icon className="size-6" strokeWidth={active ? 2.5 : 2} aria-hidden />
-            {badge ? <span aria-hidden className="absolute -right-3.5 -top-2 min-w-5 rounded-full bg-destructive px-1 py-px text-center text-[12px] font-bold leading-4 tabular-nums text-destructive-foreground">{countLabel(badge)}</span> : null}
+            {badge ? <span aria-hidden className="absolute -right-3.5 -top-2 min-w-5 rounded-full bg-destructive px-1 py-px text-center text-caption font-bold leading-4 tabular-nums text-destructive-foreground">{countLabel(badge)}</span> : null}
           </span>
           <span className="truncate max-w-full">{label}</span>
         </Link>
@@ -125,7 +125,7 @@ export function SlimRail({ role }: { role: string }) {
         type="button"
         onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SHOP_ASSISTANT))}
         aria-haspopup="dialog"
-        className="mt-auto flex h-16 shrink-0 flex-col items-center justify-center gap-1 rounded-xl text-[12.5px] font-semibold text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="mt-auto flex h-16 shrink-0 flex-col items-center justify-center gap-1 rounded-xl text-caption font-semibold text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <AudioLines className="size-6" aria-hidden />
         Ask
@@ -217,7 +217,7 @@ export function GroupedRail({ role, collapsed }: { role: string; collapsed: bool
               title="More tools"
               className={cn(
                 collapsed ? "hidden" : "hidden lg:flex",
-                "h-10 items-center justify-center gap-2.5 rounded-md text-[13.5px] font-medium text-muted-foreground transition-colors",
+                "h-10 items-center justify-center gap-2.5 rounded-md text-label font-medium text-muted-foreground transition-colors",
                 "hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
                 showLabels && "lg:justify-between lg:px-3",
               )}
@@ -298,7 +298,7 @@ function RailRow({
       title={label}
       className={cn(
         "flex items-center justify-center gap-2.5 rounded-md transition-colors",
-        subtle ? "h-9 text-[13px]" : "h-10 text-[13.5px]",
+        subtle ? "h-9 text-label" : "h-10 text-label",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
         showLabels && (subtle ? "lg:justify-start lg:pl-4 lg:pr-2" : "lg:justify-start lg:pl-3 lg:pr-2"),
         active
@@ -327,7 +327,7 @@ function CollapseToggle({ collapsed }: { collapsed: boolean }) {
       onClick={() => start(() => void setRailCollapsedAction(!collapsed))}
       title={label}
       className={cn(
-        "mt-2 hidden h-9 items-center justify-center gap-2 rounded-md border-t border-border pt-1 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground lg:flex",
+        "mt-2 hidden h-9 items-center justify-center gap-2 rounded-md border-t border-border pt-1 text-label font-medium text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground lg:flex",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-60",
         !collapsed && "lg:justify-start lg:px-3",
       )}

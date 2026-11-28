@@ -77,7 +77,7 @@ export function LocationSwitcher({
           className={cn(
             compact
               ? "flex h-5 max-w-[11rem] items-center gap-1 rounded-sm text-xs text-muted-foreground transition-colors"
-              : "flex min-h-12 min-w-12 max-w-[8.5rem] items-center justify-center gap-2 rounded-md border border-border-strong bg-surface px-3 text-[15px] font-semibold text-foreground shadow-xs transition-colors sm:max-w-[14rem]",
+              : "flex min-h-12 min-w-12 max-w-[8.5rem] items-center justify-center gap-2 rounded-md border border-border-strong bg-surface px-3 text-body font-semibold text-foreground shadow-xs transition-colors sm:max-w-[14rem]",
             "hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
             "disabled:opacity-60",
           )}
@@ -125,13 +125,13 @@ function Choice({
   onSelect: () => void;
 }) {
   return (
-    <DropdownMenuItem onSelect={onSelect} className="min-h-12 justify-between gap-3 text-[15px]">
+    <DropdownMenuItem onSelect={onSelect} className="min-h-12 justify-between gap-3 text-body">
       <span className="flex min-w-0 flex-col">
         <span className="truncate font-semibold">{label}</span>
-        {hint ? <span className="truncate text-[13px] font-normal text-muted-foreground">{hint}</span> : null}
+        {hint ? <span className="truncate text-label font-normal text-muted-foreground">{hint}</span> : null}
       </span>
       {selected ? (
-        <span className="flex shrink-0 items-center gap-1 text-[13px] font-semibold text-foreground">
+        <span className="flex shrink-0 items-center gap-1 text-label font-semibold text-foreground">
           <Check aria-hidden className="size-4" /> Showing
         </span>
       ) : null}

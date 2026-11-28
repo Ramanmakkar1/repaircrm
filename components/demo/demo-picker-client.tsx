@@ -414,7 +414,7 @@ export function DemoPickerClient({
 
             <div className="mx-auto max-w-[700px] text-center">
               <span
-                className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-[13px] font-semibold"
+                className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-label font-semibold"
                 style={{
                   backgroundColor: "var(--lp-brand-badge-bg)",
                   borderColor: "var(--lp-brand-badge-border)",
@@ -468,7 +468,7 @@ export function DemoPickerClient({
                       </span>
 
                       <span
-                        className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-semibold"
+                        className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-caption font-semibold"
                         style={{
                           backgroundColor: "var(--lp-surface)",
                           color: "var(--lp-muted)",
@@ -504,7 +504,7 @@ export function DemoPickerClient({
                     {preset.highlights.map((chip) => (
                       <span
                         key={chip}
-                        className="inline-flex items-center rounded-md px-2.5 py-1 text-[12px] font-semibold"
+                        className="inline-flex items-center rounded-md px-2.5 py-1 text-caption font-semibold"
                         style={{
                           backgroundColor: "var(--lp-surface)",
                           color: "var(--lp-muted)",
@@ -519,7 +519,7 @@ export function DemoPickerClient({
             </div>
 
             <p
-              className="mt-8 text-center text-[13.5px]"
+              className="mt-8 text-center text-label"
               style={{ color: "var(--lp-faint)" }}
             >
               100% browser-only sandbox — click, check in test repairs, approve quotes,
@@ -572,7 +572,7 @@ export function DemoPickerClient({
 
               <span
                 data-demo-active-badge="true"
-                className="hidden min-w-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12.5px] font-bold sm:inline-flex"
+                className="hidden min-w-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-caption font-bold sm:inline-flex"
                 style={{
                   backgroundColor: "var(--lp-brand-badge-bg)",
                   borderColor: "var(--lp-brand-badge-border)",
@@ -587,7 +587,7 @@ export function DemoPickerClient({
             <div className="shrink-0 lg:hidden">
               <Link
                 href="/signup"
-                className="lp-btn-primary !min-h-[34px] !rounded-[10px] !px-3 !text-[12.5px]"
+                className="lp-btn-primary !min-h-[34px] !rounded-[10px] !px-3 !text-caption"
               >
                 Start free
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -602,7 +602,7 @@ export function DemoPickerClient({
                 <button
                   type="button"
                   data-demo-switch-type="true"
-                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[10px] border px-2.5 text-[13px] font-semibold transition-colors sm:px-3"
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[10px] border px-2.5 text-label font-semibold transition-colors sm:px-3"
                   style={{
                     backgroundColor: "var(--lp-card)",
                     borderColor: "var(--lp-border-strong)",
@@ -621,7 +621,7 @@ export function DemoPickerClient({
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-72">
-                <DropdownMenuLabel className="text-[12px] font-semibold text-muted-foreground">
+                <DropdownMenuLabel className="text-caption font-semibold text-muted-foreground">
                   Switch live sandbox shop type
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
@@ -643,10 +643,10 @@ export function DemoPickerClient({
                         className="mt-0.5 h-4 w-4 shrink-0 text-accent-soft-foreground"
                       />
                       <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="text-[13.5px] font-semibold text-foreground">
+                        <span className="text-label font-semibold text-foreground">
                           {item.name}
                         </span>
-                        <span className="line-clamp-1 text-[12px] text-muted-foreground">
+                        <span className="line-clamp-1 text-caption text-muted-foreground">
                           {item.highlights.join(" · ")}
                         </span>
                       </span>
@@ -667,7 +667,7 @@ export function DemoPickerClient({
               onClick={handleResetDemo}
               data-demo-reset="true"
               aria-label="Reset demo"
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[10px] border px-2.5 text-[13px] font-semibold transition-colors"
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[10px] border px-2.5 text-label font-semibold transition-colors"
               style={{
                 backgroundColor: "var(--lp-surface)",
                 borderColor: "var(--lp-border)",
@@ -688,7 +688,7 @@ export function DemoPickerClient({
                   setGuideOpen(true);
                 }}
                 data-demo-reopen-guide="true"
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[10px] border px-2.5 text-[13px] font-bold transition-colors sm:px-3"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[10px] border px-2.5 text-label font-bold transition-colors sm:px-3"
                 style={{
                   backgroundColor: "var(--lp-accent-soft)",
                   borderColor: "var(--lp-brand-badge-border)",
@@ -720,7 +720,7 @@ export function DemoPickerClient({
             <div className="hidden lg:block">
               <Link
                 href="/signup"
-                className="lp-btn-primary !min-h-[36px] !rounded-[10px] !px-3.5 !text-[13px]"
+                className="lp-btn-primary !min-h-[36px] !rounded-[10px] !px-3.5 !text-label"
               >
                 Start free
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

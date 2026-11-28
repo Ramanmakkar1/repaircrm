@@ -32,8 +32,8 @@ export function TechnicalDetails({
           <Wrench className="size-4" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-[15px] font-semibold leading-tight text-foreground">{title}</span>
-          <span className="text-[13px] leading-snug text-muted-foreground">{hint}</span>
+          <span className="text-body font-semibold leading-tight text-foreground">{title}</span>
+          <span className="text-label leading-snug text-muted-foreground">{hint}</span>
         </span>
         <span className="text-[14px] font-semibold text-muted-foreground group-open:hidden">Show</span>
         <span className="hidden text-[14px] font-semibold text-muted-foreground group-open:inline">Hide</span>

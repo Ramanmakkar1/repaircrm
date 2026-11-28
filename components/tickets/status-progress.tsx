@@ -65,7 +65,7 @@ export function StatusProgress({
               <span
                 aria-hidden
                 className={cn(
-                  "flex size-9 shrink-0 items-center justify-center rounded-full border-2 text-[13px] font-bold transition-colors",
+                  "flex size-9 shrink-0 items-center justify-center rounded-full border-2 text-label font-bold transition-colors",
                   done
                     ? "border-status-resolved bg-status-resolved text-white"
                     : active
@@ -85,7 +85,7 @@ export function StatusProgress({
             </div>
             <span
               className={cn(
-                "line-clamp-2 px-1 text-center text-[12.5px] leading-tight",
+                "line-clamp-2 px-1 text-center text-caption leading-tight",
                 active
                   ? "font-bold text-foreground"
                   : reached

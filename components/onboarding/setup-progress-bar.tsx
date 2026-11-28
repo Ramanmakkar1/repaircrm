@@ -31,7 +31,7 @@ export function SetupProgressBar({ role }: { role: string }) {
       className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2.5 shadow-xs"
     >
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
-        <span className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-foreground">
+        <span className="inline-flex items-center gap-1.5 text-label font-semibold text-foreground">
           <CheckCircle2 className="size-4 shrink-0 text-accent-soft-foreground" aria-hidden />
           <span>
             Finish setting up your shop:{" "}
@@ -59,7 +59,7 @@ export function SetupProgressBar({ role }: { role: string }) {
         <Link
           href={nextTask.href}
           data-touch-control
-          className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-accent-soft-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex items-center gap-1 text-label font-semibold text-accent-soft-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span>Next: {nextTask.nextLabel}</span>
           <ArrowRight className="size-3.5 shrink-0" aria-hidden />

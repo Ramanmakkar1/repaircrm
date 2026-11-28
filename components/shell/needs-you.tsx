@@ -47,7 +47,7 @@ export function CountPill({ count, className }: { count: number; className?: str
   return (
     <span
       className={cn(
-        "inline-flex min-w-6 items-center justify-center rounded-full bg-destructive px-1.5 py-0.5 text-[13px] font-bold leading-none tabular-nums text-destructive-foreground",
+        "inline-flex min-w-6 items-center justify-center rounded-full bg-destructive px-1.5 py-0.5 text-label font-bold leading-none tabular-nums text-destructive-foreground",
         className,
       )}
     >
@@ -75,7 +75,7 @@ export function NeedsYouSheet({
       <DialogContent className="flex max-h-[min(88dvh,720px)] max-w-lg flex-col gap-4 p-5 sm:p-6">
         <div className="flex flex-col gap-1 pr-12">
           <DialogTitle className="text-[22px] font-semibold tracking-tight">Needs you</DialogTitle>
-          <DialogDescription className="text-[15px]">
+          <DialogDescription className="text-body">
             {waiting.length > 0 ? "Tap one to open the list." : loaded ? "Nothing is waiting. Nice work." : "Checking the shop…"}
           </DialogDescription>
         </div>
@@ -90,10 +90,10 @@ export function NeedsYouSheet({
                 >
                   <ArtIcon art={item.photo} size="xl" className="size-14 rounded-2xl [&>svg]:size-7" />
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="text-[17px] font-semibold leading-tight text-foreground">{item.label}</span>
+                    <span className="text-lead font-semibold leading-tight text-foreground">{item.label}</span>
                     <span className="text-[14px] leading-snug text-muted-foreground">{item.hint}</span>
                   </span>
-                  <CountPill count={item.count} className="min-w-8 px-2.5 py-1 text-[15px]" />
+                  <CountPill count={item.count} className="min-w-8 px-2.5 py-1 text-body" />
                   <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                 </Link>
               </li>
@@ -102,15 +102,15 @@ export function NeedsYouSheet({
         ) : loaded ? (
           <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-8 text-center">
             <ArtIcon art="toolbox" size="2xl" />
-            <p className="text-[17px] font-semibold">All clear</p>
-            <p className="text-[15px] text-muted-foreground">Nothing ready, late or unanswered right now.</p>
+            <p className="text-lead font-semibold">All clear</p>
+            <p className="text-body text-muted-foreground">Nothing ready, late or unanswered right now.</p>
           </div>
         ) : null}
         {showOverview ? (
           <Link
             href="/dashboard"
             onClick={() => onOpenChange(false)}
-            className="flex min-h-12 items-center justify-center rounded-md border border-border-strong bg-surface px-4 text-[15px] font-semibold text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-12 items-center justify-center rounded-md border border-border-strong bg-surface px-4 text-body font-semibold text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Open Shop overview
           </Link>

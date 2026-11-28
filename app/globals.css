@@ -60,6 +60,38 @@
  * into the open. One number, used by the shell and nothing else.
  */
 :root { --rf-dock-space: 5.25rem; }
+
+/*
+ * The tab bar's height, for anything pinned to the bottom (Next / Save / Pay
+ * bars, the selection toolbar). The bar is in Easy mode up to `lg` and in Full
+ * view up to `md`, so a pinned bar always sits just above it and never covers
+ * it (an iPad in portrait in Easy mode used to lose its tab bar under them).
+ * `--rf-bar-safe` is the home-indicator inset a pinned bar must clear itself
+ * when there is no tab bar under it.
+ */
+:root { --rf-tabbar: calc(4rem + env(safe-area-inset-bottom)); --rf-bar-safe: 0px; }
+@media (min-width: 48rem) {
+  :root { --rf-tabbar: 0px; --rf-bar-safe: env(safe-area-inset-bottom); }
+  [data-touch-workspace="true"] { --rf-tabbar: calc(4rem + env(safe-area-inset-bottom)); --rf-bar-safe: 0px; }
+}
+@media (min-width: 64rem) {
+  :root, [data-touch-workspace="true"] { --rf-tabbar: 0px; --rf-bar-safe: env(safe-area-inset-bottom); }
+}
+
+/* One pinned action bar (components/ui/sticky-action-bar.tsx): above the tab bar, clear of the notch, softly frosted. In a layer, so a bar's own utilities (sm:pr-24, lg:hidden) still win. */
+@layer components {
+  .rf-sticky-bar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: var(--rf-tabbar);
+    z-index: 20;
+    padding: 0.75rem max(1rem, env(safe-area-inset-right)) calc(0.75rem + var(--rf-bar-safe)) max(1rem, env(safe-area-inset-left));
+    border-top: 1px solid var(--border-strong);
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+}
 .rf-main { padding-bottom: 7rem; }
 @media (min-width: 40rem) { .rf-main { padding-bottom: calc(var(--rf-dock-space) + 1.5rem); } }
 

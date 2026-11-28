@@ -246,7 +246,7 @@ describe("3 Problem", () => {
 
   it("shows a box for each problem, the device's own first, then the shop's, then Other", () => {
     const html = render(ProblemStep, state);
-    const labels = [...html.matchAll(/aria-pressed="(?:true|false)"[^>]*>.*?<span class="text-\[15px\][^>]*>([^<]+)</g)].map((match) => match[1]);
+    const labels = [...html.matchAll(/aria-pressed="(?:true|false)"[^>]*>.*?<span class="text-body[^>]*>([^<]+)</g)].map((match) => match[1]);
     expect(labels).toEqual(["Screen Repair", "Battery Replacement", "Charging Port Repair", "Water Damage", "Software / Virus", "Diagnostic", "Hardware", "Other"]);
   });
 

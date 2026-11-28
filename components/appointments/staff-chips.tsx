@@ -29,7 +29,7 @@ export function StaffChips({ chips, className }: { chips: StaffChip[]; className
       data-scroll-fade
       className={cn("flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden", className)}
     >
-      <span className="shrink-0 text-[15px] font-medium text-muted-foreground">Staff</span>
+      <span className="shrink-0 text-body font-medium text-muted-foreground">Staff</span>
       {chips.map((chip) => (
         <Link
           key={chip.key}
@@ -38,7 +38,7 @@ export function StaffChips({ chips, className }: { chips: StaffChip[]; className
           data-touch-control
           aria-current={chip.active ? "true" : undefined}
           className={cn(
-            "inline-flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border pl-1.5 pr-3.5 text-[15px] font-semibold transition-colors",
+            "inline-flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border pl-1.5 pr-3.5 text-body font-semibold transition-colors",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             chip.active
               ? "border-accent bg-accent text-accent-foreground"
@@ -48,7 +48,7 @@ export function StaffChips({ chips, className }: { chips: StaffChip[]; className
           <span
             aria-hidden
             className={cn(
-              "flex size-8 items-center justify-center rounded-full text-[13px] font-semibold",
+              "flex size-8 items-center justify-center rounded-full text-label font-semibold",
               chip.active ? "bg-accent-foreground/15 text-accent-foreground" : "bg-accent-soft text-accent-soft-foreground",
             )}
           >

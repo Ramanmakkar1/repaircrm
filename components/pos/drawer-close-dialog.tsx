@@ -177,7 +177,7 @@ export function DrawerCloseDialog({
           <div className="flex flex-col gap-5">
             {/* ------------------------------------------------- expected -- */}
             <div className="rounded-lg border border-border bg-surface-hover px-4 py-3.5">
-              <dl className="flex flex-col gap-1.5 text-[13.5px]">
+              <dl className="flex flex-col gap-1.5 text-label">
                 <Line label="Opening float" cents={summary.openingCents} />
                 <Line
                   label={`Cash sales (${summary.paymentsCount})`}
@@ -191,7 +191,7 @@ export function DrawerCloseDialog({
                   label={`Cash refunds (${summary.refundsCount})`}
                   cents={-summary.refundsCents}
                 />
-                <div className="mt-1 flex items-center justify-between border-t border-border pt-2 text-[15px] font-bold">
+                <div className="mt-1 flex items-center justify-between border-t border-border pt-2 text-body font-bold">
                   <dt>Expected in the till</dt>
                   <dd className="font-mono tabular-nums">
                     {formatCents(summary.expectedCents)}
@@ -202,14 +202,14 @@ export function DrawerCloseDialog({
 
             {/* -------------------------------------------------- counter -- */}
             <div className="flex flex-col gap-2.5">
-              <span className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.08em] text-faint-foreground">
+              <span className="flex items-center gap-2 text-label font-semibold uppercase tracking-[0.08em] text-faint-foreground">
                 <Calculator className="size-3.5" />
                 Count it
               </span>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                 {DRAWER_DENOMINATIONS.map((denom) => (
                   <label key={denom.cents} className="flex flex-col gap-1">
-                    <span className="text-[12px] font-semibold text-muted-foreground">
+                    <span className="text-caption font-semibold text-muted-foreground">
                       {denom.label}
                     </span>
                     <Input
@@ -239,7 +239,7 @@ export function DrawerCloseDialog({
                 placeholder="0.00"
                 onChange={(event) => setManual(event.target.value)}
               />
-              <p className="text-[12.5px] text-muted-foreground">
+              <p className="text-caption text-muted-foreground">
                 {usingCounter
                   ? "Adding up from the counter above. Clear the boxes to type a total instead."
                   : "Or fill in the bills and coins above and this fills itself in."}
@@ -257,7 +257,7 @@ export function DrawerCloseDialog({
               )}
             >
               <span className="text-[14px] font-bold">{verdict.label}</span>
-              <span className="font-mono text-[17px] font-bold tabular-nums">
+              <span className="font-mono text-lead font-bold tabular-nums">
                 {difference > 0 ? "+" : ""}
                 {formatCents(difference)}
               </span>

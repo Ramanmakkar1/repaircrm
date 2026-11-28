@@ -156,7 +156,7 @@ export function ContactsCard({
                       <Badge variant="secondary">{contact.label}</Badge>
                     ) : null}
                   </div>
-                  <div className="flex flex-col gap-1 text-[13.5px] text-muted-foreground">
+                  <div className="flex flex-col gap-1 text-label text-muted-foreground">
                     {contact.email ? (
                       <a
                         href={`mailto:${contact.email}`}

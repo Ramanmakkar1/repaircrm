@@ -116,7 +116,7 @@ export function ProductPicturePicker({
         </button>
         {offered.length > 0 ? (
           <div role="group" aria-labelledby={`${ids}-ideas`} className="flex flex-col gap-1.5">
-            <p id={`${ids}-ideas`} className="text-[13px] font-semibold text-muted-foreground">
+            <p id={`${ids}-ideas`} className="text-label font-semibold text-muted-foreground">
               Is it one of these?
             </p>
             <div className="flex flex-wrap gap-2">
@@ -143,16 +143,16 @@ export function ProductPicturePicker({
           sizes="(max-width: 1023px) 160px, 320px"
         />
         <div className="flex min-w-0 flex-1 flex-col gap-2 lg:flex-none">
-          <p role="status" aria-live="polite" className="text-[15px] font-medium leading-snug">
+          <p role="status" aria-live="polite" className="text-body font-medium leading-snug">
             {choice.sentence}
           </p>
-          {choice.fallbackSentence ? <p className="text-[13px] leading-snug text-muted-foreground">{choice.fallbackSentence}</p> : null}
+          {choice.fallbackSentence ? <p className="text-label leading-snug text-muted-foreground">{choice.fallbackSentence}</p> : null}
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap lg:flex-col">
-            <Button type="button" variant="outline" onClick={openFrom} className="h-12 flex-1 px-4 text-[15px] sm:flex-none lg:flex-none">
+            <Button type="button" variant="outline" onClick={openFrom} className="h-12 flex-1 px-4 text-body sm:flex-none lg:flex-none">
               {changeButtonLabel(choice)}
             </Button>
             {choice.chosenKey ? (
-              <Button type="button" variant="ghost" onClick={() => onChange("")} className="h-12 px-4 text-[15px]">
+              <Button type="button" variant="ghost" onClick={() => onChange("")} className="h-12 px-4 text-body">
                 Use automatic
               </Button>
             ) : null}
@@ -335,7 +335,7 @@ function PictureBrowser({
               event.currentTarget.blur();
             }
           }}
-          className="h-14 rounded-xl pl-12 text-[17px] pointer-coarse:min-h-14 pointer-coarse:text-[17px]"
+          className="h-14 rounded-xl pl-12 text-lead pointer-coarse:min-h-14 pointer-coarse:text-lead"
         />
       </div>
 
@@ -356,7 +356,7 @@ function PictureBrowser({
               aria-pressed={active}
               onClick={() => setGroup(tab.name)}
               className={cn(
-                "inline-flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-4 text-[15px] font-semibold transition-colors",
+                "inline-flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-4 text-body font-semibold transition-colors",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 active ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-muted-foreground hover:border-ring hover:text-foreground",
               )}
@@ -364,7 +364,7 @@ function PictureBrowser({
               {tab.name}
               <span
                 className={cn(
-                  "rf-num min-w-6 rounded-full px-1.5 py-0.5 text-center text-[13px] font-semibold tabular-nums",
+                  "rf-num min-w-6 rounded-full px-1.5 py-0.5 text-center text-label font-semibold tabular-nums",
                   active ? "bg-accent-foreground/15 text-accent-foreground" : "bg-surface-hover text-muted-foreground",
                 )}
               >
@@ -398,7 +398,7 @@ function PictureBrowser({
       {choice.chosenKey ? (
         <DialogFooter className="shrink-0 flex-col items-stretch gap-2 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground">Or let the picture follow the item name again.</p>
-          <Button type="button" variant="outline" onClick={onAutomatic} className="h-12 px-5 text-[15px]">
+          <Button type="button" variant="outline" onClick={onAutomatic} className="h-12 px-5 text-body">
             Use automatic
           </Button>
         </DialogFooter>

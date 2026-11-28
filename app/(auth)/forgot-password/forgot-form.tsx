@@ -26,7 +26,7 @@ export function ForgotForm() {
         <span className="flex size-12 items-center justify-center rounded-xl bg-accent-soft">
           <MailCheck className="size-6 text-accent-soft-foreground" />
         </span>
-        <p className="text-[15px] leading-relaxed text-foreground">
+        <p className="text-body leading-relaxed text-foreground">
           {state.message}
         </p>
       </div>

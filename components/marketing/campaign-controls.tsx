@@ -144,7 +144,7 @@ export function CampaignActiveStrip({
         busy && "cursor-wait opacity-70",
       )}
     >
-      <span className="text-[15px] font-medium text-muted-foreground">
+      <span className="text-body font-medium text-muted-foreground">
         {checked ? "Sending on its own" : "Not sending"}
       </span>
       <Switch
@@ -251,14 +251,14 @@ export function CampaignMoreMenu({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-60">
-          <DropdownMenuItem asChild className="min-h-12 text-[15px]">
+          <DropdownMenuItem asChild className="min-h-12 text-body">
             <Link href={`/marketing/${campaignId}/edit`}>
               <ACTIONS.edit className="size-4 text-muted-foreground" />
               Change the message or timing
             </Link>
           </DropdownMenuItem>
           {active ? (
-            <DropdownMenuItem className="min-h-12 text-[15px]" onSelect={() => void sendNow()}>
+            <DropdownMenuItem className="min-h-12 text-body" onSelect={() => void sendNow()}>
               <ACTIONS.send className="size-4 text-muted-foreground" />
               Send what is due now
             </DropdownMenuItem>
@@ -267,7 +267,7 @@ export function CampaignMoreMenu({
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                className="min-h-12 text-[15px] text-destructive focus:bg-destructive-soft"
+                className="min-h-12 text-body text-destructive focus:bg-destructive-soft"
                 onSelect={(event) => {
                   event.preventDefault();
                   setDeleting(true);

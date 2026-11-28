@@ -135,7 +135,7 @@ export function InlineEdit({
               if (event.key === "Enter") commit();
             }}
             aria-label={label}
-            className="h-7 rounded-md border border-accent bg-surface px-1.5 text-[13.5px] text-foreground outline-none ring-[3px] ring-ring/20"
+            className="h-7 rounded-md border border-accent bg-surface px-1.5 text-label text-foreground outline-none ring-[3px] ring-ring/20"
           >
             {options?.map((option) => (
               <option key={option.value} value={option.value}>
@@ -155,7 +155,7 @@ export function InlineEdit({
               if (event.key === "Enter") commit();
             }}
             aria-label={label}
-            className="h-7 w-full min-w-0 rounded-md border border-accent bg-surface px-1.5 text-[13.5px] text-foreground outline-none ring-[3px] ring-ring/20"
+            className="h-7 w-full min-w-0 rounded-md border border-accent bg-surface px-1.5 text-label text-foreground outline-none ring-[3px] ring-ring/20"
           />
         )}
         {/* Mouse users get the two buttons; keyboard users already have Enter
@@ -220,7 +220,7 @@ export function InlineEdit({
         )}
       </button>
       {error ? (
-        <span role="alert" className="text-[12px] text-destructive">
+        <span role="alert" className="text-caption text-destructive">
           {error}
         </span>
       ) : null}

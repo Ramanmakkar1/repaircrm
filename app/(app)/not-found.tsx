@@ -21,7 +21,7 @@ export default function AppNotFound() {
     <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 rounded-2xl border border-border bg-surface px-6 py-10 text-center sm:py-12">
       <ArtIcon art="customers-cards" className="size-24 rounded-3xl [&>svg]:size-12" />
       <div className="flex flex-col gap-2">
-        <h1 className="text-[24px] font-semibold tracking-tight">We couldn&rsquo;t find that</h1>
+        <h1 className="text-title font-semibold tracking-tight">We couldn&rsquo;t find that</h1>
         <p className="text-[16px] leading-snug text-muted-foreground">
           It may have been deleted, or the link is out of date. Search the shop for the name, phone or number.
         </p>

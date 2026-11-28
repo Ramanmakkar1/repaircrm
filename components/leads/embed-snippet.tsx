@@ -45,7 +45,7 @@ export function EmbedSnippet({ shopSlug, endpoint }: { shopSlug: string; endpoin
           <IconChip icon={Code2} size="sm" />
           <div className="flex min-w-0 flex-col">
             <CardTitle className="truncate">Put this on your website</CardTitle>
-            <p className="text-[13px] text-muted-foreground">
+            <p className="text-label text-muted-foreground">
               Every submission lands in this inbox as a new lead.
             </p>
           </div>
@@ -56,7 +56,7 @@ export function EmbedSnippet({ shopSlug, endpoint }: { shopSlug: string; endpoin
         </Button>
       </CardHeader>
       <CardContent className="p-0">
-        <pre className="max-h-80 overflow-auto rounded-b-lg bg-surface-hover px-5 py-4 text-[13px] leading-relaxed text-foreground">
+        <pre className="max-h-80 overflow-auto rounded-b-lg bg-surface-hover px-5 py-4 text-label leading-relaxed text-foreground">
           <code>{snippet}</code>
         </pre>
       </CardContent>

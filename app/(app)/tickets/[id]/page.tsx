@@ -868,7 +868,7 @@ export default async function TicketDetailPage({
                 photoId={intakePhotoId(ticket.attachments)}
                 status={
                   <>
-                    <LiveStatusBadge status={ticket.status} className="py-1 text-[13px]" />
+                    <LiveStatusBadge status={ticket.status} className="py-1 text-label" />
                     {handedOver ? (
                       <PickupActions ticketId={ticket.id} isReady={isReadyForPickup(ticket.status)} pickedUp />
                     ) : null}
@@ -1116,7 +1116,7 @@ export default async function TicketDetailPage({
           subject={device ? ticket.subject : null}
           status={
             <>
-              <LiveStatusBadge status={ticket.status} className="py-1 text-[13px]" />
+              <LiveStatusBadge status={ticket.status} className="py-1 text-label" />
               {handedOver ? (
                 <PickupActions
                   ticketId={ticket.id}

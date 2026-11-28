@@ -61,7 +61,7 @@ export function StatementPeriodPicker({
                 navigate(range.from, range.to);
               }}
               className={cn(
-                "inline-flex h-8 items-center rounded-md border px-3 text-[13px] font-medium transition-colors",
+                "inline-flex h-8 items-center rounded-md border px-3 text-label font-medium transition-colors",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                 active
                   ? "border-accent/30 bg-accent-soft text-accent-soft-foreground"

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { Input } from "@/components/ui/input";
 import { ACTIONS } from "@/components/ui/icons";
+import { searchField } from "@/components/ui/search-field";
 
 /**
  * Free-text search for the estimate and invoice lists.
@@ -77,18 +78,13 @@ export function BillingFilterBar({
       className="flex flex-wrap items-center gap-2"
     >
       <div className={cn("relative flex-1", large ? "min-w-0 basis-56 sm:max-w-xl" : "min-w-[240px] sm:max-w-sm")}>
-        <ACTIONS.search
-          className={cn(
-            "pointer-events-none absolute top-1/2 -translate-y-1/2 text-faint-foreground",
-            large ? "left-4 size-5" : "left-3 size-4",
-          )}
-        />
+        <ACTIONS.search className={searchField(large).icon} />
         <Input
           key={q}
           ref={queryRef}
           defaultValue={q}
           placeholder={placeholder}
-          className={large ? "h-12 rounded-xl pl-12 text-base" : "pl-9"}
+          className={searchField(large).input}
           aria-label="Search"
         />
       </div>

@@ -61,7 +61,7 @@ function TaxRow({ checked, onChange }: { checked: boolean; onChange: (next: bool
         onChange={(event) => onChange(event.target.checked)}
         className="size-5 shrink-0 accent-[var(--accent)]"
       />
-      <span className="text-[15px] font-medium text-foreground">Charge tax on this item</span>
+      <span className="text-body font-medium text-foreground">Charge tax on this item</span>
     </label>
   );
 }
@@ -134,7 +134,7 @@ function OneOffBody({
       </DialogHeader>
       <Problem message={error} />
       <div className="flex flex-col gap-2">
-        <Label htmlFor="bill-oneoff-name" className="text-[15px]">What is it?</Label>
+        <Label htmlFor="bill-oneoff-name" className="text-body">What is it?</Label>
         <Input
           id="bill-oneoff-name"
           value={description}
@@ -146,7 +146,7 @@ function OneOffBody({
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="bill-oneoff-price" className="text-[15px]">Price</Label>
+        <Label htmlFor="bill-oneoff-price" className="text-body">Price</Label>
         <Input
           id="bill-oneoff-price"
           value={price}
@@ -246,12 +246,12 @@ function LineBody({
       </DialogHeader>
       <Problem message={error} />
       <div className="flex flex-col gap-2">
-        <Label htmlFor="bill-line-name" className="text-[15px]">What is it?</Label>
+        <Label htmlFor="bill-line-name" className="text-body">What is it?</Label>
         <Input id="bill-line-name" value={description} onChange={(event) => setDescription(event.target.value)} className="h-12" maxLength={500} />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="bill-line-qty" className="text-[15px]">How many</Label>
+          <Label htmlFor="bill-line-qty" className="text-body">How many</Label>
           {oneUnit ? (
             <p id="bill-line-qty" className="flex h-12 items-center rounded-md bg-surface-hover px-3 text-base text-muted-foreground">1 unit</p>
           ) : (
@@ -259,14 +259,14 @@ function LineBody({
           )}
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="bill-line-price" className="text-[15px]">Price each</Label>
+          <Label htmlFor="bill-line-price" className="text-body">Price each</Label>
           <Input id="bill-line-price" value={price} onChange={(event) => setPrice(event.target.value)} inputMode="decimal" className="h-12 text-right text-lg font-bold tabular-nums" />
         </div>
       </div>
       <TaxRow checked={taxable} onChange={setTaxable} />
       {kind === "invoice" ? (
         <div className="flex flex-col gap-2">
-          <Label htmlFor="bill-line-serial" className="text-[15px]">Serial number{serialized ? "" : " (optional)"}</Label>
+          <Label htmlFor="bill-line-serial" className="text-body">Serial number{serialized ? "" : " (optional)"}</Label>
           {units ? (
             <select id="bill-line-serial" value={serial} onChange={(event) => setSerial(event.target.value)} className={SELECT_CLASS}>
               <option value="" disabled={oneUnit}>{units.length === 0 ? "No units in stock" : "Pick a unit"}</option>
@@ -367,7 +367,7 @@ export function RepairList({ repairs, currentId, onPick }: { repairs: RepairOpti
             >
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="line-clamp-2 text-base font-semibold leading-snug [overflow-wrap:anywhere]">{repairLabel(repair)}</span>
-                <span className="text-[13px] text-muted-foreground">
+                <span className="text-label text-muted-foreground">
                   {repair.status}
                   {repair.charges && repair.charges.length > 0
                     ? ` · ${repair.charges.length} ${repair.charges.length === 1 ? "charge" : "charges"} to bill`

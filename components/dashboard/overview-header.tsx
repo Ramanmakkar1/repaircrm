@@ -25,7 +25,7 @@ export function OverviewHeader({
   return (
     <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div className="min-w-0">
-        <h1 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[32px]">{firstName ? `${greeting}, ${firstName}` : greeting}</h1>
+        <h1 className="text-display font-semibold leading-tight tracking-tight sm:text-[32px]">{firstName ? `${greeting}, ${firstName}` : greeting}</h1>
         <p className="mt-0.5 text-base text-muted-foreground">
           <span className="font-semibold text-foreground">Shop overview</span> · {place} · {dateLabel}
         </p>

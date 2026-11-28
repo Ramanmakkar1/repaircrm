@@ -108,12 +108,12 @@ export function TodayStrip({
       <div className="flex items-center gap-3">
         <IconChip icon={CalendarCheck} size="sm" />
         <div className="flex flex-col">
-          <span className="text-[15px] font-semibold leading-tight text-foreground">
+          <span className="text-body font-semibold leading-tight text-foreground">
             {count === 0
               ? "Nothing booked today"
               : `${count} appointment${count === 1 ? "" : "s"} today`}
           </span>
-          <span className="text-[12.5px] text-muted-foreground">
+          <span className="text-caption text-muted-foreground">
             {dateLabel}
           </span>
         </div>
@@ -133,7 +133,7 @@ export function TodayStrip({
             <span className="text-[11.5px] font-semibold tracking-[0.02em] text-muted-foreground">
               {started ? "In progress" : `Next · ${shortTime(next.startsAt, zone)}`}
             </span>
-            <span className="truncate text-[13.5px] font-semibold text-foreground">
+            <span className="truncate text-label font-semibold text-foreground">
               {next.title}
               {customerName ? (
                 <span className="font-normal text-muted-foreground">
@@ -142,7 +142,7 @@ export function TodayStrip({
                 </span>
               ) : null}
             </span>
-            <span className="rf-num text-[12px] text-faint-foreground">
+            <span className="rf-num text-caption text-faint-foreground">
               {timeRange(next.startsAt, next.endsAt, zone)}
               {next.assignedTo ? ` · ${next.assignedTo.name}` : ""}
             </span>

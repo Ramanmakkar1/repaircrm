@@ -70,11 +70,11 @@ export function SplitformsCard({
         description="Build your website form on Splitforms — spam filtering, email alerts and auto-replies included — and every enquiry lands here as a lead."
         action={
           lastLeadLabel ? (
-            <span className="flex items-center gap-1.5 rounded-md bg-status-resolved-bg px-2.5 py-1 text-[12.5px] font-semibold text-status-resolved-fg">
+            <span className="flex items-center gap-1.5 rounded-md bg-status-resolved-bg px-2.5 py-1 text-caption font-semibold text-status-resolved-fg">
               <Check className="size-3.5" /> Connected · last lead {lastLeadLabel}
             </span>
           ) : webhookUrl ? (
-            <span className="rounded-md bg-status-waiting-bg px-2.5 py-1 text-[12.5px] font-semibold text-status-waiting-fg">
+            <span className="rounded-md bg-status-waiting-bg px-2.5 py-1 text-caption font-semibold text-status-waiting-fg">
               Waiting for the first lead
             </span>
           ) : null
@@ -103,7 +103,7 @@ export function SplitformsCard({
               <span>In your Splitforms form, open <b>Webhooks</b> and paste this link:</span>
               {webhookUrl ? (
                 <div className="flex min-w-0 items-center gap-2">
-                  <code className="min-w-0 flex-1 truncate rounded-md border border-border bg-surface-hover px-3 py-2 text-[12.5px] text-muted-foreground">
+                  <code className="min-w-0 flex-1 truncate rounded-md border border-border bg-surface-hover px-3 py-2 text-caption text-muted-foreground">
                     {webhookUrl}
                   </code>
                   <Button size="sm" variant="soft" onClick={copy} className="shrink-0">
@@ -122,7 +122,7 @@ export function SplitformsCard({
                   Create my link
                 </Button>
               ) : (
-                <span className="text-[13.5px] text-muted-foreground">Ask the shop owner to create the link.</span>
+                <span className="text-label text-muted-foreground">Ask the shop owner to create the link.</span>
               )}
             </div>
           </li>
@@ -133,7 +133,7 @@ export function SplitformsCard({
         </ol>
 
         {webhookUrl && isOwner ? (
-          <details className="group rounded-md border border-border px-3.5 py-2.5 text-[13.5px]">
+          <details className="group rounded-md border border-border px-3.5 py-2.5 text-label">
             <summary className="cursor-pointer font-semibold text-muted-foreground hover:text-foreground">
               Extra security (optional)
             </summary>
@@ -172,7 +172,7 @@ export function SplitformsCard({
           </details>
         ) : null}
 
-        <p className="text-[12.5px] text-muted-foreground">
+        <p className="text-caption text-muted-foreground">
           Webhooks are part of Splitforms&rsquo; paid plans.{" "}
           <a href={SPLITFORMS_SIGNUP_URL} target="_blank" rel="noopener" data-touch-control className="inline-flex items-center underline underline-offset-2">
             Powered by Splitforms
@@ -185,7 +185,7 @@ export function SplitformsCard({
 
 function Step({ n }: { n: number }) {
   return (
-    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-[12px] font-bold text-accent-foreground">
+    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-caption font-bold text-accent-foreground">
       {n}
     </span>
   );

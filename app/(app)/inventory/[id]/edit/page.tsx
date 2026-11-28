@@ -94,7 +94,7 @@ export default async function EditProductPage({
         <>
           <Link
             href={`/inventory/${product.id}`}
-            className="flex w-fit items-center gap-1.5 text-[13.5px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
+            className="flex w-fit items-center gap-1.5 text-label font-semibold text-muted-foreground transition-colors hover:text-foreground"
           >
             <ACTIONS.back className="size-4" />
             {product.name}

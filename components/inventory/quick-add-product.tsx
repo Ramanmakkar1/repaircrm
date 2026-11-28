@@ -149,7 +149,7 @@ export function QuickAddProduct({
               <VoiceCapture onFill={fillFromVoice} cloud={cloudVoice} />
               <PhotoIdentify onFill={fillFromVoice} />
             </div>
-            <p className="text-[12.5px] leading-snug text-muted-foreground">
+            <p className="text-caption leading-snug text-muted-foreground">
               Speak a command or snap a photo of the part, then check the fields
               before adding.
             </p>
@@ -160,7 +160,7 @@ export function QuickAddProduct({
           {formError ? (
             <p
               role="alert"
-              className="rounded-md bg-destructive-soft px-3.5 py-2.5 text-[13px] font-medium text-destructive"
+              className="rounded-md bg-destructive-soft px-3.5 py-2.5 text-label font-medium text-destructive"
             >
               {formError}
             </p>
@@ -180,7 +180,7 @@ export function QuickAddProduct({
               aria-invalid={Boolean(fieldErrors.name)}
             />
             {fieldErrors.name ? (
-              <p className="text-[13px] font-medium text-destructive">
+              <p className="text-label font-medium text-destructive">
                 {fieldErrors.name}
               </p>
             ) : null}
@@ -208,7 +208,7 @@ export function QuickAddProduct({
                 />
               </div>
               {fieldErrors.price ? (
-                <p className="text-[13px] font-medium text-destructive">
+                <p className="text-label font-medium text-destructive">
                   {fieldErrors.price}
                 </p>
               ) : null}
@@ -247,7 +247,7 @@ export function QuickAddProduct({
           <DialogFooter className="flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center sm:justify-between">
             <Link
               href="/inventory/new"
-              className="text-[13px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
+              className="text-label font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
               Need more fields? Full form →
             </Link>

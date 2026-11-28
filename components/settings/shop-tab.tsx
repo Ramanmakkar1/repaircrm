@@ -68,7 +68,7 @@ export function ShopTab({
       {state.error ? (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-[15px] font-medium text-destructive"
+          className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive"
         >
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <span>{state.error}</span>

@@ -17,7 +17,7 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
       <input type="hidden" name="redirectTo" value={redirectTo} />
 
       {state?.shopDeletionPending ? (
-        <div role="alert" className="space-y-2 rounded-md border border-border bg-surface px-4 py-3 text-[15px]">
+        <div role="alert" className="space-y-2 rounded-md border border-border bg-surface px-4 py-3 text-body">
           <p className="font-medium text-foreground">{state.error}</p>
           <Link
             href="/delete-account#keep"

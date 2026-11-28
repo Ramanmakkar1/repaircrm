@@ -285,7 +285,7 @@ export function CommandPalette({
                 aria-expanded
                 aria-controls="rf-command-list"
                 aria-activedescendant={active >= 0 && rows[active] ? `rf-cmd-${active}` : undefined}
-                className="h-12 min-w-0 flex-1 bg-transparent text-[18px] text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+                className="h-12 min-w-0 flex-1 bg-transparent text-lead text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
               />
               {query ? (
                 <button
@@ -319,7 +319,7 @@ export function CommandPalette({
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="flex min-h-14 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[15px] font-semibold text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-14 shrink-0 items-center gap-1.5 rounded-xl px-3 text-body font-semibold text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X aria-hidden className="size-5" />
               <span className="hidden min-[400px]:inline">Close</span>
@@ -366,7 +366,7 @@ export function CommandPalette({
                     <button
                       type="button"
                       onClick={() => go({ href: section.more!.href })}
-                      className="mt-1.5 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl text-[15px] font-semibold text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="mt-1.5 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl text-body font-semibold text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {section.more.label}
                       <ArrowRight aria-hidden className="size-4" />
@@ -379,7 +379,7 @@ export function CommandPalette({
           </div>
 
           {/* Keyboard hints only where there is a keyboard and a mouse. */}
-          <div className="hidden h-10 shrink-0 items-center gap-4 border-t border-border px-4 text-[12.5px] text-muted-foreground pointer-fine:flex">
+          <div className="hidden h-10 shrink-0 items-center gap-4 border-t border-border px-4 text-caption text-muted-foreground pointer-fine:flex">
             <span>↑ ↓ to move</span>
             <span>Enter to open</span>
             <span>Esc to close</span>
@@ -444,7 +444,7 @@ function ResultRow({ row, active, ...props }: OptionProps & { row: Row; active: 
     >
       <ResultPicture row={row} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-[17px] font-semibold leading-tight text-foreground">{row.title}</span>
+        <span className="truncate text-lead font-semibold leading-tight text-foreground">{row.title}</span>
         {row.subtitle ? <span className="truncate text-[14px] leading-snug text-muted-foreground">{row.subtitle}</span> : null}
       </span>
       <span className="flex shrink-0 flex-col items-end gap-1">
@@ -460,7 +460,7 @@ function ResultPicture({ row }: { row: Row }) {
   const box = "relative flex size-14 shrink-0 items-center justify-center overflow-hidden";
   if (row.initials) {
     return (
-      <span aria-hidden className={cn(box, "rounded-full bg-accent-soft text-[18px] font-semibold text-foreground")}>
+      <span aria-hidden className={cn(box, "rounded-full bg-accent-soft text-lead font-semibold text-foreground")}>
         {row.initials}
       </span>
     );
@@ -502,7 +502,7 @@ function Places({ showMoney, onGo }: { showMoney: boolean; onGo: (href: string) 
               key={place.id}
               type="button"
               onClick={() => onGo(place.href)}
-              className="flex min-h-12 items-center gap-2.5 rounded-xl border border-border bg-surface px-3 text-left text-[15px] font-semibold text-foreground transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-12 items-center gap-2.5 rounded-xl border border-border bg-surface px-3 text-left text-body font-semibold text-foreground transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
               <span className="truncate">{place.title}</span>
@@ -537,8 +537,8 @@ function NothingFound({ query, loading, failed }: { query: string; loading: bool
   return (
     <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
       <ArtIcon art="customers-cards" size="2xl" />
-      <p className="text-[18px] font-semibold text-foreground">{title}</p>
-      {hint ? <p className="max-w-sm text-[15px] text-muted-foreground">{hint}</p> : null}
+      <p className="text-lead font-semibold text-foreground">{title}</p>
+      {hint ? <p className="max-w-sm text-body text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }

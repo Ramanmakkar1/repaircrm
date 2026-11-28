@@ -154,7 +154,7 @@ export function SerialsCard({
                   <span className="min-w-0 font-mono text-lg font-semibold [overflow-wrap:anywhere]">{unit.serial}</span>
                   <StatusPill tone={meta.tone} label={label} />
                 </div>
-                <div className="flex flex-col gap-0.5 text-[15px] text-muted-foreground">
+                <div className="flex flex-col gap-0.5 text-body text-muted-foreground">
                   <span>In since {unit.receivedLabel}</span>
                   {unit.status === "SOLD" ? (
                     <span>
@@ -180,7 +180,7 @@ export function SerialsCard({
                         type="button"
                         variant="outline"
                         disabled={busy}
-                        className="h-12 px-4 text-[15px]"
+                        className="h-12 px-4 text-body"
                         onClick={() => setStatus(unit.id, move.status, move.done)}
                         aria-label={`${move.label}: ${unit.serial}`}
                       >
@@ -242,7 +242,7 @@ function AddSerialsDialog({ productId }: { productId: string }) {
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-xl">Scan units in</DialogTitle>
-          <DialogDescription className="text-[15px]">
+          <DialogDescription className="text-body">
             Scan each unit, one after another, or paste the list from the packing slip.
             Each one goes on the shelf as its own unit.
           </DialogDescription>
@@ -250,7 +250,7 @@ function AddSerialsDialog({ productId }: { productId: string }) {
 
         <form action={formAction} className="flex flex-col gap-4">
           {state.error ? (
-            <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-[15px] font-medium text-destructive">
+            <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive">
               {state.error}
             </p>
           ) : null}
@@ -270,7 +270,7 @@ function AddSerialsDialog({ productId }: { productId: string }) {
           />
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="add-serials-note" className="text-[15px]">
+            <Label htmlFor="add-serials-note" className="text-body">
               Where did they come from? <span className="font-normal text-muted-foreground">(optional)</span>
             </Label>
             <Input

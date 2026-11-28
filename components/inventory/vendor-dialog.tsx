@@ -100,7 +100,7 @@ export function VendorDialog({
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-lg">{isEdit ? `Edit ${noun}` : easy ? "Add a supplier" : "New vendor"}</DialogTitle>
-          <DialogDescription className="text-[15px]">
+          <DialogDescription className="text-body">
             Who you buy parts from. Only the name is needed; the rest helps when you order.
           </DialogDescription>
         </DialogHeader>
@@ -109,7 +109,7 @@ export function VendorDialog({
           <input type="hidden" name="active" value={vendor ? String(vendor.active) : "true"} />
 
           {state.error ? (
-            <p role="alert" className="text-[13px] font-medium text-destructive">
+            <p role="alert" className="text-label font-medium text-destructive">
               {state.error}
             </p>
           ) : null}
@@ -253,7 +253,7 @@ function Field({
       </Label>
       {children}
       {error ? (
-        <p className="text-[13px] font-medium text-destructive">{error}</p>
+        <p className="text-label font-medium text-destructive">{error}</p>
       ) : null}
     </div>
   );

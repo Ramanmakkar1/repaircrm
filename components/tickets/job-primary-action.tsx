@@ -97,7 +97,7 @@ export function JobPrimaryAction({
   // The shell keeps 7rem free at the bottom of the page, which is room enough for it.
   if (placement === "pinned") {
     return (
-      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 border-t border-border bg-surface px-4 pb-3 pt-3 sm:hidden print:hidden">
+      <div className="rf-sticky-bar sm:hidden print:hidden">
         <ActionButton kind={actions.primary} primary {...buttonProps} />
       </div>
     );

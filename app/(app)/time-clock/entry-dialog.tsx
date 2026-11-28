@@ -166,7 +166,7 @@ export function EntryDialog({
                   setValues((prev) => ({ ...prev, clockOut: event.target.value }))
                 }
               />
-              <p className="text-[12.5px] text-muted-foreground">
+              <p className="text-caption text-muted-foreground">
                 {suggestedOut && !clockOutValue
                   ? `Still running, so ${suggestedLabel ?? "a time"} is filled in for you. Change it if you know when they left.`
                   : "Leave this empty to put the shift back to running."}

@@ -171,7 +171,7 @@ export function CheckinTab({ config }: { config: CheckinTabConfig }) {
         <CardContent className="flex flex-col gap-6">
           <label className="flex items-center justify-between gap-6">
             <span className="flex flex-col gap-1">
-              <span className="text-[15px] font-semibold text-foreground">
+              <span className="text-body font-semibold text-foreground">
                 Let customers check their own device in
               </span>
               <span className="text-[14px] leading-relaxed text-muted-foreground">
@@ -190,7 +190,7 @@ export function CheckinTab({ config }: { config: CheckinTabConfig }) {
 
           <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface-hover p-4">
             <div className="flex flex-col gap-2">
-              <span className="text-[15px] font-semibold">The check-in page</span>
+              <span className="text-body font-semibold">The check-in page</span>
               <ShareLinkActions
                 url={config.checkinUrl}
                 qrDataUrl={config.qrDataUrl}
@@ -201,7 +201,7 @@ export function CheckinTab({ config }: { config: CheckinTabConfig }) {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <span className="text-[15px] font-semibold">On a tablet by the door (kiosk)</span>
+              <span className="text-body font-semibold">On a tablet by the door (kiosk)</span>
               <p className="text-[14px] leading-relaxed text-muted-foreground">
                 Bigger buttons, no links off the page, and it clears itself for the next person.
               </p>
@@ -217,7 +217,7 @@ export function CheckinTab({ config }: { config: CheckinTabConfig }) {
           </div>
 
           <div className="flex flex-col gap-2.5">
-            <span className="text-[15px] font-semibold">Extra questions on the page</span>
+            <span className="text-body font-semibold">Extra questions on the page</span>
             <div className="flex flex-wrap gap-2">
               {CHECKIN_OPTIONAL_FIELDS.map((key) => (
                 <FieldToggle
@@ -234,7 +234,7 @@ export function CheckinTab({ config }: { config: CheckinTabConfig }) {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="checkin-terms" className="text-[15px]">Terms the customer agrees to</Label>
+            <Label htmlFor="checkin-terms" className="text-body">Terms the customer agrees to</Label>
             <Textarea
               id="checkin-terms"
               rows={6}
@@ -266,7 +266,7 @@ export function CheckinTab({ config }: { config: CheckinTabConfig }) {
         <CardContent className="flex flex-col gap-6">
           <label className="flex items-center justify-between gap-6">
             <span className="flex flex-col gap-1">
-              <span className="text-[15px] font-semibold text-foreground">
+              <span className="text-body font-semibold text-foreground">
                 Ask for a review after pickup
               </span>
               <span className="text-[14px] leading-relaxed text-muted-foreground">
@@ -284,7 +284,7 @@ export function CheckinTab({ config }: { config: CheckinTabConfig }) {
           </label>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="review-url" className="text-[15px]">Your review link</Label>
+            <Label htmlFor="review-url" className="text-body">Your review link</Label>
             <Input
               id="review-url"
               value={reviews.url}
@@ -300,7 +300,7 @@ export function CheckinTab({ config }: { config: CheckinTabConfig }) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <span id="review-wait" className="text-[15px] font-semibold">When to send it</span>
+            <span id="review-wait" className="text-body font-semibold">When to send it</span>
             <div role="radiogroup" aria-labelledby="review-wait" className="flex flex-wrap gap-2">
               {(REVIEW_WAIT_CHOICES.some((choice) => choice.hours === reviews.delayHours)
                 ? REVIEW_WAIT_CHOICES
@@ -315,7 +315,7 @@ export function CheckinTab({ config }: { config: CheckinTabConfig }) {
                     aria-checked={chosen}
                     onClick={() => editReviews({ delayHours: choice.hours })}
                     className={cn(
-                      "inline-flex min-h-12 items-center gap-2 rounded-xl border px-4 text-[15px] font-semibold transition-colors",
+                      "inline-flex min-h-12 items-center gap-2 rounded-xl border px-4 text-body font-semibold transition-colors",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       chosen ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-foreground hover:border-ring",
                     )}
@@ -330,7 +330,7 @@ export function CheckinTab({ config }: { config: CheckinTabConfig }) {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="review-template" className="text-[15px]">The message</Label>
+            <Label htmlFor="review-template" className="text-body">The message</Label>
             <Textarea
               id="review-template"
               rows={4}
@@ -343,11 +343,11 @@ export function CheckinTab({ config }: { config: CheckinTabConfig }) {
               Words in curly brackets are filled in for you: the customer&rsquo;s name, your shop&rsquo;s name and the review link. Keep the link one.
             </p>
             <div className="flex flex-col gap-1.5 pt-1">
-              <span className="text-[13px] font-semibold text-muted-foreground">What the customer gets</span>
-              <p className="max-w-prose whitespace-pre-wrap rounded-2xl rounded-tl-md bg-surface-hover px-4 py-3 text-[15px] leading-relaxed text-foreground [overflow-wrap:anywhere]">
+              <span className="text-label font-semibold text-muted-foreground">What the customer gets</span>
+              <p className="max-w-prose whitespace-pre-wrap rounded-2xl rounded-tl-md bg-surface-hover px-4 py-3 text-body leading-relaxed text-foreground [overflow-wrap:anywhere]">
                 {preview}
               </p>
-              <span className="text-[13px] text-muted-foreground">
+              <span className="text-label text-muted-foreground">
                 Texted to customers who said yes to texts, emailed to everyone else.
               </span>
             </div>
@@ -380,7 +380,7 @@ function FieldToggle({
       onClick={onToggle}
       aria-pressed={active}
       className={cn(
-        "inline-flex min-h-12 items-center gap-2 rounded-xl border px-4 text-[15px] font-semibold transition-colors",
+        "inline-flex min-h-12 items-center gap-2 rounded-xl border px-4 text-body font-semibold transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         active ? "border-accent bg-accent-soft text-accent-soft-foreground" : "border-border bg-surface text-muted-foreground hover:border-ring",
       )}

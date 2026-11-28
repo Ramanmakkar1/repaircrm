@@ -37,7 +37,7 @@ export function FullscreenToggle({ targetId, className }: { targetId: string; cl
       onClick={toggle}
       aria-pressed={isFullscreen}
       className={cn(
-        "inline-flex min-h-12 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-[15px] font-semibold transition-colors",
+        "inline-flex min-h-12 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-body font-semibold transition-colors",
         "hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         className,
       )}

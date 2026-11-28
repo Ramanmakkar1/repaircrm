@@ -116,7 +116,7 @@ export function SerialPickerDialog({
 
             <div className="flex max-h-72 flex-col divide-y divide-border overflow-y-auto rounded-md border border-border">
               {matches.length === 0 ? (
-                <p className="px-4 py-6 text-center text-[13.5px] text-muted-foreground">
+                <p className="px-4 py-6 text-center text-label text-muted-foreground">
                   Nothing matches “{query}”.
                 </p>
               ) : (
@@ -126,7 +126,7 @@ export function SerialPickerDialog({
                     type="button"
                     onClick={() => onPick(unit.serial)}
                     className={cn(
-                      "px-4 py-3 text-left font-mono text-[13.5px] font-semibold text-foreground transition-colors",
+                      "px-4 py-3 text-left font-mono text-label font-semibold text-foreground transition-colors",
                       "hover:bg-surface-hover focus-visible:outline-none focus-visible:bg-surface-hover",
                     )}
                   >

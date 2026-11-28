@@ -167,7 +167,7 @@ function ShopLinkCard({ config }: { config: ConnectConfig }) {
         <CardContent className="flex flex-col gap-6">
           <label className="flex items-center justify-between gap-6">
             <span className="flex flex-col gap-1">
-              <span className="text-[15px] font-semibold text-foreground">
+              <span className="text-body font-semibold text-foreground">
                 Your shop link is {draft.enabled ? "on" : "off"}
               </span>
               <span className="text-[14px] leading-relaxed text-muted-foreground">
@@ -195,11 +195,11 @@ function ShopLinkCard({ config }: { config: ConnectConfig }) {
 
           {/* --------------------------------------------------- what is on it */}
           <div className="flex flex-col gap-3">
-            <span className="text-[15px] font-semibold">What&rsquo;s on the page</span>
+            <span className="text-body font-semibold">What&rsquo;s on the page</span>
 
             <div className="flex items-center justify-between gap-6 rounded-xl border border-border px-4 py-3">
               <span className="flex flex-col gap-0.5">
-                <span className="text-[15px] font-semibold text-foreground">
+                <span className="text-body font-semibold text-foreground">
                   Check in a device
                 </span>
                 <span className="text-[14px] leading-relaxed text-muted-foreground">
@@ -219,7 +219,7 @@ function ShopLinkCard({ config }: { config: ConnectConfig }) {
                 className="flex items-center justify-between gap-6 rounded-xl border border-border px-4 py-3"
               >
                 <span className="flex flex-col gap-0.5">
-                  <span className="text-[15px] font-semibold text-foreground">
+                  <span className="text-body font-semibold text-foreground">
                     {HUB_CARD_LABEL[key]}
                   </span>
                   <span className="text-[14px] leading-relaxed text-muted-foreground">
@@ -238,7 +238,7 @@ function ShopLinkCard({ config }: { config: ConnectConfig }) {
 
           {/* --------------------------------------------------------- hours */}
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="hub-hours" className="text-[15px]">Opening hours (optional)</Label>
+            <Label htmlFor="hub-hours" className="text-body">Opening hours (optional)</Label>
             <Textarea
               id="hub-hours"
               rows={3}
@@ -260,7 +260,7 @@ function ShopLinkCard({ config }: { config: ConnectConfig }) {
           >
             <label className="flex items-center justify-between gap-6">
               <span className="flex flex-col gap-1">
-                <span className="text-[15px] font-semibold text-foreground">
+                <span className="text-body font-semibold text-foreground">
                   Let Google and other search engines list this page
                 </span>
                 <span className="text-[14px] leading-relaxed text-muted-foreground">
@@ -331,7 +331,7 @@ function WebsiteSnippet({
 
   return (
     <div className="flex flex-col gap-3">
-      <span className="text-[15px] font-semibold">A &ldquo;Book a repair&rdquo; button on your website</span>
+      <span className="text-body font-semibold">A &ldquo;Book a repair&rdquo; button on your website</span>
 
       <p className="text-[14px] leading-relaxed text-muted-foreground">
         Copy the code and send it to whoever looks after your website. It adds a
@@ -346,9 +346,9 @@ function WebsiteSnippet({
       </div>
 
       <div className="flex flex-col gap-2 rounded-lg border border-border bg-surface-hover px-4 py-3">
-        <span className="text-[13px] font-semibold text-muted-foreground">
+        <span className="text-label font-semibold text-muted-foreground">
           For your web person: paste this line just before the closing{" "}
-          <code className="rounded-sm bg-surface px-1 py-0.5 font-mono text-[13px] text-foreground">&lt;/body&gt;</code>{" "}
+          <code className="rounded-sm bg-surface px-1 py-0.5 font-mono text-label text-foreground">&lt;/body&gt;</code>{" "}
           tag of the site.
         </span>
         <code className="block overflow-x-auto whitespace-pre rounded-md bg-surface px-3 py-2.5 font-mono text-[14px] text-foreground">
@@ -357,7 +357,7 @@ function WebsiteSnippet({
       </div>
 
       <div className="flex flex-col gap-2">
-        <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <span className="text-caption font-semibold uppercase tracking-wide text-muted-foreground">
           What your customers will see
         </span>
         {enabled ? (
@@ -379,7 +379,7 @@ function WebsiteSnippet({
         <button
           type="button"
           onClick={() => setShowForm((current) => !current)}
-          className="inline-flex min-h-12 w-fit items-center text-[15px] font-semibold text-accent hover:underline"
+          className="inline-flex min-h-12 w-fit items-center text-body font-semibold text-accent hover:underline"
         >
           {showForm ? "Hide the plain form" : "Rather have a plain form on your page?"}
         </button>
@@ -558,7 +558,7 @@ function ConnectRow({
         />
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[15px] font-bold tracking-tight text-foreground">
+            <span className="text-body font-bold tracking-tight text-foreground">
               {title}
             </span>
             <StatusPill tone={CONNECT_TONE[status]} label={statusText} size="sm" />

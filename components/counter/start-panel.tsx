@@ -59,7 +59,7 @@ export function AttentionList({ items }: { items: AttentionItem[] }) {
   const open = items.filter((item) => item.count > 0);
   return (
     <nav aria-label="Needs you" className="flex flex-col gap-2">
-      <h2 className="text-[15px] font-semibold text-muted-foreground">Needs you</h2>
+      <h2 className="text-body font-semibold text-muted-foreground">Needs you</h2>
       {open.length === 0 ? (
         <p className="rounded-xl border border-border bg-surface px-4 py-3 text-sm text-muted-foreground">All clear. Nothing is waiting.</p>
       ) : (

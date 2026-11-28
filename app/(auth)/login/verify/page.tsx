@@ -36,14 +36,14 @@ export default async function VerifyPage({
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
           Enter your code
         </h1>
-        <p className="text-[15px] leading-relaxed text-muted-foreground">
+        <p className="text-body leading-relaxed text-muted-foreground">
           Open your authenticator app and type the 6-digit code for Repairs helper.
         </p>
       </div>
 
       <VerifyForm next={target} />
 
-      <p className="mt-6 text-center text-[15px] text-muted-foreground">
+      <p className="mt-6 text-center text-body text-muted-foreground">
         Lost your phone? Type one of your recovery codes instead, or{" "}
         <Link href="/login" className={AUTH_LINK}>
           start over

@@ -61,7 +61,7 @@ export function DrawerStrip({
           {/* Stacked on a phone: side by side these two wrapped mid-phrase. */}
           <span className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2.5">
             <StatusPill size="sm" tone="neutral" label="Drawer closed" />
-            <span className="text-[13.5px] text-muted-foreground">
+            <span className="text-label text-muted-foreground">
               Open it with the float in the till before taking cash.
             </span>
           </span>
@@ -86,7 +86,7 @@ export function DrawerStrip({
         </span>
         <span className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2.5">
           <StatusPill size="sm" tone="success" label="Drawer open" />
-          <span className="text-[13.5px] text-muted-foreground">
+          <span className="text-label text-muted-foreground">
             Since {drawer.openedAtLabel} · {formatCents(drawer.openingCents)}{" "}
             float · {drawer.openedByName}
           </span>

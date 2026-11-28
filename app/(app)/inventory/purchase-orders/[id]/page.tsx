@@ -289,7 +289,7 @@ export default async function PurchaseOrderPage({
               a definition list. They are columns in the header's metadata
               strip now — one place per fact — so this card is only money.
             */}
-            <dl className="mt-1 flex flex-col gap-2 border-t border-border pt-3 text-[13px]">
+            <dl className="mt-1 flex flex-col gap-2 border-t border-border pt-3 text-label">
               <Meta label="Raised by" value={order.createdBy?.name ?? "—"} />
               <Meta
                 label="Fully received"
@@ -342,7 +342,7 @@ export default async function PurchaseOrderPage({
                           </Chip>
                         ) : null}
                       </Td>
-                      <Td className="font-mono text-[13px] text-muted-foreground">
+                      <Td className="font-mono text-label text-muted-foreground">
                         {line.product?.vendorSku ?? line.product?.sku ?? "—"}
                       </Td>
                       <Td className="text-right tabular-nums text-foreground">
@@ -374,7 +374,7 @@ export default async function PurchaseOrderPage({
 
             {order.notes ? (
               <div className="flex flex-col gap-1.5 border-t border-border px-5 py-5">
-                <span className="text-[13px] font-semibold text-muted-foreground">
+                <span className="text-label font-semibold text-muted-foreground">
                   Notes to the vendor
                 </span>
                 <p className="whitespace-pre-wrap text-[14.5px] leading-relaxed text-foreground">
@@ -401,7 +401,7 @@ export default async function PurchaseOrderPage({
               <Link
                 key={part.id}
                 href={`/tickets/${part.ticket.id}`}
-                className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-2.5 py-1.5 text-[13px] font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-hover"
+                className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-2.5 py-1.5 text-label font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-hover"
               >
                 <ICONS.ticket className="size-3.5 text-faint-foreground" />
                 <span className="tabular-nums">#{part.ticket.number}</span>
@@ -480,7 +480,7 @@ function EasyOrderBody({
                 <Link
                   href={`/tickets/${part.ticket.id}`}
                   data-touch-control
-                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-[15px] font-semibold text-foreground transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-body font-semibold text-foreground transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <ICONS.ticket className="size-4 text-muted-foreground" aria-hidden />
                   Repair #{part.ticket.number}
@@ -530,7 +530,7 @@ function EasyOrderBody({
                   ) : (
                     <span className="text-lg font-semibold leading-tight [overflow-wrap:anywhere]">{line.description}</span>
                   )}
-                  <span className="flex flex-wrap items-center gap-2 text-[15px] text-muted-foreground">
+                  <span className="flex flex-wrap items-center gap-2 text-body text-muted-foreground">
                     <span className="rf-num tabular-nums">{arrival.text}</span>
                     <StatusPill tone={ARRIVAL_TONE[arrival.word]} label={arrival.word} />
                     {line.product?.serialized ? <span>· by serial number</span> : null}
@@ -545,7 +545,7 @@ function EasyOrderBody({
           })}
           {/* The total itself is in the header, once; this line only says what it is made of. */}
           <li className="flex flex-wrap items-baseline justify-end gap-x-6 gap-y-1 bg-surface-hover/60 p-4">
-            <span className="rf-num text-[15px] text-muted-foreground tabular-nums">
+            <span className="rf-num text-body text-muted-foreground tabular-nums">
               Parts {formatCents(totals.subtotalCents)} + shipping {formatCents(totals.shippingCents)}
             </span>
           </li>

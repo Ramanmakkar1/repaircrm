@@ -80,7 +80,7 @@ export function CameraView({
               onClick={scanner.toggleTorch}
               aria-pressed={torch.on}
               className={cn(
-                "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13.5px] font-semibold backdrop-blur transition-colors",
+                "inline-flex h-11 items-center gap-2 rounded-full px-4 text-label font-semibold backdrop-blur transition-colors",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
                 torch.on ? "bg-white text-[#101418]" : "bg-white/15 text-white hover:bg-white/25",
               )}
@@ -94,7 +94,7 @@ export function CameraView({
 
           {/* Only worth showing when there is genuinely a choice to make. */}
           {devices.length > 1 ? (
-            <label className="inline-flex h-11 items-center gap-2 rounded-full bg-white/15 px-3.5 text-[13.5px] font-semibold text-white backdrop-blur">
+            <label className="inline-flex h-11 items-center gap-2 rounded-full bg-white/15 px-3.5 text-label font-semibold text-white backdrop-blur">
               <Camera className="size-4 shrink-0" />
               <span className="sr-only">Camera</span>
               <select
@@ -155,7 +155,7 @@ function CameraMessage({
     return (
       <Shade>
         <Loader2 className="size-6 animate-spin" />
-        <p className="text-[13.5px] font-medium">Asking for the camera…</p>
+        <p className="text-label font-medium">Asking for the camera…</p>
       </Shade>
     );
   }
@@ -164,8 +164,8 @@ function CameraMessage({
     return (
       <Shade>
         <CameraOff className="size-6" />
-        <p className="text-[13.5px] font-semibold">Camera permission is blocked</p>
-        <p className="max-w-[19rem] text-[12.5px] text-white/70">
+        <p className="text-label font-semibold">Camera permission is blocked</p>
+        <p className="max-w-[19rem] text-caption text-white/70">
           Tap the padlock (or the camera icon) in the address bar, allow the
           camera for this site, then try again.
         </p>
@@ -181,8 +181,8 @@ function CameraMessage({
     return (
       <Shade>
         <ICONS.security className="size-6" />
-        <p className="text-[13.5px] font-semibold">This needs HTTPS</p>
-        <p className="max-w-[19rem] text-[12.5px] text-white/70">
+        <p className="text-label font-semibold">This needs HTTPS</p>
+        <p className="max-w-[19rem] text-caption text-white/70">
           Browsers only hand over the camera on a secure address. Open
           Repairs helper over https — or on this machine&apos;s own localhost — and
           the scanner will work. You can still type the code in.
@@ -195,8 +195,8 @@ function CameraMessage({
     return (
       <Shade>
         <CameraOff className="size-6" />
-        <p className="text-[13.5px] font-semibold">No camera on this device</p>
-        <p className="max-w-[19rem] text-[12.5px] text-white/70">
+        <p className="text-label font-semibold">No camera on this device</p>
+        <p className="max-w-[19rem] text-caption text-white/70">
           Type the code in, or use “Use my phone as a scanner” on the register.
         </p>
       </Shade>
@@ -208,7 +208,7 @@ function CameraMessage({
   return (
     <Shade>
       <CameraOff className="size-6" />
-      <p className="max-w-[19rem] text-[13.5px] font-medium">{state.message}</p>
+      <p className="max-w-[19rem] text-label font-medium">{state.message}</p>
       <ShadeButton onClick={onRetry}>
         <ACTIONS.refresh className="size-4" />
         Try again
@@ -236,7 +236,7 @@ function ShadeButton({
     <button
       type="button"
       onClick={onClick}
-      className="mt-1 inline-flex h-11 items-center gap-2 rounded-md bg-white px-4 text-[13.5px] font-semibold text-[#101418] transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+      className="mt-1 inline-flex h-11 items-center gap-2 rounded-md bg-white px-4 text-label font-semibold text-[#101418] transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
     >
       {children}
     </button>
@@ -278,7 +278,7 @@ export function ManualEntry({
       <label
         htmlFor={id}
         className={cn(
-          "flex items-center gap-1.5 text-[13px] font-semibold",
+          "flex items-center gap-1.5 text-label font-semibold",
           tone === "dark" ? "text-white/70" : "text-muted-foreground",
         )}
       >

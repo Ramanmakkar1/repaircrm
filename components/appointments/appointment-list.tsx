@@ -90,7 +90,7 @@ export function AppointmentList({
               </span>
             }
             action={
-              <span className="rf-num text-[12.5px] font-medium text-muted-foreground">
+              <span className="rf-num text-caption font-medium text-muted-foreground">
                 {items.length} booked
               </span>
             }

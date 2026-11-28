@@ -39,7 +39,7 @@ export function ConsoleShell({
           >
             <RepairPilotMark className="size-9" />
             <span className="min-w-0">
-              <span className="block text-[15px] font-semibold leading-tight tracking-tight">Repairs helper</span>
+              <span className="block text-body font-semibold leading-tight tracking-tight">Repairs helper</span>
               <span className="block text-xs leading-tight text-muted-foreground">Operator console</span>
             </span>
           </Link>
@@ -69,7 +69,7 @@ export function ConsoleShell({
                 <Link
                   href={section.href}
                   aria-current={section.key === current ? "page" : undefined}
-                  className="inline-flex min-h-12 items-center border-b-2 border-transparent px-3 text-[15px] font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-[current=page]:border-foreground aria-[current=page]:text-foreground"
+                  className="inline-flex min-h-12 items-center border-b-2 border-transparent px-3 text-body font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-[current=page]:border-foreground aria-[current=page]:text-foreground"
                 >
                   {section.label}
                 </Link>

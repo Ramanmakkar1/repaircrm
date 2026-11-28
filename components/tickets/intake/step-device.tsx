@@ -45,7 +45,7 @@ function Crumb({ children, onClick }: { children: React.ReactNode; onClick: () =
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-[15px] font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-body font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {children}
       <span className="flex items-center gap-1 font-medium text-muted-foreground">
@@ -204,7 +204,7 @@ export function DeviceStep({
           >
             <Ban aria-hidden className="size-5 text-muted-foreground" />
             <span>No device</span>
-            <span className="text-[15px] font-normal text-muted-foreground">Add it later</span>
+            <span className="text-body font-normal text-muted-foreground">Add it later</span>
           </button>
           {saved.length > 0 || saveOptions ? (
             <div className="flex flex-wrap items-center gap-x-6">
@@ -212,7 +212,7 @@ export function DeviceStep({
                 <button
                   type="button"
                   onClick={() => setState((current) => withSavedDevice(current, ""))}
-                  className="min-h-12 self-start rounded-xl px-1 text-[15px] font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="min-h-12 self-start rounded-xl px-1 text-body font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Back to saved devices
                 </button>
@@ -305,7 +305,7 @@ export function DeviceStep({
                   className="h-14 text-lg"
                 />
               </Field>
-              <p className="text-[13px] text-muted-foreground sm:col-span-2">
+              <p className="text-label text-muted-foreground sm:col-span-2">
                 Leave these blank if unknown or the customer prefers not to share. Unlock codes are cleared when the device is collected and no other repair is open for it.
               </p>
             </div>
@@ -374,7 +374,7 @@ function AddToDevices({
           type="button"
           disabled={phase === "saving"}
           onClick={add}
-          className="inline-flex min-h-12 items-center gap-1.5 self-start rounded-xl px-1 text-[15px] font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+          className="inline-flex min-h-12 items-center gap-1.5 self-start rounded-xl px-1 text-body font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
         >
           <Plus aria-hidden className="size-4" />
           {phase === "saving" ? "Adding…" : `Add “${label}” to my devices`}

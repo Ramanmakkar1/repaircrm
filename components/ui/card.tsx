@@ -147,7 +147,7 @@ export function CardDescription({
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={cn("text-[13.5px] text-muted-foreground", className)}
+      className={cn("text-label text-muted-foreground", className)}
       {...props}
     />
   );
@@ -236,15 +236,15 @@ export function StatBand({
                 {Icon ? (
                   <Icon aria-hidden className="size-3.5 shrink-0 text-faint-foreground" />
                 ) : null}
-                <span className="truncate text-[12.5px] font-medium text-muted-foreground">
+                <span className="truncate text-caption font-medium text-muted-foreground">
                   {item.label}
                 </span>
               </span>
-              <span className="rf-num text-[24px] font-semibold leading-none tracking-[-0.02em] text-foreground">
+              <span className="rf-num text-title font-semibold leading-none tracking-[-0.02em] text-foreground">
                 {item.value}
               </span>
               {item.hint ? (
-                <span className="truncate text-[12px] leading-snug text-muted-foreground">
+                <span className="truncate text-caption leading-snug text-muted-foreground">
                   {item.hint}
                 </span>
               ) : null}
@@ -324,16 +324,16 @@ export function StatTile({
         {Icon ? (
           <Icon aria-hidden className="size-3.5 shrink-0 text-faint-foreground" />
         ) : null}
-        <p className="truncate text-[12.5px] font-medium text-muted-foreground">
+        <p className="truncate text-caption font-medium text-muted-foreground">
           {label}
         </p>
       </div>
       <div className="flex flex-col gap-1">
-        <p className="rf-num text-[26px] font-semibold leading-none tracking-[-0.02em] text-foreground">
+        <p className="rf-num text-title font-semibold leading-none tracking-[-0.02em] text-foreground">
           {value}
         </p>
         {hint ? (
-          <p className="text-[12.5px] leading-snug text-muted-foreground">{hint}</p>
+          <p className="text-caption leading-snug text-muted-foreground">{hint}</p>
         ) : null}
       </div>
     </Card>

@@ -140,8 +140,8 @@ export function NewRequestForm({
       <section className="flex flex-col items-center gap-5 rounded-2xl border border-border bg-surface px-6 py-12 text-center">
         <CheckCircle2 className="size-14 text-status-resolved" aria-hidden />
         <div className="flex flex-col gap-1.5">
-          <h1 className="text-[28px] font-bold tracking-tight">Request sent</h1>
-          <p className="text-[15px] text-muted-foreground">
+          <h1 className="text-display font-bold tracking-tight">Request sent</h1>
+          <p className="text-body text-muted-foreground">
             It is repair #{created.number}. {shopName} will reply on its page, and you get an email each time.
           </p>
         </div>
@@ -222,7 +222,7 @@ export function NewRequestForm({
               </div>
               {isOther ? (
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="request-device" className="text-[15px]">
+                  <Label htmlFor="request-device" className="text-body">
                     What is it?
                   </Label>
                   <Input
@@ -277,7 +277,7 @@ export function NewRequestForm({
 
       {step === 2 ? (
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="request-description" className="text-[15px]">
+          <Label htmlFor="request-description" className="text-body">
             What is happening?
           </Label>
           <Textarea

@@ -438,7 +438,7 @@ describe("the phone's bar", () => {
 
   it("sits above the tab bar, hides from a wide screen, and says which step and what is on the bill", () => {
     const out = bar(1);
-    expect(out).toContain("bottom-[calc(4rem+env(safe-area-inset-bottom))]");
+    expect(out).toContain("rf-sticky-bar"); // globals.css: always just above the tab bar (--rf-tabbar)
     expect(out).toContain("lg:hidden");
     expect(text(out)).toContain("Step 2 of 3");
     expect(text(out)).toContain("Amara Nwosu · 2 items · $54.10");

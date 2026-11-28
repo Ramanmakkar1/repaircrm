@@ -141,7 +141,7 @@ describe("Last 7 days", () => {
   it("prints every amount and every weekday initial: no value lives only in a bar", () => {
     const readable = text(bars);
     for (const amount of ["$0", "$270", "$1.2k", "$55", "$103"]) expect(readable).toContain(amount);
-    const initials = [...bars.matchAll(/text-\[13px\][^>]*>([A-Z])</g)].map((match) => match[1]).join("");
+    const initials = [...bars.matchAll(/text-label[^>]*>([A-Z])</g)].map((match) => match[1]).join("");
     expect(initials).toBe("SMTWTFS");
     expect(readable).toContain("$1,627.59 in all");
   });

@@ -230,12 +230,12 @@ export function ImportWizard({
               {field.label}
               {field.required ? <span className="font-normal text-muted-foreground"> (needed)</span> : null}
             </span>
-            <span className="text-[15px] text-muted-foreground [overflow-wrap:anywhere]">
+            <span className="text-body text-muted-foreground [overflow-wrap:anywhere]">
               {column ? <>From the column <span className="font-semibold text-foreground">“{column}”</span></> : field.required ? "Choose the column it is in" : "Not brought in"}
             </span>
           </span>
           {!open ? (
-            <Button type="button" variant="outline" className="h-12 px-4 text-[15px]" disabled={busy} onClick={() => setChanging(field.key)}>
+            <Button type="button" variant="outline" className="h-12 px-4 text-body" disabled={busy} onClick={() => setChanging(field.key)}>
               Change
             </Button>
           ) : null}
@@ -252,7 +252,7 @@ export function ImportWizard({
         ) : null}
         {open ? (
           <div className="flex flex-col gap-2">
-            <Label htmlFor={`map-${field.key}`} className="text-[15px]">
+            <Label htmlFor={`map-${field.key}`} className="text-body">
               Which column has the {field.label.toLowerCase()}?
             </Label>
             <Select
@@ -293,7 +293,7 @@ export function ImportWizard({
 
       {upload && step > 0 && step < 3 ? (
         // The live summary: which file, how big, how much is matched.
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl border border-border bg-surface px-4 py-3 text-[15px]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl border border-border bg-surface px-4 py-3 text-body">
           <span className="flex min-w-0 items-center gap-2 font-semibold">
             <FileSpreadsheet aria-hidden className="size-5 shrink-0 text-muted-foreground" />
             <span className="truncate">{upload.fileName === "pasted-sheet.tsv" ? "Pasted sheet" : upload.fileName}</span>
@@ -305,7 +305,7 @@ export function ImportWizard({
       ) : null}
 
       {error ? (
-        <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-[15px] font-medium text-destructive">
+        <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -406,15 +406,15 @@ export function ImportWizard({
           {onSuggest ? (
             <div className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="max-w-lg text-[15px] text-muted-foreground">
+                <p className="max-w-lg text-body text-muted-foreground">
                   Odd column names? The assistant can read the headings and the first three rows and match them for you.
                 </p>
-                <Button type="button" variant="outline" className="h-12 px-4 text-[15px]" disabled={busy} onClick={() => void suggest()}>
+                <Button type="button" variant="outline" className="h-12 px-4 text-body" disabled={busy} onClick={() => void suggest()}>
                   <Sparkles aria-hidden />
                   {busy ? "Working…" : "Let the assistant match them"}
                 </Button>
               </div>
-              {aiNotes.length ? <ul className="list-disc space-y-1 pl-5 text-[15px]">{aiNotes.map((note, index) => <li key={index}>{note}</li>)}</ul> : null}
+              {aiNotes.length ? <ul className="list-disc space-y-1 pl-5 text-body">{aiNotes.map((note, index) => <li key={index}>{note}</li>)}</ul> : null}
             </div>
           ) : null}
 
@@ -435,7 +435,7 @@ export function ImportWizard({
             <div className="flex flex-wrap items-end gap-3 border-t border-border p-4">
               {upload.sheets.length > 1 ? (
                 <div className="flex min-w-48 flex-1 flex-col gap-2">
-                  <Label htmlFor="import-sheet" className="text-[15px]">Sheet</Label>
+                  <Label htmlFor="import-sheet" className="text-body">Sheet</Label>
                   <Select value={upload.sheetName} disabled={busy} onValueChange={(name) => { if (sourceFile.current) void send(sourceFile.current, name); }}>
                     <SelectTrigger id="import-sheet" className="h-12 text-base"><SelectValue /></SelectTrigger>
                     <SelectContent>{upload.sheets.map((name) => <SelectItem key={name} value={name}>{name}</SelectItem>)}</SelectContent>
@@ -443,17 +443,17 @@ export function ImportWizard({
                 </div>
               ) : null}
               <div className="flex w-40 flex-col gap-2">
-                <Label htmlFor="header-row" className="text-[15px]">Headings are on row</Label>
+                <Label htmlFor="header-row" className="text-body">Headings are on row</Label>
                 <Input id="header-row" inputMode="numeric" value={headerRow} disabled={busy} onChange={(event) => setHeaderRow(event.target.value.replace(/[^0-9]/g, "").slice(0, 2))} className="h-12 text-base" />
               </div>
-              <Button type="button" variant="outline" className="h-12 px-4 text-[15px]" disabled={busy} onClick={() => { if (sourceFile.current) void send(sourceFile.current, upload.sheetName, headerRow); }}>
+              <Button type="button" variant="outline" className="h-12 px-4 text-body" disabled={busy} onClick={() => { if (sourceFile.current) void send(sourceFile.current, upload.sheetName, headerRow); }}>
                 Read it again
               </Button>
             </div>
           </details>
 
           {missingRequired.length > 0 ? (
-            <p role="alert" className="text-[15px] font-medium text-destructive">
+            <p role="alert" className="text-body font-medium text-destructive">
               Still needed: {missingRequired.map((f) => f.label).join(", ")}.
             </p>
           ) : null}
@@ -539,7 +539,7 @@ export function ImportWizard({
           {summary.errors.length > 0 ? (
             <div className="flex flex-col gap-2 rounded-xl border border-border px-4 py-3">
               <span className="text-base font-semibold">Rows that were left out</span>
-              <ul className="flex flex-col gap-1 text-[15px]">
+              <ul className="flex flex-col gap-1 text-body">
                 {summary.errors.slice(0, 15).map((row) => (
                   <li key={row.row}>
                     <span className="font-semibold tabular-nums">Row {row.row}</span>: {row.message}
@@ -631,7 +631,7 @@ function Steps({ current }: { current: number }) {
             >
               {done ? <Check className="size-4" strokeWidth={3} /> : index + 1}
             </span>
-            <span className="truncate text-[13px] font-semibold sm:text-[15px]">
+            <span className="truncate text-label font-semibold sm:text-body">
               {label}
               {done ? <span className="sr-only"> (done)</span> : null}
             </span>
@@ -647,7 +647,7 @@ function BigNumber({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex flex-col gap-1 rounded-2xl border border-border bg-surface px-4 py-4">
       <span className="rf-num text-[32px] font-semibold leading-none tabular-nums tracking-tight">{value.toLocaleString()}</span>
-      <span className="text-[15px] text-muted-foreground">{label}</span>
+      <span className="text-body text-muted-foreground">{label}</span>
     </div>
   );
 }

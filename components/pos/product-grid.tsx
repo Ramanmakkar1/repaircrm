@@ -229,7 +229,7 @@ export function ProductGrid({
                 : "border-border-strong",
             )}
           />
-          <span className={cn("pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 items-center gap-1.5 rounded-md bg-surface-hover px-2 py-1 text-[12px] font-semibold text-muted-foreground sm:inline-flex", terminal && "md:hidden xl:inline-flex")}>
+          <span className={cn("pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 items-center gap-1.5 rounded-md bg-surface-hover px-2 py-1 text-caption font-semibold text-muted-foreground sm:inline-flex", terminal && "md:hidden xl:inline-flex")}>
             <ACTIONS.scan className="size-3.5" />
             Enter adds
           </span>
@@ -239,7 +239,7 @@ export function ProductGrid({
         {miss ? (
           <p
             role="status"
-            className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 pl-1 text-[13px] font-medium text-destructive", terminal && "pt-2")}
+            className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 pl-1 text-label font-medium text-destructive", terminal && "pt-2")}
           >
             No product matches “{miss}”.
             {/* The shortcut that turns a dead end into a task: a code that
@@ -275,13 +275,13 @@ export function ProductGrid({
             <button
               type="button"
               onClick={() => setCategory(null)}
-              className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-surface pl-2.5 pr-3.5 text-[15px] font-semibold text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-surface pl-2.5 pr-3.5 text-body font-semibold text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ChevronLeft className="size-5" aria-hidden /> All categories
             </button>
           ) : null}
           {/* On a phone the count drops under the back button and the sort. */}
-          <span aria-live="polite" className="order-last w-full min-w-0 truncate text-[13px] sm:order-none sm:w-auto sm:flex-1 md:order-last md:w-full lg:order-none lg:w-auto">
+          <span aria-live="polite" className="order-last w-full min-w-0 truncate text-label sm:order-none sm:w-auto sm:flex-1 md:order-last md:w-full lg:order-none lg:w-auto">
             {showBack ? <span className="font-semibold text-foreground">{shelfLabel} · </span> : null}
             {visible.length} {visible.length === 1 ? "product" : "products"}
           </span>
@@ -391,8 +391,8 @@ function ShelfBox({ label, detail, photo, onClick, compact = false }: { label: s
             : label === "All products" ? <LayoutGrid className="size-8 text-muted-foreground" aria-hidden /> : <Package className="size-8 text-muted-foreground" aria-hidden />}
         </span>
         <span className="px-1.5 pb-1">
-          <span className="line-clamp-2 block text-[15px] font-semibold leading-[1.15]">{label}</span>
-          <span className="block text-[13px] leading-snug text-muted-foreground">{detail}</span>
+          <span className="line-clamp-2 block text-body font-semibold leading-[1.15]">{label}</span>
+          <span className="block text-label leading-snug text-muted-foreground">{detail}</span>
         </span>
       </button>
     );
@@ -450,7 +450,7 @@ function CompactProductTile({ product, onClick }: { product: PosProduct; onClick
         {tracked ? (
           <span
             className={cn(
-              "w-fit text-[12px] font-semibold tabular-nums",
+              "w-fit text-caption font-semibold tabular-nums",
               out ? "rounded-md bg-status-overdue-bg px-1.5 py-0.5 text-status-overdue-fg" : "text-status-resolved-fg",
             )}
           >
@@ -513,7 +513,7 @@ function ProductTile({
           {tracked ? (
             <span
               className={cn(
-                "shrink-0 text-[12px] font-semibold tabular-nums",
+                "shrink-0 text-caption font-semibold tabular-nums",
                 out ? "text-status-overdue-fg" : "text-status-resolved-fg",
               )}
             >
@@ -521,7 +521,7 @@ function ProductTile({
             </span>
           ) : null}
         </span>
-        <span aria-hidden className="mt-1 flex min-h-10 items-center justify-center gap-1 rounded-md border border-border bg-surface text-[13px] font-medium text-foreground transition-colors group-hover:bg-surface-hover"><ACTIONS.add className="size-3.5" /> Add to sale</span>
+        <span aria-hidden className="mt-1 flex min-h-10 items-center justify-center gap-1 rounded-md border border-border bg-surface text-label font-medium text-foreground transition-colors group-hover:bg-surface-hover"><ACTIONS.add className="size-3.5" /> Add to sale</span>
         </span>
       </button>
     </Card>

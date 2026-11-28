@@ -167,24 +167,24 @@ export function ItemsStep({
       </div>
       {/* What the last tap did (or why a code found nothing), for a screen reader; sighted people see it on the tile and in the panel. */}
       <p role="status" aria-live="polite" className="sr-only">{miss ?? status}</p>
-      {miss ? <p aria-hidden className="-mt-2 pl-1 text-[13px] font-medium text-destructive">{miss}</p> : null}
+      {miss ? <p aria-hidden className="-mt-2 pl-1 text-label font-medium text-destructive">{miss}</p> : null}
 
       <div className="flex flex-wrap items-center gap-2">
         {showBack ? (
           <button
             type="button"
             onClick={() => setShelf(null)}
-            className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-surface pl-2.5 pr-3.5 text-[15px] font-semibold text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:w-full"
+            className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-surface pl-2.5 pr-3.5 text-body font-semibold text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:w-full"
           >
             <ChevronLeft className="size-5" aria-hidden /> All categories
           </button>
         ) : null}
-        <Button type="button" variant="outline" className="h-12 min-w-0 flex-1 px-3 text-[15px]" onClick={onOneOff}>
+        <Button type="button" variant="outline" className="h-12 min-w-0 flex-1 px-3 text-body" onClick={onOneOff}>
           <Plus aria-hidden />
           One-off item
         </Button>
         {showRepair ? (
-          <Button type="button" variant="outline" className="h-12 min-w-0 flex-1 px-3 text-[15px]" onClick={onRepair}>
+          <Button type="button" variant="outline" className="h-12 min-w-0 flex-1 px-3 text-body" onClick={onRepair}>
             <Link2 aria-hidden />
             <span className="truncate">{linked ? `Repair #${linked.number}` : "From repair"}</span>
           </Button>
@@ -232,7 +232,7 @@ export function ItemsStep({
         </div>
       ) : (
         <section aria-label={shelfLabel ?? "Search results"} className="flex flex-col gap-3">
-          <p aria-live="polite" className="text-[13px] text-muted-foreground">
+          <p aria-live="polite" className="text-label text-muted-foreground">
             {needle ? <span className="font-semibold text-foreground">Search · </span> : null}
             {showBack ? <span className="font-semibold text-foreground">{shelfLabel} · </span> : null}
             {visible.length} {visible.length === 1 ? "product" : "products"}
@@ -269,8 +269,8 @@ export function ShelfBox({ label, detail, photo, onClick }: { label: string; det
         )}
       </span>
       <span className="px-1.5 pb-1">
-        <span className="line-clamp-2 block text-[15px] font-semibold leading-[1.15]">{label}</span>
-        <span className="block text-[13px] leading-snug text-muted-foreground">{detail}</span>
+        <span className="line-clamp-2 block text-body font-semibold leading-[1.15]">{label}</span>
+        <span className="block text-label leading-snug text-muted-foreground">{detail}</span>
       </span>
     </button>
   );
@@ -307,7 +307,7 @@ export function ProductTile({ product, count, onClick, bySerial = false }: { pro
           sizes="(max-width: 639px) 44vw, (max-width: 1023px) 30vw, 160px"
         />
         {added ? (
-          <span className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[13px] font-semibold tabular-nums text-accent-foreground shadow-sm">
+          <span className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-label font-semibold tabular-nums text-accent-foreground shadow-sm">
             <Check aria-hidden className="size-3.5" strokeWidth={3} />
             {count} added
           </span>
@@ -321,7 +321,7 @@ export function ProductTile({ product, count, onClick, bySerial = false }: { pro
         <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
           <span className="text-base font-bold tabular-nums tracking-tight text-foreground">{formatCents(product.priceCents)}</span>
           {bySerial && product.serialized ? (
-            <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-muted-foreground"><Tag aria-hidden className="size-3" />By serial</span>
+            <span className="inline-flex items-center gap-1 text-caption font-semibold text-muted-foreground"><Tag aria-hidden className="size-3" />By serial</span>
           ) : null}
         </span>
       </span>

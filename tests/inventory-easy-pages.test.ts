@@ -349,7 +349,7 @@ describe("Purchase order page header", () => {
     seedOrder("ORDERED");
     const html = await renderOrder();
 
-    expect(html).toContain("text-[28px]");
+    expect(html).toContain("text-display");
     expect(html).toContain("Order #1001");
     expect(html).toContain(">Ordered<");
     expect(html).toContain("$200.00");
@@ -396,7 +396,7 @@ describe("Purchase order page header", () => {
 
     expect(html).toContain("Purchase order #1001");
     expect(html).toContain(">Vendor<");
-    expect(html).not.toContain("text-[28px] font-semibold leading-tight tracking-tight");
+    expect(html).not.toContain("text-display font-semibold leading-tight tracking-tight");
   });
 
   it("is scoped to the session's shop", async () => {

@@ -52,7 +52,7 @@ function RepairRow({
       subtitle={lines.subtitle ?? undefined}
       meta={
         <>
-          <StatusPill tone={STATUS_TONE[normalizeStatus(repair.status)]} label={repair.status} className="py-1 text-[13px]" />
+          <StatusPill tone={STATUS_TONE[normalizeStatus(repair.status)]} label={repair.status} className="py-1 text-label" />
           {chips.due ? (
             <MetaChip icon={Clock} tone={chips.due.alert ? "alert" : "neutral"}>
               {chips.due.label}
@@ -76,7 +76,7 @@ function Group({ title, count, children }: { title: string; count?: number; chil
       <h2 className="flex items-center gap-2 text-lg font-semibold">
         {title}
         {typeof count === "number" ? (
-          <span className="rf-num min-w-6 rounded-full bg-surface-hover px-1.5 py-0.5 text-center text-[13px] font-semibold tabular-nums text-muted-foreground">
+          <span className="rf-num min-w-6 rounded-full bg-surface-hover px-1.5 py-0.5 text-center text-label font-semibold tabular-nums text-muted-foreground">
             {count}
           </span>
         ) : null}

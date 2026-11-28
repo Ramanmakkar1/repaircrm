@@ -35,13 +35,13 @@ export function SummaryPanel({
         {rows.map((row) => (
           <div key={row.label} className="flex min-h-12 items-center gap-3 py-1">
             <dt className="w-20 shrink-0 text-sm text-muted-foreground">{row.label}</dt>
-            <dd className="min-w-0 flex-1 break-words text-[15px] font-semibold leading-snug">
+            <dd className="min-w-0 flex-1 break-words text-body font-semibold leading-snug">
               {row.value || <span className="font-normal text-muted-foreground">{row.empty}</span>}
             </dd>
             <Button
               type="button"
               variant="ghost"
-              className="h-12 shrink-0 px-3 text-[15px]"
+              className="h-12 shrink-0 px-3 text-body"
               aria-label={`Change ${row.label.toLowerCase()}`}
               onClick={() => onChange(row.step)}
             >
@@ -52,7 +52,7 @@ export function SummaryPanel({
       </dl>
       {showActions ? <div className="flex flex-col gap-2">
         {reason ? (
-          <p id="ci-reason" role="status" className="text-[15px] font-medium text-muted-foreground">{reason}</p>
+          <p id="ci-reason" role="status" className="text-body font-medium text-muted-foreground">{reason}</p>
         ) : null}
         <Button
           type="submit"
@@ -63,7 +63,7 @@ export function SummaryPanel({
         >
           {pending ? "Checking in…" : "Check in repair"}
         </Button>
-        <Button asChild variant="ghost" className="h-12 text-[15px]">
+        <Button asChild variant="ghost" className="h-12 text-body">
           <Link href="/counter">Cancel</Link>
         </Button>
       </div> : null}
@@ -101,11 +101,11 @@ export function MobileBar({
       // Fixed just above the phone's tab bar (4rem tall; there is none from sm up, where the
       // assistant button sits at the right, hence the extra padding there). <main> keeps 7rem
       // of bottom padding, so the last of the page is never hidden behind it.
-      className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 flex items-center gap-3 border-t border-border-strong bg-surface py-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:bottom-0 sm:pb-[max(.75rem,env(safe-area-inset-bottom))] sm:pr-24 md:hidden print:hidden"
+      className="rf-sticky-bar flex items-center gap-3 sm:pr-24 md:hidden print:hidden"
     >
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="text-xs font-semibold text-muted-foreground">Step {step + 1} of {LAST_STEP + 1}</span>
-        <span className={cn("text-[15px] font-semibold", message ? "line-clamp-2 leading-snug text-destructive" : "truncate")}>{message ?? line}</span>
+        <span className={cn("text-body font-semibold", message ? "line-clamp-2 leading-snug text-destructive" : "truncate")}>{message ?? line}</span>
       </div>
       {last ? (
         <Button

@@ -174,7 +174,7 @@ describe("SettingsTabs", () => {
 
   it("Easy mode restyles card headers from one place and adds no side stripes", () => {
     const html = render({ role: "OWNER", activeTab: "shop", simple: true });
-    expect(html).toContain("[&amp;_[data-card=header]_h3]:text-[17px]");
+    expect(html).toContain("[&amp;_[data-card=header]_h3]:text-lead");
     expect(html).not.toMatch(/border-[lr]-/);
     expect(html).not.toContain("before:");
     expect(html).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);

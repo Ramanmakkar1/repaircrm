@@ -89,7 +89,7 @@ function FullCustomerForm({
   };
 
   const toggle = (section: Section) => (next: boolean) => setOpen((prev) => ({ ...prev, [section]: next }));
-  const big = "h-14 pointer-coarse:min-h-14 text-[17px] pointer-coarse:text-[17px] rounded-xl";
+  const big = "h-14 pointer-coarse:min-h-14 text-lead pointer-coarse:text-lead rounded-xl";
 
   return (
     <form action={formAction} className="flex flex-col gap-5">
@@ -186,7 +186,7 @@ function FullCustomerForm({
 
         <ToggleRow icon={FileText} label="Add notes" hint="Anything the team should know." checked={open.notes} onChange={toggle("notes")}>
           <Field label="Notes" htmlFor="notes" error={errors.notes}>
-            <Textarea {...field("notes")} rows={3} className="text-[17px]" placeholder="Prefers texts after 5pm…" />
+            <Textarea {...field("notes")} rows={3} className="text-lead" placeholder="Prefers texts after 5pm…" />
           </Field>
           <Field label="How did they find you?" htmlFor="referredBy" error={errors.referredBy}>
             <Input {...field("referredBy")} className={big} placeholder="Google, walk-in, a friend…" />

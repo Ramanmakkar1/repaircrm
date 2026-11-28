@@ -72,7 +72,7 @@ import {
  */
 const EASY_CARDS = [
   "[&_[data-card=header]]:px-5 [&_[data-card=header]]:py-4",
-  "[&_[data-card=header]_h3]:text-[17px] [&_[data-card=header]_h3]:leading-snug",
+  "[&_[data-card=header]_h3]:text-lead [&_[data-card=header]_h3]:leading-snug",
   "[&_[data-card=header]_p]:text-[14px]",
   "[&_[data-card=header]>div:first-child>svg:first-child]:mt-0.5 [&_[data-card=header]>div:first-child>svg:first-child]:size-5 [&_[data-card=header]>div:first-child>svg:first-child]:self-start",
 ].join(" ");
@@ -462,7 +462,7 @@ export function SettingsTabs({
         {/* The panels sit flush with the top of the rail, so no `mt-4` here. */}
         <div className="min-w-0 flex-1 [&>[role=tabpanel]]:mt-0">
           <div className="mb-4 flex flex-col gap-1">
-            <h2 className="text-[17px] font-semibold leading-tight tracking-[-0.01em] text-foreground">
+            <h2 className="text-lead font-semibold leading-tight tracking-[-0.01em] text-foreground">
               {current.label}
             </h2>
             <p className="text-[14px] leading-snug text-muted-foreground">

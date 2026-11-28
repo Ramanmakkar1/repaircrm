@@ -29,8 +29,8 @@ export function ShelfSection() {
               aria-label="Typing glass guard into the product name field suggests the Screen protector picture."
               className="mt-8 rounded-2xl bg-(--site-tray) p-4 sm:p-5"
             >
-              <p className="text-[12px] font-medium text-neutral-600">Product name</p>
-              <div className="mt-1.5 flex items-center rounded-xl border-2 border-[#0b0f1a] bg-white px-4 py-3 text-[18px] text-neutral-900">
+              <p className="text-caption font-medium text-neutral-600">Product name</p>
+              <div className="mt-1.5 flex items-center rounded-xl border-2 border-[#0b0f1a] bg-white px-4 py-3 text-lead text-neutral-900">
                 glass guard
                 <span aria-hidden="true" className="ml-0.5 h-5 w-0.5 bg-[#0b0f1a]" />
               </div>
@@ -75,7 +75,7 @@ export function ShelfSection() {
                   sizes="(min-width: 640px) 110px, 22vw"
                   className="h-auto w-full mix-blend-multiply"
                 />
-                <span className="pb-1 pt-0.5 text-center text-[11px] font-medium leading-tight text-neutral-700 sm:text-[12px]">
+                <span className="pb-1 pt-0.5 text-center text-[11px] font-medium leading-tight text-neutral-700 sm:text-caption">
                   {item.label}
                 </span>
               </li>

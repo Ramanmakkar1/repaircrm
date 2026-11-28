@@ -1250,7 +1250,7 @@ export default async function InvoiceDetailPage({
                         <Td className="whitespace-normal font-medium text-foreground">
                           {line.description}
                         </Td>
-                        <Td className="rf-id text-[12.5px] text-muted-foreground">
+                        <Td className="rf-id text-caption text-muted-foreground">
                           {line.serial || "—"}
                         </Td>
                         <Td className="text-right text-muted-foreground">
@@ -1259,7 +1259,7 @@ export default async function InvoiceDetailPage({
                         <Td className="text-right text-muted-foreground">
                           {formatCents(line.unitPriceCents)}
                         </Td>
-                        <Td className="text-center text-[13px] text-muted-foreground">
+                        <Td className="text-center text-label text-muted-foreground">
                           {line.taxable ? "Yes" : "No"}
                         </Td>
                         <Td className="text-right font-semibold text-foreground">
@@ -1274,7 +1274,7 @@ export default async function InvoiceDetailPage({
 
             {invoice.lines.length > 0 ? (
               <CardFooter className="justify-end bg-surface-hover py-4">
-                <div className="flex w-full max-w-[280px] flex-col gap-2 text-[13.5px]">
+                <div className="flex w-full max-w-[280px] flex-col gap-2 text-label">
                   <TotalsRow
                     label="Subtotal"
                     value={formatCents(totals.subtotalCents)}
@@ -1430,7 +1430,7 @@ export default async function InvoiceDetailPage({
                               <RefundStatusBadge status={refund.status} />
                             </div>
                             {refund.reason ? (
-                              <span className="text-[13px] leading-snug text-muted-foreground">
+                              <span className="text-label leading-snug text-muted-foreground">
                                 {refund.reason}
                               </span>
                             ) : null}
@@ -1475,7 +1475,7 @@ export default async function InvoiceDetailPage({
             <Card>
               <CardHeader icon={ICONS.message} title="Notes" />
               <CardContent>
-                <p className="whitespace-pre-wrap text-[13.5px] leading-relaxed text-muted-foreground">
+                <p className="whitespace-pre-wrap text-label leading-relaxed text-muted-foreground">
                   {invoice.notes}
                 </p>
               </CardContent>
@@ -1488,7 +1488,7 @@ export default async function InvoiceDetailPage({
           <Card>
             <CardHeader icon={ICONS.deposit} title="Balance" />
 
-            <CardContent className="flex flex-col gap-2.5 text-[13.5px]">
+            <CardContent className="flex flex-col gap-2.5 text-label">
               <TotalsRow label="Invoice total" value={formatCents(totals.totalCents)} />
               <TotalsRow
                 label="Paid to date"
@@ -1523,7 +1523,7 @@ export default async function InvoiceDetailPage({
                   {formatCents(Math.max(totals.balanceCents, 0))}
                 </span>
               ) : settled ? (
-                <span className="flex items-center gap-2 text-[18px] font-semibold leading-none tracking-[-0.01em] text-status-resolved-fg">
+                <span className="flex items-center gap-2 text-lead font-semibold leading-none tracking-[-0.01em] text-status-resolved-fg">
                   <CheckCircle2 className="size-[18px] shrink-0" />
                   Paid in full
                 </span>
@@ -1533,7 +1533,7 @@ export default async function InvoiceDetailPage({
                 </span>
               )}
               {invoice.customer.creditBalanceCents > 0 ? (
-                <p className="pt-1 text-[13px] text-muted-foreground">
+                <p className="pt-1 text-label text-muted-foreground">
                   {customerName} holds{" "}
                   {formatCents(invoice.customer.creditBalanceCents)} in store credit.
                 </p>
@@ -1583,7 +1583,7 @@ export default async function InvoiceDetailPage({
           */}
           <Card>
             <CardHeader icon={ICONS.invoice} title="Details" />
-            <CardContent className="flex flex-col gap-3 text-[13.5px]">
+            <CardContent className="flex flex-col gap-3 text-label">
               <Fact label="Email">
                 {invoice.customer.email ? (
                   <a
@@ -1703,7 +1703,7 @@ function Fact({
       <span className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-faint-foreground">
         {label}
       </span>
-      <span className="truncate text-[13.5px] text-foreground">{children}</span>
+      <span className="truncate text-label text-foreground">{children}</span>
     </div>
   );
 }

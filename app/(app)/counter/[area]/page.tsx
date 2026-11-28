@@ -44,12 +44,12 @@ export default async function TaskWorkspace({ params }: { params: Promise<{ area
       <header className="flex items-center gap-4 sm:gap-5">
         <PhotoVisual src={hero} className="size-24 sm:size-28" />
         <div className="min-w-0">
-          <h1 className="text-[26px] font-semibold leading-9 tracking-tight">{workspace.title}</h1>
+          <h1 className="text-title font-semibold leading-9 tracking-tight">{workspace.title}</h1>
           <p className="mt-1 max-w-xl text-base leading-snug text-muted-foreground">{workspace.description}</p>
         </div>
       </header>
       {workspace.steps.length ? (
-        <ol aria-label={`${workspace.title} steps`} className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-muted-foreground">
+        <ol aria-label={`${workspace.title} steps`} className="flex flex-wrap items-center gap-x-5 gap-y-2 text-body text-muted-foreground">
           {workspace.steps.map((step, index) => (
             <li key={step} className="flex items-center gap-2">
               <span className="flex size-7 items-center justify-center rounded-full border border-border text-xs font-semibold">{index + 1}</span>

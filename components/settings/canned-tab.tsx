@@ -132,7 +132,7 @@ export function CannedTab({
               className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-surface p-4"
             >
               <div className="flex items-center justify-between gap-3">
-                <h3 className="min-w-0 text-[17px] font-semibold leading-tight text-foreground [overflow-wrap:anywhere]">
+                <h3 className="min-w-0 text-lead font-semibold leading-tight text-foreground [overflow-wrap:anywhere]">
                   {item.title}
                 </h3>
                 {canManage ? (
@@ -148,7 +148,7 @@ export function CannedTab({
                 ) : null}
               </div>
               {/* The message as the customer reads it. */}
-              <p className="line-clamp-5 whitespace-pre-wrap rounded-2xl rounded-tl-md bg-surface-hover px-4 py-3 text-[15px] leading-relaxed text-foreground">
+              <p className="line-clamp-5 whitespace-pre-wrap rounded-2xl rounded-tl-md bg-surface-hover px-4 py-3 text-body leading-relaxed text-foreground">
                 {item.body}
               </p>
             </li>

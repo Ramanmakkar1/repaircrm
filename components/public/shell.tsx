@@ -54,8 +54,8 @@ export function PublicShell({
     <>
       <ShopMark name={shop.name} logoUrl={shop.logoUrl} />
       <span className="flex min-w-0 flex-col">
-        <span className={cn("truncate font-bold leading-tight tracking-tight", kiosk ? "text-xl" : "text-[17px]")}>{shop.name}</span>
-        {eyebrow ? <span className="truncate text-[13px] text-muted-foreground">{eyebrow}</span> : null}
+        <span className={cn("truncate font-bold leading-tight tracking-tight", kiosk ? "text-xl" : "text-lead")}>{shop.name}</span>
+        {eyebrow ? <span className="truncate text-label text-muted-foreground">{eyebrow}</span> : null}
       </span>
     </>
   );
@@ -119,7 +119,7 @@ export function ShopMark({
     <span
       aria-hidden
       className={cn(
-        "flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-[15px] font-bold tracking-tight text-accent-foreground",
+        "flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-body font-bold tracking-tight text-accent-foreground",
         className,
       )}
     >
@@ -171,7 +171,7 @@ export function ShopContact({
         </div>
       ) : null}
       {shop.address || shop.hours.length > 0 ? (
-        <div className="flex flex-col gap-2 text-[15px] text-muted-foreground sm:flex-row sm:gap-8">
+        <div className="flex flex-col gap-2 text-body text-muted-foreground sm:flex-row sm:gap-8">
           {shop.address ? (
             <p className="flex items-start gap-2">
               <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />
@@ -223,7 +223,7 @@ export function PoweredBy({ link = true }: { link?: boolean }) {
       </span>
     </>
   );
-  const base = "inline-flex min-h-12 items-center gap-2 text-[13px] text-muted-foreground";
+  const base = "inline-flex min-h-12 items-center gap-2 text-label text-muted-foreground";
   return link ? (
     <Link
       href="/"
