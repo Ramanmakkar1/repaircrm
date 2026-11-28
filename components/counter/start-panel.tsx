@@ -1,6 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
-import { ShoppingCart, Wrench } from "lucide-react";
+import { Settings, ShoppingCart, Wrench } from "lucide-react";
 import { cn } from "@/components/ui/cn";
 import { LinkPending } from "@/components/ui/link-pending";
 
@@ -94,8 +93,8 @@ export function SettingsLink({ className }: { className?: string }) {
         className,
       )}
     >
-      <span className="relative size-10 shrink-0 overflow-hidden rounded-lg bg-white">
-        <Image src="/images/home/gears.webp" alt="" fill sizes="40px" className="object-contain p-1" />
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-hover text-foreground">
+        <Settings className="size-5" aria-hidden />
       </span>
       <span className="flex flex-col leading-tight">
         <span>Settings</span>

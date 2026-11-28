@@ -4,7 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Printer, Store } from "lucide-react";
+import { Check, Cpu, Laptop, Printer, Smartphone, Store, Tv } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -15,6 +15,8 @@ import {
   saveShopBasicsAction,
   type InviteOutcome,
 } from "@/app/(app)/setup/actions";
+import { useShopProfile } from "@/components/shop-profile/shop-profile-provider";
+import { SHOP_TYPE_LIST, type ShopTypeId } from "@/lib/shop-profile-ui";
 import { StatusPill, type StatusTone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ACTIONS } from "@/components/ui/icons";
@@ -114,7 +116,11 @@ export function OnboardingWizard({ data }: { data: WizardData }) {
 
     if (next) show(next);
     const result = await advanceOnboardingAction({ step, outcome, next });
-    if (!result.ok) toast.error(result.error);
+    if (!result.ok) {
+      toast.error(result.error);
+      return;
+    }
+    router.refresh();
   }
 
   async function finish() {
@@ -123,7 +129,8 @@ export function OnboardingWizard({ data }: { data: WizardData }) {
       toast.error(result.error);
       return;
     }
-    router.push("/");
+    router.push("/counter");
+    router.refresh();
   }
 
   const shared = {
@@ -302,13 +309,41 @@ function Field({ label, htmlFor, children, hint }: { label: string; htmlFor: str
 const BOX = "h-12 text-base";
 
 // ---------------------------------------------------------------------------
-// 1 — Shop details + sales tax
+// 1 — Shop type + shop details + sales tax
 // ---------------------------------------------------------------------------
+
+function SetupShopTypeIcon({
+  id,
+  className,
+}: {
+  id: ShopTypeId;
+  className?: string;
+}) {
+  switch (id) {
+    case "phone_tablet":
+      return <Smartphone className={className} aria-hidden />;
+    case "computer_laptop":
+      return <Laptop className={className} aria-hidden />;
+    case "console_microsoldering":
+      return <Cpu className={className} aria-hidden />;
+    case "tv_electronics":
+      return <Tv className={className} aria-hidden />;
+  }
+}
 
 function ShopStep({ data, onDone, onSkip, nextTitle }: StepProps) {
   const router = useRouter();
+  const profileCtx = useShopProfile();
+  const [localShopType, setLocalShopType] = React.useState<ShopTypeId | null>(null);
+  const selectedShopType: ShopTypeId =
+    localShopType ?? profileCtx?.profile.shopType ?? "phone_tablet";
   const [values, setValues] = React.useState(data.shop);
   const [busy, setBusy] = React.useState(false);
+
+  function selectShopType(nextType: ShopTypeId) {
+    setLocalShopType(nextType);
+    profileCtx?.switchShopType(nextType);
+  }
 
   function field(key: keyof typeof values) {
     return {
@@ -319,6 +354,7 @@ function ShopStep({ data, onDone, onSkip, nextTitle }: StepProps) {
   }
 
   async function save() {
+    profileCtx?.switchShopType(selectedShopType);
     setBusy(true);
     const result = await saveShopBasicsAction(values);
     setBusy(false);
@@ -333,31 +369,99 @@ function ShopStep({ data, onDone, onSkip, nextTitle }: StepProps) {
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field label="Shop name" htmlFor="setup-name">
-          <Input id="setup-name" {...field("name")} maxLength={120} className={BOX} />
-        </Field>
-        <Field label="Phone" htmlFor="setup-phone">
-          <Input id="setup-phone" {...field("phone")} maxLength={40} inputMode="tel" className={BOX} />
-        </Field>
-        <Field label="Street address" htmlFor="setup-address">
-          <Input id="setup-address" {...field("address1")} maxLength={200} className={BOX} />
-        </Field>
-        <Field label="City" htmlFor="setup-city">
-          <Input id="setup-city" {...field("city")} maxLength={80} className={BOX} />
-        </Field>
-        <Field label="State / province" htmlFor="setup-state">
-          <Input id="setup-state" {...field("state")} maxLength={80} className={BOX} />
-        </Field>
-        <Field label="Postal code" htmlFor="setup-postal">
-          <Input id="setup-postal" {...field("postalCode")} maxLength={20} className={BOX} />
-        </Field>
-        <Field label="Sales tax" htmlFor="setup-tax" hint="What new invoices start with. You can change it any time.">
-          <div className="flex items-center gap-2">
-            <Input id="setup-tax" {...field("taxRate")} inputMode="decimal" placeholder="5" className={cn(BOX, "w-28 text-right tabular-nums")} />
-            <span className="text-base font-semibold text-muted-foreground">%</span>
-          </div>
-        </Field>
+      {/* 4-card Shop Type selector cleanly integrated above Shop name, Phone, Address & Sales tax */}
+      <div className="flex flex-col gap-2.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <span className="text-[15px] font-semibold text-foreground">
+            What kind of repair shop do you run?
+          </span>
+          <span className="text-[13px] text-muted-foreground">
+            Tailors your counter buttons and sidebar immediately
+          </span>
+        </div>
+
+        <div
+          role="radiogroup"
+          aria-label="Repair shop type"
+          data-setup-shop-type-picker="true"
+          className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+        >
+          {SHOP_TYPE_LIST.map((preset) => {
+            const active = selectedShopType === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                data-shop-type-option={preset.id}
+                onClick={() => selectShopType(preset.id)}
+                className={cn(
+                  "flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+                  active
+                    ? "border-accent bg-accent-soft/70 ring-1 ring-accent"
+                    : "border-border bg-surface hover:border-border-strong hover:bg-surface-hover",
+                )}
+              >
+                <span
+                  className={cn(
+                    "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border",
+                    active
+                      ? "border-accent/30 bg-accent text-accent-foreground"
+                      : "border-border bg-surface-hover text-foreground",
+                  )}
+                >
+                  <SetupShopTypeIcon id={preset.id} className="size-4" />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="text-[14.5px] font-semibold leading-snug text-foreground">
+                      {preset.name}
+                    </span>
+                    {active ? (
+                      <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                        <Check className="size-3" strokeWidth={3} aria-hidden />
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="line-clamp-2 text-[12.5px] leading-snug text-muted-foreground">
+                    {preset.highlights.join(" · ")}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="border-t border-border pt-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="Shop name" htmlFor="setup-name">
+            <Input id="setup-name" {...field("name")} maxLength={120} className={BOX} />
+          </Field>
+          <Field label="Phone" htmlFor="setup-phone">
+            <Input id="setup-phone" {...field("phone")} maxLength={40} inputMode="tel" className={BOX} />
+          </Field>
+          <Field label="Street address" htmlFor="setup-address">
+            <Input id="setup-address" {...field("address1")} maxLength={200} className={BOX} />
+          </Field>
+          <Field label="City" htmlFor="setup-city">
+            <Input id="setup-city" {...field("city")} maxLength={80} className={BOX} />
+          </Field>
+          <Field label="State / province" htmlFor="setup-state">
+            <Input id="setup-state" {...field("state")} maxLength={80} className={BOX} />
+          </Field>
+          <Field label="Postal code" htmlFor="setup-postal">
+            <Input id="setup-postal" {...field("postalCode")} maxLength={20} className={BOX} />
+          </Field>
+          <Field label="Sales tax" htmlFor="setup-tax" hint="What new invoices start with. You can change it any time.">
+            <div className="flex items-center gap-2">
+              <Input id="setup-tax" {...field("taxRate")} inputMode="decimal" placeholder="5" className={cn(BOX, "w-28 text-right tabular-nums")} />
+              <span className="text-base font-semibold text-muted-foreground">%</span>
+            </div>
+          </Field>
+        </div>
       </div>
 
       <StepFooter

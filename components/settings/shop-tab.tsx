@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ShopLogo } from "./shop-logo";
+import { WorkspaceToolsCard } from "./workspace-tools-card";
 import { useActionState } from "react";
 import { AlertCircle } from "lucide-react";
 
@@ -62,6 +63,7 @@ export function ShopTab({
 
   return (
     <div className="flex flex-col gap-5">
+      <WorkspaceToolsCard />
       <ShopLogo url={shop.logoUrl} />
       {state.error ? (
         <div

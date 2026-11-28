@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 
 import { getSession } from "@/lib/auth";
+import { isDemoSession } from "@/lib/demo-session";
 import { googleOffered } from "@/lib/google/offer";
 import { googleNotice } from "@/lib/google/messages";
 import {
@@ -24,7 +25,7 @@ export default async function SignupPage({
   searchParams: Promise<{ google?: string; email?: string }> ;
 }) {
   const session = await getSession();
-  if (session) redirect("/");
+  if (session && !(await isDemoSession(session))) redirect("/");
 
   const { google, email } = await searchParams;
 

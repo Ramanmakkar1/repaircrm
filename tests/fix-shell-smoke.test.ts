@@ -73,6 +73,7 @@ describe("the shell renders on the server in both modes", () => {
   it("Home shows the shop label instead of Back", () => {
     const html = shell("/counter");
     expect(html).not.toContain("Back to");
-    expect(html).toContain("Your shop");
+    expect(html).toContain('data-shop-name="true"');
+    expect(html).not.toContain("Your shop");
   });
 });

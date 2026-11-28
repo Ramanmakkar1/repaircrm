@@ -8,7 +8,7 @@ import { paymentsLive } from "@/lib/payments";
 import { formatBps } from "@/lib/money";
 import { PageHeader } from "@/components/ui/page-header";
 import { OnboardingWizard, type WizardData } from "@/components/onboarding/wizard";
-import { readOnboarding, resumeStep } from "@/components/onboarding/steps";
+import { isStepKey, readOnboarding, resumeStep } from "@/components/onboarding/steps";
 import { readPublicHub } from "@/components/settings/hub-meta";
 
 export const metadata = { title: "Set up your shop · Repairs helper" };
@@ -19,16 +19,21 @@ export const dynamic = "force-dynamic";
  *
  * Everything the five cards need is loaded here, on the server, and handed
  * down as plain props. The wizard itself keeps no progress: the resume point
- * comes from `Shop.settings.onboarding`, so closing the tab mid-way and coming
- * back tomorrow reopens the same card.
+ * comes from `Shop.settings.onboarding` (or an explicit `?step=` query param
+ * from the `/counter` setup progress bar), so closing the tab mid-way and
+ * coming back tomorrow reopens the same card.
  *
  * Owner-only. It sets the shop's tax rate and creates staff accounts, which is
  * not a technician's screen even on their first day; the actions behind it
  * re-check the role anyway.
  */
-export default async function SetupPage() {
-  const session = await requireUser();
-  if (session.role !== "OWNER") redirect("/dashboard");
+export default async function SetupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ step?: string }>;
+}) {
+  const [session, params] = await Promise.all([requireUser(), searchParams]);
+  if (session.role !== "OWNER") redirect("/counter");
 
   const [shop, teamCount, productCount, sampleTicket] = await Promise.all([
     db.shop.findUnique({
@@ -57,14 +62,15 @@ export default async function SetupPage() {
     }),
   ]);
 
-  if (!shop) redirect("/dashboard");
+  if (!shop) redirect("/counter");
 
   const state = readOnboarding(shop.settings);
   const shopUrl = `${appUrl()}/s/${shop.slug}`;
   const shopLinkLive = readPublicHub(shop.settings).enabled;
+  const initialStep = isStepKey(params.step) ? params.step : resumeStep(state);
 
   const data: WizardData = {
-    initialStep: resumeStep(state),
+    initialStep,
     completed: state.completed ?? [],
     skipped: state.skipped ?? [],
     shop: {
@@ -93,7 +99,7 @@ export default async function SetupPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5 pb-4">
       <PageHeader
         title="Set up your shop"
         description="Five short steps. Anything can wait until later."

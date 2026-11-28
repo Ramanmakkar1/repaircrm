@@ -5,7 +5,7 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
-  ChevronDown,
+  Play,
   Plus,
   Receipt,
   Search,
@@ -30,18 +30,6 @@ function statusVars(tone: "green" | "amber" | "violet" | "blue") {
 }
 
 export function HeroSection() {
-  const scrollToExplorer = () => {
-    const el = document.getElementById("explorer");
-    if (!el) return;
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    el.scrollIntoView({
-      behavior: reduced ? "auto" : "smooth",
-      block: "start",
-    });
-  };
-
   return (
     <section
       id="top"
@@ -75,14 +63,10 @@ export function HeroSection() {
               Start free
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-            <button
-              type="button"
-              onClick={scrollToExplorer}
-              className="lp-btn-secondary w-full sm:w-auto"
-            >
-              See the screens
-              <ChevronDown className="h-4 w-4" aria-hidden="true" />
-            </button>
+            <Link href="/demo" className="lp-btn-secondary w-full sm:w-auto">
+              <Play className="h-4 w-4" aria-hidden="true" />
+              Try live demo
+            </Link>
           </div>
 
           {/* 4 inline trust points */}

@@ -23,11 +23,8 @@ describe("every tile on a hub has its own picture", () => {
     for (const photo of photos) expect(exists(photo), photo).toBe(true);
   });
 
-  it("Home (all three tabs together)", () => {
-    const photos = homePhotos();
-    expect(photos.length).toBeGreaterThanOrEqual(18);
-    expect(new Set(photos).size).toBe(photos.length);
-    for (const photo of photos) expect(exists(photo), photo).toBe(true);
+  it("Home (replaces stock-photo grid with tailored icon cards)", () => {
+    expect(homePhotos()).toHaveLength(0);
   });
 
   it("Settings", () => {

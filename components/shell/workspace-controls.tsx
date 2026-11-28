@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { Home, Search } from "lucide-react";
 import type { UiPrefs } from "@/lib/prefs";
+import { useShopProfile } from "@/components/shop-profile/shop-profile-provider";
 import { BackHomeControls } from "./back-button";
 import { LocationSwitcher, type SwitcherLocation } from "./location-switcher";
 import { NeedsYouButton } from "./needs-you";
@@ -18,17 +19,34 @@ export function WorkspaceControls({ user, locations, currentLocationId, prefs, o
 }) {
   const path = usePathname();
   const home = path === "/counter";
+  const shopCtx = useShopProfile();
+  const shopName = shopCtx?.displayShopName || "Repairs helper";
+  const logoUrl = shopCtx?.displayLogoUrl;
+
   return (
     <nav aria-label="Workspace controls" className="flex items-center justify-between gap-2 sm:gap-3">
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
         {!home ? <BackHomeControls path={path} /> : (
-          <span className="flex min-h-12 items-center gap-2 text-[15px] font-semibold">
-            <Home className="size-5" aria-hidden />
-            <span className="hidden min-[360px]:inline">Your shop</span>
+          <span className="flex min-h-12 min-w-0 items-center gap-2.5 text-[15px] font-semibold">
+            {logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={logoUrl}
+                alt=""
+                className="size-8 shrink-0 rounded-md border border-border bg-surface object-contain p-0.5"
+              />
+            ) : (
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-surface-hover text-foreground">
+                <Home className="size-4" aria-hidden />
+              </span>
+            )}
+            <span className="hidden truncate min-[360px]:inline" data-shop-name="true">
+              {shopName}
+            </span>
           </span>
         )}
       </div>
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
         {locations.length > 1 ? <LocationSwitcher locations={locations} currentId={currentLocationId} /> : null}
         <button
           type="button"

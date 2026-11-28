@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { getSession } from "@/lib/auth";
+import { isDemoSession } from "@/lib/demo-session";
 import { homePath } from "@/lib/prefs";
 import { LandingHomeClient } from "@/components/landing-home/landing-home-client";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -50,7 +51,7 @@ export const metadata: Metadata = {
  */
 export default async function RootPage() {
   const session = await getSession();
-  if (session) redirect(await homePath());
+  if (session && !(await isDemoSession(session))) redirect(await homePath());
 
   return (
     <>

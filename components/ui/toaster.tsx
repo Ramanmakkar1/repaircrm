@@ -17,8 +17,12 @@ import type { ExternalToast } from "sonner";
  *     saw.
  */
 
-/** Below the 48px controls row and its padding, clear of a notch. */
-export const TOAST_OFFSET = { top: "calc(env(safe-area-inset-top) + 72px)" } as const;
+/** Below the 48px controls row and its padding, clear of a notch; clean bottom-right margin for bottom-right toasts. */
+export const TOAST_OFFSET = {
+  top: "calc(env(safe-area-inset-top) + 72px)",
+  bottom: "20px",
+  right: "20px",
+} as const;
 
 /** What to do, added under an error that does not already say. */
 export function errorNextStep(message: unknown): string {
@@ -62,7 +66,12 @@ export function AppToaster({ theme = "system" }: { theme?: "system" | "light" | 
     <Toaster
       position="top-center"
       offset={TOAST_OFFSET}
-      mobileOffset={{ top: TOAST_OFFSET.top, left: "12px", right: "12px" }}
+      mobileOffset={{
+        top: TOAST_OFFSET.top,
+        bottom: "16px",
+        left: "12px",
+        right: "12px",
+      }}
       theme={theme}
       richColors
       closeButton

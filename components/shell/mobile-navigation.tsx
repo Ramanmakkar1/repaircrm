@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AudioLines, Home, Package, ShoppingBag, Users, Wrench } from "lucide-react";
+import { AudioLines, FileText, Home, Package, Receipt, ShoppingBag, Users, Wrench } from "lucide-react";
 import { OPEN_SHOP_ASSISTANT } from "@/components/assistant/assistant-events";
 import { countLabel } from "@/components/counter/attention";
+import { useShopProfile } from "@/components/shop-profile/shop-profile-provider";
 import { cn } from "@/components/ui/cn";
+import type { EnabledModules, ShopTypeId } from "@/lib/shop-profile-ui";
 import { useAttention } from "./attention-provider";
 
 type Tab = { key: string; label: string; href: string; Icon: typeof Home; /** Other areas that live under this tab. */ also?: string[] };
@@ -21,14 +23,41 @@ export function activeTab(tabs: readonly Tab[], path: string): string {
   return hit?.key ?? "home";
 }
 
-export function phoneTabs(role: string): Tab[] {
+export function phoneTabs(
+  role: string,
+  shopType?: ShopTypeId,
+  enabledModules?: Partial<EnabledModules>,
+): Tab[] {
+  const repairsLabel =
+    shopType === "computer_laptop" || shopType === "console_microsoldering"
+      ? "Bench"
+      : "Repairs";
+  const stockLabel =
+    shopType === "computer_laptop" ||
+    shopType === "console_microsoldering" ||
+    shopType === "tv_electronics"
+      ? "Parts"
+      : "Stock";
+
+  let thirdTab: Tab;
+  if (role === "TECH") {
+    thirdTab = { key: "customers", label: "Customers", href: "/customers", Icon: Users, also: ["/leads"] };
+  } else if (
+    !shopType ||
+    (shopType === "phone_tablet" && enabledModules?.counter_pos !== false)
+  ) {
+    thirdTab = { key: "sell", label: "Sell", href: "/pos", Icon: ShoppingBag, also: ["/invoices", "/estimates"] };
+  } else if (enabledModules?.quotes_estimates !== false) {
+    thirdTab = { key: "quotes", label: "Quotes", href: "/estimates", Icon: FileText, also: ["/invoices", "/pos"] };
+  } else {
+    thirdTab = { key: "invoices", label: "Invoices", href: "/invoices", Icon: Receipt, also: ["/estimates", "/pos"] };
+  }
+
   return [
     { key: "home", label: "Home", href: "/counter", Icon: Home },
-    { key: "repairs", label: "Repairs", href: "/tickets", Icon: Wrench, also: ["/appointments"] },
-    role === "TECH"
-      ? { key: "customers", label: "Customers", href: "/customers", Icon: Users, also: ["/leads"] }
-      : { key: "sell", label: "Sell", href: "/pos", Icon: ShoppingBag, also: ["/invoices", "/estimates"] },
-    { key: "stock", label: "Stock", href: "/inventory", Icon: Package },
+    { key: "repairs", label: repairsLabel, href: "/tickets", Icon: Wrench, also: ["/appointments"] },
+    thirdTab,
+    { key: "stock", label: stockLabel, href: "/inventory", Icon: Package },
   ];
 }
 
@@ -41,8 +70,13 @@ export function phoneTabs(role: string): Tab[] {
 export function MobileNavigation({ role, simple = true }: { role: string; simple?: boolean }) {
   const path = usePathname();
   const attention = useAttention();
+  const profileCtx = useShopProfile();
   const total = attention?.total ?? 0;
-  const tabs = phoneTabs(role);
+  const tabs = phoneTabs(
+    role,
+    profileCtx?.profile.shopType,
+    profileCtx?.profile.enabledModules,
+  );
   const current = activeTab(tabs, path);
   // Side padding clears a landscape notch; in portrait the inset is 0, so it stays 0.5rem.
   return <nav aria-label="App navigation" className={cn("grid shrink-0 grid-cols-5 border-t border-border bg-surface pl-[max(.5rem,env(safe-area-inset-left))] pr-[max(.5rem,env(safe-area-inset-right))] pb-[env(safe-area-inset-bottom)] print:hidden", simple ? "lg:hidden" : "md:hidden")}>

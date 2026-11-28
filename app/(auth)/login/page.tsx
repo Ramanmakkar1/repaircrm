@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 
 import { getSession } from "@/lib/auth";
+import { isDemoSession } from "@/lib/demo-session";
 import { HOME_PATH } from "@/lib/prefs";
 import { googleOffered } from "@/lib/google/offer";
 import { googleNotice, offersSignup } from "@/lib/google/messages";
@@ -38,7 +39,7 @@ export default async function LoginPage({
   searchParams: Promise<{ next?: string; notice?: string; google?: string }>;
 }) {
   const session = await getSession();
-  if (session) redirect(HOME_PATH);
+  if (session && !(await isDemoSession(session))) redirect(HOME_PATH);
 
   const { next, notice, google } = await searchParams;
   const redirectTo = next?.startsWith("/") && !next.startsWith("//") ? next : HOME_PATH;
