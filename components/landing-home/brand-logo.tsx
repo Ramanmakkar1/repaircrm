@@ -8,7 +8,7 @@ export function HomeBrandLogo({
   priority?: boolean;
 }) {
   const iconSize = size === "sm" ? "h-8 w-8" : "h-9 w-9";
-  const textSize = size === "sm" ? "text-[18px]" : "text-[19px]";
+  const textSize = size === "sm" ? "text-lead" : "text-[19px]";
 
   return (
     <span className="inline-flex items-center gap-2.5 select-none">

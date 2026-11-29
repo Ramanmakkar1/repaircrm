@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, Search, X } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
+import { searchField } from "@/components/ui/search-field";
 
 /**
  * The one large search box on a list screen (Purchase orders, Suppliers).
@@ -71,14 +72,14 @@ export function ListSearch({
       }}
       className="relative w-full sm:max-w-xl"
     >
-      <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-faint-foreground" />
+      <Search aria-hidden className={searchField(true).icon} />
       <Input
         name="q"
         value={value}
         onChange={(event) => setValue(event.target.value)}
         placeholder={placeholder}
         aria-label={label}
-        className="h-12 rounded-xl pl-12 pr-12 text-base"
+        className={searchField(true).input}
       />
       <span className="absolute right-0 top-0 flex h-12 w-12 items-center justify-center">
         {pending ? (

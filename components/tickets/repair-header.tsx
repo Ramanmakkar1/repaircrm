@@ -70,7 +70,7 @@ export function RepairHeader({
       <section className="rounded-2xl border border-border bg-surface">
         <div className="flex flex-col gap-1 p-4 sm:p-5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 className="min-w-0 text-balance break-words text-[26px] font-semibold leading-tight tracking-tight sm:text-[30px]">
+            <h1 className="min-w-0 text-balance break-words text-title font-semibold leading-tight tracking-tight sm:text-display">
               <span className="rf-num">#{number}</span> {title}
             </h1>
             {status}

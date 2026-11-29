@@ -100,7 +100,7 @@ export function HomeNavbar({
                 key={item.label}
                 href={item.href}
                 onClick={(e) => handleAnchorClick(e, item.href)}
-                className="lp-nav-link rounded-[10px] px-3.5 py-2 text-[15px] font-medium"
+                className="lp-nav-link rounded-[10px] px-3.5 py-2 text-body font-medium"
               >
                 {item.label}
               </a>
@@ -108,7 +108,7 @@ export function HomeNavbar({
               <Link
                 key={item.label}
                 href={item.href}
-                className="lp-nav-link rounded-[10px] px-3.5 py-2 text-[15px] font-medium"
+                className="lp-nav-link rounded-[10px] px-3.5 py-2 text-body font-medium"
               >
                 {item.label}
               </Link>
@@ -135,7 +135,7 @@ export function HomeNavbar({
 
           <Link
             href="/login"
-            className="lp-nav-signin rounded-[10px] px-3.5 py-2 text-[15px] font-semibold"
+            className="lp-nav-signin rounded-[10px] px-3.5 py-2 text-body font-semibold"
           >
             Sign in
           </Link>

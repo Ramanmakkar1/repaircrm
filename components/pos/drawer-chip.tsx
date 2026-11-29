@@ -22,7 +22,7 @@ import { DrawerOpenDialog } from "./drawer-open-dialog";
 import type { OpenDrawer } from "./drawer-types";
 import { drawerChipInfo } from "./terminal-logic";
 
-const ITEM = "min-h-12 px-3 text-[15px]";
+const ITEM = "min-h-12 px-3 text-body";
 
 /**
  * The drawer, as one small chip in the register's toolbar.
@@ -89,7 +89,7 @@ export function DrawerChip({
         </DropdownMenuTrigger>
 
         <DropdownMenuContent align="end" className="w-[min(20rem,calc(100vw-2rem))] p-2">
-          <DropdownMenuLabel className="whitespace-normal px-3 py-2 text-[13px] font-normal leading-snug">
+          <DropdownMenuLabel className="whitespace-normal px-3 py-2 text-label font-normal leading-snug">
             {info.detail}
           </DropdownMenuLabel>
           <DropdownMenuSeparator />

@@ -260,13 +260,13 @@ function TenderForm({
       {isSplit ? <div className="flex flex-col gap-3"><Label htmlFor="cash-part">Cash part</Label><Input id="cash-part" inputMode="decimal" value={cashAmount} onChange={e => setCashAmount(e.target.value)} className="h-12" /><CashTender dueCents={Math.max(0, cashPart)} received={received} onReceived={setReceived} /><p className="rounded-xl bg-surface-hover p-4 text-base">Key <strong>{formatCents(Math.max(0, cardPart))}</strong> into your card machine. Record both parts after the card is approved.</p></div> : null}
       {isCard ? (
         <div className="flex flex-col items-center gap-1.5 rounded-lg border border-border bg-surface-hover px-5 py-6 text-center">
-          <span className="text-[13.5px] font-semibold text-muted-foreground">
+          <span className="text-label font-semibold text-muted-foreground">
             Key this amount into your card machine
           </span>
           <span className="text-4xl font-bold leading-none tabular-nums tracking-tight text-foreground">
             {formatCents(totalCents)}
           </span>
-          <span className="text-[13.5px] text-muted-foreground">
+          <span className="text-label text-muted-foreground">
             When the machine says approved, press the button below.
           </span>
         </div>
@@ -389,7 +389,7 @@ function ReaderButtons({
           type="button"
           variant={quiet ? "outline" : "soft"}
           size="lg"
-          className={cn(quiet ? "h-11 flex-1 text-[13.5px]" : "h-14 text-[15px]")}
+          className={cn(quiet ? "h-11 flex-1 text-label" : "h-14 text-body")}
           onClick={() => onPick(option.id)}
         >
           <ACTIONS.pay />
@@ -408,7 +408,7 @@ function ReaderButtons({
 function MachineTroubleNote({ onManual }: { onManual: () => void }) {
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface px-4 py-3.5">
-      <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+      <p className="text-label leading-relaxed text-muted-foreground">
         <span className="font-semibold text-foreground">Machine not working?</span>{" "}
         Take the card on any machine you have, then record it here. Nothing was
         charged by Repairs helper.

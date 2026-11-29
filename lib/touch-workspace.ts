@@ -1,3 +1,5 @@
+import { canSeeMoney, isMoneyHref } from "@/lib/money-access";
+
 /** A small round mark over a hub picture, so look-alike tiles (add vs find) differ by shape, not colour. */
 export type HubMark = "add" | "find" | "ask" | "import";
 
@@ -18,7 +20,7 @@ export type WorkspaceAction = {
   href: string;
   ownerOnly?: boolean;
   hideForTech?: boolean;
-  /** Picture under /public. Each tile on one hub gets its own, so no two look alike. */
+  /** Picture name (components/ui/art.tsx), drawn as an icon. Each tile on one hub gets its own, so no two look alike. */
   photo?: string;
   mark?: HubMark;
   /** A live number for the tile (see HubCountKey). */
@@ -28,99 +30,113 @@ export type WorkspaceAction = {
   /** Money: hidden from technicians. The rule itself lives in lib/money-access.ts and is enforced on the server; this only keeps them from tapping into a page that will refuse them. */
   money?: boolean;
 };
-export type Workspace = { title: string; description: string; route: string; steps: string[]; actions: WorkspaceAction[] };
+export type Workspace = {
+  title: string;
+  description: string;
+  route: string;
+  steps: string[];
+  actions: WorkspaceAction[];
+  /** A money hub (Invoices, Sell): the hub page 404s for a technician (requireMoneyUser). */
+  money?: boolean;
+};
 
-const PRODUCTS = "/images/products";
-const HOME = "/images/home";
-const CATALOG = "/images/catalog";
 
 export const TOUCH_WORKSPACES: Record<string, Workspace> = {
   repairs: {
     title: "Repairs", description: "Check in a device, follow the work, and hand it back.", route: "/tickets",
     steps: ["Check in", "Repair", "Invoice", "Hand back"],
     actions: [
-      { label: "New repair", description: "Start with the customer and device.", href: "/tickets/new", photo: `${PRODUCTS}/phone.webp`, mark: "add" },
-      { label: "Find a repair", description: "Open a job and update its progress.", href: "/tickets", photo: `${PRODUCTS}/repair-tools.webp`, count: "repairs-open" },
-      { label: "Ready for pickup", description: "Find devices ready to go home.", href: "/tickets?status=Ready%20for%20Pickup", photo: `${HOME}/pickup-bag.webp`, count: "repairs-ready", alert: true },
-      { label: "Overdue repairs", description: "Review work past its promised date.", href: "/tickets?due=overdue", photo: `${HOME}/time-clock.webp`, count: "repairs-overdue", alert: true },
+      { label: "New repair", description: "Start with the customer and device.", href: "/tickets/new", photo: "phone", mark: "add" },
+      { label: "Find a repair", description: "Open a job and update its progress.", href: "/tickets", photo: "repair-tools", count: "repairs-open" },
+      { label: "Ready for pickup", description: "Find devices ready to go home.", href: "/tickets?status=Ready%20for%20Pickup", photo: "pickup-bag", count: "repairs-ready", alert: true },
+      { label: "Overdue repairs", description: "Review work past its promised date.", href: "/tickets?due=overdue", photo: "time-clock", count: "repairs-overdue", alert: true },
     ],
   },
   invoices: {
+    money: true,
     title: "Invoices", description: "Create a bill, collect payment, and keep track of what is owed.", route: "/invoices",
     steps: ["Choose customer", "Add items", "Review", "Send or collect"],
     actions: [
-      { label: "New invoice", description: "Choose a customer, then add items.", href: "/invoices/new", photo: `${HOME}/invoice-pad.webp`, mark: "add" },
-      { label: "Find an invoice", description: "View, print, or send an existing bill.", href: "/invoices", photo: `${CATALOG}/printer.webp`, mark: "find" },
-      { label: "Unpaid invoices", description: "Sent and part-paid invoices waiting for payment.", href: "/invoices?status=unpaid", photo: `${HOME}/card-terminal.webp`, count: "invoices-unpaid", alert: true },
-      { label: "Part-paid invoices", description: "Find invoices with a remaining balance.", href: "/invoices?status=PARTIAL", photo: `${HOME}/cash-register.webp`, count: "invoices-partial", alert: true },
-      { label: "Recurring invoices", description: "Manage bills that repeat.", href: "/invoices/recurring", photo: `${HOME}/time-clock.webp`, count: "recurring-active" },
-      { label: "Estimates", description: "Prepare a quote before billing.", href: "/estimates", photo: `${HOME}/price-tag.webp`, count: "estimates-open" },
+      { label: "New invoice", description: "Choose a customer, then add items.", href: "/invoices/new", photo: "invoice-pad", mark: "add" },
+      { label: "Find an invoice", description: "View, print, or send an existing bill.", href: "/invoices", photo: "printer", mark: "find" },
+      { label: "Unpaid invoices", description: "Sent and part-paid invoices waiting for payment.", href: "/invoices?status=unpaid", photo: "card-terminal", count: "invoices-unpaid", alert: true },
+      { label: "Part-paid invoices", description: "Find invoices with a remaining balance.", href: "/invoices?status=PARTIAL", photo: "cash-register", count: "invoices-partial", alert: true },
+      { label: "Recurring invoices", description: "Manage bills that repeat.", href: "/invoices/recurring", photo: "time-clock", count: "recurring-active" },
+      { label: "Estimates", description: "Prepare a quote before billing.", href: "/estimates", photo: "price-tag", count: "estimates-open" },
     ],
   },
   sales: {
+    money: true,
     title: "Sell & payments", description: "Tap a product, choose a customer, and take payment.", route: "/pos",
     steps: ["Add products or repair", "Choose customer", "Take payment", "Receipt"],
     actions: [
-      { label: "New sale", description: "Sell products or collect a repair payment.", href: "/pos", photo: `${HOME}/card-terminal.webp` },
-      { label: "Find a receipt", description: "Open the invoice from an earlier sale.", href: "/invoices", photo: `${CATALOG}/printer.webp`, mark: "find" },
-      { label: "Cash drawers", description: "Open, count, or close a drawer.", href: "/pos/drawers", ownerOnly: true, photo: `${HOME}/cash-register.webp`, count: "drawers-open" },
+      { label: "New sale", description: "Sell products or collect a repair payment.", href: "/pos", photo: "card-terminal" },
+      { label: "Find a receipt", description: "Open the invoice from an earlier sale.", href: "/invoices", photo: "printer", mark: "find" },
+      { label: "Cash drawers", description: "Open, count, or close a drawer.", href: "/pos/drawers", ownerOnly: true, photo: "cash-register", count: "drawers-open" },
     ],
   },
   customers: {
     title: "Customers", description: "Keep customer details, devices, and repair history together.", route: "/customers",
     steps: ["Find or add", "Open customer", "View repairs & invoices"],
     actions: [
-      { label: "Find a customer", description: "Search by name, phone, or email.", href: "/customers", photo: `${HOME}/customers-cards.webp`, mark: "find", count: "customers-total" },
-      { label: "New customer", description: "Add someone to your shop.", href: "/customers/new", photo: `${CATALOG}/wallet-case.webp`, mark: "add" },
-      { label: "Import customers", description: "Bring in an existing customer list.", href: "/customers/import", hideForTech: true, photo: `${HOME}/import-folder.webp`, mark: "import" },
-      { label: "Enquiries", description: "Follow up with people asking for help.", href: "/leads", photo: `${CATALOG}/gaming-headset.webp`, mark: "ask", count: "enquiries-new", alert: true },
+      { label: "Find a customer", description: "Search by name, phone, or email.", href: "/customers", photo: "customers-cards", mark: "find", count: "customers-total" },
+      { label: "New customer", description: "Add someone to your shop.", href: "/customers/new", photo: "wallet-case", mark: "add" },
+      { label: "Import customers", description: "Bring in an existing customer list.", href: "/customers/import", hideForTech: true, photo: "import-folder", mark: "import" },
+      { label: "Enquiries", description: "Follow up with people asking for help.", href: "/leads", photo: "gaming-headset", mark: "ask", count: "enquiries-new", alert: true },
     ],
   },
   products: {
     title: "Stock", description: "Find photos, prices, and stock in one place.", route: "/inventory",
     steps: ["Find a product", "Check stock", "Receive or sell"],
     actions: [
-      { label: "View stock", description: "See parts, accessories, and services.", href: "/inventory", photo: `${HOME}/parts-bin.webp`, mark: "find" },
-      { label: "Add product", description: "Add a product, price, and photo.", href: "/inventory/new", photo: `${HOME}/price-tag.webp`, mark: "add", money: true },
-      { label: "Purchase orders", description: "Order parts and receive deliveries.", href: "/inventory/purchase-orders", ownerOnly: true, photo: `${HOME}/delivery-boxes.webp`, count: "orders-open" },
-      { label: "Suppliers", description: "Manage where your parts come from.", href: "/inventory/vendors", ownerOnly: true, photo: `${HOME}/delivery-van.webp`, count: "suppliers-total" },
-      { label: "Import stock", description: "Upload an existing product list.", href: "/inventory/import", ownerOnly: true, photo: `${HOME}/import-folder.webp`, mark: "import" },
+      { label: "View stock", description: "See parts, accessories, and services.", href: "/inventory", photo: "parts-bin", mark: "find" },
+      { label: "Add product", description: "Add a product, price, and photo.", href: "/inventory/new", photo: "price-tag", mark: "add", money: true },
+      { label: "Purchase orders", description: "Order parts and receive deliveries.", href: "/inventory/purchase-orders", ownerOnly: true, photo: "delivery-boxes", count: "orders-open" },
+      { label: "Suppliers", description: "Manage where your parts come from.", href: "/inventory/vendors", ownerOnly: true, photo: "delivery-van", count: "suppliers-total" },
+      { label: "Import stock", description: "Upload an existing product list.", href: "/inventory/import", ownerOnly: true, photo: "import-folder", mark: "import" },
     ],
   },
   appointments: {
     title: "Appointments", description: "Book appointments and see who is coming to the shop.", route: "/appointments",
     steps: ["Choose a day", "Book an appointment", "Check in a repair"],
     actions: [
-      { label: "Open appointments", description: "View the calendar or book an appointment.", href: "/appointments", photo: `${HOME}/diary.webp`, count: "appointments-today" },
-      { label: "Check in a repair", description: "Start a job when the customer arrives.", href: "/tickets/new", photo: `${PRODUCTS}/phone.webp`, mark: "add" },
-      { label: "Enquiries", description: "Follow up and book an appointment.", href: "/leads", photo: `${CATALOG}/gaming-headset.webp`, mark: "ask", count: "enquiries-new", alert: true },
+      { label: "Open appointments", description: "View the calendar or book an appointment.", href: "/appointments", photo: "diary", count: "appointments-today" },
+      { label: "Check in a repair", description: "Start a job when the customer arrives.", href: "/tickets/new", photo: "phone", mark: "add" },
+      { label: "Enquiries", description: "Follow up and book an appointment.", href: "/leads", photo: "gaming-headset", mark: "ask", count: "enquiries-new", alert: true },
     ],
   },
   tools: {
     title: "More tools", description: "Everything else your shop needs, grouped in one place.", route: "/settings",
     steps: [],
     actions: [
-      { label: "Shop settings", description: "Staff, printing and shop preferences.", href: "/settings", photo: `${HOME}/gears.webp` },
-      { label: "Reports", description: "Review your shop’s performance.", href: "/reports", photo: `${HOME}/report-chart.webp` },
-      { label: "Marketing", description: "Manage customer campaigns.", href: "/marketing", photo: `${HOME}/megaphone.webp` },
-      { label: "Time clock", description: "Clock in or out and view time entries.", href: "/time-clock", photo: `${HOME}/time-clock.webp` },
-      { label: "Shop display", description: "Open the customer-facing display.", href: "/display", photo: `${HOME}/display-screen.webp` },
-      { label: "Assistant settings", description: "Set up the shop assistant.", href: "/settings/assistant", ownerOnly: true, photo: `${CATALOG}/microphone.webp` },
-      { label: "New estimate", description: "Prepare a quote for a customer.", href: "/estimates/new", photo: `${HOME}/price-tag.webp`, mark: "add" },
-      { label: "Shop overview", description: "Priorities, queues and money at a glance.", href: "/dashboard", photo: `${PRODUCTS}/tablet.webp` },
-      { label: "Enquiries", description: "Questions and booking requests.", href: "/leads", photo: `${CATALOG}/gaming-headset.webp`, mark: "ask", count: "enquiries-new", alert: true },
-      { label: "Purchase orders", description: "Order parts and receive deliveries.", href: "/inventory/purchase-orders", ownerOnly: true, photo: `${HOME}/delivery-boxes.webp`, count: "orders-open" },
-      { label: "Suppliers", description: "Where you buy parts.", href: "/inventory/vendors", ownerOnly: true, photo: `${HOME}/delivery-van.webp` },
-      { label: "Import stock", description: "Excel, CSV or Google Sheets.", href: "/inventory/import", ownerOnly: true, photo: `${HOME}/import-folder.webp`, mark: "import" },
-      { label: "Import customers", description: "Bring in your contact list.", href: "/customers/import", hideForTech: true, photo: `${CATALOG}/usb-flash-drive.webp`, mark: "import" },
-      { label: "Cash drawers", description: "Open, count and close the till.", href: "/pos/drawers", ownerOnly: true, photo: `${HOME}/cash-register.webp`, count: "drawers-open" },
-      { label: "Recurring invoices", description: "Invoices that repeat.", href: "/invoices/recurring", hideForTech: true, photo: `${HOME}/invoice-pad.webp`, count: "recurring-active" },
+      { label: "Shop settings", description: "Staff, printing and shop preferences.", href: "/settings", photo: "gears" },
+      { label: "Reports", description: "Review your shop’s performance.", href: "/reports", photo: "report-chart" },
+      { label: "Marketing", description: "Manage customer campaigns.", href: "/marketing", photo: "megaphone" },
+      { label: "Time clock", description: "Clock in or out and view time entries.", href: "/time-clock", photo: "time-clock" },
+      { label: "Shop display", description: "Open the customer-facing display.", href: "/display", photo: "display-screen" },
+      { label: "Assistant settings", description: "Set up the shop assistant.", href: "/settings/assistant", ownerOnly: true, photo: "microphone" },
+      { label: "New estimate", description: "Prepare a quote for a customer.", href: "/estimates/new", photo: "price-tag", mark: "add", money: true },
+      { label: "Shop overview", description: "Priorities, queues and money at a glance.", href: "/dashboard", photo: "tablet" },
+      { label: "Enquiries", description: "Questions and booking requests.", href: "/leads", photo: "gaming-headset", mark: "ask", count: "enquiries-new", alert: true },
+      { label: "Purchase orders", description: "Order parts and receive deliveries.", href: "/inventory/purchase-orders", ownerOnly: true, photo: "delivery-boxes", count: "orders-open" },
+      { label: "Suppliers", description: "Where you buy parts.", href: "/inventory/vendors", ownerOnly: true, photo: "delivery-van" },
+      { label: "Import stock", description: "Excel, CSV or Google Sheets.", href: "/inventory/import", ownerOnly: true, photo: "import-folder", mark: "import" },
+      { label: "Import customers", description: "Bring in your contact list.", href: "/customers/import", hideForTech: true, photo: "usb-flash-drive", mark: "import" },
+      { label: "Cash drawers", description: "Open, count and close the till.", href: "/pos/drawers", ownerOnly: true, photo: "cash-register", count: "drawers-open" },
+      { label: "Recurring invoices", description: "Invoices that repeat.", href: "/invoices/recurring", hideForTech: true, photo: "invoice-pad", count: "recurring-active" },
     ],
   },
 };
 
 export function workspaceActions(workspace: Workspace, role: string) {
-  return workspace.actions.filter((action) => (!action.ownerOnly || role === "OWNER") && (!action.hideForTech || role !== "TECH") && (!action.money || role !== "TECH"));
+  const tech = !canSeeMoney(role);
+  return workspace.actions.filter(
+    (action) =>
+      (!action.ownerOnly || role === "OWNER") &&
+      (!action.hideForTech || !tech) &&
+      // A money tile, flagged or not, never reaches a technician.
+      (!tech || (!action.money && !isMoneyHref(action.href))),
+  );
 }
 
 /* -------------------------------------------------------------------------- */
@@ -248,52 +264,52 @@ export function screenName(href: string): string {
 
 /** The picture for each area's header: the same photos the Home tiles use. */
 const WORKSPACE_PHOTO: Record<string, string> = {
-  repairs: `${PRODUCTS}/phone.webp`,
-  invoices: `${HOME}/invoice-pad.webp`,
-  sales: `${HOME}/cash-register.webp`,
-  customers: `${HOME}/customers-cards.webp`,
-  products: `${HOME}/parts-bin.webp`,
-  appointments: `${HOME}/diary.webp`,
-  tools: `${HOME}/toolbox.webp`,
+  repairs: "phone",
+  invoices: "invoice-pad",
+  sales: "cash-register",
+  customers: "customers-cards",
+  products: "parts-bin",
+  appointments: "diary",
+  tools: "toolbox",
 };
 
 /** Exact links (with their filter) first, then the page, so "Unpaid invoices" and "All invoices" can differ. */
 const ACTION_PHOTO: Record<string, string> = {
-  "/tickets?status=Ready%20for%20Pickup": `${HOME}/pickup-bag.webp`,
-  "/tickets?due=overdue": `${HOME}/time-clock.webp`,
-  "/invoices?status=unpaid": `${HOME}/card-terminal.webp`,
-  "/invoices?status=PARTIAL": `${HOME}/cash-register.webp`,
-  "/tickets": `${PRODUCTS}/phone.webp`,
-  "/tickets/new": `${PRODUCTS}/phone.webp`,
-  "/invoices": `${HOME}/invoice-pad.webp`,
-  "/invoices/new": `${HOME}/invoice-pad.webp`,
-  "/invoices/recurring": `${HOME}/time-clock.webp`,
-  "/estimates": `${HOME}/price-tag.webp`,
-  "/estimates/new": `${HOME}/price-tag.webp`,
-  "/pos": `${HOME}/card-terminal.webp`,
-  "/pos/drawers": `${HOME}/cash-register.webp`,
-  "/customers": `${HOME}/customers-cards.webp`,
-  "/customers/new": `${CATALOG}/wallet-case.webp`,
-  "/customers/import": `${HOME}/import-folder.webp`,
-  "/leads": `${CATALOG}/gaming-headset.webp`,
-  "/inventory": `${HOME}/parts-bin.webp`,
-  "/inventory?filter=low": `${PRODUCTS}/screen-protector.webp`,
-  "/inventory/new": `${HOME}/price-tag.webp`,
-  "/inventory/purchase-orders": `${HOME}/delivery-boxes.webp`,
-  "/inventory/vendors": `${HOME}/delivery-van.webp`,
-  "/inventory/import": `${HOME}/import-folder.webp`,
-  "/appointments": `${HOME}/diary.webp`,
-  "/settings": `${HOME}/gears.webp`,
-  "/settings/assistant": `${CATALOG}/microphone.webp`,
-  "/reports": `${HOME}/report-chart.webp`,
-  "/dashboard": `${PRODUCTS}/tablet.webp`,
-  "/marketing": `${HOME}/megaphone.webp`,
-  "/time-clock": `${HOME}/time-clock.webp`,
-  "/display": `${HOME}/display-screen.webp`,
+  "/tickets?status=Ready%20for%20Pickup": "pickup-bag",
+  "/tickets?due=overdue": "time-clock",
+  "/invoices?status=unpaid": "card-terminal",
+  "/invoices?status=PARTIAL": "cash-register",
+  "/tickets": "phone",
+  "/tickets/new": "phone",
+  "/invoices": "invoice-pad",
+  "/invoices/new": "invoice-pad",
+  "/invoices/recurring": "time-clock",
+  "/estimates": "price-tag",
+  "/estimates/new": "price-tag",
+  "/pos": "card-terminal",
+  "/pos/drawers": "cash-register",
+  "/customers": "customers-cards",
+  "/customers/new": "wallet-case",
+  "/customers/import": "import-folder",
+  "/leads": "gaming-headset",
+  "/inventory": "parts-bin",
+  "/inventory?filter=low": "screen-protector",
+  "/inventory/new": "price-tag",
+  "/inventory/purchase-orders": "delivery-boxes",
+  "/inventory/vendors": "delivery-van",
+  "/inventory/import": "import-folder",
+  "/appointments": "diary",
+  "/settings": "gears",
+  "/settings/assistant": "microphone",
+  "/reports": "report-chart",
+  "/dashboard": "tablet",
+  "/marketing": "megaphone",
+  "/time-clock": "time-clock",
+  "/display": "display-screen",
 };
 
 export function workspacePhoto(key: string): string {
-  return WORKSPACE_PHOTO[key] ?? `${HOME}/toolbox.webp`;
+  return WORKSPACE_PHOTO[key] ?? "toolbox";
 }
 
 /** Every action on a hub screen gets a picture; anything unmapped falls back to the area's own. */

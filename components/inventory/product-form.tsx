@@ -136,7 +136,7 @@ type Api = {
 /** 48px boxes for the optional fields in Easy mode. */
 const EASY_INPUT = "h-12 pointer-coarse:min-h-12 rounded-xl text-base pointer-coarse:text-base";
 /** The three boxes that matter: item name, price and quantity. */
-const BIG_INPUT = "h-14 pointer-coarse:min-h-14 rounded-xl text-[17px] pointer-coarse:text-[17px]";
+const BIG_INPUT = "h-14 pointer-coarse:min-h-14 rounded-xl text-lead pointer-coarse:text-lead";
 const inputClass = (api: Api) => (api.easy ? EASY_INPUT : undefined);
 
 /**
@@ -443,7 +443,7 @@ export function ProductForm({
               >
                 {saveLabel}
               </SubmitButton>
-              <Button variant="ghost" asChild className="h-12 text-[15px]">
+              <Button variant="ghost" asChild className="h-12 text-body">
                 <Link href={cancelHref}>Cancel</Link>
               </Button>
             </div>
@@ -454,11 +454,11 @@ export function ProductForm({
         <div
           role="region"
           aria-label={saveLabel}
-          className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 flex items-center gap-3 border-t border-border-strong bg-surface py-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:bottom-0 sm:pb-[max(.75rem,env(safe-area-inset-bottom))] sm:pr-24 lg:hidden print:hidden"
+          className="rf-sticky-bar flex items-center gap-3 sm:pr-24 lg:hidden print:hidden"
         >
           <PictureThumb name={values.name} category={values.category.trim() || null} value={catalogImage} uploadedPhotoUrl={photoUrl} />
           <div className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-[15px] font-semibold">{values.name.trim() || "New product"}</span>
+            <span className="truncate text-body font-semibold">{values.name.trim() || "New product"}</span>
             <span className="truncate text-sm text-muted-foreground">{bits.length ? bits.join(" · ") : "Add a name and price"}</span>
           </div>
           <SubmitButton disabled={blocked} pendingLabel="Saving…" className="h-14 shrink-0 px-6 text-base">
@@ -561,7 +561,7 @@ export function ProductForm({
         </CardHeader>
         <CardContent className="grid gap-5 sm:grid-cols-2">
           {isEdit ? (
-            <div className="flex items-start gap-2.5 rounded-md border border-border bg-surface-hover/60 px-4 py-3 text-[13px] text-muted-foreground sm:col-span-2">
+            <div className="flex items-start gap-2.5 rounded-md border border-border bg-surface-hover/60 px-4 py-3 text-label text-muted-foreground sm:col-span-2">
               <Info className="mt-0.5 size-4 shrink-0 text-faint-foreground" />
               <span>
                 Stock on hand is currently{" "}
@@ -755,7 +755,7 @@ function WarrantyField({ api, className }: { api: Api; className?: string }) {
             className={cn("pr-14 tabular-nums", inputClass(api))}
             aria-invalid={Boolean(errors.warrantyDays)}
           />
-          <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-faint-foreground">
+          <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-label font-semibold text-faint-foreground">
             days
           </span>
         </div>
@@ -776,7 +776,7 @@ function WarrantyField({ api, className }: { api: Api; className?: string }) {
                   )
                 }
                 className={cn(
-                  "inline-flex items-center rounded-full border px-3.5 text-[13px] font-semibold transition-colors",
+                  "inline-flex items-center rounded-full border px-3.5 text-label font-semibold transition-colors",
                   api.easy ? "h-12 text-sm" : "h-9",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
                   current
@@ -959,7 +959,7 @@ function SerializedRow({
       />
 
       {needsSerialConfirm ? (
-        <label className="flex items-start gap-2.5 rounded-md border border-status-in-progress/30 bg-status-in-progress-bg px-3.5 py-3 text-[13px] text-status-in-progress-fg">
+        <label className="flex items-start gap-2.5 rounded-md border border-status-in-progress/30 bg-status-in-progress-bg px-3.5 py-3 text-label text-status-in-progress-fg">
           <input
             type="checkbox"
             name="serializedConfirm"
@@ -1053,7 +1053,7 @@ function SwitchRow({
     >
       <div className="flex flex-col gap-1">
         <Label htmlFor={id}>{label}</Label>
-        <p className="text-[13px] text-muted-foreground">{hint}</p>
+        <p className="text-label text-muted-foreground">{hint}</p>
       </div>
       <Switch id={id} name={name} checked={checked} onCheckedChange={onChange} />
     </div>
@@ -1124,9 +1124,9 @@ function Field({
       </Label>
       {children}
       {error ? (
-        <p className={cn("font-medium text-destructive", easy ? "text-sm" : "text-[13px]")}>{error}</p>
+        <p className={cn("font-medium text-destructive", easy ? "text-sm" : "text-label")}>{error}</p>
       ) : hint ? (
-        <p className={cn("text-muted-foreground", easy ? "text-sm" : "text-[13px]")}>{hint}</p>
+        <p className={cn("text-muted-foreground", easy ? "text-sm" : "text-label")}>{hint}</p>
       ) : null}
     </div>
   );

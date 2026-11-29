@@ -154,7 +154,7 @@ export function PinnedAction({ href, children }: { href: string; children: React
     <div
       role="region"
       aria-label="Next step"
-      className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 border-t border-border-strong bg-surface py-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:hidden print:hidden"
+      className="rf-sticky-bar sm:hidden print:hidden"
     >
       <Button size="lg" className="h-14 w-full text-lg" asChild>
         <Link href={href}>

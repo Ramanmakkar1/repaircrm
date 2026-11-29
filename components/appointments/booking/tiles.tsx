@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import { Check } from "lucide-react";
 
 import { cn } from "@/components/ui/cn";
 import type { VisitTile } from "./flow";
+import { ArtIcon } from "@/components/ui/art";
 
 /**
  * The boxes the booking is made of. The same family as the check-in's tiles
@@ -43,12 +43,12 @@ export function VisitTileButton({
         className,
       )}
     >
-      <span className="relative block size-14 shrink-0 overflow-hidden rounded-xl bg-white sm:size-16">
-        <Image src={tile.photo} alt="" fill sizes="64px" className="object-contain p-1" />
+      <span className="relative block shrink-0">
+        <ArtIcon art={tile.photo} size="xl" className="size-14 rounded-2xl [&>svg]:size-7 sm:size-16 sm:[&>svg]:size-8" />
         {selected ? (
           <span
             aria-hidden
-            className="absolute left-1 top-1 flex size-6 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-sm"
+            className="absolute -left-1 -top-1 flex size-6 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-sm"
           >
             <Check className="size-3.5" strokeWidth={3} />
           </span>
@@ -56,7 +56,7 @@ export function VisitTileButton({
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-base font-semibold leading-tight [overflow-wrap:anywhere] sm:text-lg">{tile.label}</span>
-        <span className="hidden text-[13px] leading-snug text-muted-foreground sm:block">{tile.detail}</span>
+        <span className="hidden text-label leading-snug text-muted-foreground sm:block">{tile.detail}</span>
       </span>
     </button>
   );
@@ -85,8 +85,8 @@ export function DayTile({
         selected ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface hover:border-ring",
       )}
     >
-      <span className="whitespace-nowrap text-[15px] font-semibold leading-tight">{title}</span>
-      <span className={cn("text-[13px] leading-tight", selected ? "text-accent-foreground/80" : "text-muted-foreground")}>
+      <span className="whitespace-nowrap text-body font-semibold leading-tight">{title}</span>
+      <span className={cn("text-label leading-tight", selected ? "text-accent-foreground/80" : "text-muted-foreground")}>
         {detail}
       </span>
     </button>
@@ -136,7 +136,7 @@ export function ChoiceChip({
       onClick={onClick}
       className={cn(
         BASE,
-        "min-h-12 justify-center px-1.5 text-center text-[15px] font-semibold leading-tight",
+        "min-h-12 justify-center px-1.5 text-center text-body font-semibold leading-tight",
         selected ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface hover:border-ring",
       )}
     >

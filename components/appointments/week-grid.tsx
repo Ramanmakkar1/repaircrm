@@ -96,7 +96,7 @@ export function WeekGrid({
                   </span>
                   <span
                     className={cn(
-                      "flex size-7 items-center justify-center rounded-full text-[15px] font-bold tabular-nums",
+                      "flex size-7 items-center justify-center rounded-full text-body font-bold tabular-nums",
                       today
                         ? "bg-accent text-accent-foreground"
                         : "text-foreground",

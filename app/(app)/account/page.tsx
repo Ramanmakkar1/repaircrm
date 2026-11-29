@@ -52,7 +52,7 @@ export default async function AccountPage() {
 
       <Card>
         <CardHeader title="Signed in as" />
-        <dl className="grid grid-cols-[5.5rem_1fr] gap-x-3 gap-y-3 px-4 py-4 text-[15px] sm:grid-cols-[9rem_1fr]">
+        <dl className="grid grid-cols-[5.5rem_1fr] gap-x-3 gap-y-3 px-4 py-4 text-body sm:grid-cols-[9rem_1fr]">
           <dt className="text-muted-foreground">Name</dt>
           <dd className="min-w-0 break-words font-medium">{user.name}</dd>
           <dt className="text-muted-foreground">Email</dt>
@@ -66,7 +66,7 @@ export default async function AccountPage() {
 
       <Card>
         <CardHeader title="Delete my login" />
-        <div className="flex flex-col gap-4 px-4 py-4 text-[15px] leading-relaxed">
+        <div className="flex flex-col gap-4 px-4 py-4 text-body leading-relaxed">
           <p>
             Removes your name, email, password, two-step sign-in and phone notifications, and signs you out on every
             device. It happens straight away.
@@ -102,7 +102,7 @@ export default async function AccountPage() {
       {isOwner ? (
         <Card id="delete-shop">
           <CardHeader title="Delete this shop" />
-          <div className="flex flex-col gap-4 px-4 py-4 text-[15px] leading-relaxed">
+          <div className="flex flex-col gap-4 px-4 py-4 text-body leading-relaxed">
             <p>
               Deletes {shop.name} and everything in it: customers, repairs, estimates, invoices, payments, stock,
               staff logins, settings and uploaded photos and files.

@@ -6,9 +6,11 @@ import type { ExternalToast } from "sonner";
 /**
  * The app's one toast stack.
  *
- *   - Top centre, just under the controls row: the bottom of the screen
- *     belongs to the phone tab bar, the guided flows' Next / Pay bars and the
- *     Ask button, and a toast must never sit on any of them.
+ *   - Bottom-right, tucked out of the way: never over a page header, a
+ *     title or the controls row. It sits above the round Ask button (the
+ *     shell's --rf-dock-space) so it never covers it either.
+ *   - On a phone (Sonner's own breakpoint, under 600px) it spans the bottom,
+ *     riding above the tab bar and its safe-area inset.
  *   - Big: 16px words, a 48px close button and a 44px Undo (globals.css,
  *     "Toasts").
  *   - Colours from the theme tokens, so Dark mode has dark toasts.
@@ -17,11 +19,17 @@ import type { ExternalToast } from "sonner";
  *     saw.
  */
 
-/** Below the 48px controls row and its padding, clear of a notch; clean bottom-right margin for bottom-right toasts. */
+/** Clear of the Ask button bottom-right on tablets and desktops. */
 export const TOAST_OFFSET = {
-  top: "calc(env(safe-area-inset-top) + 72px)",
-  bottom: "20px",
+  bottom: "calc(var(--rf-dock-space, 5.25rem) + 4px)",
   right: "20px",
+} as const;
+
+/** Above the phone tab bar (4rem) and the home-indicator inset. */
+export const TOAST_MOBILE_OFFSET = {
+  bottom: "calc(4rem + env(safe-area-inset-bottom) + 12px)",
+  left: "12px",
+  right: "12px",
 } as const;
 
 /** What to do, added under an error that does not already say. */
@@ -64,14 +72,9 @@ makeErrorsSticky();
 export function AppToaster({ theme = "system" }: { theme?: "system" | "light" | "dark" }) {
   return (
     <Toaster
-      position="top-center"
+      position="bottom-right"
       offset={TOAST_OFFSET}
-      mobileOffset={{
-        top: TOAST_OFFSET.top,
-        bottom: "16px",
-        left: "12px",
-        right: "12px",
-      }}
+      mobileOffset={TOAST_MOBILE_OFFSET}
       theme={theme}
       richColors
       closeButton

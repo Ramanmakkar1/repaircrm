@@ -210,7 +210,7 @@ export function PartsCard({
 
       {ticketStatus === "Waiting for Parts" && outstanding === 0 && parts.length > 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3">
-          <p className="text-[13.5px] text-muted-foreground">
+          <p className="text-label text-muted-foreground">
             Everything on this list has landed, but the repair is still waiting.
           </p>
           <Button
@@ -306,7 +306,7 @@ function PartRow({
             {part.poNumber !== null && part.poId ? (
               <a
                 href={`/inventory/purchase-orders/${part.poId}`}
-                className="inline-flex w-fit items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1 text-[12.5px] font-semibold leading-none text-accent-soft-foreground transition-colors hover:brightness-95"
+                className="inline-flex w-fit items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1 text-caption font-semibold leading-none text-accent-soft-foreground transition-colors hover:brightness-95"
               >
                 <ICONS.purchaseOrder className="size-3.5" />
                 PO #{part.poNumber}
@@ -315,7 +315,7 @@ function PartRow({
           </div>
 
           {part.notes ? (
-            <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-muted-foreground">
+            <p className="whitespace-pre-wrap text-label leading-relaxed text-muted-foreground">
               {part.notes}
             </p>
           ) : null}

@@ -62,7 +62,7 @@ export function TicketLocation({
     <Select value={value} onValueChange={change} disabled={busy}>
       <SelectTrigger
         aria-label="Location"
-        className="h-8 border-0 bg-surface-hover px-2.5 text-[13.5px] font-semibold"
+        className="h-8 border-0 bg-surface-hover px-2.5 text-label font-semibold"
       >
         <SelectValue placeholder="Choose…" />
       </SelectTrigger>

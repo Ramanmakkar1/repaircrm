@@ -179,7 +179,7 @@ export default async function ScheduleDetailPage({
                 <p className={cn("text-base font-semibold leading-snug", due ? "text-status-overdue-fg" : "text-foreground")}>
                   {!schedule.active ? "Paused: no bills are being made" : due ? `Next bill was due ${nextDay}` : `Next bill ${nextDay}`}
                 </p>
-                <p className="text-[15px] text-muted-foreground">
+                <p className="text-body text-muted-foreground">
                   {terms}
                   {automation.length > 0 ? ` · ${automation.join(" and ").toLowerCase()}` : " · you send each one"}
                 </p>
@@ -377,7 +377,7 @@ export default async function ScheduleDetailPage({
           the header rather than a fourth thing inside it — the header carries
           what the schedule IS, not what went wrong last night. */}
       {schedule.lastChargeError ? (
-        <p className="flex items-start gap-2.5 rounded-md bg-destructive-soft px-4 py-3 text-[13.5px] font-medium leading-relaxed text-destructive">
+        <p className="flex items-start gap-2.5 rounded-md bg-destructive-soft px-4 py-3 text-label font-medium leading-relaxed text-destructive">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
           <span>
             The last automatic charge failed: {schedule.lastChargeError} The
@@ -459,7 +459,7 @@ export default async function ScheduleDetailPage({
                 {formatCents(totals.totalCents)}
               </span>
             </div>
-            <p className="border-t border-border pt-3 text-[13.5px] leading-relaxed text-muted-foreground">
+            <p className="border-t border-border pt-3 text-label leading-relaxed text-muted-foreground">
               Bills {FREQUENCY_CADENCE[frequency]}. After the{" "}
               {formatDate(schedule.nextRunAt)} bill the next one is due on{" "}
               <span className="font-semibold text-foreground">

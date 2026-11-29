@@ -59,14 +59,14 @@ export function CustomerCombobox({
       <div className="flex flex-col gap-3 rounded-md border border-border-strong bg-surface-hover p-3.5">
         <input type="hidden" name="customerId" value={newValue} />
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[13.5px] font-semibold text-foreground">New customer</span>
+          <span className="text-label font-semibold text-foreground">New customer</span>
           <button
             type="button"
             onClick={() => {
               onChange("");
               setQuery("");
             }}
-            className="text-[13px] font-semibold text-muted-foreground underline underline-offset-2 hover:text-foreground"
+            className="text-label font-semibold text-muted-foreground underline underline-offset-2 hover:text-foreground"
           >
             Search instead
           </button>
@@ -110,7 +110,7 @@ export function CustomerCombobox({
           <p className="mt-2 text-xs text-muted-foreground">Leave blank if unknown or the customer prefers not to share.</p>
           </details>
         </div>
-        <label className="flex items-start gap-2.5 text-[13.5px] text-foreground">
+        <label className="flex items-start gap-2.5 text-label text-foreground">
           <input
             type="checkbox"
             name="newCustomerSmsOk"
@@ -121,12 +121,12 @@ export function CustomerCombobox({
           />
           <span>
             Happy to get texts from the shop
-            <span className="block text-[12.5px] text-muted-foreground">
+            <span className="block text-caption text-muted-foreground">
               {person.phone.trim() === "" ? "Add a mobile number to text them." : "Receipts and updates can go by text."}
             </span>
           </span>
         </label>
-        <p className="text-[12.5px] text-muted-foreground">
+        <p className="text-caption text-muted-foreground">
           Saved with this repair or document. Search first to reuse someone already on file.
         </p>
       </div>
@@ -188,7 +188,7 @@ export function CustomerCombobox({
               ))}
             </ul>
           ) : (
-            <p className="px-3.5 py-3 text-[13.5px] text-muted-foreground">Nobody on file matches &ldquo;{typed}&rdquo;.</p>
+            <p className="px-3.5 py-3 text-label text-muted-foreground">Nobody on file matches &ldquo;{typed}&rdquo;.</p>
           )}
           {allowNew ? (
             <button

@@ -31,14 +31,14 @@ export function SummaryStrip({
           <span className="flex w-full min-w-0 flex-col sm:flex-row sm:flex-wrap sm:gap-x-1.5">
             <span
               className={cn(
-                "line-clamp-2 break-words text-sm font-semibold leading-tight sm:text-[15px]",
+                "line-clamp-2 break-words text-sm font-semibold leading-tight sm:text-body",
                 part.detail && "sm:after:content-[',']",
               )}
             >
               {part.value || <span className="font-normal text-muted-foreground">{part.empty}</span>}
             </span>
             {part.detail ? (
-              <span className="truncate text-[13px] leading-tight text-muted-foreground sm:text-[15px] sm:font-semibold sm:text-foreground">
+              <span className="truncate text-label leading-tight text-muted-foreground sm:text-body sm:font-semibold sm:text-foreground">
                 {part.detail}
               </span>
             ) : null}

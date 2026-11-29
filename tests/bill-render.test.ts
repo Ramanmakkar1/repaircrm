@@ -182,7 +182,7 @@ describe("TotalsBlock", () => {
     expect(out).toContain("ml-auto");
     expect(out).toContain("<dl");
     expect(out).toContain("Williamson County 6.75%");
-    expect(out).toContain("text-[28px]");
+    expect(out).toContain("text-display");
     expect(out).toContain("Paid in full");
     expect(out).toContain("text-status-resolved-fg");
     expect(out).toContain("border-t");

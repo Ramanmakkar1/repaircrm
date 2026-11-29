@@ -175,7 +175,7 @@ export function PurchaseOrderActions({
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="text-lg">Cancel this order?</DialogTitle>
-          <DialogDescription className="text-[15px]">
+          <DialogDescription className="text-body">
             It stays on file as canceled. Nothing is deleted and no stock
             moves, but it can&rsquo;t be booked in or opened again afterwards.
           </DialogDescription>
@@ -261,14 +261,14 @@ function MarkOrderedDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="text-lg">Mark as ordered</DialogTitle>
-          <DialogDescription className="text-[15px]">
+          <DialogDescription className="text-body">
             You have sent this order to the supplier. When did they say it will arrive?
           </DialogDescription>
         </DialogHeader>
 
         <form action={formAction} className="flex flex-col gap-4">
           {state.error ? (
-            <p role="alert" className="text-[15px] font-medium text-destructive">
+            <p role="alert" className="text-body font-medium text-destructive">
               {state.error}
             </p>
           ) : null}

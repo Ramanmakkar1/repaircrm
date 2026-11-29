@@ -20,7 +20,7 @@ export function PosToolbar({
 }) {
   return (
     <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
-      <h1 className="text-[28px] font-semibold leading-9 tracking-tight sm:text-[32px] lg:text-[28px]">
+      <h1 className="text-display font-semibold leading-9 tracking-tight sm:text-[32px] lg:text-display">
         Sell
       </h1>
       <div className="flex items-center gap-2">

@@ -119,7 +119,7 @@ export function ClockPanel({
       {running && forgotSince ? (
         <p
           role="status"
-          className="flex items-start gap-2.5 rounded-xl border border-status-overdue/40 bg-status-overdue-bg px-4 py-3 text-[15px] font-medium text-status-overdue-fg"
+          className="flex items-start gap-2.5 rounded-xl border border-status-overdue/40 bg-status-overdue-bg px-4 py-3 text-body font-medium text-status-overdue-fg"
         >
           <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden />
           <span>

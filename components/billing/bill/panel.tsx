@@ -102,15 +102,15 @@ export function BillPanel({
             <h2 className="flex items-center gap-2 text-lg font-semibold leading-tight">
               {copy.panel}
               {count > 0 ? (
-                <span className="rounded-md bg-accent-soft px-2 py-0.5 text-[13px] font-semibold tabular-nums text-accent-soft-foreground">{itemsLabel(count)}</span>
+                <span className="rounded-md bg-accent-soft px-2 py-0.5 text-label font-semibold tabular-nums text-accent-soft-foreground">{itemsLabel(count)}</span>
               ) : null}
             </h2>
           ) : null}
-          <p className="truncate text-[15px] leading-snug text-muted-foreground">
+          <p className="truncate text-body leading-snug text-muted-foreground">
             {name ? <>For <span className="font-semibold text-foreground">{name}</span></> : "No customer yet"}
           </p>
         </div>
-        <Button type="button" variant="outline" className="h-12 shrink-0 px-4 text-[15px]" aria-label={name ? "Change customer" : "Choose a customer"} onClick={() => onStep(0)}>
+        <Button type="button" variant="outline" className="h-12 shrink-0 px-4 text-body" aria-label={name ? "Change customer" : "Choose a customer"} onClick={() => onStep(0)}>
           {name ? "Change" : "Choose"}
         </Button>
       </div>
@@ -160,7 +160,7 @@ export function BillPanel({
               data-bill-more=""
               aria-expanded={more}
               onClick={() => setMore((open) => !open)}
-              className="flex h-12 shrink-0 items-center gap-2 rounded-xl border border-border bg-surface px-3.5 text-[15px] font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex h-12 shrink-0 items-center gap-2 rounded-xl border border-border bg-surface px-3.5 text-body font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               More options
               <span aria-hidden className="text-lg leading-none text-muted-foreground">{more ? "−" : "+"}</span>
@@ -170,7 +170,7 @@ export function BillPanel({
           )}
           <dl className="flex items-baseline gap-3">
             <dt className="text-[14px] text-muted-foreground">Subtotal</dt>
-            <dd className="text-[15px] font-semibold tabular-nums">{formatCents(totals.subtotalCents)}</dd>
+            <dd className="text-body font-semibold tabular-nums">{formatCents(totals.subtotalCents)}</dd>
           </dl>
         </div>
         <dl className="flex flex-col">
@@ -194,12 +194,12 @@ export function BillPanel({
               ) : (
                 <span className="text-[14px] text-muted-foreground">{taxName(state, ctx)}</span>
               )}
-              <span className="shrink-0 text-[15px] font-semibold tabular-nums">{formatCents(totals.taxCents)}</span>
+              <span className="shrink-0 text-body font-semibold tabular-nums">{formatCents(totals.taxCents)}</span>
             </dd>
           </div>
           <div className="flex items-baseline justify-between gap-4 border-t border-border pt-2">
             <dt className="text-[16px] font-bold">Total</dt>
-            <dd className="text-[28px] font-bold leading-9 tabular-nums tracking-tight">{formatCents(totals.totalCents)}</dd>
+            <dd className="text-display font-bold leading-9 tabular-nums tracking-tight">{formatCents(totals.totalCents)}</dd>
           </div>
         </dl>
       </div>
@@ -207,7 +207,7 @@ export function BillPanel({
       {showActions ? (
         <div className="flex shrink-0 flex-col gap-2 lg:pr-12 xl:pr-0">
           {reason ? (
-            <p id={`${idPrefix}-reason`} role="status" className="text-[15px] font-medium leading-snug text-muted-foreground">{reason}</p>
+            <p id={`${idPrefix}-reason`} role="status" className="text-body font-medium leading-snug text-muted-foreground">{reason}</p>
           ) : null}
           <Button
             type="submit"

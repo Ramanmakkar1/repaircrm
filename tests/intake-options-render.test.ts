@@ -114,11 +114,11 @@ describe("the device step with the shop's own boxes", () => {
   it("draws a custom box with a picture from its picture, and one without as the neutral icon", () => {
     const html = device(ctxWith({ deviceKinds: cleanDeviceKinds([{ id: "scooter", label: "E-scooter", image: "" }, { id: "drone", label: "Drone", image: "drone" }]) }));
     expect(text(html)).toContain("E-scooter");
-    expect(html).toContain("drone.webp");
+    expect(html).toContain("lucide-drone");
     expect(html).toContain("<svg"); // the icon box
-    // Drone and Other have pictures, E-scooter has none
-    expect(count(html, "<img")).toBe(2);
-    expect(html).not.toContain("e-scooter.webp");
+    // Every box is an icon now (Drone and Other from their pictures, E-scooter from its kind): no photos
+    expect(count(html, "<img")).toBe(0);
+    expect(html).not.toContain(".webp");
   });
 
   it("saves a custom box's type with the repair, exactly like a built-in", () => {
@@ -187,28 +187,28 @@ describe("the problem step with chosen pictures", () => {
     const html = problems(ctxWith({ problemPictures: { "Charging port": "drone" } }), state);
     // a phone offers "Charging Port Repair" and "Screen Repair": the shop's "Charging port" is the same box
     const box = (label: string) => html.split("<button").find((chunk) => text(chunk).includes(label)) ?? "";
-    expect(box("Charging Port Repair")).toContain("drone.webp");
-    expect(box("Screen Repair")).toContain("display-assembly.webp");
-    expect(box("Other")).toContain("toolbox.webp");
+    expect(box("Charging Port Repair")).toContain("lucide-drone");
+    expect(box("Screen Repair")).toContain("lucide-monitor-smartphone");
+    expect(box("Other")).toContain("lucide-toolbox");
   });
 
   it("without a choice it looks as it always did", () => {
     const html = problems(ctxWith(), state);
-    expect(html).toContain("charging-port.webp");
-    expect(html).toContain("display-assembly.webp");
-    expect(html).not.toContain("drone.webp");
+    expect(html).toContain("lucide-plug-zap");
+    expect(html).toContain("lucide-monitor-smartphone");
+    expect(html).not.toContain("lucide-drone");
   });
 
   it("finds the choice for the shop's own wording of a box the device also offers", () => {
     // a phone offers "Screen Repair"; the shop calls the same box "Screen"
     const html = problems(ctxWith({ problemPictures: { Screen: "camera" } }), state);
-    expect(html).toContain("camera.webp");
-    expect(html).not.toContain("display-assembly.webp");
+    expect(html).toContain("lucide-camera");
+    expect(html).not.toContain("lucide-monitor-smartphone");
   });
 
   it("falls back to the usual picture when the chosen one is no longer in the library", () => {
     const html = problems(ctxWith({ problemPictures: { Screen: "deleted-key" } }), state);
-    expect(html).toContain("display-assembly.webp");
+    expect(html).toContain("lucide-monitor-smartphone");
   });
 });
 
@@ -226,13 +226,13 @@ describe("the editor in Settings", () => {
     expect(text(html)).toContain("Problems you fix");
     expect(html).toContain('aria-label="Devices you repair"');
     expect(html).toContain('aria-label="Problems you fix"');
-    expect(count(html, "<li")).toBe(standard.length + 4 + 2); // every box, plus an Add box in each grid
-    // the pictures are the ones staff see
-    for (const picture of ["phone", "tablet", "laptop", "desktop-computer", "game-console", "television", "smartwatch", "handheld-console", "headphones", "camera", "drone", "printer", "repair-tools"]) {
-      expect(html, picture).toContain(`${picture}.webp`);
+    expect(html.match(/<li[\s>]/g) ?? []).toHaveLength(standard.length + 4 + 2); // every box, plus an Add box in each grid
+    // the pictures are the ones staff see, as icons
+    for (const icon of ["smartphone", "tablet", "laptop", "monitor", "gamepad-2", "tv", "watch", "gamepad", "headphones", "camera", "drone", "printer", "wrench"]) {
+      expect(html, icon).toContain(`lucide-${icon}`);
     }
-    expect(html).toContain("water-damage.webp"); // the problem with a chosen picture
-    expect(html).toContain("display-assembly.webp"); // the guessed one
+    expect(html).toContain("lucide-droplets"); // the problem with a chosen picture
+    expect(html).toContain("lucide-monitor-smartphone"); // the guessed one
   });
 
   it("gives every box Edit, Earlier, Later and Hide or Remove, as real buttons with full names", () => {
@@ -288,12 +288,12 @@ describe("the editor in Settings", () => {
     expect(one).toMatch(/<button[^>]*aria-label="Keep at least one problem"[^>]*disabled/);
   });
 
-  it("uses the theme only: no hex colours, no coloured side stripes, no white except the photo canvas", () => {
+  it("uses the theme only: no hex colours, no coloured side stripes, no white boxes", () => {
     expect(html).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(html).not.toMatch(/border-[lr]-\d|border-l-|border-r-/);
     expect(html).not.toContain("before:");
-    // white is the canvas behind a photo and nothing else: one per picture
-    expect(count(html, "bg-white")).toBe(count(html, "<img"));
+    // pictures are icons; an uploaded photo would sit on the theme-aware frame, never bg-white
+    expect(count(html, "bg-white")).toBe(0);
   });
 });
 
@@ -318,7 +318,7 @@ describe("the add sheet", () => {
     const html = body({ initialName: "Drone", nameIssue: (name: string) => (name ? "" : "Type a name first.") });
     expect(text(html)).toContain("What staff will see");
     expect(text(html)).toContain("Tap a picture to use it.");
-    expect(html).toContain("drone.webp");
+    expect(html).toContain("lucide-drone");
     // the best match is the one chosen; the others are there to tap
     expect(html).toMatch(/aria-pressed="true"[^>]*>(?:(?!<\/button>)[\s\S])*Drone(?:(?!<\/button>)[\s\S])*Selected/);
     expect(count(html, 'aria-pressed="false"')).toBeGreaterThanOrEqual(3);
@@ -353,7 +353,7 @@ describe("the add sheet", () => {
     expect(text(html)).toContain("Add problem");
     expect(html).toContain('maxLength="60"');
     expect(text(html)).toContain("Standard icon");
-    expect(html).toContain("charging-port.webp");
+    expect(html).toContain("lucide-plug-zap");
   });
 
   it("edits a box with what it has now, and lets a custom device be removed", () => {
@@ -361,7 +361,7 @@ describe("the add sheet", () => {
     expect(text(html)).toContain("Save");
     expect(text(html)).not.toContain("Add device");
     expect(text(html)).toContain("Remove this device");
-    expect(html).toContain("drone.webp");
+    expect(html).toContain("lucide-drone");
     expect(text(body({ mode: "edit", initialName: "Phone", initialImage: "phone" }))).not.toContain("Remove this device");
   });
 });

@@ -104,9 +104,9 @@ export default async function PortalEntryPage({
           {sent ? (
             <div className="flex flex-col items-center gap-3 text-center">
               <MailCheck className="size-14 text-foreground" strokeWidth={1.5} aria-hidden />
-              <h1 className="text-[28px] font-bold leading-tight tracking-tight">Now open your email</h1>
+              <h1 className="text-display font-bold leading-tight tracking-tight">Now open your email</h1>
               {/* Intentionally says nothing about whether the address matched. */}
-              <p className="text-[15px] leading-relaxed text-muted-foreground">
+              <p className="text-body leading-relaxed text-muted-foreground">
                 If the shop has this email address, a sign-in link is on its way. Tap it to see your repairs. It works for the next
                 24 hours. Not there? Check your spam folder.
               </p>
@@ -117,8 +117,8 @@ export default async function PortalEntryPage({
           ) : (
             <>
               <div>
-                <h1 className="text-[28px] font-bold leading-tight tracking-tight">Check your repair</h1>
-                <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">
+                <h1 className="text-display font-bold leading-tight tracking-tight">Check your repair</h1>
+                <p className="mt-1 text-body leading-relaxed text-muted-foreground">
                   See where your device is, answer an estimate or pay a bill. We email you a link, no password needed.
                 </p>
               </div>
@@ -126,7 +126,7 @@ export default async function PortalEntryPage({
               {error ? (
                 <p
                   role="alert"
-                  className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive-soft px-4 py-3 text-[15px] leading-relaxed text-destructive"
+                  className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive-soft px-4 py-3 text-body leading-relaxed text-destructive"
                 >
                   <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
                   <span>{error}</span>
@@ -138,7 +138,7 @@ export default async function PortalEntryPage({
                 {shopParam ? <input type="hidden" name="shop" value={shopParam} /> : null}
 
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="portal-email" className="text-[15px] font-semibold">
+                  <label htmlFor="portal-email" className="text-body font-semibold">
                     Your email address
                   </label>
                   <div className="relative">
@@ -166,7 +166,7 @@ export default async function PortalEntryPage({
         {/* Only gave a phone number at the counter: say what to do instead. */}
         <section className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-6">
           <h2 className="text-base font-semibold">Only gave the shop your phone number?</h2>
-          <p className="text-[15px] leading-relaxed text-muted-foreground">
+          <p className="text-body leading-relaxed text-muted-foreground">
             {named?.statusLookup
               ? "Use your repair number instead, or call the shop and they will add your email."
               : "Call the shop and they will add your email, or tell you how your repair is going."}
@@ -187,7 +187,7 @@ export default async function PortalEntryPage({
         </section>
 
         <div className="flex flex-col items-center gap-1 text-center">
-          <p className="text-[15px] text-muted-foreground">
+          <p className="text-body text-muted-foreground">
             Shop staff?{" "}
             <Link href="/login" className="public-inline-link">
               Sign in here

@@ -41,7 +41,7 @@ export function PortalShell({
           <Link
             href="/portal/logout"
             prefetch={false}
-            className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-border-strong bg-surface px-4 text-[15px] font-semibold text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-border-strong bg-surface px-4 text-body font-semibold text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <LogOut className="size-4" aria-hidden />
             Sign out
@@ -73,7 +73,7 @@ export function PortalCardHeader({
     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-4 sm:px-6">
       <div className="min-w-0">
         <h2 className="text-lg font-semibold leading-tight">{title}</h2>
-        {description ? <p className="mt-1 text-[15px] text-muted-foreground">{description}</p> : null}
+        {description ? <p className="mt-1 text-body text-muted-foreground">{description}</p> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
@@ -85,7 +85,7 @@ export function BackLink({ href, children }: { href: string; children: React.Rea
   return (
     <Link
       href={href}
-      className="-ml-1 mb-4 inline-flex min-h-12 items-center gap-2 rounded-xl px-1 text-[15px] font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="-ml-1 mb-4 inline-flex min-h-12 items-center gap-2 rounded-xl px-1 text-body font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <ArrowLeft className="size-5" aria-hidden />
       {children}
@@ -97,12 +97,12 @@ export function BackLink({ href, children }: { href: string; children: React.Rea
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[13px] font-medium text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 text-[15px] font-medium text-foreground [overflow-wrap:anywhere]">{children}</dd>
+      <dt className="text-label font-medium text-muted-foreground">{label}</dt>
+      <dd className="mt-0.5 text-body font-medium text-foreground [overflow-wrap:anywhere]">{children}</dd>
     </div>
   );
 }
 
 export function EmptyRow({ children }: { children: React.ReactNode }) {
-  return <div className="px-4 py-8 text-center text-[15px] text-muted-foreground sm:px-6">{children}</div>;
+  return <div className="px-4 py-8 text-center text-body text-muted-foreground sm:px-6">{children}</div>;
 }

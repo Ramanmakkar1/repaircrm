@@ -23,7 +23,7 @@ function Media({ children, first = false }: { children: ReactNode; first?: boole
 
 function Bullets({ items }: { items: ReactNode[] }) {
   return (
-    <ul className="mt-7 space-y-3 text-[15px] leading-relaxed text-neutral-700">
+    <ul className="mt-7 space-y-3 text-body leading-relaxed text-neutral-700">
       {items.map((item, i) => (
         <li key={i} className="flex gap-3">
           <Dot />
@@ -46,7 +46,7 @@ export function CounterSection() {
           Home is a counter-sized screen of big picture tiles. New repair and New sale are always
           pinned on top, with what needs attention right underneath.
         </p>
-        <ul className="mx-auto mt-7 grid max-w-md grid-cols-2 gap-x-4 gap-y-2 text-left text-[15px] text-neutral-700 sm:flex sm:max-w-2xl sm:flex-wrap sm:justify-center sm:gap-x-7">
+        <ul className="mx-auto mt-7 grid max-w-md grid-cols-2 gap-x-4 gap-y-2 text-left text-body text-neutral-700 sm:flex sm:max-w-2xl sm:flex-wrap sm:justify-center sm:gap-x-7">
           {["Check a device in", "Sell at the till", "Hand a repair back", "Add or find a customer"].map((x) => (
             <li key={x} className="flex items-center gap-2">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-(--site-accent)" />
@@ -170,7 +170,7 @@ export function PickupSection() {
             {customerPoints.map((p) => (
               <div key={p.title} className="border-b border-neutral-300/70 py-4">
                 <dt className="text-[16px] font-semibold text-neutral-900">{p.title}</dt>
-                <dd className="mt-1 text-[15px] leading-relaxed text-neutral-700">{p.body}</dd>
+                <dd className="mt-1 text-body leading-relaxed text-neutral-700">{p.body}</dd>
               </div>
             ))}
           </dl>
@@ -215,11 +215,11 @@ export function PaymentsSection() {
             {payments.map((p) => (
               <div key={p.title} className="grid gap-1 border-b border-neutral-200 py-4 sm:grid-cols-[9.5rem_1fr] sm:gap-6">
                 <dt className="text-[16px] font-semibold text-neutral-900">{p.title}</dt>
-                <dd className="text-[15px] leading-relaxed text-neutral-700">{p.body}</dd>
+                <dd className="text-body leading-relaxed text-neutral-700">{p.body}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-5 text-[13px] leading-relaxed text-neutral-600">
+          <p className="mt-5 text-label leading-relaxed text-neutral-600">
             Stripe and Square need your own account and a quick test before they go live.
           </p>
         </Copy>
@@ -263,7 +263,7 @@ export function ModesSection() {
           </figcaption>
         </figure>
       </div>
-      <p className="mx-auto mt-10 max-w-2xl text-center text-[15px] leading-relaxed text-neutral-700">
+      <p className="mx-auto mt-10 max-w-2xl text-center text-body leading-relaxed text-neutral-700">
         Nothing to install. Repairs helper runs in the browser on the tablet, phone or computer
         you already have, and you can add it to the home screen so it opens like an app.
       </p>
@@ -302,7 +302,7 @@ export function AssistantSection() {
               </li>
             ))}
           </ul>
-          <p className="mt-6 text-[13px] leading-relaxed text-neutral-600">
+          <p className="mt-6 text-label leading-relaxed text-neutral-600">
             Quick lookups such as low stock, overdue repairs and today’s sales don’t need AI.
             Free-form requests need a connected AI provider, and voice input depends on your
             browser and your shop’s voice setup.

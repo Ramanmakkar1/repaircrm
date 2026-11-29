@@ -52,13 +52,13 @@ export default async function LoginPage({
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
           Sign in
         </h1>
-        <p className="text-[15px] text-muted-foreground">
+        <p className="text-body text-muted-foreground">
           Welcome back. Enter your details to continue.
         </p>
       </div>
 
       {noticeText ? (
-        <p className="mb-5 rounded-md border border-border-strong bg-surface-hover px-4 py-3 text-[15px] font-medium text-foreground">
+        <p className="mb-5 rounded-md border border-border-strong bg-surface-hover px-4 py-3 text-body font-medium text-foreground">
           {noticeText}
         </p>
       ) : null}
@@ -85,17 +85,17 @@ export default async function LoginPage({
       ) : null}
 
       <LoginForm redirectTo={redirectTo} />
-      <Button asChild size="lg" variant="outline" className="mt-3 h-12 min-h-12 w-full text-[15px]">
+      <Button asChild size="lg" variant="outline" className="mt-3 h-12 min-h-12 w-full text-body">
         <Link href="/email-code">Email me a sign-in code instead</Link>
       </Button>
 
-      <p className="mt-6 text-center text-[15px]">
+      <p className="mt-6 text-center text-body">
         <Link href="/forgot-password" className={AUTH_LINK}>
           Forgot password?
         </Link>
       </p>
 
-      <p className="mt-5 text-center text-[15px] text-muted-foreground">
+      <p className="mt-5 text-center text-body text-muted-foreground">
         New here?{" "}
         <Link href="/signup" className={AUTH_LINK}>
           Create a shop
@@ -107,7 +107,7 @@ export default async function LoginPage({
         their repair ends up — /portal already points people the other way, and
         without the return leg they have nowhere to go but the back button.
       */}
-      <p className="mt-6 border-t border-border pt-5 text-center text-[15px] text-muted-foreground">
+      <p className="mt-6 border-t border-border pt-5 text-center text-body text-muted-foreground">
         Had a device repaired?{" "}
         <Link href="/portal" className={AUTH_LINK}>
           Check your repair here

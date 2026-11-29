@@ -24,8 +24,8 @@ function form(redirectTo?: string) {
 describe("Counter entry routes", () => {
   it("sends an existing session from the root to Counter even with a Full view cookie", async () => {
     state.signedIn = true;
-    await expect(RootPage()).rejects.toThrow("redirect:/counter?tab=counter");
-    expect(state.redirect).toHaveBeenCalledWith("/counter?tab=counter");
+    await expect(RootPage()).rejects.toThrow("redirect:/counter");
+    expect(state.redirect).toHaveBeenCalledWith("/counter");
   });
   it("keeps the public homepage available to signed-out visitors", async () => {
     expect(await RootPage()).toBeTruthy();
@@ -33,11 +33,11 @@ describe("Counter entry routes", () => {
   });
   it("sends an already signed-in person from Login directly to Counter", async () => {
     state.signedIn = true;
-    await expect(LoginPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("redirect:/counter?tab=counter");
+    await expect(LoginPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("redirect:/counter");
   });
   it.each([undefined, "https://example.test", "//example.test"])("defaults a successful login to Counter for target %s", async (target) => {
     state.login.mockResolvedValue({ status: "ok" });
-    await expect(loginAction(undefined, form(target))).rejects.toThrow("redirect:/counter?tab=counter");
+    await expect(loginAction(undefined, form(target))).rejects.toThrow("redirect:/counter");
   });
   it("preserves a requested repair deep link after authentication", async () => {
     state.login.mockResolvedValue({ status: "ok" });
@@ -45,7 +45,7 @@ describe("Counter entry routes", () => {
   });
   it("carries the Counter destination through two-factor authentication", async () => {
     state.login.mockResolvedValue({ status: "2fa" });
-    await expect(loginAction(undefined, form())).rejects.toThrow("redirect:/login/verify?next=%2Fcounter%3Ftab%3Dcounter");
+    await expect(loginAction(undefined, form())).rejects.toThrow("redirect:/login/verify?next=%2Fcounter");
   });
   it("keeps a failed sign-in on its form", async () => {
     state.login.mockResolvedValue({ status: "error", error: "Invalid credentials" });

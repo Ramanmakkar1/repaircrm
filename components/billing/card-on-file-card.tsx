@@ -138,7 +138,7 @@ export function CardOnFileCard({
 
       <CardContent className="flex flex-col gap-4">
         {!paymentsConfigured ? (
-          <p className="rounded-md bg-surface-hover px-3.5 py-3 text-[13.5px] leading-relaxed text-muted-foreground">
+          <p className="rounded-md bg-surface-hover px-3.5 py-3 text-label leading-relaxed text-muted-foreground">
             Card payments are off, so there is nowhere to keep a card yet. Turn
             them on in{" "}
             <Link href="/settings?tab=payments" className="font-semibold text-accent-soft-foreground hover:underline">
@@ -150,14 +150,14 @@ export function CardOnFileCard({
           <>
             <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-surface-hover px-4 py-3.5">
               <div className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-[15px] font-bold capitalize text-foreground">
+                <span className="text-body font-bold capitalize text-foreground">
                   {card.brand} &middot;&middot;&middot;&middot;{card.last4}
                 </span>
                 <span
                   className={
                     card.expired
-                      ? "text-[13px] font-semibold text-destructive"
-                      : "text-[13px] text-muted-foreground"
+                      ? "text-label font-semibold text-destructive"
+                      : "text-label text-muted-foreground"
                   }
                 >
                   {card.expMonth
@@ -186,7 +186,7 @@ export function CardOnFileCard({
             </div>
 
             {card.expired ? (
-              <p className="flex items-start gap-2.5 rounded-md bg-destructive-soft px-3.5 py-2.5 text-[13.5px] font-medium text-destructive">
+              <p className="flex items-start gap-2.5 rounded-md bg-destructive-soft px-3.5 py-2.5 text-label font-medium text-destructive">
                 <TriangleAlert className="mt-0.5 size-4 shrink-0" />
                 <span>
                   Any charge against this card will be declined. Ask the
@@ -202,13 +202,13 @@ export function CardOnFileCard({
             ) : null}
           </>
         ) : waiting ? (
-          <p className="flex items-center gap-2.5 rounded-md bg-surface-hover px-3.5 py-3 text-[13.5px] text-muted-foreground">
+          <p className="flex items-center gap-2.5 rounded-md bg-surface-hover px-3.5 py-3 text-label text-muted-foreground">
             <Loader2 className="size-4 shrink-0 animate-spin" />
             Saving the card — this will update in a moment.
           </p>
         ) : (
           <>
-            <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+            <p className="text-label leading-relaxed text-muted-foreground">
               No card on file. The customer enters it on Stripe&rsquo;s own
               page; Repairs helper only ever sees the brand and last four digits.
             </p>

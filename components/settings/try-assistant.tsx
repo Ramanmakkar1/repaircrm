@@ -18,7 +18,7 @@ export function TryAssistant({ phrases }: { phrases: readonly string[] }) {
           <Button
             type="button"
             variant="outline"
-            className="h-auto min-h-12 w-full justify-start whitespace-normal px-4 py-2 text-left text-[15px]"
+            className="h-auto min-h-12 w-full justify-start whitespace-normal px-4 py-2 text-left text-body"
             onClick={() => open(phrase)}
           >
             <MessageSquareText aria-hidden />

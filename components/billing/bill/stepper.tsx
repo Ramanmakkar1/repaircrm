@@ -59,12 +59,12 @@ export function BillStepper({
                   {status.done && !current ? <Check className="size-4" strokeWidth={3} /> : index + 1}
                 </span>
                 <span className="flex min-w-0 max-w-full flex-col">
-                  <span className="truncate text-[13px] font-semibold leading-tight sm:text-[15px]">
+                  <span className="truncate text-label font-semibold leading-tight sm:text-body">
                     {labels?.[index] ?? item.label}
                     {status.done && !current ? <span className="sr-only"> (done)</span> : null}
                   </span>
                   {status.text ? (
-                    <span className={cn("hidden truncate text-[13px] leading-tight sm:block", current ? "text-accent-foreground/80" : "text-muted-foreground")}>
+                    <span className={cn("hidden truncate text-label leading-tight sm:block", current ? "text-accent-foreground/80" : "text-muted-foreground")}>
                       {status.text}
                     </span>
                   ) : null}

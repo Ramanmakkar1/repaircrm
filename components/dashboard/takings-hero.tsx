@@ -33,7 +33,7 @@ export function TakingsHero({ today, className }: { today: TodaySection; classNa
           <Link
             href={today.todayHref}
             data-touch-control
-            className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-1 text-[15px] font-semibold text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-1 text-body font-semibold text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Reports
             <span aria-hidden className="ml-1">
@@ -79,7 +79,7 @@ const COMPARISON_STYLE: Record<TakingsComparison["kind"], string> = {
 export function Comparison({ comparison }: { comparison: TakingsComparison }) {
   const Icon = comparison.kind === "up" ? TrendingUp : comparison.kind === "down" ? TrendingDown : Minus;
   return (
-    <p className={cn("inline-flex w-fit max-w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[15px] font-semibold leading-snug", COMPARISON_STYLE[comparison.kind])}>
+    <p className={cn("inline-flex w-fit max-w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-body font-semibold leading-snug", COMPARISON_STYLE[comparison.kind])}>
       <Icon className="size-[18px] shrink-0" aria-hidden />
       <span>{comparison.text}</span>
     </p>
@@ -135,7 +135,7 @@ export function WeekBars({ days, totalCents, href }: { days: readonly WeekDay[];
                 />
               </span>
               <span aria-hidden className="flex flex-col items-center leading-tight">
-                <span className={cn("text-[13px]", day.isToday ? "font-bold text-foreground" : "font-medium text-muted-foreground")}>{day.initial}</span>
+                <span className={cn("text-label", day.isToday ? "font-bold text-foreground" : "font-medium text-muted-foreground")}>{day.initial}</span>
                 <span className="text-[11px] tabular-nums text-muted-foreground">{day.dayOfMonth}</span>
               </span>
             </li>
@@ -145,7 +145,7 @@ export function WeekBars({ days, totalCents, href }: { days: readonly WeekDay[];
       <Link
         href={weekHref}
         data-touch-control
-        className="inline-flex min-h-12 items-center justify-center gap-1 rounded-xl border border-border px-3 text-[15px] font-semibold text-foreground transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex min-h-12 items-center justify-center gap-1 rounded-xl border border-border px-3 text-body font-semibold text-foreground transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         See these 7 days in Reports
         <span aria-hidden>→</span>

@@ -136,11 +136,11 @@ export default async function CustomerStatementPage({
           <div className="flex min-w-0 flex-1 items-center gap-4">
             <InitialsVisual name={name} />
             <div className="flex min-w-0 flex-col gap-1">
-              <p className="text-[15px] font-semibold text-muted-foreground">Statement for</p>
+              <p className="text-body font-semibold text-muted-foreground">Statement for</p>
               <h1 className="break-words text-2xl font-semibold leading-tight tracking-tight text-foreground">
                 <Link href={`/customers/${customer.id}`} className="hover:underline">{name}</Link>
               </h1>
-              <p className={cn("rf-num text-[30px] font-bold leading-tight tracking-tight", owedNow > 0 ? (lateCount > 0 ? "text-status-overdue-fg" : "text-foreground") : "text-status-resolved-fg")}>
+              <p className={cn("rf-num text-display font-bold leading-tight tracking-tight", owedNow > 0 ? (lateCount > 0 ? "text-status-overdue-fg" : "text-foreground") : "text-status-resolved-fg")}>
                 {owedNow > 0 ? `Owes ${formatCents(owedNow)}` : "Owes nothing"}
               </p>
               <p className="text-base text-muted-foreground">
@@ -172,7 +172,7 @@ export default async function CustomerStatementPage({
         <div className="flex flex-col gap-3">
           <FilterTabs aria-label="Statement period" tabs={tabs} />
           <details open={period.presetDays === null} className="group w-full rounded-2xl border border-border bg-surface sm:w-fit sm:open:w-full">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-6 rounded-2xl px-4 text-[15px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-6 rounded-2xl px-4 text-body font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
               <span>
                 Pick your own dates
                 {period.presetDays === null ? (
@@ -185,11 +185,11 @@ export default async function CustomerStatementPage({
             <form method="get" action={basePath} className="flex flex-wrap items-end gap-3 border-t border-border p-4">
               <label className="flex flex-col gap-1">
                 <span className="text-[14px] font-semibold text-muted-foreground">From</span>
-                <input type="date" name="from" defaultValue={period.fromValue} className="h-12 rounded-xl border border-border-strong bg-surface px-3.5 text-[15px] font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40" />
+                <input type="date" name="from" defaultValue={period.fromValue} className="h-12 rounded-xl border border-border-strong bg-surface px-3.5 text-body font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40" />
               </label>
               <label className="flex flex-col gap-1">
                 <span className="text-[14px] font-semibold text-muted-foreground">To</span>
-                <input type="date" name="to" defaultValue={period.toValue} className="h-12 rounded-xl border border-border-strong bg-surface px-3.5 text-[15px] font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40" />
+                <input type="date" name="to" defaultValue={period.toValue} className="h-12 rounded-xl border border-border-strong bg-surface px-3.5 text-body font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40" />
               </label>
               <Button type="submit" variant="outline" className="h-12 px-5 text-base">Show these dates</Button>
             </form>
@@ -452,7 +452,7 @@ export default async function CustomerStatementPage({
                       </Td>
                       <Td className="text-muted-foreground">
                         {payment.reference ? (
-                          <span className="font-mono text-[12.5px]">
+                          <span className="font-mono text-caption">
                             {payment.reference}
                           </span>
                         ) : (

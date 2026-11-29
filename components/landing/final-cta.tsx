@@ -26,7 +26,7 @@ export function SignupEmail({ id }: { id: string }) {
         autoComplete="email"
         placeholder="Your shop’s email"
         required
-        className="min-h-11 min-w-0 flex-1 bg-transparent px-3 sm:px-0 text-[15px] text-neutral-900 placeholder:text-neutral-600 focus:outline-none"
+        className="min-h-11 min-w-0 flex-1 bg-transparent px-3 sm:px-0 text-body text-neutral-900 placeholder:text-neutral-600 focus:outline-none"
       />
       <button
         type="submit"
@@ -70,7 +70,7 @@ export function FinalCta() {
       </p>
       <div className="mt-9">
         <SignupEmail id="footer-email" />
-        <p className="mt-4 text-[13px] text-neutral-600">
+        <p className="mt-4 text-label text-neutral-600">
           Free during early access · No card needed
         </p>
       </div>

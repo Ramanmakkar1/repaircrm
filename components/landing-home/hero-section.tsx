@@ -50,7 +50,7 @@ export function HeroSection() {
           </h1>
 
           <p
-            className="lp-rise lp-delay-1 mx-auto mt-5 max-w-[610px] text-[17px] leading-[1.6] sm:text-[18px]"
+            className="lp-rise lp-delay-1 mx-auto mt-5 max-w-[610px] text-lead leading-[1.6] sm:text-lead"
             style={{ color: "var(--lp-muted)" }}
           >
             Check in devices in seconds, track every part on the bench, and let
@@ -129,13 +129,13 @@ export function HeroSection() {
                   </span>
                   <div className="text-left">
                     <div
-                      className="text-[13.5px] font-bold leading-tight"
+                      className="text-label font-bold leading-tight"
                       style={{ color: "var(--lp-ink)" }}
                     >
                       Counter · Easy Mode
                     </div>
                     <div
-                      className="text-[12px] leading-tight"
+                      className="text-caption leading-tight"
                       style={{ color: "var(--lp-faint)" }}
                     >
                       Northside Mobile &amp; PC · /counter
@@ -145,7 +145,7 @@ export function HeroSection() {
 
                 <div className="flex items-center gap-2">
                   <span
-                    className="hidden items-center gap-1.5 rounded-[10px] border px-3 py-1.5 text-[12.5px] sm:inline-flex lg:hidden xl:inline-flex"
+                    className="hidden items-center gap-1.5 rounded-[10px] border px-3 py-1.5 text-caption sm:inline-flex lg:hidden xl:inline-flex"
                     style={{
                       backgroundColor: "var(--lp-card)",
                       borderColor: "var(--lp-border)",
@@ -156,7 +156,7 @@ export function HeroSection() {
                     Search tickets, IMEI...
                   </span>
                   <span
-                    className="inline-flex items-center gap-1 rounded-[10px] px-3 py-1.5 text-[12.5px] font-semibold"
+                    className="inline-flex items-center gap-1 rounded-[10px] px-3 py-1.5 text-caption font-semibold"
                     style={{
                       backgroundColor: "var(--lp-accent)",
                       color: "var(--lp-accent-fg)",
@@ -166,7 +166,7 @@ export function HeroSection() {
                     New repair
                   </span>
                   <span
-                    className="hidden items-center gap-1 rounded-[10px] border px-2.5 py-1.5 text-[12.5px] font-semibold sm:inline-flex"
+                    className="hidden items-center gap-1 rounded-[10px] border px-2.5 py-1.5 text-caption font-semibold sm:inline-flex"
                     style={{
                       backgroundColor: "var(--lp-card)",
                       borderColor: "var(--lp-border)",
@@ -209,7 +209,7 @@ export function HeroSection() {
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span
-                            className="text-[12.5px] font-medium"
+                            className="text-caption font-medium"
                             style={{ color: "var(--lp-muted)" }}
                           >
                             {stat.label}
@@ -221,7 +221,7 @@ export function HeroSection() {
                           />
                         </div>
                         <div
-                          className="lp-nums mt-1.5 text-[24px] font-bold leading-none tracking-[-0.03em]"
+                          className="lp-nums mt-1.5 text-title font-bold leading-none tracking-[-0.03em]"
                           style={{ color: "var(--lp-ink)" }}
                         >
                           {stat.count}
@@ -237,7 +237,7 @@ export function HeroSection() {
                   style={{ borderColor: "var(--lp-border)" }}
                 >
                   <div
-                    className="flex items-center justify-between border-b px-4 py-2.5 text-[12.5px] font-semibold"
+                    className="flex items-center justify-between border-b px-4 py-2.5 text-caption font-semibold"
                     style={{
                       backgroundColor: "var(--lp-surface)",
                       borderColor: "var(--lp-border)",
@@ -259,7 +259,7 @@ export function HeroSection() {
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
                               <span
-                                className="lp-nums text-[12.5px] font-bold"
+                                className="lp-nums text-caption font-bold"
                                 style={{ color: "var(--lp-accent-ink)" }}
                               >
                                 {row.id}
@@ -271,14 +271,14 @@ export function HeroSection() {
                                 {row.device}
                               </span>
                               <span
-                                className="hidden text-[13px] sm:inline"
+                                className="hidden text-label sm:inline"
                                 style={{ color: "var(--lp-faint)" }}
                               >
                                 · {row.issue}
                               </span>
                             </div>
                             <div
-                              className="mt-0.5 text-[12.5px]"
+                              className="mt-0.5 text-caption"
                               style={{ color: "var(--lp-faint)" }}
                             >
                               {row.customer} · Tech: {row.tech}
@@ -287,13 +287,13 @@ export function HeroSection() {
 
                           <div className="flex items-center gap-2.5">
                             <span
-                              className="lp-nums hidden text-[12.5px] font-medium sm:inline"
+                              className="lp-nums hidden text-caption font-medium sm:inline"
                               style={{ color: "var(--lp-muted)" }}
                             >
                               {row.due}
                             </span>
                             <span
-                              className="inline-flex items-center rounded-full px-2.5 py-1 text-[12px] font-semibold"
+                              className="inline-flex items-center rounded-full px-2.5 py-1 text-caption font-semibold"
                               style={{ backgroundColor: c.bg, color: c.fg }}
                             >
                               {row.status}
@@ -307,7 +307,7 @@ export function HeroSection() {
 
                 {/* Subtle tablet bottom status bar — gives breathing room for the overlapping cards */}
                 <div
-                  className="mt-4 hidden items-center justify-between rounded-[12px] border px-4 py-2 text-[12px] font-medium sm:flex"
+                  className="mt-4 hidden items-center justify-between rounded-[12px] border px-4 py-2 text-caption font-medium sm:flex"
                   style={{
                     backgroundColor: "var(--lp-surface)",
                     borderColor: "var(--lp-border)",
@@ -341,13 +341,13 @@ export function HeroSection() {
                   <div className="mx-auto mb-2.5 h-1.5 w-12 rounded-full opacity-20" style={{ backgroundColor: "var(--lp-ink)" }} />
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className="text-[12px] font-bold"
+                      className="text-caption font-bold"
                       style={{ color: "var(--lp-ink)" }}
                     >
                       Customer Portal
                     </span>
                     <span
-                      className="lp-nums text-[12px] font-semibold"
+                      className="lp-nums text-caption font-semibold"
                       style={{ color: "var(--lp-faint)" }}
                     >
                       #RH-1048
@@ -390,7 +390,7 @@ export function HeroSection() {
                     style={{ backgroundColor: "var(--lp-green-bg)" }}
                   >
                     <div
-                      className="flex items-center gap-1.5 text-[12.5px] font-bold xl:text-[13px]"
+                      className="flex items-center gap-1.5 text-caption font-bold xl:text-label"
                       style={{ color: "var(--lp-green-fg)" }}
                     >
                       <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -430,13 +430,13 @@ export function HeroSection() {
                     </span>
                     <div>
                       <div
-                        className="text-[13.5px] font-bold leading-snug"
+                        className="text-label font-bold leading-snug"
                         style={{ color: "var(--lp-ink)" }}
                       >
                         iPhone 15 Pro Screen Repair
                       </div>
                       <div
-                        className="mt-0.5 text-[12.5px] font-semibold"
+                        className="mt-0.5 text-caption font-semibold"
                         style={{ color: "var(--lp-green-fg)" }}
                       >
                         Ready for pickup · Paid
@@ -446,7 +446,7 @@ export function HeroSection() {
                 </div>
 
                 <div
-                  className="mt-3 flex items-center justify-between border-t pt-2.5 text-[12.5px]"
+                  className="mt-3 flex items-center justify-between border-t pt-2.5 text-caption"
                   style={{
                     borderColor: "var(--lp-border)",
                     color: "var(--lp-muted)",

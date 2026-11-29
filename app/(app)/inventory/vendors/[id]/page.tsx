@@ -135,7 +135,7 @@ export default async function VendorPage({
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex flex-col gap-2.5">
-            <h1 className="text-[26px] font-bold leading-tight tracking-tight text-foreground">
+            <h1 className="text-title font-bold leading-tight tracking-tight text-foreground">
               {vendor.name}
             </h1>
             <div className="flex flex-wrap items-center gap-2">
@@ -231,7 +231,7 @@ export default async function VendorPage({
                           {product.name}
                         </Link>
                       </Td>
-                      <Td className="font-mono text-[13px] text-muted-foreground">
+                      <Td className="font-mono text-label text-muted-foreground">
                         {product.vendorSku ?? product.sku ?? "—"}
                       </Td>
                       <Td className="text-right tabular-nums text-foreground">
@@ -310,7 +310,7 @@ export default async function VendorPage({
                           struck={meta.struck}
                         />
                       </Td>
-                      <Td className="text-[13.5px] text-muted-foreground">
+                      <Td className="text-label text-muted-foreground">
                         {formatInstantDay(order.orderedAt ?? order.createdAt, zone)}
                       </Td>
                       <Td className="text-right tabular-nums text-muted-foreground">
@@ -392,7 +392,7 @@ function EasyVendor({
         <div className="flex min-w-0 items-center gap-4">
           <InitialsVisual name={vendor.name} />
           <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="text-balance text-[28px] font-semibold leading-tight tracking-tight [overflow-wrap:anywhere]">{vendor.name}</h1>
+            <h1 className="text-balance text-display font-semibold leading-tight tracking-tight [overflow-wrap:anywhere]">{vendor.name}</h1>
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-muted-foreground">
               {vendor.active ? <span>Supplier</span> : <StatusPill tone="neutral" label="Inactive" />}
               {vendor.accountNumber ? <span>Your account: {vendor.accountNumber}</span> : null}
@@ -488,7 +488,7 @@ function EasyVendor({
                 trailing: (
                   <span className="flex h-full min-w-14 flex-col items-end justify-center gap-1.5">
                     <span className="flex flex-col items-end leading-none">
-                      <span className="rf-num text-[28px] font-semibold tabular-nums">{count.value}</span>
+                      <span className="rf-num text-display font-semibold tabular-nums">{count.value}</span>
                       <span className="mt-1 text-right text-sm leading-tight text-muted-foreground">{count.unit}</span>
                     </span>
                     {product.active ? <StockFlag product={product} size="md" /> : null}
@@ -588,7 +588,7 @@ function Detail({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-[13px] font-semibold text-muted-foreground">{label}</span>
+      <span className="text-label font-semibold text-muted-foreground">{label}</span>
       {value ? (
         href ? (
           <a

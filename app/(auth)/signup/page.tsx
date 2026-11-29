@@ -35,7 +35,7 @@ export default async function SignupPage({
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
           Create your shop
         </h1>
-        <p className="text-[15px] text-muted-foreground">
+        <p className="text-body text-muted-foreground">
           It sets up your shop and makes you the owner; you can add your team after.
         </p>
         <p className="pt-1 text-sm font-semibold text-(--site-accent-ink)">
@@ -68,7 +68,7 @@ export default async function SignupPage({
         </Link>.
       </p>
 
-      <p className="mt-5 border-t border-border pt-5 text-center text-[15px] text-muted-foreground">
+      <p className="mt-5 border-t border-border pt-5 text-center text-body text-muted-foreground">
         Already have an account?{" "}
         <Link href="/login" className={AUTH_LINK}>
           Sign in

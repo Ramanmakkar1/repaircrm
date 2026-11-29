@@ -634,7 +634,7 @@ export function Register({
         <>
           <PageHeader
             title="Sell"
-            className="[&_h1]:text-[28px] sm:[&_h1]:text-[32px]"
+            className="[&_h1]:text-display sm:[&_h1]:text-[32px]"
             actions={
               <Button variant="outline" onClick={() => setPhonePairing(true)}>
                 <ACTIONS.scan />

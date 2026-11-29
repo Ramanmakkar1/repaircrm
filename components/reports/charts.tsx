@@ -112,7 +112,7 @@ export function ColumnChart({
       </div>
 
       {empty ? (
-        <p className="text-[13px] text-muted-foreground">
+        <p className="text-label text-muted-foreground">
           Nothing recorded in this period yet.
         </p>
       ) : null}
@@ -137,7 +137,7 @@ export function Legend({ series }: { series: Series[] }) {
       {series.map((item) => (
         <li
           key={item.key}
-          className="flex items-center gap-1.5 text-[12.5px] font-medium text-muted-foreground"
+          className="flex items-center gap-1.5 text-caption font-medium text-muted-foreground"
         >
           <span className={cn("size-2.5 shrink-0 rounded-xs", item.className)} />
           {item.label}
@@ -197,7 +197,7 @@ export function BarList({
             />
           </div>
           {item.hint ? (
-            <span className="text-[12.5px] text-muted-foreground">{item.hint}</span>
+            <span className="text-caption text-muted-foreground">{item.hint}</span>
           ) : null}
         </li>
       ))}
@@ -218,7 +218,7 @@ export function CompareBars({
       {items.map((item) => (
         <li key={item.label} className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between gap-3">
-            <span className="text-[13.5px] font-semibold text-muted-foreground">
+            <span className="text-label font-semibold text-muted-foreground">
               {item.label}
             </span>
             <span className="text-[22px] font-bold leading-none tabular-nums text-foreground">

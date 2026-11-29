@@ -73,7 +73,7 @@ export function DocumentHeader({
           <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
             <div className="flex min-w-0 flex-col gap-1">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <h1 className="min-w-0 break-words text-[26px] font-semibold leading-tight tracking-tight text-foreground sm:text-[30px]">
+                <h1 className="min-w-0 break-words text-title font-semibold leading-tight tracking-tight text-foreground sm:text-display">
                   {title}
                 </h1>
                 {status}
@@ -107,7 +107,7 @@ export function DocumentHeader({
           <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t border-border p-4 sm:grid-cols-3 sm:p-5 lg:grid-cols-5">
             {facts.map((fact) => (
               <div key={fact.label} className="flex min-w-0 flex-col gap-1">
-                <dt className="text-[12px] font-medium uppercase tracking-[0.04em] text-faint-foreground">{fact.label}</dt>
+                <dt className="text-caption font-medium uppercase tracking-[0.04em] text-faint-foreground">{fact.label}</dt>
                 <dd className="min-w-0 break-words text-base font-medium text-foreground">{fact.value}</dd>
               </div>
             ))}

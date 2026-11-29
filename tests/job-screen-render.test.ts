@@ -116,9 +116,10 @@ describe("JobHeader", () => {
     expect(out).toContain('src="/files/file_9"');
   });
 
-  it("shows the device-family picture when there is no photo", () => {
+  it("shows the device family as an icon when there is no photo", () => {
     const out = html(h(JobHeader, baseHeader));
-    expect(out).toMatch(/<img[^>]*src="\/images\//);
+    expect(out).not.toContain("<img");
+    expect(out).toMatch(/lucide-(?:smartphone|laptop|tablet|monitor)/);
   });
 
   it("flags an overdue repair in words and an urgent one in the alert tone", () => {
@@ -278,7 +279,7 @@ describe("JobPrimaryAction", () => {
 
   it("pins only the big button above the tab bar on a phone, and never on a tablet", () => {
     const out = render("Ready for Pickup", { invoice, placement: "pinned" });
-    expect(out).toContain("fixed");
+    expect(out).toContain("rf-sticky-bar"); // pinned above the tab bar (globals.css)
     expect(out).toContain("sm:hidden");
     expect(out).toContain("Take payment");
     expect(out).not.toContain("Hand over anyway");

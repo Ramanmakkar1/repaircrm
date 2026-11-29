@@ -148,7 +148,7 @@ export function InboundAddress({ config }: { config: InboundConfig }) {
 
   return (
     <form onSubmit={save} className="flex flex-col gap-2">
-      <Label htmlFor="inbound-email" className="text-[15px]">Your reply address</Label>
+      <Label htmlFor="inbound-email" className="text-body">Your reply address</Label>
       <div className="flex flex-wrap items-center gap-2">
         <Input
           id="inbound-email"

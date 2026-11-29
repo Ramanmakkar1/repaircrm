@@ -37,14 +37,14 @@ export function VendorCard({ vendor }: { vendor: VendorCardData }) {
         <div className="flex min-w-0 flex-col gap-1">
           <Link
             href={`/inventory/vendors/${vendor.id}`}
-            className="truncate rounded-xs text-[15px] font-bold leading-tight text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="truncate rounded-xs text-body font-bold leading-tight text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             title={vendor.name}
           >
             {vendor.name}
           </Link>
           <span
             className={cn(
-              "truncate text-[13px] text-muted-foreground",
+              "truncate text-label text-muted-foreground",
               vendor.accountNumber && "font-mono",
             )}
           >
@@ -116,13 +116,13 @@ function Stat({
       <span className="flex min-w-0 items-baseline gap-1.5">
         <span
           className={cn(
-            "text-[17px] font-bold tabular-nums leading-none",
+            "text-lead font-bold tabular-nums leading-none",
             highlight ? "text-status-in-progress-fg" : "text-foreground",
           )}
         >
           {value}
         </span>
-        <span className="truncate text-[13px] text-muted-foreground">{label}</span>
+        <span className="truncate text-label text-muted-foreground">{label}</span>
       </span>
     </div>
   );

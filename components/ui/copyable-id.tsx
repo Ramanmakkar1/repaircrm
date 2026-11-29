@@ -62,7 +62,7 @@ export function CopyableId({
       onClick={copy}
       aria-label={copied ? `Copied ${label ?? "id"}` : `Copy ${label ?? "id"}`}
       className={cn(
-        "group inline-flex items-center gap-1.5 rounded-sm px-1 py-0.5 -mx-1 text-[12.5px] transition-colors",
+        "group inline-flex items-center gap-1.5 rounded-sm px-1 py-0.5 -mx-1 text-caption transition-colors",
         "hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
         className,
       )}

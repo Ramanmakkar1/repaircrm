@@ -349,7 +349,7 @@ describe("Purchase order page header", () => {
     seedOrder("ORDERED");
     const html = await renderOrder();
 
-    expect(html).toContain("text-[28px]");
+    expect(html).toContain("text-display");
     expect(html).toContain("Order #1001");
     expect(html).toContain(">Ordered<");
     expect(html).toContain("$200.00");
@@ -396,7 +396,7 @@ describe("Purchase order page header", () => {
 
     expect(html).toContain("Purchase order #1001");
     expect(html).toContain(">Vendor<");
-    expect(html).not.toContain("text-[28px] font-semibold leading-tight tracking-tight");
+    expect(html).not.toContain("text-display font-semibold leading-tight tracking-tight");
   });
 
   it("is scoped to the session's shop", async () => {
@@ -444,7 +444,7 @@ describe("Stock page, Easy mode", () => {
     const html = await render(InventoryPage);
 
     expect(html).toContain('aria-label="Inventory groups"');
-    expect(html).toContain("min-h-44");
+    expect(html).toContain("min-h-36");
     expect(html).toContain('href="/inventory?group=screens"');
     expect(html).toContain("Add product");
     expect(html).not.toContain("New Product");

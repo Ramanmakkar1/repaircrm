@@ -139,10 +139,10 @@ export function TeamTab({
         <CardContent className="flex flex-col gap-3">
           {ROLE_OPTIONS.map((role) => (
             <div key={role.value} className="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
-              <span className="w-28 shrink-0 text-[15px] font-bold text-foreground">
+              <span className="w-28 shrink-0 text-body font-bold text-foreground">
                 {role.label}
               </span>
-              <span className="text-[15px] leading-relaxed text-muted-foreground">
+              <span className="text-body leading-relaxed text-muted-foreground">
                 {ROLE_BLURB[role.value]}
               </span>
             </div>
@@ -355,21 +355,21 @@ function PersonCard({
         <div className="flex flex-wrap items-center gap-2">
           <span className="truncate text-lg font-semibold leading-tight text-foreground">{member.name}</span>
           {isSelf ? (
-            <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[12px] font-bold uppercase tracking-wide text-accent-soft-foreground">
+            <span className="rounded-full bg-accent-soft px-2 py-0.5 text-caption font-bold uppercase tracking-wide text-accent-soft-foreground">
               You
             </span>
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <Badge variant="outline" className="text-[13px]">{ROLE_LABEL[member.role] ?? member.role}</Badge>
-          <StatusPill tone={word.tone} label={word.label} className="text-[13px]" />
-          {member.twoFactorOn ? <StatusPill tone="success" dot={false} label="Two-step on" className="text-[13px]" /> : null}
+          <Badge variant="outline" className="text-label">{ROLE_LABEL[member.role] ?? member.role}</Badge>
+          <StatusPill tone={word.tone} label={word.label} className="text-label" />
+          {member.twoFactorOn ? <StatusPill tone="success" dot={false} label="Two-step on" className="text-label" /> : null}
         </div>
       </div>
       <Button
         type="button"
         variant="outline"
-        className="h-12 shrink-0 px-4 text-[15px]"
+        className="h-12 shrink-0 px-4 text-body"
         onClick={onManage}
         aria-label={`Manage ${member.name}`}
       >
@@ -400,14 +400,14 @@ function ManageSheet({
         <DialogContent className="flex max-h-[min(92dvh,48rem)] flex-col gap-5 overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="text-xl">{member.name}</DialogTitle>
-            <DialogDescription className="text-[15px]">
+            <DialogDescription className="text-body">
               {member.email}
               {member.lastLoginAt ? ` · Last signed in ${shopDateTime(member.lastLoginAt, zone)}` : " · Has not signed in yet"}
             </DialogDescription>
           </DialogHeader>
 
           {isSelf ? (
-            <p className="rounded-xl bg-surface-hover px-4 py-3 text-[15px] text-muted-foreground">
+            <p className="rounded-xl bg-surface-hover px-4 py-3 text-body text-muted-foreground">
               This is you. You can&rsquo;t switch yourself off, and the shop always keeps at least one owner.
             </p>
           ) : null}
@@ -448,16 +448,16 @@ function ManageSheet({
                 );
               })}
             </div>
-            <p className="text-[13px] text-muted-foreground">A tap saves it straight away.</p>
+            <p className="text-label text-muted-foreground">A tap saves it straight away.</p>
           </section>
 
           <section aria-labelledby="manage-signin" className="flex flex-col gap-2.5 border-t border-border pt-4">
             <h3 id="manage-signin" className="text-base font-semibold">Sign-in</h3>
             {isSelf ? (
-              <p className="text-[15px] font-semibold">Can sign in</p>
+              <p className="text-body font-semibold">Can sign in</p>
             ) : (
               <label className="flex min-h-12 items-center justify-between gap-4">
-                <span className="text-[15px] text-muted-foreground">
+                <span className="text-body text-muted-foreground">
                   Switch them off when they leave. Their name stays on their work.
                 </span>
                 <Switch
@@ -493,7 +493,7 @@ function ManageSheet({
                   {pending === "totp" ? <Loader2 className="animate-spin" /> : null}
                   {pending === "totp" ? "Clearing…" : "Clear two-step sign-in"}
                 </Button>
-                <p className="text-[13px] text-muted-foreground">For a lost phone: they set it up again next time they sign in.</p>
+                <p className="text-label text-muted-foreground">For a lost phone: they set it up again next time they sign in.</p>
               </div>
             ) : null}
           </section>

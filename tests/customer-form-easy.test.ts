@@ -233,7 +233,7 @@ describe("Easy-mode New customer, first paint", () => {
     expect(html).toContain('aria-label="This customer"');
     expect((html.match(/Save customer/g) ?? []).length).toBe(2);
     // The phone bar is pinned above the tab bar; the panel only exists from the large layout up.
-    expect(html).toContain("fixed inset-x-0");
+    expect(html).toContain("rf-sticky-bar"); // pinned above the tab bar (globals.css)
     expect(html).toContain("lg:hidden");
     expect(html).toContain("hidden lg:sticky lg:top-2 lg:block");
   });

@@ -259,7 +259,7 @@ export function EasyCustomerForm({
           {open.notes ? (
             <SectionCard icon={SECTION_TILES[3].icon} heading={SECTION_TILES[3].heading}>
               <Field label="Notes" htmlFor="notes" error={errors.notes}>
-                <Textarea {...field("notes")} rows={3} className="rounded-xl px-4 py-3 text-[17px]!" autoFocus={justOpened === "notes"} placeholder="Prefers texts after 5pm…" />
+                <Textarea {...field("notes")} rows={3} className="rounded-xl px-4 py-3 text-lead!" autoFocus={justOpened === "notes"} placeholder="Prefers texts after 5pm…" />
               </Field>
               <Field label="How did they find you?" htmlFor="referredBy" error={errors.referredBy}>
                 <Input {...field("referredBy")} className={FIELD_INPUT} placeholder="Google, walk-in, a friend…" />

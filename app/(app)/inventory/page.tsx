@@ -41,6 +41,7 @@ import { formatCents } from "@/lib/money";
 import { canSeeMoney } from "@/lib/money-access";
 import { readUiPrefs } from "@/lib/prefs";
 import { inventoryGroups } from "@/lib/inventory/groups";
+import { AreaName } from "@/components/shop-profile/area-name";
 
 export const metadata: Metadata = { title: "Stock · Repairs helper" };
 
@@ -153,7 +154,7 @@ export default async function InventoryPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Stock"
+        title={<AreaName href="/inventory" fallback="Stock" />}
         description="Choose a group, check quantities, or add stock."
         actions={
           <>
@@ -475,7 +476,7 @@ export default async function InventoryPage({
                         <Td>
                           <span
                             title={identifiers}
-                            className="rf-id block max-w-[190px] truncate text-[12.5px] text-faint-foreground"
+                            className="rf-id block max-w-[190px] truncate text-caption text-faint-foreground"
                           >
                             {identifiers}
                           </span>
@@ -510,7 +511,7 @@ export default async function InventoryPage({
               </Table>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-2.5">
-                <p className="rf-num text-[12.5px] font-medium text-muted-foreground">
+                <p className="rf-num text-caption font-medium text-muted-foreground">
                   {`${firstRow}–${lastRow} of ${plural(total, "product")}`}
                 </p>
                 {pageCount > 1 ? (
@@ -523,7 +524,7 @@ export default async function InventoryPage({
                       <ACTIONS.back />
                       Previous
                     </PageLink>
-                    <span className="rf-num px-1 text-[12.5px] font-medium text-muted-foreground">
+                    <span className="rf-num px-1 text-caption font-medium text-muted-foreground">
                       {page} / {pageCount}
                     </span>
                     <PageLink

@@ -20,6 +20,8 @@ export interface Row {
   icon?: LucideIcon;
   /** Plus mark over a picture: this starts something new. */
   add?: boolean;
+  /** Money place (POS, invoices, estimates): never offered to a technician (lib/money-access.ts). */
+  money?: boolean;
 }
 
 export const HOME = "/images/home";
@@ -28,13 +30,13 @@ const PRODUCTS = "/images/products";
 /** The four things the counter starts all day, as picture boxes. */
 export const START_TILES: Row[] = [
   { id: "start-repair", title: "New repair", subtitle: "Check a device in", href: "/tickets/new", picture: `${PRODUCTS}/phone.webp`, add: true },
-  { id: "start-sale", title: "New sale", subtitle: "Scan or tap items", href: "/pos", picture: `${HOME}/card-terminal.webp` },
+  { id: "start-sale", title: "New sale", subtitle: "Scan or tap items", href: "/pos", picture: `${HOME}/card-terminal.webp`, money: true },
   { id: "start-customer", title: "Add customer", subtitle: "Name or phone", href: "/customers/new", picture: `${HOME}/customers-cards.webp`, add: true },
   { id: "start-visit", title: "Book appointment", subtitle: "Drop-off or pickup", href: "/appointments?new=1", picture: `${HOME}/diary.webp` },
 ];
 
 /** Everywhere else, in the shop's own words. Matched as you type ("inv" offers Invoices). */
-export const PLACES: (Row & { money?: boolean })[] = [
+export const PLACES: Row[] = [
   { id: "go-repairs", title: "Repairs", href: "/tickets", icon: ICONS.ticket },
   { id: "go-pickup", title: "Ready for pickup", href: "/tickets?status=Ready%20for%20Pickup", icon: ICONS.ticket },
   { id: "go-customers", title: "Customers", href: "/customers", icon: ICONS.customer },
@@ -43,7 +45,7 @@ export const PLACES: (Row & { money?: boolean })[] = [
   { id: "go-estimates", title: "Estimates", href: "/estimates", icon: ICONS.estimate, money: true },
   { id: "go-new-invoice", title: "New invoice", href: "/invoices/new", icon: ICONS.invoice, money: true },
   { id: "go-new-estimate", title: "New estimate", href: "/estimates/new", icon: ICONS.estimate, money: true },
-  { id: "go-sell", title: "Sell", subtitle: "The register", href: "/pos", icon: ICONS.pos },
+  { id: "go-sell", title: "Sell", subtitle: "The register", href: "/pos", icon: ICONS.pos, money: true },
   { id: "go-stock", title: "Stock", href: "/inventory", icon: ICONS.inventory },
   { id: "go-low", title: "Low stock", href: "/inventory?filter=low", icon: ICONS.product },
   { id: "go-suppliers", title: "Suppliers", href: "/inventory/vendors", icon: ICONS.vendor },
@@ -70,13 +72,18 @@ export const LIST_FOR: Partial<Record<SearchType, string>> = {
   product: "/inventory",
 };
 
+/** The start boxes this person may use: no "New sale" for a technician. */
+export function startTiles(showMoney: boolean): Row[] {
+  return START_TILES.filter((row) => showMoney || !row.money);
+}
+
 /** The local matches for what is typed: start boxes and places whose name contains it. */
 export function localMatches(query: string, showMoney: boolean): { starts: Row[]; places: Row[] } {
   const lower = query.trim().toLowerCase();
   if (!lower) return { starts: [], places: [] };
   const hit = (row: Row) => row.title.toLowerCase().includes(lower);
   return {
-    starts: START_TILES.filter(hit),
+    starts: startTiles(showMoney).filter(hit),
     places: PLACES.filter((row) => (showMoney || !row.money) && hit(row)).slice(0, 4),
   };
 }

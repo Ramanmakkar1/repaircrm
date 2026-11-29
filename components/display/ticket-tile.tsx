@@ -78,17 +78,17 @@ export function TicketTile({
           <span className="line-clamp-2 text-base font-semibold leading-snug" title={ticket.subject}>
             {ticket.subject}
           </span>
-          <span className="truncate text-[15px] text-muted-foreground">{ticket.customer.lastName}</span>
+          <span className="truncate text-body text-muted-foreground">{ticket.customer.lastName}</span>
         </div>
       )}
 
       <div className="flex flex-col gap-1.5 border-t border-border pt-2">
-        <span className={cn("inline-flex w-fit items-center gap-2 rounded-lg px-2 py-1 text-[15px] font-semibold leading-tight", tone.chip)}>
+        <span className={cn("inline-flex w-fit items-center gap-2 rounded-lg px-2 py-1 text-body font-semibold leading-tight", tone.chip)}>
           <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", tone.dot)} />
           {ticket.status}
         </span>
         {overdue ? (
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-status-overdue-bg px-2 py-1 text-[15px] font-bold leading-tight text-status-overdue-fg">
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-status-overdue-bg px-2 py-1 text-body font-bold leading-tight text-status-overdue-fg">
             <AlertTriangle className="size-4 shrink-0" aria-hidden />
             Overdue
           </span>

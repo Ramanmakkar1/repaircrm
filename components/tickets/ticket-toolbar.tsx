@@ -24,6 +24,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { searchField } from "@/components/ui/search-field";
+import { ticketsHref, type RepairsView } from "./tickets-href";
 
 export type TicketFilterValues = {
   q: string;
@@ -35,6 +37,8 @@ export type TicketFilterValues = {
   due: string;
   /** Set when the list is scoped to one customer. Never cleared by a filter. */
   customerId: string;
+  /** Board or list. Rides through every search and filter, so a search never flips the view. */
+  view?: RepairsView;
 };
 
 /**
@@ -116,14 +120,14 @@ export function TicketToolbar({
           push({ q: queryRef.current?.value.trim() ?? "" });
         }}
       >
-        <ICONS.search className={simple ? "pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-faint-foreground" : "pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint-foreground"} />
+        <ICONS.search className={searchField(simple).icon} />
         <Input
           ref={queryRef}
           name="q"
           defaultValue={values.q}
           placeholder={simple ? "Search name, phone or #" : "Search ticket #, customer, phone or IMEI…"}
           aria-label={simple ? "Search repairs" : "Search tickets"}
-          className={simple ? "h-12 rounded-xl pl-11 text-base" : "pl-9"}
+          className={searchField(simple).input}
         />
       </form>
 
@@ -168,6 +172,7 @@ export function TicketToolbar({
                   sort: DEFAULT_TICKET_SORT,
                   due: "all",
                   customerId: values.customerId,
+                  view: values.view,
                 }),
               ),
             )
@@ -182,26 +187,6 @@ export function TicketToolbar({
 }
 
 // ---------------------------------------------------------------------------
-
-/**
- * Mirrors `ticketsHref()` in the page. Duplicated rather than imported because
- * the page is a Server Component: a helper exported from a `"use client"`
- * module cannot be CALLED during a server render, and the reverse (importing a
- * server module here) would drag `db` into the browser bundle.
- */
-function ticketsHref(values: TicketFilterValues): string {
-  const params = new URLSearchParams();
-  if (values.q) params.set("q", values.q);
-  if (values.status !== "open") params.set("status", values.status);
-  if (values.tech !== "all") params.set("tech", values.tech);
-  if (values.problemType !== "all") params.set("problemType", values.problemType);
-  if (values.sort !== DEFAULT_TICKET_SORT) params.set("sort", values.sort);
-  if (values.due !== "all") params.set("due", values.due);
-  if (values.customerId) params.set("customerId", values.customerId);
-  // Any filter change invalidates the current page offset.
-  const qs = params.toString();
-  return qs ? `/tickets?${qs}` : "/tickets";
-}
 
 /**
  * Due and Tech used to be two rows of chips ON the page, under the tab strip

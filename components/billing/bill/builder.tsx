@@ -317,7 +317,7 @@ export function BillBuilder({
             </div>
 
             {server?.error ? (
-              <div role="alert" data-issues="" className="flex scroll-mt-28 scroll-mb-44 items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-[15px] font-medium text-destructive">
+              <div role="alert" data-issues="" className="flex scroll-mt-28 scroll-mb-44 items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive">
                 <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
                 <span>{server.error}</span>
               </div>

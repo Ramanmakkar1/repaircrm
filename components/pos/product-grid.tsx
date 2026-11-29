@@ -229,7 +229,7 @@ export function ProductGrid({
                 : "border-border-strong",
             )}
           />
-          <span className={cn("pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 items-center gap-1.5 rounded-md bg-surface-hover px-2 py-1 text-[12px] font-semibold text-muted-foreground sm:inline-flex", terminal && "md:hidden xl:inline-flex")}>
+          <span className={cn("pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 items-center gap-1.5 rounded-md bg-surface-hover px-2 py-1 text-caption font-semibold text-muted-foreground sm:inline-flex", terminal && "md:hidden xl:inline-flex")}>
             <ACTIONS.scan className="size-3.5" />
             Enter adds
           </span>
@@ -239,7 +239,7 @@ export function ProductGrid({
         {miss ? (
           <p
             role="status"
-            className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 pl-1 text-[13px] font-medium text-destructive", terminal && "pt-2")}
+            className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 pl-1 text-label font-medium text-destructive", terminal && "pt-2")}
           >
             No product matches “{miss}”.
             {/* The shortcut that turns a dead end into a task: a code that
@@ -275,13 +275,13 @@ export function ProductGrid({
             <button
               type="button"
               onClick={() => setCategory(null)}
-              className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-surface pl-2.5 pr-3.5 text-[15px] font-semibold text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-surface pl-2.5 pr-3.5 text-body font-semibold text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ChevronLeft className="size-5" aria-hidden /> All categories
             </button>
           ) : null}
           {/* On a phone the count drops under the back button and the sort. */}
-          <span aria-live="polite" className="order-last w-full min-w-0 truncate text-[13px] sm:order-none sm:w-auto sm:flex-1 md:order-last md:w-full lg:order-none lg:w-auto">
+          <span aria-live="polite" className="order-last w-full min-w-0 truncate text-label sm:order-none sm:w-auto sm:flex-1 md:order-last md:w-full lg:order-none lg:w-auto">
             {showBack ? <span className="font-semibold text-foreground">{shelfLabel} · </span> : null}
             {visible.length} {visible.length === 1 ? "product" : "products"}
           </span>
@@ -386,13 +386,13 @@ function ShelfBox({ label, detail, photo, onClick, compact = false }: { label: s
         className="flex min-h-12 flex-col gap-1.5 rounded-2xl border border-border bg-surface p-1.5 text-left transition-[border-color,transform] hover:border-ring active:scale-[0.98] active:bg-surface-hover motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {/* Product photos are shot on white, so a photo sits on a white canvas in every theme. */}
-        <span className={cn("relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-xl", photo ? "bg-white" : "bg-surface-hover")}>
+        <span className={cn("relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-xl", photo ? "rf-photo-frame" : "bg-surface-hover")}>
           {photo ? <Image src={photo} alt="" fill sizes="(max-width: 640px) 45vw, 160px" className="object-contain p-1.5" />
             : label === "All products" ? <LayoutGrid className="size-8 text-muted-foreground" aria-hidden /> : <Package className="size-8 text-muted-foreground" aria-hidden />}
         </span>
         <span className="px-1.5 pb-1">
-          <span className="line-clamp-2 block text-[15px] font-semibold leading-[1.15]">{label}</span>
-          <span className="block text-[13px] leading-snug text-muted-foreground">{detail}</span>
+          <span className="line-clamp-2 block text-body font-semibold leading-[1.15]">{label}</span>
+          <span className="block text-label leading-snug text-muted-foreground">{detail}</span>
         </span>
       </button>
     );
@@ -439,7 +439,7 @@ function CompactProductTile({ product, onClick }: { product: PosProduct; onClick
       )}
     >
       <span className="relative block">
-        <ProductImage productId={product.id} name={product.name} category={product.category} catalogImage={product.catalogImage} imageUrl={product.imageUrl} className="aspect-[3/2] w-full rounded-none bg-white p-1" sizes="(max-width: 639px) 44vw, (max-width: 1023px) 30vw, 160px" />
+        <ProductImage productId={product.id} name={product.name} category={product.category} catalogImage={product.catalogImage} imageUrl={product.imageUrl} className="aspect-[3/2] w-full rounded-none rf-photo-frame p-1" sizes="(max-width: 639px) 44vw, (max-width: 1023px) 30vw, 160px" />
         <span aria-hidden className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-full border border-border-strong bg-accent text-accent-foreground shadow-sm">
           <ACTIONS.add className="size-4" />
         </span>
@@ -450,7 +450,7 @@ function CompactProductTile({ product, onClick }: { product: PosProduct; onClick
         {tracked ? (
           <span
             className={cn(
-              "w-fit text-[12px] font-semibold tabular-nums",
+              "w-fit text-caption font-semibold tabular-nums",
               out ? "rounded-md bg-status-overdue-bg px-1.5 py-0.5 text-status-overdue-fg" : "text-status-resolved-fg",
             )}
           >
@@ -500,7 +500,7 @@ function ProductTile({
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         )}
       >
-        <ProductImage productId={product.id} name={product.name} category={product.category} catalogImage={product.catalogImage} imageUrl={product.imageUrl} className="aspect-[1.5] w-full rounded-none bg-white p-3 sm:p-4" sizes="(max-width: 639px) 44vw, (max-width: 1023px) 30vw, 300px" showFallbackLabel />
+        <ProductImage productId={product.id} name={product.name} category={product.category} catalogImage={product.catalogImage} imageUrl={product.imageUrl} className="aspect-[1.5] w-full rounded-none rf-photo-frame p-3 sm:p-4" sizes="(max-width: 639px) 44vw, (max-width: 1023px) 30vw, 300px" showFallbackLabel />
         <span className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
         <span className="line-clamp-2 min-h-10 text-sm font-semibold leading-5 text-foreground">
           {product.name}
@@ -513,7 +513,7 @@ function ProductTile({
           {tracked ? (
             <span
               className={cn(
-                "shrink-0 text-[12px] font-semibold tabular-nums",
+                "shrink-0 text-caption font-semibold tabular-nums",
                 out ? "text-status-overdue-fg" : "text-status-resolved-fg",
               )}
             >
@@ -521,7 +521,7 @@ function ProductTile({
             </span>
           ) : null}
         </span>
-        <span aria-hidden className="mt-1 flex min-h-10 items-center justify-center gap-1 rounded-md border border-border bg-surface text-[13px] font-medium text-foreground transition-colors group-hover:bg-surface-hover"><ACTIONS.add className="size-3.5" /> Add to sale</span>
+        <span aria-hidden className="mt-1 flex min-h-10 items-center justify-center gap-1 rounded-md border border-border bg-surface text-label font-medium text-foreground transition-colors group-hover:bg-surface-hover"><ACTIONS.add className="size-3.5" /> Add to sale</span>
         </span>
       </button>
     </Card>

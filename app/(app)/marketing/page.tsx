@@ -133,7 +133,7 @@ export default async function MarketingPage({
       {empty ? (
         <div className="flex flex-col gap-4">
           <TemplateGallery enabledNames={enabledNames} />
-          <p className="px-1 text-[13.5px] leading-relaxed text-muted-foreground">
+          <p className="px-1 text-label leading-relaxed text-muted-foreground">
             Switching one on queues the customers who already qualify — from the
             last 30 days, so nobody hears from you about a repair they have long
             forgotten. Queued messages then send themselves — the scheduler runs
@@ -195,7 +195,7 @@ export default async function MarketingPage({
               <span className="text-[14.5px] font-semibold text-status-waiting-fg">
                 {dueCount} message{dueCount === 1 ? "" : "s"} due to go out.
               </span>
-              <span className="text-[13.5px] text-status-waiting-fg/80">
+              <span className="text-label text-status-waiting-fg/80">
                 These go out on their own — the scheduler picks them up within
                 fifteen minutes. Press the button to send them right now.
               </span>

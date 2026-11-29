@@ -69,7 +69,7 @@ export function Faq() {
             Questions owners ask <Serif>first</Serif>
           </h2>
           <p className="site-lede mt-5">Short, honest answers, including the “not yet” ones.</p>
-          <p className="mt-5 text-[15px] text-neutral-700">
+          <p className="mt-5 text-body text-neutral-700">
             Something else?{" "}
             <a className="font-semibold text-(--site-accent-ink) underline underline-offset-4" href={`mailto:${SUPPORT_EMAIL}`}>
               {SUPPORT_EMAIL}
@@ -85,7 +85,7 @@ export function Faq() {
               open={i === 0}
               className="group rounded-2xl bg-white px-5 sm:px-6"
             >
-              <summary className="flex min-h-14 cursor-pointer items-center gap-4 py-4 text-[17px] font-medium tracking-tight text-neutral-900">
+              <summary className="flex min-h-14 cursor-pointer items-center gap-4 py-4 text-lead font-medium tracking-tight text-neutral-900">
                 <span className="min-w-0 flex-1">{faq.q}</span>
                 <span
                   aria-hidden="true"
@@ -94,7 +94,7 @@ export function Faq() {
                   <Plus className="h-4 w-4" />
                 </span>
               </summary>
-              <p className="max-w-2xl pb-5 text-[15px] leading-relaxed text-neutral-700">{faq.a}</p>
+              <p className="max-w-2xl pb-5 text-body leading-relaxed text-neutral-700">{faq.a}</p>
             </details>
           ))}
         </div>

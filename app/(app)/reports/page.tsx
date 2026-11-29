@@ -273,7 +273,7 @@ export default async function ReportsPage({
       }
     >
       <div className="flex flex-col gap-1">
-        <span className="rf-num text-[30px] font-semibold leading-none tracking-[-0.02em] text-foreground">
+        <span className="rf-num text-display font-semibold leading-none tracking-[-0.02em] text-foreground">
           {formatCents(money.netRevenueCents)}
         </span>
         <span className="text-[14px] text-muted-foreground">
@@ -421,7 +421,7 @@ export default async function ReportsPage({
             <Row label="Longest" value={formatDuration(resolveTime.slowestMs)} />
             <Row label="Repairs counted" value={String(resolveTime.count)} />
           </dl>
-          <p className="text-[13px] leading-relaxed text-muted-foreground">
+          <p className="text-label leading-relaxed text-muted-foreground">
             Typical is the middle repair. One laptop waiting three weeks for a
             part pulls the average up, but not the typical time.
           </p>
@@ -479,10 +479,10 @@ export default async function ReportsPage({
                 className="flex min-h-12 items-start justify-between gap-3 rounded-lg py-3 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="truncate text-[15px] font-semibold text-foreground">
+                  <span className="truncate text-body font-semibold text-foreground">
                     {refund.customerName}
                   </span>
-                  <span className="truncate text-[13px] text-muted-foreground">
+                  <span className="truncate text-label text-muted-foreground">
                     Invoice #{refund.invoiceNumber} · {refund.methodLabel}
                     {refund.reason ? ` · ${refund.reason}` : ""}
                   </span>
@@ -524,7 +524,7 @@ export default async function ReportsPage({
             <li key={row.userId} className="flex min-h-12 items-center gap-3 py-3 first:pt-0 last:pb-0">
               <span
                 className={cn(
-                  "rf-num flex size-8 shrink-0 items-center justify-center rounded-md text-[13px] font-semibold",
+                  "rf-num flex size-8 shrink-0 items-center justify-center rounded-md text-label font-semibold",
                   index === 0
                     ? "bg-accent text-accent-foreground"
                     : "bg-surface-hover text-muted-foreground",
@@ -532,7 +532,7 @@ export default async function ReportsPage({
               >
                 {index + 1}
               </span>
-              <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-foreground">
+              <span className="min-w-0 flex-1 truncate text-body font-semibold text-foreground">
                 {row.name}
               </span>
               <span className="flex shrink-0 items-center gap-1.5 text-[14px] font-semibold tabular-nums text-muted-foreground">
@@ -648,7 +648,7 @@ export default async function ReportsPage({
                   : "More detail: who fixed what."}
               </span>
             </span>
-            <span className="flex shrink-0 items-center gap-1.5 rounded-xl border border-border-strong px-4 py-2.5 text-[15px] font-semibold">
+            <span className="flex shrink-0 items-center gap-1.5 rounded-xl border border-border-strong px-4 py-2.5 text-body font-semibold">
               <span className="group-open:hidden">Show more</span>
               <span className="hidden group-open:inline">Show less</span>
             </span>
@@ -743,13 +743,13 @@ function Figure({
    */
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[12.5px] font-medium text-muted-foreground">
+      <span className="text-caption font-medium text-muted-foreground">
         {label}
       </span>
       <span
         className={cn(
           "rf-num font-semibold leading-none tracking-[-0.02em] text-foreground",
-          big ? "text-[24px]" : "text-[22px]",
+          big ? "text-title" : "text-[22px]",
           tint,
         )}
       >

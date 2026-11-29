@@ -60,10 +60,10 @@ export function DayAgenda({
               <span className="rf-num text-lg font-semibold leading-tight">{row.label}</span>
               {row.isNow ? (
                 <>
-                  <span className="mt-1 w-fit rounded-md bg-accent px-2 py-0.5 text-[13px] font-semibold text-accent-foreground">
+                  <span className="mt-1 w-fit rounded-md bg-accent px-2 py-0.5 text-label font-semibold text-accent-foreground">
                     Now
                   </span>
-                  <span className="rf-num mt-0.5 whitespace-nowrap text-[13px] text-muted-foreground">{shortTime(now, zone)}</span>
+                  <span className="rf-num mt-0.5 whitespace-nowrap text-label text-muted-foreground">{shortTime(now, zone)}</span>
                 </>
               ) : null}
             </div>

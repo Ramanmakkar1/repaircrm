@@ -11,6 +11,7 @@ import { ACTIONS } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
 import { resolveScanAction } from "@/app/(app)/scan/actions";
 import type { InventoryFilter } from "./format";
+import { searchField } from "@/components/ui/search-field";
 
 /**
  * The search half of the inventory filter bar.
@@ -106,14 +107,14 @@ export function InventoryFilters({
         className={cn("relative min-w-[240px] flex-1", easy ? "sm:max-w-xl" : "sm:max-w-sm")}
         role="search"
       >
-        <ACTIONS.search className={cn("pointer-events-none absolute top-1/2 -translate-y-1/2 text-faint-foreground", easy ? "left-4 size-5" : "left-3 size-4")} />
+        <ACTIONS.search className={searchField(easy).icon} />
         <Input
           name="q"
           value={value}
           onChange={(event) => setValue(event.target.value)}
           placeholder="Search name, SKU or UPC…"
           aria-label="Search products"
-          className={easy ? "h-12 rounded-xl pl-12 pr-12 text-base" : "pl-9 pr-10"}
+          className={searchField(easy).input}
         />
         <div className={cn("absolute top-1/2 -translate-y-1/2", easy ? "right-2" : "right-3")}>
           {pending ? (

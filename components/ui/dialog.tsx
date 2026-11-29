@@ -70,7 +70,7 @@ export function DialogTitle({
 }: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
-      className={cn("text-[18px] font-semibold leading-snug tracking-[-0.01em] text-foreground", className)}
+      className={cn("text-lead font-semibold leading-snug tracking-[-0.01em] text-foreground", className)}
       {...props}
     />
   );

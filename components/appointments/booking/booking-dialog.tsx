@@ -404,7 +404,7 @@ export function BookingFlow({
         {error ? (
           <p
             role="alert"
-            className="mb-3 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-[15px] font-medium text-destructive"
+            className="mb-3 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive"
           >
             {error}
           </p>
@@ -419,7 +419,7 @@ export function BookingFlow({
               <AlertTriangle aria-hidden className="size-4 shrink-0" />
               {conflict.techName} is already booked
             </span>
-            <span className="text-[15px] leading-snug text-status-in-progress-fg">
+            <span className="text-body leading-snug text-status-in-progress-fg">
               <strong className="font-semibold">{conflict.title}</strong>
               {conflict.customerName ? ` · ${conflict.customerName}` : ""}
               <br />
@@ -438,7 +438,7 @@ export function BookingFlow({
         />
 
         {step === LAST_STEP && blocked && reason ? (
-          <p id="bk-reason" role="status" className="mb-2 text-[15px] font-medium text-muted-foreground">
+          <p id="bk-reason" role="status" className="mb-2 text-body font-medium text-muted-foreground">
             {reason}
           </p>
         ) : null}

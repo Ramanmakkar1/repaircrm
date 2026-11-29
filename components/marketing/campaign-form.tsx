@@ -141,7 +141,7 @@ export function CampaignForm({
               maxLength={120}
               required
             />
-            <p className="text-[13.5px] text-muted-foreground">
+            <p className="text-label text-muted-foreground">
               Internal only — the customer never sees it.
             </p>
           </div>
@@ -160,7 +160,7 @@ export function CampaignForm({
                 ))}
               </SelectContent>
             </Select>
-            <p className="text-[13.5px] text-muted-foreground">
+            <p className="text-label text-muted-foreground">
               {TRIGGER_HINT[trigger]}
             </p>
           </div>
@@ -181,7 +181,7 @@ export function CampaignForm({
               />
               <span className="text-sm text-muted-foreground">days</span>
             </div>
-            <p className="text-[13.5px] text-muted-foreground">
+            <p className="text-label text-muted-foreground">
               {Number.isFinite(parsedDelay)
                 ? delayLabel(parsedDelay)
                 : "0 sends straight away."}
@@ -202,7 +202,7 @@ export function CampaignForm({
                 ))}
               </SelectContent>
             </Select>
-            <p className="text-[13.5px] text-muted-foreground">
+            <p className="text-label text-muted-foreground">
               {isSms
                 ? "Only customers who opted in to texts are messaged."
                 : "Only customers who opted in to email are messaged."}
@@ -222,7 +222,7 @@ export function CampaignForm({
                 {active ? "Active" : "Paused"}
               </span>
             </div>
-            <p className="text-[13.5px] text-muted-foreground">
+            <p className="text-label text-muted-foreground">
               Paused campaigns queue nothing and send nothing.
             </p>
           </div>
@@ -259,7 +259,7 @@ export function CampaignForm({
                 {isSms ? (
                   <span
                     className={cn(
-                      "text-[12.5px] font-semibold tabular-nums",
+                      "text-caption font-semibold tabular-nums",
                       overBudget ? "text-destructive" : "text-muted-foreground",
                     )}
                   >
@@ -285,7 +285,7 @@ export function CampaignForm({
               />
 
               {overBudget ? (
-                <p className="text-[13.5px] font-medium text-destructive">
+                <p className="text-label font-medium text-destructive">
                   Longer than a text can carry — anything past {SMS_MAX_CHARS}{" "}
                   characters is trimmed before it goes out.
                 </p>
@@ -293,7 +293,7 @@ export function CampaignForm({
 
               {/* Placeholder chips — click inserts at the caret. */}
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <span className="text-[12.5px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <span className="text-caption font-semibold uppercase tracking-wide text-muted-foreground">
                   Insert
                 </span>
                 {PLACEHOLDERS.map((placeholder) => {
@@ -311,7 +311,7 @@ export function CampaignForm({
                           : `This trigger carries no ${placeholder.label.toLowerCase()} — it renders as nothing.`
                       }
                       className={cn(
-                        "inline-flex items-center gap-1.5 rounded-full bg-surface-hover px-2.5 py-1 text-[12.5px] font-medium leading-none transition-colors",
+                        "inline-flex items-center gap-1.5 rounded-full bg-surface-hover px-2.5 py-1 text-caption font-medium leading-none transition-colors",
                         "hover:bg-accent-soft hover:text-accent-soft-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                         carried ? "text-muted-foreground" : "text-faint-foreground",
                       )}
@@ -332,14 +332,14 @@ export function CampaignForm({
             <CardTitle>Preview</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
-            <div className="flex items-center gap-2 text-[13px] font-semibold text-muted-foreground">
+            <div className="flex items-center gap-2 text-label font-semibold text-muted-foreground">
               {isSms ? <MessageSquare className="size-4" /> : <Mail className="size-4" />}
               {isSms ? "Text to Alex" : "Email to Alex"}
             </div>
 
             <div className="rounded-md border border-border bg-surface-hover/60 px-4 py-3.5">
               {!isSms && previewSubject ? (
-                <p className="mb-2.5 border-b border-border pb-2.5 text-[15px] font-bold leading-snug text-foreground">
+                <p className="mb-2.5 border-b border-border pb-2.5 text-body font-bold leading-snug text-foreground">
                   {previewSubject}
                 </p>
               ) : null}
@@ -348,7 +348,7 @@ export function CampaignForm({
               </p>
             </div>
 
-            <p className="text-[13px] leading-relaxed text-muted-foreground">
+            <p className="text-label leading-relaxed text-muted-foreground">
               Sample values shown. The real message uses the customer&rsquo;s own
               name and the ticket or invoice that triggered it, and{" "}
               {isSms ? "a text" : "an email"} is wrapped in your shop&rsquo;s

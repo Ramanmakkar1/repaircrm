@@ -72,7 +72,7 @@ function FigureTile({
         <span
           className={cn(
             "min-w-0 font-semibold text-muted-foreground",
-            large ? "text-base" : "text-[15px]",
+            large ? "text-base" : "text-body",
           )}
         >
           {label}
@@ -155,7 +155,7 @@ export function ReportCard({
         <div className="flex min-w-0 flex-col gap-1">
           <CardTitle>{title}</CardTitle>
           {description ? (
-            <p className="text-[13.5px] text-muted-foreground">{description}</p>
+            <p className="text-label text-muted-foreground">{description}</p>
           ) : null}
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
@@ -176,7 +176,7 @@ export function CardLink({
   download?: boolean;
 }) {
   const className =
-    "inline-flex items-center gap-1 text-[13.5px] font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 rounded-xs";
+    "inline-flex items-center gap-1 text-label font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 rounded-xs";
 
   // A CSV route is a download, not a route transition — a plain <a> keeps the
   // router out of it so the browser handles Content-Disposition itself.

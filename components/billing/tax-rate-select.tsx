@@ -85,7 +85,7 @@ export function TaxRateSelect({
         </SelectContent>
       </Select>
       {hint ? (
-        <p className="text-[13.5px] text-muted-foreground">{hint}</p>
+        <p className="text-label text-muted-foreground">{hint}</p>
       ) : null}
     </div>
   );

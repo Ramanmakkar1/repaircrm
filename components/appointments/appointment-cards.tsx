@@ -135,7 +135,7 @@ export function AppointmentCards({
                 {earlier.reduce((sum, group) => sum + group.items.length, 0)} booked
               </span>
             </span>
-            <span className="text-[15px] text-accent-soft-foreground">
+            <span className="text-body text-accent-soft-foreground">
               <span className="group-open/earlier:hidden">Show</span>
               <span className="hidden group-open/earlier:inline">Hide</span>
             </span>

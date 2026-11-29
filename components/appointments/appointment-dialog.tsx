@@ -367,7 +367,7 @@ function DenseAppointmentDialog({
         {/* Moving a booking the customer has already been reminded about is
             worth knowing before you press save, so it sits at the top. */}
         {initial.reminderSentLabel ? (
-          <p className="flex items-center gap-2 rounded-md bg-status-resolved-bg px-3.5 py-2.5 text-[13px] font-medium text-status-resolved-fg">
+          <p className="flex items-center gap-2 rounded-md bg-status-resolved-bg px-3.5 py-2.5 text-label font-medium text-status-resolved-fg">
             <Check className="size-4 shrink-0" />
             Reminder sent {initial.reminderSentLabel}
           </p>
@@ -398,13 +398,13 @@ function DenseAppointmentDialog({
                 <AlertTriangle className="size-4 shrink-0" />
                 {conflict.techName} is already booked
               </span>
-              <span className="text-[13.5px] leading-snug text-status-in-progress-fg">
+              <span className="text-label leading-snug text-status-in-progress-fg">
                 <strong className="font-semibold">{conflict.title}</strong>
                 {conflict.customerName ? ` · ${conflict.customerName}` : ""}
                 <br />
                 {conflict.when}
               </span>
-              <span className="text-[13px] text-status-in-progress-fg/80">
+              <span className="text-label text-status-in-progress-fg/80">
                 Book it anyway if that&rsquo;s intentional, or change the time or
                 the tech.
               </span>
@@ -538,14 +538,14 @@ function CustomerPicker({
     return (
       <div className="flex flex-col gap-3 rounded-md border border-border-strong bg-surface-hover p-3.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[13.5px] font-semibold text-foreground">New customer</span>
+          <span className="text-label font-semibold text-foreground">New customer</span>
           <button
             type="button"
             onClick={() => {
               onChange("");
               setQuery("");
             }}
-            className="text-[13px] font-semibold text-muted-foreground underline underline-offset-2 hover:text-foreground"
+            className="text-label font-semibold text-muted-foreground underline underline-offset-2 hover:text-foreground"
           >
             Search instead
           </button>
@@ -580,7 +580,7 @@ function CustomerPicker({
         </div>
         {/* Asked out loud at the counter, recorded here. Texting someone who
             never agreed to it is what gets a shop's number blocked. */}
-        <label className="flex items-start gap-2.5 text-[13.5px] text-foreground">
+        <label className="flex items-start gap-2.5 text-label text-foreground">
           <input
             type="checkbox"
             checked={smsOk && newPhone.trim() !== ""}
@@ -590,7 +590,7 @@ function CustomerPicker({
           />
           <span>
             They&rsquo;re happy to get texts about this booking and their repair
-            <span className="block text-[12.5px] text-muted-foreground">
+            <span className="block text-caption text-muted-foreground">
               {newPhone.trim() === ""
                 ? "Add a mobile number to text them."
                 : "They get a confirmation text now and a reminder before the appointment."}
@@ -635,7 +635,7 @@ function CustomerPicker({
       {query.trim() ? (
         <div className="max-h-44 overflow-y-auto rounded-md border border-border">
           {filtered.length === 0 ? (
-            <p className="px-3.5 py-3 text-[13.5px] text-muted-foreground">
+            <p className="px-3.5 py-3 text-label text-muted-foreground">
               Nobody on file matches &ldquo;{query.trim()}&rdquo;.
             </p>
           ) : (
@@ -646,7 +646,7 @@ function CustomerPicker({
                     type="button"
                     onClick={() => onChange(customer.value)}
                     className={cn(
-                      "w-full px-3.5 py-2.5 text-left text-[13.5px] text-foreground transition-colors",
+                      "w-full px-3.5 py-2.5 text-left text-label text-foreground transition-colors",
                       "hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none",
                     )}
                   >
@@ -660,7 +660,7 @@ function CustomerPicker({
             type="button"
             onClick={() => onChange(NEW, query.trim())}
             className={cn(
-              "flex w-full items-center gap-2 border-t border-border px-3.5 py-3 text-left text-[13.5px] font-semibold text-foreground transition-colors",
+              "flex w-full items-center gap-2 border-t border-border px-3.5 py-3 text-left text-label font-semibold text-foreground transition-colors",
               "hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none",
             )}
           >
@@ -695,7 +695,7 @@ export function Field({
         {required ? <span className="ml-0.5 text-destructive">*</span> : null}
       </Label>
       {children}
-      {hint ? <p className="text-[13px] text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="text-label text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }

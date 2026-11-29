@@ -3,6 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { Check, ImageOff, Search } from "lucide-react";
+import { ArtIcon, artKeyForBox } from "@/components/ui/art";
 
 import { cn } from "@/components/ui/cn";
 import { Input } from "@/components/ui/input";
@@ -18,7 +19,7 @@ import type { CatalogEntry } from "@/lib/catalog/types";
 
 const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-/** One picture to tap. A real button with aria-pressed; the photo sits on its white canvas in every theme. */
+/** One picture to tap. A real button with aria-pressed; drawn as its icon when it has one, else the photo on its light frame. */
 export function PictureChoice({
   entry,
   selected,
@@ -42,12 +43,18 @@ export function PictureChoice({
         selected ? "border-accent ring-1 ring-accent" : "border-border hover:border-ring",
       )}
     >
-      <span className="relative block aspect-square w-full bg-white">
-        <Image src={entry.image} alt="" fill sizes="(max-width: 640px) 30vw, 120px" className="object-contain p-1.5" />
-      </span>
+      {artKeyForBox(entry.image) ? (
+        <span className="flex aspect-square w-full items-center justify-center">
+          <ArtIcon art={artKeyForBox(entry.image)} size="xl" />
+        </span>
+      ) : (
+        <span className="rf-photo-frame relative block aspect-square w-full border-b border-border">
+          <Image src={entry.image} alt="" fill sizes="(max-width: 640px) 30vw, 120px" className="object-contain p-1.5" />
+        </span>
+      )}
       <span className="flex flex-col gap-0.5 px-2 pb-2 pt-1.5">
-        <span className="text-[13px] font-semibold leading-tight [overflow-wrap:anywhere]">{entry.label}</span>
-        {selected ? <span className="text-[12px] font-semibold text-muted-foreground">Selected</span> : hint ? <span className="text-[12px] text-muted-foreground">{hint}</span> : null}
+        <span className="text-label font-semibold leading-tight [overflow-wrap:anywhere]">{entry.label}</span>
+        {selected ? <span className="text-caption font-semibold text-muted-foreground">Selected</span> : hint ? <span className="text-caption text-muted-foreground">{hint}</span> : null}
       </span>
       {selected ? (
         <span aria-hidden className="absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-sm">
@@ -75,8 +82,8 @@ export function NoPictureChoice({ selected, onClick, detail }: { selected: boole
         <ImageOff aria-hidden className="size-8" strokeWidth={1.5} />
       </span>
       <span className="flex flex-col gap-0.5 px-2 pb-2 pt-1.5">
-        <span className="text-[13px] font-semibold leading-tight">No picture</span>
-        {selected ? <span className="text-[12px] font-semibold text-muted-foreground">Selected</span> : detail ? <span className="text-[12px] text-muted-foreground">{detail}</span> : null}
+        <span className="text-label font-semibold leading-tight">No picture</span>
+        {selected ? <span className="text-caption font-semibold text-muted-foreground">Selected</span> : detail ? <span className="text-caption text-muted-foreground">{detail}</span> : null}
       </span>
       {selected ? (
         <span aria-hidden className="absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-sm">
@@ -153,7 +160,7 @@ export function PictureChooser({
                 setGroup(item.name);
               }}
               className={cn(
-                "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-xl border px-4 text-[15px] font-semibold transition-colors",
+                "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-xl border px-4 text-body font-semibold transition-colors",
                 FOCUS,
                 active ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-muted-foreground hover:border-ring hover:text-foreground",
               )}

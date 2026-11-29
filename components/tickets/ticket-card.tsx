@@ -186,7 +186,7 @@ export function TicketCard({
 
         <div className="flex flex-col gap-1">
           <span
-            className="truncate text-[15px] font-bold text-foreground"
+            className="truncate text-body font-bold text-foreground"
             title={customerLabel(ticket.customer)}
           >
             {customerLabel(ticket.customer)}
@@ -274,7 +274,7 @@ export function TicketCard({
               <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[11px] font-bold text-accent-soft-foreground">
                 {initials(tech)}
               </span>
-              <span className="truncate text-[13px] font-medium text-muted-foreground">
+              <span className="truncate text-label font-medium text-muted-foreground">
                 {tech}
               </span>
             </span>
@@ -283,7 +283,7 @@ export function TicketCard({
               <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-dashed border-border-strong text-[11px] font-bold text-faint-foreground">
                 ?
               </span>
-              <span className="text-[13px] font-medium text-faint-foreground">
+              <span className="text-label font-medium text-faint-foreground">
                 Unassigned
               </span>
             </span>
@@ -292,7 +292,7 @@ export function TicketCard({
           <span
             title={STALENESS_LABEL[level]}
             className={cn(
-              "shrink-0 rounded-full px-2.5 py-1 text-[12.5px] font-semibold tabular-nums",
+              "shrink-0 rounded-full px-2.5 py-1 text-caption font-semibold tabular-nums",
               STALENESS_CLASS[level],
             )}
           >

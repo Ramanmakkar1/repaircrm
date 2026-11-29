@@ -121,7 +121,7 @@ describe("PinnedAction", () => {
     expect(html).toContain('href="/tickets/new?customerId=cus_1"');
     expect(html).toContain("New repair");
     expect(html).toContain("sm:hidden");
-    expect(html).toContain("bottom-[calc(4rem+env(safe-area-inset-bottom))]");
+    expect(html).toContain("rf-sticky-bar"); // globals.css: always just above the tab bar (--rf-tabbar)
   });
 });
 
@@ -283,9 +283,9 @@ describe("AssetsCard in Easy mode", () => {
     expect(html).toContain("Apple MacBook Pro 13");
     expect(html).toContain("Laptop · C02ZK1TXQ05N");
     expect(html).toContain("Coffee spill");
-    // A device picture on its white canvas.
-    expect(html).toContain("laptop.webp");
-    expect(html).toContain("bg-white");
+    // The device family as an icon, the same in Light and Dark.
+    expect(html).toContain("lucide-laptop");
+    expect(html).not.toContain(".webp");
     expect(html).toContain("Edit Apple MacBook Pro 13");
     expect(html.indexOf("Add a device")).toBeGreaterThan(html.indexOf("Apple MacBook Pro 13"));
   });

@@ -63,7 +63,7 @@ export function SaleComplete({
             <p className="text-2xl font-bold tracking-tight text-status-resolved-fg">
               Sale complete
             </p>
-            <p className="text-[15px] font-semibold text-status-resolved-fg/80">
+            <p className="text-body font-semibold text-status-resolved-fg/80">
               Invoice #{sale.number} · {formatCents(sale.totalCents)} ·{" "}
               {METHOD_LABELS[sale.method]}
             </p>

@@ -67,7 +67,7 @@ export function FilterTabs({
           data-touch-control
           aria-current={tab.active ? "page" : undefined}
           className={cn(
-            "inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-4 text-[15px] font-semibold transition-colors",
+            "inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-4 text-body font-semibold transition-colors",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             tab.active
               ? "border-accent bg-accent text-accent-foreground"
@@ -78,7 +78,7 @@ export function FilterTabs({
           {typeof tab.count === "number" ? (
             <span
               className={cn(
-                "rf-num min-w-6 rounded-full px-1.5 py-0.5 text-center text-[13px] font-semibold tabular-nums",
+                "rf-num min-w-6 rounded-full px-1.5 py-0.5 text-center text-label font-semibold tabular-nums",
                 tab.active ? "bg-accent-foreground/15 text-accent-foreground" : "bg-surface-hover text-muted-foreground",
               )}
             >

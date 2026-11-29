@@ -66,10 +66,10 @@ export function ReorderPointEditor({
     return (
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col">
-          <span className="text-[13px] font-semibold text-muted-foreground">
+          <span className="text-label font-semibold text-muted-foreground">
             Reorder point
           </span>
-          <span className="text-[15px] font-bold text-foreground tabular-nums">
+          <span className="text-body font-bold text-foreground tabular-nums">
             {lowStockAt == null ? "Not tracked" : lowStockAt}
           </span>
         </div>
@@ -90,7 +90,7 @@ export function ReorderPointEditor({
     <form action={formAction} className="flex flex-col gap-2">
       <label
         htmlFor="reorder-point"
-        className="text-[13px] font-semibold text-muted-foreground"
+        className="text-label font-semibold text-muted-foreground"
       >
         Reorder point
       </label>
@@ -143,7 +143,7 @@ export function ReorderPointEditor({
         </Tooltip>
       </div>
       {state.error ? (
-        <p role="alert" className="text-[13px] font-medium text-destructive">
+        <p role="alert" className="text-label font-medium text-destructive">
           {state.error}
         </p>
       ) : null}

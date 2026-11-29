@@ -200,7 +200,7 @@ export default async function ProductPage({
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex flex-col gap-2.5">
-            <h1 className="text-[26px] font-bold leading-tight tracking-tight text-foreground">
+            <h1 className="text-title font-bold leading-tight tracking-tight text-foreground">
               {product.name}
             </h1>
             <div className="flex flex-wrap items-center gap-2">
@@ -265,7 +265,7 @@ export default async function ProductPage({
               >
                 {product.stockQty}
               </span>
-              <span className="text-[13.5px] font-medium text-muted-foreground">
+              <span className="text-label font-medium text-muted-foreground">
                 {status === "untracked" ? "not stock-tracked" : "on hand"}
               </span>
             </div>
@@ -332,7 +332,7 @@ export default async function ProductPage({
 
             {product.description ? (
               <div className="flex flex-col gap-1.5 border-t border-border pt-5">
-                <span className="text-[13px] font-semibold text-muted-foreground">
+                <span className="text-label font-semibold text-muted-foreground">
                   Description
                 </span>
                 <p className="whitespace-pre-wrap text-[14.5px] leading-relaxed text-foreground">
@@ -377,7 +377,7 @@ export default async function ProductPage({
                 <TBody>
                   {adjustments.map((row) => (
                     <Tr key={row.id}>
-                      <Td className="text-[13.5px] text-muted-foreground">
+                      <Td className="text-label text-muted-foreground">
                         {formatDateTime(row.createdAt)}
                       </Td>
                       <Td>
@@ -387,21 +387,21 @@ export default async function ProductPage({
                               {initials(row.user.name)}
                             </span>
                             <span
-                              className="max-w-[7rem] truncate text-[13.5px] font-medium text-muted-foreground"
+                              className="max-w-[7rem] truncate text-label font-medium text-muted-foreground"
                               title={row.user.name}
                             >
                               {row.user.name}
                             </span>
                           </span>
                         ) : (
-                          <span className="text-[13.5px] text-faint-foreground">
+                          <span className="text-label text-faint-foreground">
                             System
                           </span>
                         )}
                       </Td>
                       <Td
                         className={cn(
-                          "text-right text-[15px] font-bold tabular-nums",
+                          "text-right text-body font-bold tabular-nums",
                           deltaClass(row.delta),
                         )}
                       >
@@ -459,13 +459,13 @@ export default async function ProductPage({
                           #{line.invoice.number}
                         </Link>
                       </Td>
-                      <Td className="text-[13.5px] text-muted-foreground">
+                      <Td className="text-label text-muted-foreground">
                         {formatDateTime(line.invoice.createdAt)}
                       </Td>
-                      <Td className="text-right text-[15px] font-bold tabular-nums text-foreground">
+                      <Td className="text-right text-body font-bold tabular-nums text-foreground">
                         {line.quantity}
                       </Td>
-                      <Td className="text-right text-[13.5px] text-muted-foreground tabular-nums">
+                      <Td className="text-right text-label text-muted-foreground tabular-nums">
                         {formatCents(line.unitPriceCents)}
                       </Td>
                     </Tr>
@@ -523,7 +523,7 @@ function ReasonCell({ reason }: { reason: string }) {
             // wider than this half-width card, so the table scrolls inside its
             // own container — the cap keeps that scroll short rather than
             // unbounded.
-            "truncate text-[13.5px]",
+            "truncate text-label",
             kind ? "max-w-[12rem] text-muted-foreground" : "max-w-[14rem] text-foreground",
           )}
           title={note}
@@ -548,13 +548,13 @@ function Stat({
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <span className="text-[13px] font-semibold text-muted-foreground">
+      <span className="text-label font-semibold text-muted-foreground">
         {label}
       </span>
       <span
         className={cn(
           "truncate font-bold text-foreground tabular-nums",
-          big ? "text-[22px] leading-tight" : "text-[15px]",
+          big ? "text-[22px] leading-tight" : "text-body",
           mono && "font-mono text-[14px]",
         )}
       >

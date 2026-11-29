@@ -5,11 +5,9 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   AlertCircle,
-  AudioLines,
   ArrowUp,
   CalendarDays,
   Check,
-  ChevronDown,
   ChevronRight,
   Clock,
   Loader2,
@@ -89,7 +87,6 @@ const STARTERS: Starter[] = [
   { icon: PackagePlus, title: "Add stock", say: "Add 10 ", run: false, tone: "text-status-waiting-fg bg-status-waiting-bg" },
 ];
 
-const DOCK_KEY = "rf_assistant_dock";
 
 export function AssistantLauncher({
   cloud = false,
@@ -97,14 +94,8 @@ export function AssistantLauncher({
   owner = false,
   name = "",
   showMoney = true,
-  simple = false,
 }: {
-  /**
-   * Easy mode: Ask is already in the bottom bar (below lg) and the slim rail
-   * (from lg), so there is no round button, only Home's wide Ask bar from lg.
-   * Full view: the bottom bar has Ask on a phone; from md, where the grouped
-   * rail replaces the bar, the round button (and Home's bar) come back.
-   */
+  /** Easy mode (kept for callers; Ask opens the same way in both modes). */
   simple?: boolean;
   cloud?: boolean;
   enabled?: boolean;
@@ -116,21 +107,12 @@ export function AssistantLauncher({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  // The register has no floating button at all: it covered the total and the
-  // Cash/Card row. Ask is still one tap away in the tab bar and the rail.
-  const atRegister = pathname === "/pos";
-  // The wide "Ask anything" bar lives only on Home and its hub screens, where
-  // there is room for it. Everywhere else it is one round button in the
-  // corner, so it never sits on a total, a Save button or the last row.
-  const roomy = pathname === "/counter" || pathname.startsWith("/counter/");
-  const busy = useBusyScreen();
   const [open, setOpen] = React.useState(false);
   const [input, setInput] = React.useState("");
   const [pending, startTransition] = React.useTransition();
   const [turns, setTurns] = React.useState<Turn[]>([]);
   const [continuation, setContinuation] = React.useState<string | null>(null);
   const [hint, setHint] = React.useState<string | null>(null);
-  const [collapsed, setCollapsed] = React.useState(false);
   const nextId = React.useRef(1);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const titleRef = React.useRef<HTMLElement>(null);
@@ -154,27 +136,6 @@ export function AssistantLauncher({
     }, 250);
     return () => { cancelled = true; clearTimeout(timer); };
   }, [open, input, pending, continuation]);
-
-  // A per-device convenience, so localStorage and not the prefs cookie: the
-  // first paint is right either way (the dock is fixed and overlays content),
-  // and a private window that refuses storage simply shows the full dock.
-  React.useEffect(() => {
-    try {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- reads a browser-only value after mount
-      setCollapsed(window.localStorage.getItem(DOCK_KEY) === "min");
-    } catch {
-      // Storage blocked: keep the default.
-    }
-  }, []);
-
-  function setDock(min: boolean) {
-    setCollapsed(min);
-    try {
-      window.localStorage.setItem(DOCK_KEY, min ? "min" : "full");
-    } catch {
-      // Not remembered, still works.
-    }
-  }
 
   React.useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -294,13 +255,6 @@ export function AssistantLauncher({
     }
   }
 
-  function launch(event: React.MouseEvent<HTMLButtonElement>, voice: boolean) {
-    launchButtonRef.current = event.currentTarget;
-    openedWithVoice.current = voice && enabled && dictation.supported;
-    setOpen(true);
-    if (openedWithVoice.current) dictation.start();
-  }
-
   const firstName = name.trim().split(/\s+/)[0] ?? "";
   const listening = dictation.state === "listening";
   const transcribing = dictation.state === "transcribing";
@@ -319,62 +273,7 @@ export function AssistantLauncher({
 
   return (
     <>
-      {atRegister ? null : collapsed || !roomy || busy ? (simple ? null : (
-        <button
-          type="button"
-          onClick={(event) => launch(event, false)}
-          aria-label="Ask: type or talk to the shop assistant"
-          title="Ask"
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          className={cn(
-            "rf-assistant-talk fixed right-[max(1rem,env(safe-area-inset-right))] z-30 hidden size-14 md:flex items-center justify-center rounded-full shadow-lg hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 print:hidden",
-            "bottom-[max(1rem,env(safe-area-inset-bottom))]",
-          )}
-        >
-          <AudioLines className="size-6" aria-hidden />
-        </button>
-      )) : (
-        <div
-          role="group"
-          aria-label="Ask the shop assistant"
-          className={cn("rf-assistant-dock fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 hidden w-[calc(100%-2rem)] max-w-[420px] items-center gap-1.5 rounded-full bg-surface p-2 sm:gap-2 print:hidden", simple ? "lg:flex" : "md:flex")}
-        >
-          {/* No aria-label: the words on the button are its name, so what a person sees is what a screen reader says. */}
-          <button
-            type="button"
-            onClick={(event) => launch(event, false)}
-            title="Type a question"
-            aria-haspopup="dialog"
-            aria-expanded={open}
-            className="rf-assistant-prompt flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full pl-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <RepairPilotMark className="size-10 shrink-0 rounded-full" />
-            <span className="truncate text-base font-medium">Ask anything</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setDock(true)}
-            aria-label="Make Ask smaller"
-            title="Make it a round button. It stays one tap away."
-            className="flex size-12 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <ChevronDown className="size-5" aria-hidden />
-          </button>
-          <button
-            type="button"
-            onClick={(event) => launch(event, true)}
-            title="Talk: ask out loud"
-            aria-haspopup="dialog"
-            aria-expanded={open}
-            className="rf-assistant-talk flex h-12 shrink-0 items-center gap-2 rounded-full px-5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            <AudioLines className="size-5" aria-hidden />
-            <span className="text-base font-semibold">Talk</span>
-          </button>
-        </div>
-      )}
-
+      {/* No floating bar or round button: Ask opens from the top bar, the phone tab bar and a few screens' own buttons (OPEN_SHOP_ASSISTANT). */}
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent
           className="flex max-h-[min(88dvh,760px)] max-w-xl flex-col gap-0 overflow-hidden p-0"
@@ -397,7 +296,7 @@ export function AssistantLauncher({
               <DialogTitle className="text-[19px] font-bold leading-tight tracking-tight">
                 {firstName ? `Hi ${firstName}, what do you need?` : "Hi, what do you need?"}
               </DialogTitle>
-              <DialogDescription className="mt-1 text-[13.5px] leading-snug">
+              <DialogDescription className="mt-1 text-label leading-snug">
                 Ask me about repairs, stock, customers or today&rsquo;s numbers — or tell me what to do.
               </DialogDescription>
             </div>
@@ -446,7 +345,7 @@ export function AssistantLauncher({
                     </span>
                     <span className="min-w-0">
                       <span className="block text-[14px] font-bold leading-tight text-foreground">{starter.title}</span>
-                      <span className="mt-0.5 block truncate text-[12.5px] text-muted-foreground">
+                      <span className="mt-0.5 block truncate text-caption text-muted-foreground">
                         {starter.run ? starter.say : `${starter.say.trim()}…`}
                       </span>
                     </span>
@@ -475,7 +374,7 @@ export function AssistantLauncher({
             )}
 
             {pending ? (
-              <div className="flex items-center gap-2.5 text-[13.5px] text-muted-foreground" role="status">
+              <div className="flex items-center gap-2.5 text-label text-muted-foreground" role="status">
                 <RepairPilotMark className="size-7 shrink-0 rounded-full" />
                 <span className="flex items-center gap-1.5 rounded-2xl rounded-bl-md bg-surface-hover px-4 py-2.5">
                   <Loader2 className="size-4 animate-spin" aria-hidden /> On it…
@@ -550,17 +449,8 @@ export function AssistantLauncher({
                 <ArrowUp className="size-5" aria-hidden />
               </Button>
             </form>
-            <div className="mt-2 flex items-start justify-between gap-3 px-1 text-[12.5px] text-muted-foreground">
+            <div className="mt-2 flex items-start justify-between gap-3 px-1 text-caption text-muted-foreground">
               <p role="status">{status}</p>
-              {collapsed ? (
-                <button
-                  type="button"
-                  onClick={() => setDock(false)}
-                  className="min-h-12 shrink-0 font-semibold underline underline-offset-2 hover:text-foreground"
-                >
-                  Show the Ask bar on Home
-                </button>
-              ) : null}
             </div>
             {dictation.browserSupported ? <details className="mt-1">
             <summary className="flex min-h-12 cursor-pointer items-center text-xs font-medium text-muted-foreground">Voice settings</summary>
@@ -649,7 +539,7 @@ function AssistantBubble({
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14px] font-semibold">{link.label}</span>
                     {link.detail ? (
-                      <span className="block truncate text-[12.5px] text-muted-foreground">{link.detail}</span>
+                      <span className="block truncate text-caption text-muted-foreground">{link.detail}</span>
                     ) : null}
                   </span>
                   <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -683,45 +573,3 @@ function AssistantBubble({
 }
 
 // ---------------------------------------------------------------------------
-
-/** A field someone is typing in: the on-screen keyboard is (or is about to be) up. */
-function isTypingField(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  if (target.isContentEditable || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true;
-  return target instanceof HTMLInputElement && !["checkbox", "radio", "button", "submit", "reset", "range", "color", "file", "hidden"].includes(target.type);
-}
-
-/**
- * True while a dialog, sheet or menu is open, or someone is typing in a field:
- * the moments the wide Ask bar would sit on the thing the person is doing, so
- * it steps back to the round button until they finish.
- */
-export function useBusyScreen(): boolean {
-  const [dialogOpen, setDialogOpen] = React.useState(false);
-  const [typing, setTyping] = React.useState(false);
-
-  React.useEffect(() => {
-    let frame = 0;
-    const check = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        setDialogOpen(Boolean(document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [role="menu"][data-state="open"], [role="listbox"][data-state="open"]')));
-      });
-    };
-    const observer = new MutationObserver(check);
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-state"] });
-    check();
-    const onFocusIn = (event: FocusEvent) => setTyping(isTypingField(event.target));
-    const onFocusOut = () => setTyping(false);
-    document.addEventListener("focusin", onFocusIn);
-    document.addEventListener("focusout", onFocusOut);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      document.removeEventListener("focusin", onFocusIn);
-      document.removeEventListener("focusout", onFocusOut);
-    };
-  }, []);
-
-  return dialogOpen || typing;
-}

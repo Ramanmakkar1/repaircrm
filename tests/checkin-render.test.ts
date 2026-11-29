@@ -104,11 +104,11 @@ describe("Easy-mode check-in, first paint", () => {
     expect(html).toContain('name="priority" value="NORMAL"');
   });
 
-  it("has the phone's bar: one line and a Next button, hidden from the large layout up", () => {
+  it("has the phone's bar: one line and a Next button, hidden from an iPad in portrait (md) up, where the summary sits beside the steps", () => {
     const bar = html.slice(html.indexOf('role="region"'));
     expect(text(bar)).toContain("Step 1 of 4");
     expect(text(bar)).toContain("Nothing chosen yet");
-    expect(bar).toMatch(/class="[^"]*\blg:hidden\b/);
+    expect(bar).toMatch(/class="[^"]*\bmd:hidden\b/);
     expect(text(bar)).toContain("Next");
   });
 
@@ -138,8 +138,8 @@ describe("Easy-mode check-in, opened for a customer", () => {
     expect(text(html)).toContain("Daniel’s Desktop");
     expect(text(html)).toContain("Different device");
     expect(text(html)).toContain("No device");
-    expect(html).toContain("laptop.webp");
-    expect(html).toContain("desktop-computer.webp");
+    expect(html).toContain("lucide-laptop");
+    expect(html).toContain("lucide-monitor");
     // The kinds are one tap further: they are not asked until "Different device".
     expect(text(html)).not.toContain("Game console");
   });
@@ -189,7 +189,8 @@ describe("2 Device", () => {
   it("shows the first six kinds, then Other, then a More devices box (the standard list has more than eight)", () => {
     const html = render(DeviceStep, withDifferent(withCustomer));
     for (const label of ["Phone", "Tablet", "Laptop", "Computer", "Game console", "TV", "Other"]) expect(text(html)).toContain(label);
-    for (const photo of ["phone", "tablet", "laptop", "desktop-computer", "game-console", "television"]) expect(html).toContain(`${photo}.webp`);
+    for (const icon of ["smartphone", "tablet", "laptop", "monitor", "gamepad-2", "tv"]) expect(html).toContain(`lucide-${icon}`);
+    expect(html).not.toContain(".webp");
     expect(text(html)).toContain("More devices");
     expect(text(html)).toContain("No device");
     expect(text(html)).toContain("Add it later");
@@ -245,17 +246,18 @@ describe("3 Problem", () => {
 
   it("shows a box for each problem, the device's own first, then the shop's, then Other", () => {
     const html = render(ProblemStep, state);
-    const labels = [...html.matchAll(/aria-pressed="(?:true|false)"[^>]*>.*?<span class="text-\[15px\][^>]*>([^<]+)</g)].map((match) => match[1]);
+    const labels = [...html.matchAll(/aria-pressed="(?:true|false)"[^>]*>.*?<span class="text-body[^>]*>([^<]+)</g)].map((match) => match[1]);
     expect(labels).toEqual(["Screen Repair", "Battery Replacement", "Charging Port Repair", "Water Damage", "Software / Virus", "Diagnostic", "Hardware", "Other"]);
   });
 
-  it("shows every problem as a photo", () => {
+  it("shows every problem as a picture icon", () => {
     const html = render(ProblemStep, state);
-    expect(html).toContain("display-assembly.webp");
-    expect(html).toContain("phone-battery.webp");
-    expect(html).toContain("charging-port.webp");
-    expect(html).toContain("repair-tools.webp");
-    expect(html).toContain("toolbox.webp"); // Other
+    expect(html).toContain("lucide-monitor-smartphone"); // screen
+    expect(html).toContain("lucide-battery-charging");
+    expect(html).toContain("lucide-plug-zap"); // charging port
+    expect(html).toContain("lucide-wrench");
+    expect(html).toContain("lucide-toolbox"); // Other
+    expect(html).not.toContain(".webp");
   });
 
   it("marks the problem chosen, and keeps the title and notes one toggle away", () => {
@@ -385,15 +387,11 @@ describe("theme and touch rules for the new files", () => {
     }
   });
 
-  it("uses bg-white only as the canvas behind a photo", () => {
+  it("uses no white boxes: an uploaded photo sits on the theme-aware photo frame", () => {
     for (const name of files) {
-      const rows = read(name).split("\n");
-      const hits = rows.flatMap((line, index) => (/\bbg-white\b/.test(line) ? [index] : []));
-      if (name === "tiles.tsx") expect(hits).toHaveLength(1);
-      else expect(hits, name).toHaveLength(0);
-      // The line after the white box is the photo that sits on it.
-      for (const index of hits) expect(rows[index + 1]).toContain("<Image");
+      expect(read(name), name).not.toMatch(/\bbg-white\b/);
     }
+    expect(read("tiles.tsx")).toContain("rf-photo-frame");
   });
 
   it("has no coloured side-stripe borders", () => {

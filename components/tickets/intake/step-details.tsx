@@ -103,7 +103,7 @@ export function DetailsStep({
             />
           </Field>
         ) : null}
-        <p className="text-[13px] text-muted-foreground" aria-live="polite">
+        <p className="text-label text-muted-foreground" aria-live="polite">
           {when ? <strong className="font-semibold text-foreground">Promised for {when}. </strong> : null}
           {slaHint ?? "Leave empty and the shop's usual time applies."} Times use the shop&apos;s clock.
         </p>
@@ -171,7 +171,7 @@ export function DetailsStep({
               </Field>
             </div>
 
-            <label className="flex min-h-12 items-center gap-3 text-[15px]">
+            <label className="flex min-h-12 items-center gap-3 text-body">
               <input
                 type="checkbox"
                 checked={state.termsAccepted}
@@ -209,8 +209,8 @@ export function DetailsStep({
               <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface-hover/60 p-4">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex flex-col gap-1">
-                    <label htmlFor="ci-warranty" className="text-[15px] font-semibold">Warranty claim</label>
-                    <p className="text-[13px] text-muted-foreground">
+                    <label htmlFor="ci-warranty" className="text-body font-semibold">Warranty claim</label>
+                    <p className="text-label text-muted-foreground">
                       This customer has {warranties.length} purchase{warranties.length === 1 ? "" : "s"} still under warranty.
                     </p>
                   </div>

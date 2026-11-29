@@ -26,7 +26,7 @@ export function Table({ className, ...props }: React.HTMLAttributes<HTMLTableEle
     // `relative`: without a positioned ancestor, an absolutely positioned cell
     // label escaped this scroller and widened the whole page on phones.
     <div className="relative w-full overflow-x-auto">
-      <table ref={table} data-mobile-cards className={cn("w-full caption-bottom text-[13.5px]", className)} {...props} />
+      <table ref={table} data-mobile-cards className={cn("w-full caption-bottom text-label", className)} {...props} />
     </div>
   );
 }

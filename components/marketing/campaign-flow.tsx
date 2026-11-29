@@ -193,7 +193,7 @@ export function CampaignFlow({
               onClick={() => setStep(index)}
               aria-current={index === step ? "step" : undefined}
               className={cn(
-                "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border px-3 text-[15px] font-semibold transition-colors",
+                "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border px-3 text-body font-semibold transition-colors",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 index === step ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-foreground hover:border-ring",
               )}
@@ -209,7 +209,7 @@ export function CampaignFlow({
 
       {/* What stopped the save: it goes away by itself once fixed. */}
       {state.error || (missing && blocker) ? (
-        <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-[15px] font-medium text-destructive">
+        <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive">
           <AlertCircle className="mt-0.5 size-5 shrink-0" aria-hidden />
           <span>{missing && blocker ? blocker : state.error}</span>
         </div>
@@ -356,8 +356,8 @@ export function CampaignFlow({
         <dl className="grid grid-cols-3 gap-2">
           {summary.map((part) => (
             <div key={part.label} className="min-w-0 rounded-xl bg-surface-hover px-3 py-2">
-              <dt className="text-[13px] text-muted-foreground">{part.label}</dt>
-              <dd className="truncate text-[15px] font-semibold">{part.value}</dd>
+              <dt className="text-label text-muted-foreground">{part.label}</dt>
+              <dd className="truncate text-body font-semibold">{part.value}</dd>
             </div>
           ))}
         </dl>
@@ -408,17 +408,17 @@ export function MessagePreview({ sms, subject, body }: { sms: boolean; subject: 
       </figcaption>
       {sms ? (
         <div className="rounded-[2rem] border border-border bg-surface-hover p-4">
-          <p className="ml-auto w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-accent px-4 py-3 text-[15px] leading-relaxed text-accent-foreground">
+          <p className="ml-auto w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-accent px-4 py-3 text-body leading-relaxed text-accent-foreground">
             {body || "Your message shows here as you write it."}
           </p>
         </div>
       ) : (
         <div className="rounded-2xl border border-border bg-surface p-4">
           {subject ? <p className="mb-2 border-b border-border pb-2 text-base font-semibold">{subject}</p> : null}
-          <p className="whitespace-pre-wrap text-[15px] leading-relaxed">{body || "Your message shows here as you write it."}</p>
+          <p className="whitespace-pre-wrap text-body leading-relaxed">{body || "Your message shows here as you write it."}</p>
         </div>
       )}
-      <p className="text-[13px] text-muted-foreground">Shown with a made-up customer. Each real message uses the customer&rsquo;s own name and details.</p>
+      <p className="text-label text-muted-foreground">Shown with a made-up customer. Each real message uses the customer&rsquo;s own name and details.</p>
     </figure>
   );
 }

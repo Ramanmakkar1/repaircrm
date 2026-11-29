@@ -77,7 +77,7 @@ export function StockCard({ product, orderHref }: { product: StockCardProduct; o
     trailing: (
         <span className="flex h-full min-w-14 flex-col items-end justify-center gap-1.5">
           <span className="flex flex-col items-end leading-none">
-            <span className="rf-num text-[28px] font-semibold tabular-nums">{count.value}</span>
+            <span className="rf-num text-display font-semibold tabular-nums">{count.value}</span>
             <span className="mt-1 max-w-[4.5rem] text-right text-sm leading-tight text-muted-foreground">{count.unit}</span>
           </span>
           {product.active ? <StockFlag product={product} size="md" /> : null}

@@ -176,7 +176,7 @@ export function SerialScanField({
       ) : null}
 
       <details className="group rounded-xl border border-border">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 text-[15px] font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 text-body font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
           Paste a list instead
         </summary>
         <div className="flex flex-col gap-2 border-t border-border p-3">
@@ -189,7 +189,7 @@ export function SerialScanField({
             value={value}
             onChange={(event) => onChange(event.target.value)}
             placeholder={"SN-0001\nSN-0002"}
-            className="font-mono text-[15px]"
+            className="font-mono text-body"
           />
         </div>
       </details>

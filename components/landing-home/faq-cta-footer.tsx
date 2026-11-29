@@ -110,7 +110,7 @@ export function FaqCtaFooter({
                 imports, and early access.
               </p>
               <p
-                className="mt-5 text-[15px]"
+                className="mt-5 text-body"
                 style={{ color: "var(--lp-muted)" }}
               >
                 Need something specific?{" "}
@@ -177,7 +177,7 @@ export function FaqCtaFooter({
                     >
                       <div className="lp-accordion-inner">
                         <p
-                          className="px-5 pb-5 text-[15.5px] leading-[1.65] sm:px-6"
+                          className="px-5 pb-5 text-body leading-[1.65] sm:px-6"
                           style={{ color: "var(--lp-muted)" }}
                         >
                           {item.a}
@@ -241,7 +241,7 @@ export function FaqCtaFooter({
                     if (emailError) setEmailError(null);
                   }}
                   placeholder="owner@yourrepairshop.com"
-                  className="lp-input min-h-[48px] flex-1 rounded-[12px] border px-4 text-[15.5px] outline-none transition-colors duration-150"
+                  className="lp-input min-h-[48px] flex-1 rounded-[12px] border px-4 text-body outline-none transition-colors duration-150"
                   style={{
                     backgroundColor: "var(--lp-card)",
                     borderColor: emailError
@@ -258,14 +258,14 @@ export function FaqCtaFooter({
               {emailError ? (
                 <p
                   role="alert"
-                  className="mt-2.5 text-left text-[13.5px] font-medium"
+                  className="mt-2.5 text-left text-label font-medium"
                   style={{ color: "var(--lp-red-fg)" }}
                 >
                   {emailError}
                 </p>
               ) : (
                 <p
-                  className="mt-3 text-[13.5px]"
+                  className="mt-3 text-label"
                   style={{ color: "var(--lp-faint)" }}
                 >
                   No credit card needed · Works on iPad, Android tablet, phone
@@ -298,7 +298,7 @@ export function FaqCtaFooter({
                 customer self-service for independent electronics repair shops.
               </p>
               <p
-                className="mt-3 text-[13px]"
+                className="mt-3 text-label"
                 style={{ color: "var(--lp-faint)" }}
               >
                 Built by Town Media Labs · Edmonton, Alberta
@@ -313,7 +313,7 @@ export function FaqCtaFooter({
                   aria-label={`Footer ${col.title.toLowerCase()}`}
                 >
                   <h3
-                    className="text-[13.5px] font-bold"
+                    className="text-label font-bold"
                     style={{ color: "var(--lp-ink)" }}
                   >
                     {col.title}
@@ -350,7 +350,7 @@ export function FaqCtaFooter({
             className="mt-12 flex flex-col items-start justify-between gap-5 border-t pt-7 sm:flex-row sm:items-center"
             style={{ borderColor: "var(--lp-border)" }}
           >
-            <p className="text-[13.5px]" style={{ color: "var(--lp-faint)" }}>
+            <p className="text-label" style={{ color: "var(--lp-faint)" }}>
               © {year} Repairs helper · Town Media Labs, Edmonton, Alberta
             </p>
 
@@ -379,7 +379,7 @@ export function FaqCtaFooter({
                     tabIndex={active ? 0 : -1}
                     onClick={() => onThemeChange(opt.id)}
                     onKeyDown={(e) => handleThemeKeyDown(e, idx)}
-                    className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-[9px] px-3.5 text-[13px] font-semibold transition-colors duration-150"
+                    className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-[9px] px-3.5 text-label font-semibold transition-colors duration-150"
                     style={{
                       backgroundColor: active ? "var(--lp-card)" : "transparent",
                       color: active ? "var(--lp-ink)" : "var(--lp-muted)",

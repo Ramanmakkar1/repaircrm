@@ -158,7 +158,7 @@ export function TwoModeShowcase() {
               }}
             >
               <div>
-                <div className="mb-3.5 flex items-center justify-between text-[13px]">
+                <div className="mb-3.5 flex items-center justify-between text-label">
                   <span
                     className="font-semibold"
                     style={{ color: "var(--lp-ink)" }}
@@ -209,7 +209,7 @@ export function TwoModeShowcase() {
                             {tile.label}
                           </span>
                           <span
-                            className="mt-0.5 block text-[12px] leading-snug"
+                            className="mt-0.5 block text-caption leading-snug"
                             style={{
                               color: isActive
                                 ? "var(--lp-accent-fg-muted)"
@@ -226,7 +226,7 @@ export function TwoModeShowcase() {
               </div>
 
               <div
-                className="mt-4 flex items-center justify-between gap-3 rounded-[12px] border px-3.5 py-2.5 text-[13px]"
+                className="mt-4 flex items-center justify-between gap-3 rounded-[12px] border px-3.5 py-2.5 text-label"
                 style={{
                   backgroundColor: "var(--lp-card)",
                   borderColor: "var(--lp-border)",
@@ -305,7 +305,7 @@ export function TwoModeShowcase() {
                         tabIndex={active ? 0 : -1}
                         onClick={() => setFullViewTab(tab.id)}
                         onKeyDown={(e) => handleFullTabKeyDown(e, idx)}
-                        className="cursor-pointer rounded-[8px] px-2.5 py-1.5 text-[12.5px] font-semibold transition-colors duration-150"
+                        className="cursor-pointer rounded-[8px] px-2.5 py-1.5 text-caption font-semibold transition-colors duration-150"
                         style={{
                           backgroundColor: active
                             ? "var(--lp-card)"
@@ -353,10 +353,10 @@ export function TwoModeShowcase() {
                 className="lp-panel-in flex-1 overflow-x-auto"
               >
                 {fullViewTab === "stock" ? (
-                  <table className="w-full border-collapse text-left text-[13px]">
+                  <table className="w-full border-collapse text-left text-label">
                     <thead>
                       <tr
-                        className="border-b text-[12px] font-semibold"
+                        className="border-b text-caption font-semibold"
                         style={{
                           backgroundColor: "var(--lp-card-subtle)",
                           borderColor: "var(--lp-border)",
@@ -429,10 +429,10 @@ export function TwoModeShowcase() {
                     </tbody>
                   </table>
                 ) : fullViewTab === "po" ? (
-                  <table className="w-full border-collapse text-left text-[13px]">
+                  <table className="w-full border-collapse text-left text-label">
                     <thead>
                       <tr
-                        className="border-b text-[12px] font-semibold"
+                        className="border-b text-caption font-semibold"
                         style={{
                           backgroundColor: "var(--lp-card-subtle)",
                           borderColor: "var(--lp-border)",
@@ -505,10 +505,10 @@ export function TwoModeShowcase() {
                     </tbody>
                   </table>
                 ) : (
-                  <table className="w-full border-collapse text-left text-[13px]">
+                  <table className="w-full border-collapse text-left text-label">
                     <thead>
                       <tr
-                        className="border-b text-[12px] font-semibold"
+                        className="border-b text-caption font-semibold"
                         style={{
                           backgroundColor: "var(--lp-card-subtle)",
                           borderColor: "var(--lp-border)",

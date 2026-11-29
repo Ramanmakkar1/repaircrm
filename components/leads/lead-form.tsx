@@ -175,7 +175,7 @@ function EasyLeadForm() {
       {state?.error ? (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-[15px] font-medium text-destructive"
+          className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive"
         >
           <AlertCircle className="mt-0.5 size-5 shrink-0" aria-hidden />
           <span>{state.error}</span>
@@ -251,7 +251,7 @@ function EasyLeadForm() {
                 className={cn(TILE, tone(selected), "min-h-24 items-center justify-center gap-2 p-3 text-center", selected && "bg-accent-soft")}
               >
                 <Icon aria-hidden className="size-7" strokeWidth={1.6} />
-                <span className="text-[15px] font-semibold leading-tight">{tile.label}</span>
+                <span className="text-body font-semibold leading-tight">{tile.label}</span>
               </button>
             );
           })}
@@ -274,7 +274,7 @@ function EasyLeadForm() {
       </section>
 
       {/* One big button: pinned to the bottom of a phone, at the end of the form on a tablet. */}
-      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-border bg-surface p-3 sm:static sm:z-auto sm:flex sm:items-center sm:justify-end sm:gap-3 sm:border-0 sm:bg-transparent sm:p-0">
+      <div className="fixed inset-x-0 bottom-[var(--rf-tabbar)] z-30 border-t border-border bg-surface p-3 sm:static sm:z-auto sm:flex sm:items-center sm:justify-end sm:gap-3 sm:border-0 sm:bg-transparent sm:p-0">
         <Button variant="ghost" asChild className="hidden h-14 px-6 text-base sm:inline-flex">
           <Link href="/leads">Cancel</Link>
         </Button>
@@ -372,9 +372,9 @@ export function Field({
       </Label>
       {children}
       {error ? (
-        <p className="text-[13px] font-medium text-destructive">{error}</p>
+        <p className="text-label font-medium text-destructive">{error}</p>
       ) : hint ? (
-        <p className="text-[13px] text-muted-foreground">{hint}</p>
+        <p className="text-label text-muted-foreground">{hint}</p>
       ) : null}
     </div>
   );

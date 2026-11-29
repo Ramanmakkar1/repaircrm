@@ -302,7 +302,7 @@ export default async function LeadDetailPage({
                 {lead.message}
               </p>
             ) : (
-              <p className="text-[13.5px] text-muted-foreground">
+              <p className="text-label text-muted-foreground">
                 Nothing was written down with this enquiry.
               </p>
             )}
@@ -364,7 +364,7 @@ export default async function LeadDetailPage({
             </Table>
           ) : (
             <CardContent>
-              <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+              <p className="text-label leading-relaxed text-muted-foreground">
                 Nothing yet. Converting this lead creates (or links) a customer
                 and can open a ticket in the same step.
               </p>

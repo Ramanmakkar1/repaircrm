@@ -144,7 +144,7 @@ export function PhoneScanner({
           Disconnected
         </h1>
         <p className="max-w-xs text-[14px] text-muted-foreground">{ended}</p>
-        <p className="text-[13px] text-faint-foreground tabular-nums">
+        <p className="text-label text-faint-foreground tabular-nums">
           {sent.filter((row) => row.status === "sent").length} code
           {sent.filter((row) => row.status === "sent").length === 1 ? "" : "s"} sent
           this session.
@@ -166,10 +166,10 @@ export function PhoneScanner({
           {connected ? <Wifi className="size-4" /> : <WifiOff className="size-4" />}
         </span>
         <div className="flex min-w-0 flex-col">
-          <span className="truncate text-[15px] font-bold leading-tight">
+          <span className="truncate text-body font-bold leading-tight">
             Scanning for {label}
           </span>
-          <span className="truncate text-[12.5px] text-white/60">
+          <span className="truncate text-caption text-white/60">
             {userName} · code {code} · until {expiresAt}
           </span>
         </div>
@@ -192,16 +192,16 @@ export function PhoneScanner({
       {/* ------------------------------------------------------------ sent */}
       <section className="flex flex-col gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-white/50">
+          <h2 className="text-label font-semibold uppercase tracking-[0.08em] text-white/50">
             Sent to the till
           </h2>
-          <span className="text-[13px] font-bold tabular-nums text-white/70">
+          <span className="text-label font-bold tabular-nums text-white/70">
             {sent.filter((row) => row.status === "sent").length}
           </span>
         </div>
 
         {sent.length === 0 ? (
-          <p className="text-[13.5px] text-white/60">
+          <p className="text-label text-white/60">
             Point the camera at a barcode. Everything you scan appears on the
             till within a second.
           </p>
@@ -220,13 +220,13 @@ export function PhoneScanner({
                   <WifiOff className="size-4 shrink-0 text-status-overdue" />
                 )}
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-mono text-[13px]">{row.value}</span>
+                  <span className="truncate font-mono text-label">{row.value}</span>
                   {row.error ? (
-                    <span className="truncate text-[12px] text-status-overdue">
+                    <span className="truncate text-caption text-status-overdue">
                       {row.error}
                     </span>
                   ) : (
-                    <span className="truncate text-[12px] text-white/45">
+                    <span className="truncate text-caption text-white/45">
                       {row.format}
                     </span>
                   )}

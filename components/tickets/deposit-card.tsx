@@ -171,7 +171,7 @@ function DepositLine({
       <div className="flex items-baseline justify-between gap-2">
         <span
           className={cn(
-            "text-[15px] font-bold tabular-nums",
+            "text-body font-bold tabular-nums",
             deposit.refunded
               ? "text-faint-foreground line-through"
               : "text-foreground",

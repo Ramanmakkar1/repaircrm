@@ -140,7 +140,7 @@ export function SignatureDialog({
               }}
             />
           </div>
-          <p className="text-[13.5px] text-muted-foreground">
+          <p className="text-label text-muted-foreground">
             Sign above with a finger, stylus or mouse.
           </p>
 

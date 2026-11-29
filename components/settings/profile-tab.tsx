@@ -63,13 +63,13 @@ export function ProfileTab({ profile }: { profile: ProfileValues }) {
         <InitialsVisual name={profile.name} />
         <div className="flex min-w-0 flex-col gap-1">
           <span className="truncate text-xl font-semibold leading-tight">{profile.name}</span>
-          <span className="truncate text-[15px] text-muted-foreground">{profile.email}</span>
+          <span className="truncate text-body text-muted-foreground">{profile.email}</span>
           <span className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline" className="text-[13px]">{ROLE_LABEL[profile.role] ?? profile.role}</Badge>
+            <Badge variant="outline" className="text-label">{ROLE_LABEL[profile.role] ?? profile.role}</Badge>
             <StatusPill
               tone={profile.totpEnabledAt ? "success" : "neutral"}
               label={profile.totpEnabledAt ? "Two-step sign-in on" : "Two-step sign-in off"}
-              className="text-[13px]"
+              className="text-label"
             />
           </span>
         </div>
@@ -285,7 +285,7 @@ function GoogleCard({ profile }: { profile: ProfileValues }) {
                 <AvatarFallback>{getInitials(profile.name)}</AvatarFallback>
               </Avatar>
               <div className="flex flex-col gap-0.5">
-                <span className="flex items-center gap-2 text-[15px] font-semibold text-foreground">
+                <span className="flex items-center gap-2 text-body font-semibold text-foreground">
                   <GoogleMark className="size-4" />
                   {profile.googleEmail}
                 </span>

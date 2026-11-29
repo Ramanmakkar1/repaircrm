@@ -357,7 +357,7 @@ function ComposeChoice({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 text-[15px] font-semibold transition-colors disabled:opacity-50",
+        "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 text-body font-semibold transition-colors disabled:opacity-50",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         active
           ? "border-accent bg-accent text-accent-foreground"

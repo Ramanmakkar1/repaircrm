@@ -74,7 +74,7 @@ export function XeroTenantPicker({
           </li>
         ))}
       </ul>
-      <p className="text-[15px] text-muted-foreground">
+      <p className="text-body text-muted-foreground">
         Not sure? Pick the one your accountant uses for this shop. You can change it later by connecting Xero again.
       </p>
     </div>

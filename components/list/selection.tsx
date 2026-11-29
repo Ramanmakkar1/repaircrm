@@ -284,7 +284,7 @@ export function BulkActionBar({
     <div
       aria-live="polite"
       className={cn(
-        "pointer-events-none fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] sm:bottom-0 z-40 flex justify-center px-4 pb-5",
+        "pointer-events-none fixed inset-x-0 bottom-[var(--rf-tabbar)] z-40 flex justify-center px-4 pb-5",
         "transition-[opacity,transform] duration-150 ease-out",
         count > 0
           ? "translate-y-0 opacity-100"
@@ -297,7 +297,7 @@ export function BulkActionBar({
           count === 0 && "invisible",
         )}
       >
-        <span className="shrink-0 whitespace-nowrap text-[13px] font-semibold text-foreground">
+        <span className="shrink-0 whitespace-nowrap text-label font-semibold text-foreground">
           <span className="rf-num">{count}</span> {noun}
           {count === 1 ? "" : "s"} selected
         </span>
@@ -307,7 +307,7 @@ export function BulkActionBar({
         <button
           type="button"
           onClick={clear}
-          className="shrink-0 rounded-md px-2 py-1 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          className="shrink-0 rounded-md px-2 py-1 text-label font-medium text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           Clear
         </button>

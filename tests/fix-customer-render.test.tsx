@@ -177,7 +177,7 @@ describe("self check-in (item 5, 10)", () => {
     const out = html(createElement(CheckinForm, props));
     expect(out).toContain("Step 1 of 4");
     expect(out).toContain("What are you leaving with us?");
-    expect(out).toContain("phone.webp");
+    expect(out).toContain("lucide-smartphone");
     expect(out).toContain('aria-pressed="false"');
     expect(out).not.toContain("<select");
     expect(out).not.toMatch(/Type of job|Serial \/ IMEI|>Make<|ticket/i);

@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { Check, Copy, Home, RotateCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { ArtIcon } from "@/components/ui/art";
 
 /**
  * What a screen falls back to when its render throws.
@@ -44,11 +44,9 @@ export default function AppError({
 
   return (
     <div role="alert" className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 rounded-2xl border border-border bg-surface px-6 py-10 text-center sm:py-12">
-      <span className="relative block size-32 overflow-hidden rounded-2xl bg-white">
-        <Image src="/images/home/toolbox.webp" alt="" fill sizes="128px" className="object-contain p-3" priority />
-      </span>
+      <ArtIcon art="toolbox" className="size-24 rounded-3xl [&>svg]:size-12" />
       <div className="flex flex-col gap-2">
-        <h1 className="text-[24px] font-semibold tracking-tight">That screen didn&rsquo;t load</h1>
+        <h1 className="text-title font-semibold tracking-tight">That screen didn&rsquo;t load</h1>
         <p className="text-[16px] leading-snug text-muted-foreground">
           Nothing you saved is lost. Try again; if it keeps happening, go Home and carry on, and tell whoever looks after the app.
         </p>
@@ -73,7 +71,7 @@ export default function AppError({
         >
           {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
           {copied ? "Copied" : "Copy error code"}
-          <span className="font-mono text-[13px]">{error.digest}</span>
+          <span className="font-mono text-label">{error.digest}</span>
         </button>
       ) : null}
     </div>

@@ -157,8 +157,8 @@ export default async function PortalHomePage() {
     <PortalShell shop={shop} customerName={`${customer.firstName} ${customer.lastName}`.trim()}>
       <div className="flex flex-col gap-8">
         <div className="flex flex-col gap-1">
-          <h1 className="text-[28px] font-bold leading-tight tracking-tight">Hi {customer.firstName}</h1>
-          <p className="text-[15px] text-muted-foreground">
+          <h1 className="text-display font-bold leading-tight tracking-tight">Hi {customer.firstName}</h1>
+          <p className="text-body text-muted-foreground">
             {summaryLine({ fixing, ready: ready.length, waiting: waitingQuotes.length, outstanding })}
           </p>
         </div>
@@ -285,7 +285,7 @@ export default async function PortalHomePage() {
 
 function Empty({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-2xl border border-dashed border-border-strong bg-surface px-5 py-8 text-center text-[15px] leading-relaxed text-muted-foreground">
+    <p className="rounded-2xl border border-dashed border-border-strong bg-surface px-5 py-8 text-center text-body leading-relaxed text-muted-foreground">
       {children}
     </p>
   );
@@ -425,9 +425,9 @@ function Hero({
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-4 p-5 sm:p-6">
         <div className="flex flex-col gap-1">
-          <p className="text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">{kicker}</p>
+          <p className="text-label font-semibold uppercase tracking-wide text-muted-foreground">{kicker}</p>
           <h2 className="text-2xl font-bold leading-tight tracking-tight [overflow-wrap:anywhere]">{title}</h2>
-          <p className="text-[15px] leading-relaxed text-muted-foreground">{body}</p>
+          <p className="text-body leading-relaxed text-muted-foreground">{body}</p>
         </div>
         <div className={cn("flex flex-col gap-2")}>{children}</div>
       </div>

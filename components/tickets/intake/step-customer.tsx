@@ -31,7 +31,7 @@ function CustomerRow({ customer, onPick }: { customer: SearchCustomer; onPick: (
       <InitialsVisual name={customer.label} className="size-12 text-lg sm:size-14 sm:text-xl" />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-lg font-semibold leading-tight">{customer.label}</span>
-        {phone ? <span className="truncate text-[15px] text-muted-foreground">{phone}</span> : null}
+        {phone ? <span className="truncate text-body text-muted-foreground">{phone}</span> : null}
       </span>
     </button>
   );
@@ -92,9 +92,9 @@ export function CustomerStep({
           <InitialsVisual name={selected.label} />
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-xl font-semibold">{selected.label}</span>
-            {phoneOf(selected) ? <span className="truncate text-[15px] text-muted-foreground">{phoneOf(selected)}</span> : null}
+            {phoneOf(selected) ? <span className="truncate text-body text-muted-foreground">{phoneOf(selected)}</span> : null}
           </div>
-          <Button type="button" variant="outline" className="h-12 px-5 text-[15px]" onClick={() => setState((current) => withCustomer(current, ""))}>
+          <Button type="button" variant="outline" className="h-12 px-5 text-body" onClick={() => setState((current) => withCustomer(current, ""))}>
             Change
           </Button>
         </div>
@@ -110,7 +110,7 @@ export function CustomerStep({
         <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-lg font-semibold">New customer</h3>
-            <Button type="button" variant="ghost" className="h-12 px-4 text-[15px]" onClick={() => setState((current) => withCustomer(current, ""))}>
+            <Button type="button" variant="ghost" className="h-12 px-4 text-body" onClick={() => setState((current) => withCustomer(current, ""))}>
               Search instead
             </Button>
           </div>
@@ -142,7 +142,7 @@ export function CustomerStep({
               />
             </Field>
           </div>
-          <p className="text-[13px] text-muted-foreground">A name or a phone number is enough.</p>
+          <p className="text-label text-muted-foreground">A name or a phone number is enough.</p>
           <MoreToggle open={more} onToggle={() => setMore((open) => !open)}>Email and text messages</MoreToggle>
           {more ? (
             <div className="flex flex-col gap-3">
@@ -159,7 +159,7 @@ export function CustomerStep({
                   className="h-14 text-lg"
                 />
               </Field>
-              <label className="flex min-h-12 items-start gap-3 text-[15px]">
+              <label className="flex min-h-12 items-start gap-3 text-body">
                 <input
                   type="checkbox"
                   checked={person.smsOk && person.phone.trim() !== ""}
@@ -169,7 +169,7 @@ export function CustomerStep({
                 />
                 <span>
                   Happy to get texts from the shop
-                  <span className="block text-[13px] text-muted-foreground">
+                  <span className="block text-label text-muted-foreground">
                     {person.phone.trim() === "" ? "Add a mobile number to text them." : "Receipts and updates can go by text."}
                   </span>
                 </span>
@@ -236,7 +236,7 @@ export function CustomerStep({
         </span>
         <span className="flex min-w-0 flex-col">
           <span className="truncate text-lg font-semibold leading-tight">{typed && matches.length === 0 ? <>New customer: {typed}</> : "New customer"}</span>
-          <span className="text-[15px] text-muted-foreground">Just a name or a phone number</span>
+          <span className="text-body text-muted-foreground">Just a name or a phone number</span>
         </span>
       </button>
 

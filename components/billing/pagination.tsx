@@ -75,7 +75,7 @@ export function Pagination({
           <span className="block text-base font-semibold text-foreground">
             Page {page} of {pageCount}
           </span>
-          <span className="block text-[13px] text-muted-foreground">
+          <span className="block text-label text-muted-foreground">
             {from}–{to} of {total}
           </span>
         </p>
@@ -103,7 +103,7 @@ export function Pagination({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-2.5">
-      <p className="rf-num text-[12.5px] font-medium text-muted-foreground">
+      <p className="rf-num text-caption font-medium text-muted-foreground">
         {total === 0 ? "No results" : `${from}–${to} of ${total}`}
       </p>
       <div className="flex items-center gap-1.5">
@@ -120,7 +120,7 @@ export function Pagination({
             </span>
           )}
         </Button>
-        <span className="rf-num px-1 text-[12.5px] font-medium text-muted-foreground">
+        <span className="rf-num px-1 text-caption font-medium text-muted-foreground">
           {page} / {pageCount}
         </span>
         <Button

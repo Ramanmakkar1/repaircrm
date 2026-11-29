@@ -31,12 +31,12 @@ export function OptionFields({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${idPrefix}-date`} className="text-[15px]">{dateLabel}</Label>
+        <Label htmlFor={`${idPrefix}-date`} className="text-body">{dateLabel}</Label>
         <Input id={`${idPrefix}-date`} type="date" value={date} onChange={(event) => onDate(event.target.value)} className="h-12 text-base" />
-        <p className="text-[13px] text-muted-foreground">{dateHint}</p>
+        <p className="text-label text-muted-foreground">{dateHint}</p>
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${idPrefix}-notes`} className="text-[15px]">Notes</Label>
+        <Label htmlFor={`${idPrefix}-notes`} className="text-body">Notes</Label>
         <Textarea
           id={`${idPrefix}-notes`}
           value={notes}

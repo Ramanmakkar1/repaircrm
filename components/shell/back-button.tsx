@@ -37,13 +37,13 @@ export function useBackHref(path: string): string {
 export function BackHomeControls({ path }: { path: string }) {
   const href = useBackHref(path);
   const name = screenName(href);
-  const backIsHome = href === "/counter";
+  const backIsHome = href.split(/[?#]/)[0] === "/counter";
   return (
     <>
       <Button
         variant="outline"
         asChild
-        className={backIsHome ? "min-h-12 min-w-12 px-3 sm:hidden" : "min-h-12 min-w-12 px-3 sm:px-4"}
+        className={backIsHome ? "min-h-10 min-w-10 px-3 sm:hidden" : "min-h-10 min-w-10 px-3 sm:px-4"}
       >
         <Link href={href} aria-label={`Back to ${name}`} data-touch-control>
           <ArrowLeft aria-hidden className="size-5" />
@@ -54,7 +54,8 @@ export function BackHomeControls({ path }: { path: string }) {
       <Button
         variant={backIsHome ? "outline" : "ghost"}
         asChild
-        className="hidden min-h-12 px-4 sm:inline-flex"
+        // From md the sidebar has Home, so this button is a phone-sized tablet's shortcut only.
+        className="hidden min-h-12 px-4 sm:inline-flex md:hidden"
       >
         <Link href="/counter" data-touch-control>
           <Home aria-hidden className="size-5" />

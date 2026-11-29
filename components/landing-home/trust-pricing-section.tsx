@@ -64,7 +64,7 @@ export function TrustPricingSection() {
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <h3
-                  className="mt-4 text-[17px] font-bold tracking-[-0.015em]"
+                  className="mt-4 text-lead font-bold tracking-[-0.015em]"
                   style={{ color: "var(--lp-ink)" }}
                 >
                   {card.title}
@@ -87,20 +87,20 @@ export function TrustPricingSection() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2
-                    className="text-[22px] font-extrabold tracking-[-0.025em] sm:text-[26px]"
+                    className="text-[22px] font-extrabold tracking-[-0.025em] sm:text-title"
                     style={{ color: "var(--lp-ink)" }}
                   >
                     Early Access
                   </h2>
                   <p
-                    className="mt-1 text-[15px]"
+                    className="mt-1 text-body"
                     style={{ color: "var(--lp-muted)" }}
                   >
                     Full shop access with no feature gates or per-seat charges.
                   </p>
                 </div>
                 <span
-                  className="inline-flex items-center rounded-full px-3.5 py-1.5 text-[13px] font-bold"
+                  className="inline-flex items-center rounded-full px-3.5 py-1.5 text-label font-bold"
                   style={{
                     backgroundColor: "var(--lp-accent-soft)",
                     color: "var(--lp-accent-ink)",
@@ -135,7 +135,7 @@ export function TrustPricingSection() {
                 {PRICING_CHECKLIST.map((item) => (
                   <li
                     key={item}
-                    className="flex items-start gap-3 text-[15.5px] leading-[1.55]"
+                    className="flex items-start gap-3 text-body leading-[1.55]"
                     style={{ color: "var(--lp-ink)" }}
                   >
                     <span
@@ -169,7 +169,7 @@ export function TrustPricingSection() {
               </div>
 
               <p
-                className="mt-6 border-t pt-5 text-center text-[13.5px] leading-[1.6]"
+                className="mt-6 border-t pt-5 text-center text-label leading-[1.6]"
                 style={{
                   borderColor: "var(--lp-border)",
                   color: "var(--lp-muted)",

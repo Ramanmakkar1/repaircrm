@@ -87,7 +87,7 @@ export function RepeatStep({
                 aria-checked={checked}
                 onClick={() => onRepeat({ frequency: value })}
                 className={cn(
-                  "flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-3 text-center text-[15px] font-semibold transition-colors",
+                  "flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-3 text-center text-body font-semibold transition-colors",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-6",
                   checked
                     ? "border-accent bg-accent text-accent-foreground"
@@ -127,7 +127,7 @@ export function RepeatStep({
                 aria-checked={checked}
                 onClick={() => onRepeat({ dueInDays: days })}
                 className={cn(
-                  "min-h-12 rounded-xl border px-2 text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "min-h-12 rounded-xl border px-2 text-body font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   checked
                     ? "border-accent bg-accent text-accent-foreground"
                     : "border-border-strong bg-surface text-foreground hover:bg-surface-hover",
@@ -187,7 +187,7 @@ export function RepeatStep({
         <p className="text-[14px] text-muted-foreground">Only you see this. The customer sees the items.</p>
       </div>
 
-      <p className="px-1 text-[15px] text-muted-foreground">{copy.saveNote}</p>
+      <p className="px-1 text-body text-muted-foreground">{copy.saveNote}</p>
     </div>
   );
 }

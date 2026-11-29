@@ -383,7 +383,7 @@ export function PaymentsCard({
                         out loud to banks and customers, and half a reference is
                         no use to anyone. */}
                     {payment.reference ? (
-                      <span className="ml-2 break-all font-mono text-[12.5px] font-normal text-faint-foreground">
+                      <span className="ml-2 break-all font-mono text-caption font-normal text-faint-foreground">
                         {payment.reference}
                       </span>
                     ) : null}
@@ -478,10 +478,10 @@ export function CommunicationsCard({
                       portal URL. Two lines of clamp cannot help with that: a
                       word with no break opportunity sets the paragraph's
                       minimum width, and through it the card's. */}
-                  <p className="line-clamp-2 break-words text-[13.5px] leading-relaxed text-muted-foreground">
+                  <p className="line-clamp-2 break-words text-label leading-relaxed text-muted-foreground">
                     {preview(entry.body, 160)}
                   </p>
-                  <span className="text-[13px] text-faint-foreground">
+                  <span className="text-label text-faint-foreground">
                     {formatDateTime(entry.createdAt, timeZone)}
                   </span>
                 </div>

@@ -156,7 +156,7 @@ export default async function LeadsPage({
       />
 
       <details className="group">
-        <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-[12.5px] font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-caption font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
           Or paste our basic form code instead
         </summary>
         <div className="pt-3">
@@ -375,7 +375,7 @@ export default async function LeadsPage({
                               <StatusPill tone={meta.tone} label={meta.label} />
                             </Td>
 
-                            <Td className="rf-num text-right text-[12.5px] text-muted-foreground">
+                            <Td className="rf-num text-right text-caption text-muted-foreground">
                               {leadAge(lead.createdAt, now, zone)}
                             </Td>
                           </RowLink>

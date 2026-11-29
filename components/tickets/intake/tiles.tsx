@@ -7,6 +7,8 @@ import { Check, ExternalLink, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { Label } from "@/components/ui/label";
+import { IconChip } from "@/components/ui/chip";
+import { ART, artKeyForBox } from "@/components/ui/art";
 
 /**
  * The boxes the check-in is made of. Every one is a real button with
@@ -34,28 +36,31 @@ export function Tick() {
 export function Caption({ title, detail }: { title: string; detail?: string }) {
   return (
     <span className="flex flex-col gap-0.5 px-2 pb-3 pt-2 sm:px-3">
-      <span className="text-[15px] font-semibold leading-tight [overflow-wrap:anywhere] sm:text-base lg:text-sm">{title}</span>
-      {detail ? <span className="text-[13px] leading-snug text-muted-foreground [overflow-wrap:anywhere]">{detail}</span> : null}
+      <span className="text-body font-semibold leading-tight [overflow-wrap:anywhere] sm:text-base lg:text-sm">{title}</span>
+      {detail ? <span className="text-label leading-snug text-muted-foreground [overflow-wrap:anywhere]">{detail}</span> : null}
     </span>
   );
 }
 
 /**
- * The picture half of a box: a photo on its white canvas (shot on white in every theme), or a clear
- * icon in a soft square when there is no photo. Shared by the check-in tiles and by the editor in
- * Settings, so the owner sees exactly what staff will see.
+ * The picture half of a box: the device or problem as an icon in a soft blue
+ * square (the same in Light and Dark), or a real photo the owner uploaded on
+ * its light frame. Shared by the check-in tiles and by the editor in Settings,
+ * so the owner sees exactly what staff will see.
  */
 export function TileFace({ photo, icon: Icon }: { photo?: string | null; icon?: LucideIcon }) {
-  if (photo) {
+  const art = artKeyForBox(photo);
+  if (photo && !art) {
     return (
-      <span className="relative block aspect-[3/2] w-full bg-white">
+      <span className="rf-photo-frame relative block aspect-[3/2] w-full border-b border-border">
         <Image src={photo} alt="" fill sizes="(max-width: 640px) 45vw, 180px" className="object-contain p-1.5" />
       </span>
     );
   }
+  const Glyph = art ? ART[art] : Icon;
   return (
-    <span className="flex aspect-[3/2] w-full items-center justify-center bg-surface-hover text-foreground">
-      {Icon ? <Icon aria-hidden className="size-10" strokeWidth={1.5} /> : null}
+    <span className="flex aspect-[3/2] w-full items-center justify-center">
+      {Glyph ? <IconChip icon={Glyph} size="2xl" tone="accent" /> : null}
     </span>
   );
 }
@@ -163,7 +168,7 @@ export function TextTile({
         {selected ? <Check aria-hidden className="size-4 shrink-0" strokeWidth={3} /> : null}
         {title}
       </span>
-      {detail ? <span className="text-[13px] leading-snug text-muted-foreground">{detail}</span> : null}
+      {detail ? <span className="text-label leading-snug text-muted-foreground">{detail}</span> : null}
     </button>
   );
 }
@@ -189,7 +194,7 @@ export function ChipButton({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-12 items-center gap-2 rounded-xl border px-4 text-[15px] font-semibold transition-colors",
+        "inline-flex min-h-12 items-center gap-2 rounded-xl border px-4 text-body font-semibold transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         selected ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-foreground hover:border-ring",
         className,
@@ -239,7 +244,7 @@ export function MoreToggle({
       type="button"
       aria-expanded={open}
       onClick={onToggle}
-      className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 text-left text-[15px] font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 text-left text-body font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span>{children}</span>
       <span aria-hidden className="text-lg leading-none text-muted-foreground">{open ? "−" : "+"}</span>
@@ -263,9 +268,9 @@ export function Field({
 }) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <Label htmlFor={htmlFor} className="text-[15px]">{label}</Label>
+      <Label htmlFor={htmlFor} className="text-body">{label}</Label>
       {children}
-      {hint ? <p className="text-[13px] text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="text-label text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
@@ -283,7 +288,7 @@ export function IssueLines({ messages }: { messages: string[] }) {
     <div
       role="alert"
       data-issues=""
-      className="flex scroll-mt-28 scroll-mb-44 flex-col gap-1 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-[15px] font-medium text-destructive"
+      className="flex scroll-mt-28 scroll-mb-44 flex-col gap-1 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive"
     >
       {Array.from(new Set(messages)).map((message) => <p key={message}>{message}</p>)}
     </div>
@@ -312,7 +317,7 @@ export function OwnerLink({ href, children }: { href: string; children: React.Re
       href={href}
       target="_blank"
       rel="noopener"
-      className="inline-flex min-h-12 items-center gap-1.5 self-start rounded-xl px-1 text-[15px] font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="inline-flex min-h-12 items-center gap-1.5 self-start rounded-xl px-1 text-body font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {children}
       <ExternalLink aria-hidden className="size-3.5" />

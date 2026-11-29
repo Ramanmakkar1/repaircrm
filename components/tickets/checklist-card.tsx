@@ -183,7 +183,7 @@ export function ChecklistCard({
       <CardContent className="flex flex-col gap-4">
         {rows.length === 0 ? (
           <>
-            <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+            <p className="text-label leading-relaxed text-muted-foreground">
               No checklist on this repair. Add one so nothing gets skipped
               before the device goes back.
             </p>

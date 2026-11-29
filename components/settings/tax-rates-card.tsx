@@ -121,17 +121,17 @@ export function TaxRatesCard({ rates }: { rates: TaxRateOption[] }) {
                     />
                     <span
                       className={cn(
-                        "truncate text-[15px] font-semibold",
+                        "truncate text-body font-semibold",
                         rate.active ? "text-foreground" : "text-muted-foreground",
                       )}
                     >
                       {rate.name}
                     </span>
-                    <span className="shrink-0 text-[15px] font-semibold tabular-nums text-muted-foreground">
+                    <span className="shrink-0 text-body font-semibold tabular-nums text-muted-foreground">
                       {formatBps(rate.rateBps)}
                     </span>
                     {rate.isDefault ? (
-                      <span className="shrink-0 rounded-full bg-surface-hover px-2 py-0.5 text-[13px] font-semibold text-muted-foreground">
+                      <span className="shrink-0 rounded-full bg-surface-hover px-2 py-0.5 text-label font-semibold text-muted-foreground">
                         Shop rate
                       </span>
                     ) : null}

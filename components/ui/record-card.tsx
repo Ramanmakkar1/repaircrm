@@ -4,6 +4,7 @@ import Image from "next/image";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "./cn";
 import { nameInitials } from "@/lib/initials";
+import { ART, artKeyFromSrc, type ArtKey } from "./art";
 
 /**
  * The card every list screen is made of, so Repairs, Invoices, Customers and
@@ -84,11 +85,26 @@ export function RecordGrid({ children, className }: { children: React.ReactNode;
 
 /** A product or device photo on its white canvas (photos are shot on white, in every theme). */
 export function PhotoVisual({ src, alt = "", className }: { src: string; alt?: string; className?: string }) {
+  // A decorative picture (an old stock photo or an ArtKey) is drawn as an icon,
+  // the same in Light and Dark. Only a real photo of a real thing stays a photo.
+  const art = artKeyFromSrc(src);
+  if (art) {
+    return (
+      <span aria-hidden className={cn("flex size-20 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-foreground sm:size-24", className)}>
+        <ArtGlyph art={art} />
+      </span>
+    );
+  }
   return (
-    <span className={cn("relative block size-20 overflow-hidden rounded-xl bg-white sm:size-24", className)}>
+    <span className={cn("rf-photo-frame relative block size-20 overflow-hidden rounded-xl border border-border sm:size-24", className)}>
       <Image src={src} alt={alt} fill sizes="96px" className="object-contain p-2" />
     </span>
   );
+}
+
+function ArtGlyph({ art }: { art: ArtKey }) {
+  const Icon = ART[art];
+  return <Icon className="size-1/2" strokeWidth={1.7} />;
 }
 
 /** Initials in a soft circle: the picture for a person or a business. */
@@ -108,7 +124,7 @@ export function InitialsVisual({ name, className }: { name: string; className?: 
 /** A big icon in a soft square, for records with no picture (an invoice, a purchase order). */
 export function IconVisual({ icon: Icon, className }: { icon: LucideIcon; className?: string }) {
   return (
-    <span aria-hidden className={cn("flex size-16 items-center justify-center rounded-xl bg-surface-hover text-foreground sm:size-20", className)}>
+    <span aria-hidden className={cn("flex size-16 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-foreground sm:size-20", className)}>
       <Icon className="size-8" strokeWidth={1.6} />
     </span>
   );
@@ -127,7 +143,7 @@ export function MetaChip({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[13px] font-medium leading-none",
+        "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-label font-medium leading-none",
         tone === "alert" ? "bg-destructive-soft text-destructive" : "bg-surface-hover text-muted-foreground",
       )}
     >

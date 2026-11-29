@@ -21,7 +21,7 @@ export function TileFace({ icon: Icon, label }: { icon: LucideIcon; label: strin
       <span aria-hidden className="flex size-11 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-foreground">
         <Icon className="size-6" strokeWidth={1.8} />
       </span>
-      <span className="text-[13.5px] font-semibold leading-tight text-foreground">{label}</span>
+      <span className="text-label font-semibold leading-tight text-foreground">{label}</span>
     </>
   );
 }

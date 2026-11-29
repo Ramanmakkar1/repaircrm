@@ -129,7 +129,7 @@ export default async function NewPurchaseOrderPage({
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-1">
       <Link
         href="/inventory/purchase-orders"
-        className="flex w-fit items-center gap-1.5 text-[13.5px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
+        className="flex w-fit items-center gap-1.5 text-label font-semibold text-muted-foreground transition-colors hover:text-foreground"
       >
         <ACTIONS.back className="size-4" />
         All purchase orders

@@ -190,7 +190,7 @@ export function BillSummary({
       <div className="flex flex-col gap-4 sm:grid sm:grid-cols-2 sm:gap-6 lg:flex lg:gap-4">
         <div className="flex min-w-0 flex-col gap-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 className="min-w-0 break-words text-[26px] font-semibold leading-tight tracking-tight text-foreground sm:text-[30px]">
+            <h1 className="min-w-0 break-words text-title font-semibold leading-tight tracking-tight text-foreground sm:text-display">
               {title}
             </h1>
             {status}
@@ -252,7 +252,7 @@ export function PinnedAction({
     >
       {caption ? (
         <div className="flex shrink-0 flex-col pl-1.5">
-          <span className="text-[12.5px] font-semibold leading-tight text-muted-foreground">{caption.label}</span>
+          <span className="text-caption font-semibold leading-tight text-muted-foreground">{caption.label}</span>
           <span className="rf-num text-2xl font-bold leading-tight tracking-tight tabular-nums text-foreground">
             {caption.value}
           </span>

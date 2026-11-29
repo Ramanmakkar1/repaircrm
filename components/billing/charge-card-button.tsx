@@ -91,7 +91,7 @@ export function ChargeCardButton({
           </DialogDescription>
         </DialogHeader>
 
-        <p className="rounded-md bg-surface-hover px-3.5 py-3 text-[13.5px] leading-relaxed text-muted-foreground">
+        <p className="rounded-md bg-surface-hover px-3.5 py-3 text-label leading-relaxed text-muted-foreground">
           The customer is not present to approve this, so a card whose bank
           wants a challenge will decline. Send them a payment link instead if
           that happens.

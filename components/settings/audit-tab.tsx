@@ -154,7 +154,7 @@ export function AuditTab({
       ) : (
         days.map((day) => (
           <section key={day.key} aria-labelledby={`day-${day.key}`} className="flex flex-col gap-2">
-            <h3 id={`day-${day.key}`} className="text-[17px] font-semibold text-foreground">
+            <h3 id={`day-${day.key}`} className="text-lead font-semibold text-foreground">
               {day.heading}
             </h3>
             <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
@@ -189,10 +189,10 @@ function AuditEntry({ row, zone }: { row: AuditRow; zone: string }) {
 
   return (
     <li className="flex gap-3.5 px-4 py-3.5">
-      <InitialsVisual name={who} className="size-10 text-[15px] sm:size-10 sm:text-[15px]" />
+      <InitialsVisual name={who} className="size-10 text-body sm:size-10 sm:text-body" />
       <div className="min-w-0 flex-1">
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-        <span className="text-[15px] font-semibold text-foreground">
+        <span className="text-body font-semibold text-foreground">
           {who}
         </span>
         {/*
@@ -210,7 +210,7 @@ function AuditEntry({ row, zone }: { row: AuditRow; zone: string }) {
         </span>
       </div>
 
-      <p className="mt-1 text-[15px] leading-snug text-muted-foreground">
+      <p className="mt-1 text-body leading-snug text-muted-foreground">
         {row.summary}
       </p>
 

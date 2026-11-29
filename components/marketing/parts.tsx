@@ -14,7 +14,7 @@ const WRAP = "mx-auto w-full max-w-[1184px] px-5 sm:px-8";
 export function Breadcrumbs({ trail }: { trail: Crumb[] }) {
   const items = [{ name: "Home", path: "/" }, ...trail];
   return (
-    <nav aria-label="Breadcrumb" className="text-[13px] text-neutral-600">
+    <nav aria-label="Breadcrumb" className="text-label text-neutral-600">
       <ol className="flex flex-wrap items-center gap-1">
         {items.map((item, i) => {
           const last = i === items.length - 1;
@@ -57,7 +57,7 @@ export function PageHero({
   return (
     <section className={cn(WRAP, "pb-12 pt-8 sm:pb-16 sm:pt-12")} aria-labelledby="page-title">
       <Breadcrumbs trail={trail} />
-      <p className="mt-8 text-[13px] font-semibold text-(--site-accent-ink)">{eyebrow}</p>
+      <p className="mt-8 text-label font-semibold text-(--site-accent-ink)">{eyebrow}</p>
       <h1
         id="page-title"
         className="mt-3 max-w-[22ch] text-[clamp(2.25rem,5vw,3.75rem)] font-bold leading-[1.08] tracking-[-0.045em] text-neutral-900 [text-wrap:balance]"
@@ -80,7 +80,7 @@ export function HeroActions({ secondary }: { secondary?: { href: string; label: 
           {secondary.label} <ArrowRight size={17} aria-hidden="true" />
         </Link>
       ) : null}
-      <p className="w-full text-[13px] text-neutral-600">Free during early access. No credit card.</p>
+      <p className="w-full text-label text-neutral-600">Free during early access. No credit card.</p>
     </>
   );
 }
@@ -121,8 +121,8 @@ export function PointGrid({ points }: { points: readonly { title: string; body: 
     <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
       {points.map((point) => (
         <div key={point.title} className="border-t border-neutral-200 pt-5">
-          <dt className="text-[17px] font-semibold tracking-tight text-neutral-900">{point.title}</dt>
-          <dd className="mt-2 text-[15px] leading-relaxed text-neutral-700">{point.body}</dd>
+          <dt className="text-lead font-semibold tracking-tight text-neutral-900">{point.title}</dt>
+          <dd className="mt-2 text-body leading-relaxed text-neutral-700">{point.body}</dd>
         </div>
       ))}
     </dl>
@@ -137,13 +137,13 @@ export function Steps({ steps }: { steps: readonly { title: string; body: ReactN
         <li key={step.title} className="flex gap-4 rounded-2xl bg-white p-5 sm:p-6">
           <span
             aria-hidden="true"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-(--site-tray) text-[15px] font-semibold text-(--site-accent-ink)"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-(--site-tray) text-body font-semibold text-(--site-accent-ink)"
           >
             {i + 1}
           </span>
           <div>
-            <h3 className="text-[17px] font-semibold tracking-tight text-neutral-900">{step.title}</h3>
-            <p className="mt-1.5 text-[15px] leading-relaxed text-neutral-700">{step.body}</p>
+            <h3 className="text-lead font-semibold tracking-tight text-neutral-900">{step.title}</h3>
+            <p className="mt-1.5 text-body leading-relaxed text-neutral-700">{step.body}</p>
           </div>
         </li>
       ))}
@@ -182,7 +182,7 @@ export function Shot({
           className="h-auto w-full"
         />
       </div>
-      <figcaption className="mt-3 text-[13px] leading-relaxed text-neutral-600">{caption}</figcaption>
+      <figcaption className="mt-3 text-label leading-relaxed text-neutral-600">{caption}</figcaption>
     </figure>
   );
 }
@@ -191,8 +191,8 @@ export function Shot({
 export function Note({ title, children }: { title: string; children: ReactNode }) {
   return (
     <aside className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
-      <p className="text-[15px] font-semibold text-neutral-900">{title}</p>
-      <div className="mt-2 text-[15px] leading-relaxed text-neutral-700">{children}</div>
+      <p className="text-body font-semibold text-neutral-900">{title}</p>
+      <div className="mt-2 text-body leading-relaxed text-neutral-700">{children}</div>
     </aside>
   );
 }
@@ -208,8 +208,8 @@ export function FaqSection({ faqs, title = "Common questions" }: { faqs: readonl
         <div className="space-y-2 lg:col-span-8">
           {faqs.map((faq, i) => (
             <details key={faq.q} open={i === 0} className="group rounded-2xl bg-white px-5 sm:px-6">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center gap-4 py-4 text-[17px] font-medium tracking-tight text-neutral-900 [&::-webkit-details-marker]:hidden">
-                <h3 className="min-w-0 flex-1 text-[17px] font-medium">{faq.q}</h3>
+              <summary className="flex min-h-14 cursor-pointer list-none items-center gap-4 py-4 text-lead font-medium tracking-tight text-neutral-900 [&::-webkit-details-marker]:hidden">
+                <h3 className="min-w-0 flex-1 text-lead font-medium">{faq.q}</h3>
                 <span
                   aria-hidden="true"
                   className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-(--site-tray) text-neutral-900 transition-transform group-open:rotate-45"
@@ -217,7 +217,7 @@ export function FaqSection({ faqs, title = "Common questions" }: { faqs: readonl
                   <Plus className="h-4 w-4" />
                 </span>
               </summary>
-              <p className="max-w-2xl pb-5 text-[15px] leading-relaxed text-neutral-700">{faq.a}</p>
+              <p className="max-w-2xl pb-5 text-body leading-relaxed text-neutral-700">{faq.a}</p>
             </details>
           ))}
         </div>
@@ -243,11 +243,11 @@ export function Related({ links, title = "Keep reading" }: { links: readonly Rel
                 href={link.href}
                 className="group flex h-full flex-col rounded-2xl border border-neutral-200 p-5 transition-colors hover:border-neutral-400"
               >
-                <span className="flex items-center gap-2 text-[17px] font-semibold tracking-tight text-neutral-900">
+                <span className="flex items-center gap-2 text-lead font-semibold tracking-tight text-neutral-900">
                   {link.title}
                   <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </span>
-                <span className="mt-2 text-[15px] leading-relaxed text-neutral-700">{link.body}</span>
+                <span className="mt-2 text-body leading-relaxed text-neutral-700">{link.body}</span>
               </Link>
             </li>
           ))}
@@ -268,7 +268,7 @@ export function ClosingCta({ title, body }: { title: string; body: string }) {
         <p className="site-lede mx-auto mt-5 max-w-xl">{body}</p>
         <div className="mt-8 flex flex-col items-center gap-3">
           <DarkCta href="/signup">Create your shop</DarkCta>
-          <p className="text-[13px] text-neutral-600">Free during early access · No credit card</p>
+          <p className="text-label text-neutral-600">Free during early access · No credit card</p>
         </div>
       </div>
     </section>

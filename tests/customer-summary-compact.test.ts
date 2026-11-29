@@ -65,7 +65,7 @@ describe("SummaryStrip on a phone", () => {
 
   it("shrinks the figures on a phone and restores them from a tablet up", () => {
     const html = strip(addCredit);
-    expect(html).toMatch(/text-\[15px\] font-semibold[^"]*sm:text-xl/);
+    expect(html).toMatch(/text-body font-semibold[^"]*sm:text-xl/);
     expect(html).toMatch(/text-xs text-muted-foreground sm:text-sm/);
     expect(html).toMatch(/<dl[^>]*\bp-3\b[^>]*\bsm:p-5\b/);
   });

@@ -155,7 +155,7 @@ export function SheetBody({
     <form onSubmit={save} noValidate className="flex min-h-0 flex-1 flex-col">
       <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 pb-4">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={nameId} className="text-[15px]">{isDevice ? "Device name" : "Problem name"}</Label>
+          <Label htmlFor={nameId} className="text-body">{isDevice ? "Device name" : "Problem name"}</Label>
           <Input
             id={nameId}
             ref={nameRef}
@@ -173,7 +173,7 @@ export function SheetBody({
           {shownIssue ? (
             <p id={errorId} role="alert" className="text-[14px] font-medium text-destructive">{shownIssue}</p>
           ) : (
-            <p className="text-[13px] text-muted-foreground">
+            <p className="text-label text-muted-foreground">
               {note ?? (isDevice ? "For example Printer, Drone or E-scooter." : "For example Charging port, Cracked back or Won't turn on.")}
             </p>
           )}
@@ -187,7 +187,7 @@ export function SheetBody({
                 <TileFace photo={photo} icon={Icon} />
                 <Caption title={typed || (isDevice ? "Device name" : "Problem name")} />
               </div>
-              <p className="mt-1.5 text-center text-[13px] text-muted-foreground">What staff will see</p>
+              <p className="mt-1.5 text-center text-label text-muted-foreground">What staff will see</p>
             </div>
 
             <div className="flex min-w-0 flex-col gap-2">
@@ -222,7 +222,7 @@ export function SheetBody({
             aria-expanded={pickerOpen}
             aria-controls={`${kind}-sheet-chooser`}
             onClick={() => setPickerOpen((value) => !value)}
-            className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 text-left text-[15px] font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 text-left text-body font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span>Choose another picture</span>
             <ChevronDown aria-hidden className={cn("size-4 text-muted-foreground transition-transform motion-reduce:transition-none", pickerOpen && "rotate-180")} />
@@ -239,7 +239,7 @@ export function SheetBody({
             <Button type="button" variant="outline" className="h-12 self-start text-destructive" onClick={onRemove}>
               <Trash2 aria-hidden /> Remove this device
             </Button>
-            <p className="text-[13px] text-muted-foreground">Repairs already checked in keep this device. You can undo for a few seconds.</p>
+            <p className="text-label text-muted-foreground">Repairs already checked in keep this device. You can undo for a few seconds.</p>
           </div>
         ) : null}
       </div>

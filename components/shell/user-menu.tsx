@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { MessageSquare, Monitor, Moon, Rows2, Rows3, Sun } from "lucide-react";
+import { MessageSquare, Monitor, Moon, Rows2, Rows3, Sun, ArrowLeftRight } from "lucide-react";
 import { setDensityAction, setThemeAction } from "@/app/(app)/prefs-actions";
 import { cn } from "@/components/ui/cn";
 import type { Density, Theme } from "@/lib/prefs";
@@ -71,11 +71,11 @@ export function UserMenu({
         <DropdownMenuContent align="end" className="w-[19rem] max-w-[calc(100vw-1rem)] max-h-[min(85dvh,46rem)] overflow-y-auto" onCloseAutoFocus={install?.menuClosed}>
           <DropdownMenuLabel className="flex items-center gap-3 px-2.5 py-2">
             <Avatar className="size-11">
-              <AvatarFallback className="text-[15px]">{initials}</AvatarFallback>
+              <AvatarFallback className="text-body">{initials}</AvatarFallback>
             </Avatar>
             <span className="flex min-w-0 flex-col">
               <span className="truncate text-[16px] font-semibold text-foreground">{user.name}</span>
-              <span className="truncate text-[13px] font-normal text-muted-foreground">
+              <span className="truncate text-label font-normal text-muted-foreground">
                 {simple ? roleWords(user.role) : `${roleWords(user.role)} · ${user.email}`}
               </span>
             </span>
@@ -86,35 +86,35 @@ export function UserMenu({
           <ThemeChoice current={theme} />
           {simple ? null : <DensityChoice current={density} />}
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild className="min-h-12 text-[15px]">
+          <DropdownMenuItem asChild className="min-h-12 text-body">
             <Link href="/settings">
               <SettingsIcon className="size-5 text-muted-foreground" />
               Settings
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem asChild className="min-h-12 text-[15px]">
+          {/* One entry: name, password and two-step sign-in, with "Delete my login" one link further (profile-tab → /account). */}
+          <DropdownMenuItem asChild className="min-h-12 text-body">
             <Link href="/settings?tab=profile">
               <ProfileIcon className="size-5 text-muted-foreground" />
-              Your profile
+              Profile &amp; account
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem asChild className="min-h-12 text-[15px]">
-            <Link href="/account">
-              <ProfileIcon className="size-5 text-muted-foreground" />
-              Account
+          <DropdownMenuItem asChild className="min-h-12 text-body">
+            <Link href="/staff-switch">
+              <ArrowLeftRight className="size-5 text-muted-foreground" />
+              Switch staff
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem asChild className="min-h-12 text-[15px]"><Link href="/staff-switch"><ProfileIcon className="size-5" />Switch staff</Link></DropdownMenuItem>
           {/* Offers a native prompt when supported, otherwise installation steps. */}
           <InstallAppItem />
-          <DropdownMenuItem asChild className="min-h-12 text-[15px]">
+          <DropdownMenuItem asChild className="min-h-12 text-body">
             <Link href="/feedback"><MessageSquare aria-hidden="true" className="size-5 text-muted-foreground" />Report an issue or idea</Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           {/* The whole row signs out: selecting it submits the form below. */}
           <DropdownMenuItem
             onSelect={() => logout.current?.requestSubmit()}
-            className="min-h-12 text-[15px] font-semibold text-destructive focus:text-destructive"
+            className="min-h-12 text-body font-semibold text-destructive focus:text-destructive"
           >
             <ACTIONS.signOut aria-hidden className="size-5" />
             Log out
@@ -146,7 +146,7 @@ function ThemeChoice({ current }: { current: Theme }) {
 
   return (
     <div className="px-2.5 py-1.5">
-      <p className="pb-1.5 text-[13px] font-semibold text-muted-foreground">Light or dark</p>
+      <p className="pb-1.5 text-label font-semibold text-muted-foreground">Light or dark</p>
       <div role="group" aria-label="Light or dark" className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-surface-hover p-1">
         {options.map((option) => {
           const active = option.value === current;
@@ -166,7 +166,7 @@ function ThemeChoice({ current }: { current: Theme }) {
               }}
               aria-pressed={active}
               className={cn(
-                "inline-flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-md text-[13px] font-semibold transition-colors",
+                "inline-flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-md text-label font-semibold transition-colors",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-60",
                 active
                   ? "bg-surface text-foreground shadow-xs ring-1 ring-border-strong"
@@ -198,7 +198,7 @@ function DensityChoice({ current }: { current: Density }) {
 
   return (
     <div className="px-2.5 py-1.5">
-      <p className="pb-1.5 text-[13px] font-semibold text-muted-foreground">Rows</p>
+      <p className="pb-1.5 text-label font-semibold text-muted-foreground">Rows</p>
       <div role="group" aria-label="Rows" className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-surface-hover p-1">
         {options.map((option) => {
           const active = option.value === current;
@@ -211,7 +211,7 @@ function DensityChoice({ current }: { current: Density }) {
               onClick={() => start(() => void setDensityAction(option.value))}
               aria-pressed={active}
               className={cn(
-                "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md text-[13px] font-semibold transition-colors",
+                "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md text-label font-semibold transition-colors",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-60",
                 active
                   ? "bg-surface text-foreground shadow-xs ring-1 ring-border-strong"

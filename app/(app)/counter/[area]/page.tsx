@@ -1,6 +1,7 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { FileUp, MessageCircle, Plus, Search, type LucideIcon } from "lucide-react";
 import { requireUser } from "@/lib/auth";
+import { canSeeMoney } from "@/lib/money-access";
 import { locationWhere } from "@/lib/location";
 import { requestNow } from "@/lib/now";
 import { hubTilePhoto, TOUCH_WORKSPACES, workspaceActions, workspacePhoto, type HubMark } from "@/lib/touch-workspace";
@@ -12,6 +13,9 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
   const { area } = await params;
   return { title: `${TOUCH_WORKSPACES[area]?.title ?? "Workspace"} · Repairs helper` };
 }
+
+/** The hubs Home links to. Any other hub address goes straight to its real page. */
+const LINKED_HUBS = new Set(["invoices", "tools"]);
 
 /** Round marks that tell look-alike pictures apart by shape: add, find, ask, import. */
 const MARKS: Record<HubMark, LucideIcon> = { add: Plus, find: Search, ask: MessageCircle, import: FileUp };
@@ -26,6 +30,11 @@ export default async function TaskWorkspace({ params }: { params: Promise<{ area
   const [{ area }, user, branch] = await Promise.all([params, requireUser(), locationWhere()]);
   const workspace = TOUCH_WORKSPACES[area];
   if (!workspace) notFound();
+  // A money hub is a money page: a technician gets the same 404 as /invoices or /pos.
+  if (workspace.money && !canSeeMoney(user.role)) notFound();
+  // Only Money (/counter/invoices) and More tools (/counter/tools) are linked from Home.
+  // The other hubs repeated a page that already exists, so an old bookmark lands there.
+  if (!LINKED_HUBS.has(area)) redirect(workspace.route);
   const actions = workspaceActions(workspace, user.role);
   const hero = workspacePhoto(area);
   const counts = await loadHubCounts(hubCountKeys(actions, user.role), user, branch, requestNow());
@@ -35,12 +44,12 @@ export default async function TaskWorkspace({ params }: { params: Promise<{ area
       <header className="flex items-center gap-4 sm:gap-5">
         <PhotoVisual src={hero} className="size-24 sm:size-28" />
         <div className="min-w-0">
-          <h1 className="text-[26px] font-semibold leading-9 tracking-tight">{workspace.title}</h1>
+          <h1 className="text-title font-semibold leading-9 tracking-tight">{workspace.title}</h1>
           <p className="mt-1 max-w-xl text-base leading-snug text-muted-foreground">{workspace.description}</p>
         </div>
       </header>
       {workspace.steps.length ? (
-        <ol aria-label={`${workspace.title} steps`} className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-muted-foreground">
+        <ol aria-label={`${workspace.title} steps`} className="flex flex-wrap items-center gap-x-5 gap-y-2 text-body text-muted-foreground">
           {workspace.steps.map((step, index) => (
             <li key={step} className="flex items-center gap-2">
               <span className="flex size-7 items-center justify-center rounded-full border border-border text-xs font-semibold">{index + 1}</span>

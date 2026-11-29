@@ -5,12 +5,11 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { parseChecklist } from "@/lib/checklist";
-import { formatHm, labourAmountCents, readLabourSettings, roundSecondsUp } from "@/lib/labour";
+import { labourAmountCents, readLabourSettings, roundSecondsUp } from "@/lib/labour";
 import { activeLocations } from "@/lib/location";
 import { calcTotals, formatCents } from "@/lib/money";
 import { canSeeMoney } from "@/lib/money-access";
-import { emailDriverName, smsDriverName } from "@/lib/comms/config";
-import { isLabourCharge } from "@/lib/time-billing";
+import { smsDriverName } from "@/lib/comms/config";
 import { customerWarranties } from "@/lib/warranty";
 import { readUiPrefs } from "@/lib/prefs";
 import { formatInZone } from "@/lib/shop-time";
@@ -35,7 +34,6 @@ import { PartsCard, type PartOrderRow } from "@/components/tickets/parts-card";
 import { isTerminalPartStatus } from "@/components/tickets/part-meta";
 import { MoreActions } from "@/components/tickets/more-actions";
 import { PickupActions } from "@/components/tickets/pickup-actions";
-import { pickupMoney } from "@/components/tickets/pickup-card-facts";
 import { RepairHeader } from "@/components/tickets/repair-header";
 import { deviceName, dueWords } from "@/components/tickets/repair-card-facts";
 import { JobActionsProvider } from "@/components/tickets/job-actions";
@@ -51,17 +49,14 @@ import {
   JobTabs,
 } from "@/components/tickets/job-screen";
 import {
-  inProgressTarget,
   intakePhotoId,
-  jobActions,
   jobTabHref,
   openPartCount,
   parseCompose,
   parseJobTab,
   phoneLinks,
-  pickJobInvoice,
-  readyReach,
 } from "@/components/tickets/job-screen-logic";
+import { loadJobActionContext } from "@/components/tickets/job-action-context";
 import { JobSummary } from "@/components/tickets/job-summary";
 import { StatusSteps } from "@/components/tickets/status-steps";
 import {
@@ -94,7 +89,6 @@ import {
   STALENESS_CLASS,
   STALENESS_LABEL,
   stalenessLevel,
-  ticketStatuses,
 } from "@/components/tickets/ticket-meta";
 
 export const dynamic = "force-dynamic";
@@ -321,20 +315,19 @@ export default async function TicketDetailPage({
   const quoteFact = quoted === null ? [] : [{ label: "Quoted", value: formatCents(quoted) }];
 
   const [
-    shop,
+    job,
     techs,
     products,
-    cannedResponses,
     customerAssets,
     locations,
     checklistTemplates,
     warranties,
     vendors,
   ] = await Promise.all([
-    db.shop.findUnique({
-      where: { id: shopId },
-      select: { settings: true, taxRateBps: true, timezone: true },
-    }),
+    // The shop row, the canned replies and the next step of this repair: the
+    // same loader the side panel on the Repairs board uses, so the two never
+    // offer a different next step for the same repair.
+    loadJobActionContext({ shopId, showMoney, ticket }),
     db.user.findMany({
       where: { shopId, active: true },
       orderBy: { name: "asc" },
@@ -351,11 +344,6 @@ export default async function TicketDetailPage({
         costCents: role === "OWNER",
         vendorId: true,
       },
-    }),
-    db.cannedResponse.findMany({
-      where: { shopId },
-      orderBy: { title: "asc" },
-      select: { id: true, title: true, body: true },
     }),
     db.asset.findMany({
       where: { shopId, customerId: ticket.customer.id },
@@ -377,6 +365,7 @@ export default async function TicketDetailPage({
       select: { id: true, name: true },
     }),
   ]);
+  const { shop, cannedResponses } = job;
 
   // Single request-time clock, so every row in this render is measured against
   // the same instant. eslint-disable: react-hooks/purity targets Client
@@ -387,9 +376,8 @@ export default async function TicketDetailPage({
   // the server's: "Opened Oct 4" and "Due Oct 4" are the shop's calendar days.
   const timeZone = shop?.timezone ?? null;
   const format = (at: Date, pattern: string) => formatInZone(at, pattern, timeZone);
-  const statuses = ticketStatuses(shop?.settings);
+  const statuses = job.statuses;
   const level = stalenessLevel(ticket.updatedAt, ticket.status, now);
-  const uninvoicedCount = ticket.charges.filter((c) => c.invoiceId === null).length;
   const checklist = parseChecklist(ticket.checklist);
   const device = deviceName(ticket.asset);
 
@@ -433,82 +421,10 @@ export default async function TicketDetailPage({
     billableSeconds: roundSecondsUp(entry.seconds ?? 0, labour.roundingMinutes),
   }));
 
-  // What "Bill time" would sweep onto an invoice right now: stopped, billable,
-  // not already billed.
-  const unbilledTime = timeEntries.filter(
-    (entry) => entry.billable && !entry.invoiceId && !entry.running,
-  );
-  const unbilledTimeSeconds = unbilledTime.reduce(
-    (sum, entry) => sum + entry.billableSeconds,
-    0,
-  );
-  const unbilledTimeCents = unbilledTime.reduce(
-    (sum, entry) => sum + entry.amountCents,
-    0,
-  );
-
-  const handedOver = ticket.pickedUpAt !== null;
-  const nothingToBill = uninvoicedCount === 0 && unbilledTime.length === 0;
-  const invoiceProps = {
-    ticketId: ticket.id,
-    chargeCount: uninvoicedCount,
-    unbilledTimeCount: unbilledTime.length,
-    unbilledTimeLabel: formatHm(unbilledTimeSeconds),
-    unbilledTimeValue: formatCents(unbilledTimeCents),
-    // A flat labour charge waiting to be billed: the logged time starts unticked.
-    hasFlatLabour: ticket.charges.some((charge) => charge.invoiceId === null && isLabourCharge(charge)),
-  };
-  /** "0:55 of logged time not billed yet · $87.08": shown on the repair, so it never surprises anyone on the bill. */
-  const unbilledTimeWords =
-    showMoney && unbilledTime.length > 0
-      ? `${formatHm(unbilledTimeSeconds)} of logged time not billed yet · ${formatCents(unbilledTimeCents)}`
-      : null;
-
-  // Where the repair stands on money, in the pickup counter's own words, so the
-  // repair and the counter never disagree.
-  const money = showMoney ? pickupMoney(ticket.invoices, { unbilledCharges: uninvoicedCount }) : null;
-  const jobMoney = money ? { kind: money.kind, dueCents: money.dueCents } : null;
-  // What the hand-over dialog warns about when the money is not sorted out.
-  const handoverWarning = !money
-    ? null
-    : [
-        money.kind === "due" ? `They still owe ${formatCents(money.dueCents)}.` : null,
-        uninvoicedCount > 0 ? `${uninvoicedCount} ${uninvoicedCount === 1 ? "charge is" : "charges are"} not billed yet.` : null,
-        unbilledTime.length > 0 ? `${formatHm(unbilledTimeSeconds)} of logged time is not billed yet.` : null,
-        money.kind === "none" && uninvoicedCount === 0 && unbilledTime.length === 0 && !ticket.isWarranty
-          ? "Nothing has been billed on this repair."
-          : null,
-      ]
-        .filter(Boolean)
-        .join(" ") || null;
-  // How "it is ready" would reach them: their consent and the shop's messaging, checked now.
-  const reach = readyReach(ticket.customer, { sms: smsDriverName() !== "log", email: emailDriverName() !== "log" });
-  const invoice = showMoney ? pickJobInvoice(ticket.invoices) : null;
-  const inProgress = inProgressTarget(statuses, ticket.status);
-  const firstName = ticket.customer.firstName.trim() || customerLabel(ticket.customer);
-  const primaryProps = {
-    pickedUp: handedOver,
-    unbilled: !nothingToBill,
-    customerName: firstName,
-    invoice,
-    invoiceProps,
-    inProgress,
-    money: jobMoney,
-    seesMoney: showMoney,
-    warranty: ticket.isWarranty,
-    reach,
-  };
-  // The same table decides both views (jobActions): when the big button is
-  // already "Make invoice", the menu and the tiles do not offer it again.
-  const actionPair = jobActions({
-    status: ticket.status,
-    pickedUp: handedOver,
-    unbilled: !nothingToBill,
-    invoice,
-    money: jobMoney,
-    seesMoney: showMoney,
-    warranty: ticket.isWarranty,
-  });
+  // The next step (the big button, the sheets, the hand-over warning) comes
+  // from loadJobActionContext above; these are the names the page reads it by.
+  const { handedOver, invoice, invoiceProps, actionPair, unbilledTimeWords, firstName } = job;
+  const primaryProps = job.primary;
   const showsInvoiceButton = actionPair.primary === "invoice" || actionPair.secondary === "invoice";
   // Every status the repair has really been in (each move is logged with the
   // status it moved to) and where it is now: skipped steps say so in both views.
@@ -845,15 +761,7 @@ export default async function TicketDetailPage({
     return (
       <TicketStatusScope status={ticket.status}>
         <JobActionsProvider
-          ticketId={ticket.id}
-          status={ticket.status}
-          statuses={statuses}
-          pickedUp={handedOver}
-          customerName={firstName}
-          customerEmail={ticket.customer.email}
-          cannedResponses={cannedResponses}
-          reach={reach}
-          handoverWarning={handoverWarning}
+          {...job.provider}
         >
           <JobScreen
             header={
@@ -868,7 +776,7 @@ export default async function TicketDetailPage({
                 photoId={intakePhotoId(ticket.attachments)}
                 status={
                   <>
-                    <LiveStatusBadge status={ticket.status} className="py-1 text-[13px]" />
+                    <LiveStatusBadge status={ticket.status} className="py-1 text-label" />
                     {handedOver ? (
                       <PickupActions ticketId={ticket.id} isReady={isReadyForPickup(ticket.status)} pickedUp />
                     ) : null}
@@ -1084,15 +992,7 @@ export default async function TicketDetailPage({
       {/* The same provider (and the same sheets) as Easy mode: the big button
           below is chosen by the same jobActions table. */}
       <JobActionsProvider
-        ticketId={ticket.id}
-        status={ticket.status}
-        statuses={statuses}
-        pickedUp={handedOver}
-        customerName={firstName}
-        customerEmail={ticket.customer.email}
-        cannedResponses={cannedResponses}
-        reach={reach}
-        handoverWarning={handoverWarning}
+        {...job.provider}
       >
       {/* gap-6 between page sections, gap-5 inside the two card stacks below —
           the same rhythm the customer and lead hubs use. */}
@@ -1116,7 +1016,7 @@ export default async function TicketDetailPage({
           subject={device ? ticket.subject : null}
           status={
             <>
-              <LiveStatusBadge status={ticket.status} className="py-1 text-[13px]" />
+              <LiveStatusBadge status={ticket.status} className="py-1 text-label" />
               {handedOver ? (
                 <PickupActions
                   ticketId={ticket.id}

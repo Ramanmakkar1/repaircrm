@@ -395,7 +395,7 @@ describe("First-run setup", () => {
     const markup = html(h(OnboardingWizard, { data }));
     expect(text(markup)).toContain("Step 2 of 5: Your team");
     expect(markup).toMatch(/role="progressbar"[^>]*aria-valuenow="40"/);
-    expect(markup).toContain("customers-cards.webp");
+    expect(markup).toContain("lucide-users");
     expect(text(markup)).toContain("Do this later");
     expect(text(markup)).toContain("Done");
     expect(markup.match(/aria-current="step"/g)).toHaveLength(1);

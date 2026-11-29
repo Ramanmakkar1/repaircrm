@@ -101,7 +101,7 @@ export function DrawerOpenDialog({
                 if (event.key === "Enter" && !busy) void submit();
               }}
             />
-            <p className="text-[12.5px] text-muted-foreground">
+            <p className="text-caption text-muted-foreground">
               Starting with {formatCents(cents)}.
             </p>
           </div>

@@ -223,7 +223,7 @@ export function AttachmentsCard({
               dragging ? "text-accent" : "text-faint-foreground",
             )}
           />
-          <p className="text-[13.5px] font-semibold text-foreground">
+          <p className="text-label font-semibold text-foreground">
             {dragging ? "Drop to attach" : "Drop files here"}
           </p>
 
@@ -299,12 +299,12 @@ function AttachmentTile({
 
       <div className="min-w-0">
         <p
-          className={cn("truncate font-semibold text-foreground", large ? "text-sm" : "text-[12.5px]")}
+          className={cn("truncate font-semibold text-foreground", large ? "text-sm" : "text-caption")}
           title={attachment.fileName}
         >
           {attachment.fileName}
         </p>
-        <p className={cn("truncate text-faint-foreground", large ? "text-[13px] text-muted-foreground" : "text-[11.5px]")}>
+        <p className={cn("truncate text-faint-foreground", large ? "text-label text-muted-foreground" : "text-[11.5px]")}>
           {formatBytes(attachment.sizeBytes)} · {attachment.createdAtLabel}
           {attachment.uploaderName ? ` · ${attachment.uploaderName}` : ""}
         </p>

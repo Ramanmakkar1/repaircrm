@@ -253,7 +253,7 @@ function OptInChip({ label, enabled }: { label: string; enabled: boolean }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-semibold leading-none",
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold leading-none",
         enabled
           ? "bg-status-resolved-bg text-status-resolved-fg"
           : "bg-surface-hover text-muted-foreground",

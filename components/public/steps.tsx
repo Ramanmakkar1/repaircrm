@@ -44,10 +44,10 @@ export function StepHeader({
         </span>
       </div>
       <div>
-        <h1 ref={titleRef} tabIndex={-1} className="text-[28px] font-bold leading-tight tracking-tight focus-visible:outline-none">
+        <h1 ref={titleRef} tabIndex={-1} className="text-display font-bold leading-tight tracking-tight focus-visible:outline-none">
           {title}
         </h1>
-        {hint ? <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">{hint}</p> : null}
+        {hint ? <p className="mt-1 text-body leading-relaxed text-muted-foreground">{hint}</p> : null}
       </div>
     </div>
   );

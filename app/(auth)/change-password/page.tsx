@@ -31,7 +31,7 @@ export default async function ChangePasswordPage() {
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
           {user?.mustChangePassword ? "Set your password" : "Change your password"}
         </h1>
-        <p className="text-[15px] leading-relaxed text-muted-foreground">
+        <p className="text-body leading-relaxed text-muted-foreground">
           {user?.mustChangePassword
             ? `Pick a password only you know, ${session.name.split(" ")[0]}. You'll need it every time you sign in.`
             : "Choose a new password. Every other device signed in as you will be signed out."}

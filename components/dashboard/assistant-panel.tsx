@@ -41,7 +41,7 @@ export function AssistantPanel({ className }: { className?: string }) {
         <button
           type="button"
           onClick={() => openAssistant()}
-          className="h-12 min-w-0 flex-1 rounded-xl border border-border px-3 text-left text-[15px] text-muted-foreground hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-12 min-w-0 flex-1 rounded-xl border border-border px-3 text-left text-body text-muted-foreground hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Type or speak…
         </button>

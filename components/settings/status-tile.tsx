@@ -1,9 +1,9 @@
 import * as React from "react";
-import Image from "next/image";
 import type { LucideIcon } from "lucide-react";
 
 import { StatusPill, type StatusTone } from "@/components/ui/badge";
 import { cn } from "@/components/ui/cn";
+import { ArtIcon } from "@/components/ui/art";
 
 /**
  * The owner's answer for one connection, in the order an owner asks:
@@ -40,9 +40,7 @@ export function StatusTile({
       className={cn("flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-start sm:gap-4", className)}
     >
       {photo ? (
-        <span className="relative block size-20 shrink-0 overflow-hidden rounded-xl bg-white">
-          <Image src={photo} alt="" fill sizes="80px" className="object-contain p-2" />
-        </span>
+        <ArtIcon art={photo} className="size-16 rounded-2xl [&>svg]:size-8" />
       ) : Icon ? (
         <span aria-hidden className="flex size-20 shrink-0 items-center justify-center rounded-xl bg-surface-hover text-foreground">
           <Icon className="size-8" strokeWidth={1.6} />
@@ -51,9 +49,9 @@ export function StatusTile({
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="text-lg font-semibold leading-tight text-foreground">{title}</h3>
-          <StatusPill tone={tone} label={state} className="text-[13px]" />
+          <StatusPill tone={tone} label={state} className="text-label" />
         </div>
-        <div className="text-[15px] leading-snug text-muted-foreground">{detail}</div>
+        <div className="text-body leading-snug text-muted-foreground">{detail}</div>
         {children ? <div className="mt-1 flex flex-wrap items-center gap-2">{children}</div> : null}
       </div>
     </section>

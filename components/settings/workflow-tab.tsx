@@ -225,7 +225,7 @@ function ChipListCard({
                 >
                   {index + 1}
                 </span>
-                <span className={cn("min-w-0 flex-1 text-[15px] font-semibold [overflow-wrap:anywhere]", locked && "text-accent-soft-foreground")}>
+                <span className={cn("min-w-0 flex-1 text-body font-semibold [overflow-wrap:anywhere]", locked && "text-accent-soft-foreground")}>
                   {item}
                 </span>
                 {locked ? (
@@ -247,7 +247,7 @@ function ChipListCard({
             );
           })}
           {items.length === 0 ? (
-            <li className="text-[15px] text-muted-foreground">
+            <li className="text-body text-muted-foreground">
               Nothing here yet — add at least one.
             </li>
           ) : null}

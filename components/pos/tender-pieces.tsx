@@ -134,7 +134,7 @@ export function CashTender({
           short ? "bg-destructive-soft text-destructive" : "bg-status-resolved-bg text-status-resolved-fg",
         )}
       >
-        <span className="text-[15px] font-bold">{short ? "Still owing" : "Change due"}</span>
+        <span className="text-body font-bold">{short ? "Still owing" : "Change due"}</span>
         <span className="text-4xl font-bold tabular-nums tracking-tight">{formatCents(Math.abs(changeCents))}</span>
       </div>
     </>

@@ -99,7 +99,7 @@ export function SummarizeTicketButton({ ticketId }: { ticketId: string }) {
         {state.status === "error" ? (
           <p
             role="alert"
-            className="rounded-md bg-destructive-soft px-3.5 py-2.5 text-[13.5px] text-destructive"
+            className="rounded-md bg-destructive-soft px-3.5 py-2.5 text-label text-destructive"
           >
             {state.reason}
           </p>

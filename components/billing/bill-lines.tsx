@@ -87,7 +87,7 @@ export function LineList({ lines, struck = false }: { lines: ReadonlyArray<BillL
                   Serial <span className="rf-id break-all font-medium text-foreground">{row.serial}</span>
                 </p>
               ) : null}
-              <p className="rf-num flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-muted-foreground">
+              <p className="rf-num flex flex-wrap items-center gap-x-2 gap-y-1 text-body text-muted-foreground">
                 <span className="tabular-nums">{row.qtyLine}</span>
                 <span aria-hidden>·</span>
                 <span>{row.tax}</span>
@@ -143,7 +143,7 @@ export function TotalsBlock({ rows, className }: { rows: ReadonlyArray<TotalRow>
           <dd
             className={cn(
               "rf-num text-right font-semibold tabular-nums",
-              row.size === "large" ? "text-[28px] leading-none tracking-tight" : "text-lg",
+              row.size === "large" ? "text-display leading-none tracking-tight" : "text-lg",
               row.tone === "alert" && "text-status-overdue-fg",
               row.tone === "good" && "text-status-resolved-fg",
               row.tone === "muted" && "text-muted-foreground",
@@ -311,7 +311,7 @@ export function FactList({ facts, className }: { facts: ReadonlyArray<Fact>; cla
     <dl className={cn("grid gap-x-6 gap-y-4 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2", className)}>
       {facts.map((fact) => (
         <div key={fact.label} className="flex min-w-0 flex-col gap-1">
-          <dt className="text-[12px] font-medium uppercase tracking-[0.04em] text-faint-foreground">{fact.label}</dt>
+          <dt className="text-caption font-medium uppercase tracking-[0.04em] text-faint-foreground">{fact.label}</dt>
           <dd className="min-w-0 break-words text-base font-medium text-foreground">{fact.value}</dd>
         </div>
       ))}

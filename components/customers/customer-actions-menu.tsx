@@ -184,7 +184,7 @@ export function CustomerActionsMenu({
           </DialogHeader>
 
           {blockedReason ? (
-            <div className="flex items-start gap-2.5 rounded-md border border-border bg-surface-hover px-4 py-3 text-[13.5px] leading-relaxed text-muted-foreground">
+            <div className="flex items-start gap-2.5 rounded-md border border-border bg-surface-hover px-4 py-3 text-label leading-relaxed text-muted-foreground">
               <TriangleAlert className="mt-0.5 size-4 shrink-0 text-status-in-progress" />
               <span>{blockedReason}</span>
             </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Cpu, Laptop, Printer, Smartphone, Store, Tv } from "lucide-react";
@@ -34,6 +33,7 @@ import { ROLE_BLURB, ROLE_OPTIONS } from "@/components/settings/types";
 import { ShareLinkActions } from "@/components/settings/share-link";
 import { Switch } from "@/components/settings/settings-switch";
 import { STEPS, stepIndex, stepProgress, stepState, stepWords, type StepKey } from "./steps";
+import { ArtIcon } from "@/components/ui/art";
 
 /**
  * The first-run setup, reached straight after signup, built like the New
@@ -144,9 +144,9 @@ export function OnboardingWizard({ data }: { data: WizardData }) {
     <div ref={top} className="mx-auto flex w-full max-w-4xl scroll-mt-24 flex-col gap-5">
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="text-[15px] font-semibold text-foreground">{stepWords(step)}</p>
-          <Button asChild variant="ghost" className="h-12 px-3 text-[15px]">
-            <Link href="/">Leave setup for now</Link>
+          <p className="text-body font-semibold text-foreground">{stepWords(step)}</p>
+          <Button asChild variant="ghost" className="h-12 px-3 text-body">
+            <Link href="/counter">Leave setup for now</Link>
           </Button>
         </div>
         <div
@@ -166,11 +166,9 @@ export function OnboardingWizard({ data }: { data: WizardData }) {
 
       <section aria-labelledby="setup-step-title" className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-4 sm:p-6">
         <div className="flex items-center gap-4">
-          <span className="relative block size-20 shrink-0 overflow-hidden rounded-xl bg-white sm:size-24">
-            <Image src={STEPS[index].photo} alt="" fill sizes="96px" className="object-contain p-2" />
-          </span>
+          <ArtIcon art={STEPS[index].photo} size="2xl" className="sm:size-20 sm:[&>svg]:size-10" />
           <div className="min-w-0">
-            <h2 id="setup-step-title" className="text-[24px] font-semibold leading-tight tracking-tight">
+            <h2 id="setup-step-title" className="text-title font-semibold leading-tight tracking-tight">
               {STEPS[index].title}
             </h2>
             <p className="text-base text-muted-foreground">{STEPS[index].blurb}</p>
@@ -186,7 +184,7 @@ export function OnboardingWizard({ data }: { data: WizardData }) {
 
       {previous ? (
         <div>
-          <Button variant="ghost" className="h-12 px-3 text-[15px]" onClick={() => show(previous)}>
+          <Button variant="ghost" className="h-12 px-3 text-body" onClick={() => show(previous)}>
             <ACTIONS.back aria-hidden /> Back to {STEPS[stepIndex(previous)].title.toLowerCase()}
           </Button>
         </div>
@@ -248,9 +246,9 @@ function StepRow({
                 </span>
                 <span className="flex min-w-0 max-w-full flex-col">
                   {/* Wraps instead of truncating: "Your s..." told nobody which step it was. */}
-                  <span className="text-balance text-[13px] font-semibold leading-tight sm:text-[15px]">{item.title}</span>
+                  <span className="text-balance text-label font-semibold leading-tight sm:text-body">{item.title}</span>
                   {state ? (
-                    <span className={cn("hidden text-[13px] leading-tight sm:block", active ? "text-accent-foreground" : "text-muted-foreground")}>
+                    <span className={cn("hidden text-label leading-tight sm:block", active ? "text-accent-foreground" : "text-muted-foreground")}>
                       {state}
                     </span>
                   ) : null}
@@ -299,7 +297,7 @@ type StepProps = {
 function Field({ label, htmlFor, children, hint }: { label: string; htmlFor: string; children: React.ReactNode; hint?: string }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={htmlFor} className="text-[15px]">{label}</Label>
+      <Label htmlFor={htmlFor} className="text-body">{label}</Label>
       {children}
       {hint ? <p className="text-[14px] text-muted-foreground">{hint}</p> : null}
     </div>
@@ -372,10 +370,10 @@ function ShopStep({ data, onDone, onSkip, nextTitle }: StepProps) {
       {/* 4-card Shop Type selector cleanly integrated above Shop name, Phone, Address & Sales tax */}
       <div className="flex flex-col gap-2.5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <span className="text-[15px] font-semibold text-foreground">
+          <span className="text-body font-semibold text-foreground">
             What kind of repair shop do you run?
           </span>
-          <span className="text-[13px] text-muted-foreground">
+          <span className="text-label text-muted-foreground">
             Tailors your counter buttons and sidebar immediately
           </span>
         </div>
@@ -425,7 +423,7 @@ function ShopStep({ data, onDone, onSkip, nextTitle }: StepProps) {
                       </span>
                     ) : null}
                   </span>
-                  <span className="line-clamp-2 text-[12.5px] leading-snug text-muted-foreground">
+                  <span className="line-clamp-2 text-caption leading-snug text-muted-foreground">
                     {preset.highlights.join(" · ")}
                   </span>
                 </span>
@@ -565,7 +563,7 @@ function TeamStep({ data, onDone, onSkip }: StepProps) {
   return (
     <>
       {data.teamCount > 1 ? (
-        <p className="rounded-xl bg-surface-hover px-4 py-3 text-[15px] font-medium text-foreground">
+        <p className="rounded-xl bg-surface-hover px-4 py-3 text-body font-medium text-foreground">
           {data.teamCount} people already have accounts in this shop.
         </p>
       ) : null}
@@ -644,7 +642,7 @@ function TeamStep({ data, onDone, onSkip }: StepProps) {
         </Button>
       </div>
 
-      <ul className="flex flex-col gap-1 text-[15px] leading-relaxed text-muted-foreground">
+      <ul className="flex flex-col gap-1 text-body leading-relaxed text-muted-foreground">
         {ROLE_OPTIONS.map((role) => (
           <li key={role.value}>
             <span className="font-semibold text-foreground">{role.label}:</span> {ROLE_BLURB[role.value]}
@@ -702,7 +700,7 @@ function PaymentsStep({ data, onDone, onSkip, nextTitle }: StepProps) {
         />
       </ul>
 
-      <p className="text-[15px] leading-relaxed text-muted-foreground">
+      <p className="text-body leading-relaxed text-muted-foreground">
         You can bill customers and take cash today; card payments can wait until the paperwork is done.
       </p>
 
@@ -739,12 +737,12 @@ function MethodTile({
 }) {
   return (
     <li className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface">
-      <span className="relative block aspect-[4/3] w-full bg-white">
-        <Image src={photo} alt="" fill sizes="(max-width: 640px) 90vw, 260px" className="object-contain p-3" />
+      <span className="px-4 pt-4">
+        <ArtIcon art={photo} size="xl" />
       </span>
-      <span className="flex flex-col gap-1.5 p-3">
+      <span className="flex flex-col gap-1.5 p-4 pt-3">
         <span className="text-lg font-semibold leading-tight">{title}</span>
-        <StatusPill tone={tone} label={state} className="text-[13px]" />
+        <StatusPill tone={tone} label={state} className="text-label" />
         <span className="text-[14px] leading-snug text-muted-foreground">{body}</span>
       </span>
     </li>
@@ -788,7 +786,7 @@ function ItemsStep({ data, onDone, onSkip }: StepProps) {
   return (
     <>
       {data.productCount > 0 ? (
-        <p className="rounded-xl bg-surface-hover px-4 py-3 text-[15px] font-medium text-foreground">
+        <p className="rounded-xl bg-surface-hover px-4 py-3 text-body font-medium text-foreground">
           {data.productCount} {data.productCount === 1 ? "item is" : "items are"}{" "}
           already in your stock.
         </p>
@@ -861,7 +859,7 @@ function ItemsStep({ data, onDone, onSkip }: StepProps) {
         </Button>
       </div>
 
-      <p className="text-[15px] leading-relaxed text-muted-foreground">
+      <p className="text-body leading-relaxed text-muted-foreground">
         Two or three of your most common jobs is plenty. They become one-tap
         lines on repairs, quotes and the register.
       </p>
@@ -944,7 +942,7 @@ function ReadyStep({
         />
       </ul>
 
-      <p className="text-[15px] leading-relaxed text-muted-foreground">
+      <p className="text-body leading-relaxed text-muted-foreground">
         Every repair, quote and invoice you send carries a link to the customer&rsquo;s own page, where
         they can approve, follow the repair and pay. Nothing to set up.
       </p>
@@ -982,13 +980,13 @@ function ReadyTile({
 }) {
   return (
     <li className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface">
-      <span className="relative block aspect-[16/10] w-full bg-white">
-        <Image src={photo} alt="" fill sizes="(max-width: 768px) 90vw, 280px" className="object-contain p-3" />
+      <span className="px-4 pt-4">
+        <ArtIcon art={photo} size="xl" />
       </span>
-      <span className="flex flex-1 flex-col gap-2 p-3">
+      <span className="flex flex-1 flex-col gap-2 p-4 pt-3">
         <span className="flex flex-wrap items-center gap-2">
           <span className="text-lg font-semibold leading-tight">{title}</span>
-          {state ? <StatusPill tone={tone} label={state} className="text-[13px]" /> : null}
+          {state ? <StatusPill tone={tone} label={state} className="text-label" /> : null}
         </span>
         <span className="text-[14px] leading-snug text-muted-foreground">{body}</span>
         {children ? <span className="mt-auto flex flex-col gap-2 pt-1">{children}</span> : null}

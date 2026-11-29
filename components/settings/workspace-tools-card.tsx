@@ -65,7 +65,7 @@ export function WorkspaceToolsCard() {
                   <span className="text-[14px] font-semibold text-foreground">
                     {mod.label}
                   </span>
-                  <span className="text-[12.5px] text-muted-foreground">
+                  <span className="text-caption text-muted-foreground">
                     {mod.description}
                   </span>
                 </span>

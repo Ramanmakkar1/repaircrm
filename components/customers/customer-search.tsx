@@ -7,6 +7,7 @@ import { Loader2, X } from "lucide-react";
 import { cn } from "@/components/ui/cn";
 import { Input } from "@/components/ui/input";
 import { ICONS } from "@/components/ui/icons";
+import { searchField } from "@/components/ui/search-field";
 
 /**
  * Debounced search that keeps the URL as the source of truth (?q=…), so the
@@ -47,12 +48,7 @@ export function CustomerSearch({ query, large = false }: { query: string; large?
       className={cn("relative w-full", large ? "max-w-2xl" : "sm:max-w-sm")}
       role="search"
     >
-      <ICONS.search
-        className={cn(
-          "pointer-events-none absolute top-1/2 -translate-y-1/2 text-faint-foreground",
-          large ? "left-4 size-6" : "left-3.5 size-[18px]",
-        )}
-      />
+      <ICONS.search className={searchField(large).icon} />
       {/*
         `large` is the Easy mode counter search: the main control on the
         screen, 56px tall with 18px text. It still searches every field (name,
@@ -67,7 +63,7 @@ export function CustomerSearch({ query, large = false }: { query: string; large?
         aria-label="Search customers"
         autoComplete="off"
         enterKeyHint="search"
-        className={large ? "h-14 rounded-xl pl-14 pr-14 text-lg" : "pl-11 pr-11"}
+        className={searchField(large).input}
       />
       <div className={cn("absolute top-1/2 -translate-y-1/2", large ? "right-2" : "right-3")}>
         {pending ? (

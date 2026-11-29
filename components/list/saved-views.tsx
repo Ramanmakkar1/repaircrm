@@ -150,7 +150,7 @@ export function SavedViewsControl({
         type="button"
         onClick={() => setOpen(true)}
         className={cn(
-          "inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium transition-colors",
+          "inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-label font-medium transition-colors",
           "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
         )}
@@ -171,12 +171,12 @@ export function SavedViewsControl({
           </DialogHeader>
 
           {nothingToSave ? (
-            <p className="rounded-md border border-border bg-surface-hover px-3 py-2 text-[13px] text-muted-foreground">
+            <p className="rounded-md border border-border bg-surface-hover px-3 py-2 text-label text-muted-foreground">
               Nothing is filtered right now. Pick a view, a status or a search
               first, then save it.
             </p>
           ) : alreadyBuiltIn ? (
-            <p className="rounded-md border border-border bg-surface-hover px-3 py-2 text-[13px] text-muted-foreground">
+            <p className="rounded-md border border-border bg-surface-hover px-3 py-2 text-label text-muted-foreground">
               That is the{" "}
               <span className="font-semibold text-foreground">
                 {alreadyBuiltIn.label}
@@ -185,7 +185,7 @@ export function SavedViewsControl({
               and the result is worth a name.
             </p>
           ) : alreadySaved ? (
-            <p className="rounded-md border border-border bg-surface-hover px-3 py-2 text-[13px] text-muted-foreground">
+            <p className="rounded-md border border-border bg-surface-hover px-3 py-2 text-label text-muted-foreground">
               This filter is already saved as{" "}
               <span className="font-semibold text-foreground">
                 {alreadySaved.name}
@@ -193,7 +193,7 @@ export function SavedViewsControl({
               .
             </p>
           ) : atLimit ? (
-            <p className="rounded-md border border-border bg-surface-hover px-3 py-2 text-[13px] text-muted-foreground">
+            <p className="rounded-md border border-border bg-surface-hover px-3 py-2 text-label text-muted-foreground">
               You have {SAVED_VIEW_LIMIT} views on this screen, which is the
               most a tab strip can carry. Remove one to save another.
             </p>
@@ -235,7 +235,7 @@ export function SavedViewsControl({
                     key={view.id}
                     className="flex items-center justify-between gap-3 rounded-md px-1 py-1.5 hover:bg-surface-hover"
                   >
-                    <span className="min-w-0 truncate text-[13.5px] text-foreground">
+                    <span className="min-w-0 truncate text-label text-foreground">
                       {view.name}
                     </span>
                     <button

@@ -81,7 +81,7 @@ export function TerminalPanel({
           {message}
         </span>
         {readerLabel && !error ? (
-          <span className="text-[13px] text-faint-foreground">
+          <span className="text-label text-faint-foreground">
             Card machine: {readerLabel}
           </span>
         ) : null}
@@ -108,7 +108,7 @@ export function TerminalPanel({
                   </span>
                 ) : null}
               </span>
-              <span className="text-[13px] font-semibold text-muted-foreground">
+              <span className="text-label font-semibold text-muted-foreground">
                 {choice.online ? "Ready" : "Not answering"}
               </span>
             </Button>
@@ -116,7 +116,7 @@ export function TerminalPanel({
         </div>
       ) : unavailable && step !== "approved" ? (
         <div className="flex w-full flex-col gap-3">
-          <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+          <p className="text-label leading-relaxed text-muted-foreground">
             {unavailable}
           </p>
           {fallback}

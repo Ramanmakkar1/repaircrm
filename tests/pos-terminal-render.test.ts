@@ -468,12 +468,13 @@ describe("colour and words", () => {
     }
   });
 
-  it("allows white only as the canvas behind a photo", () => {
-    const tiles = surfaces.shelves.match(/<[^>]*\bbg-white\b[^>]*>/g) ?? [];
+  it("puts product photos on the theme-aware photo frame, never a raw white box", () => {
+    for (const [name, html] of Object.entries(surfaces)) expect(html, name).not.toMatch(/\bbg-white\b/);
+    const tiles = surfaces.shelves.match(/<[^>]*\brf-photo-frame\b[^>]*>/g) ?? [];
     expect(tiles.length).toBeGreaterThan(0);
     for (const tag of tiles) expect(tag, tag).toMatch(/aspect-/);
-    // In the cart the only white is a product photo's own canvas.
-    for (const tag of surfaces.cart.match(/<[^>]*\bbg-white\b[^>]*>/g) ?? []) expect(tag, tag).toMatch(/aspect-square/);
+    // In the cart the only frame is a product photo's own.
+    for (const tag of surfaces.cart.match(/<[^>]*\brf-photo-frame\b[^>]*>/g) ?? []) expect(tag, tag).toMatch(/aspect-square/);
   });
 
   it("has no coloured side-stripe borders", () => {

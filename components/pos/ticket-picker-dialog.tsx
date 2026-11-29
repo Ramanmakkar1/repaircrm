@@ -128,22 +128,22 @@ export function TicketPickerDialog({
                     >
                       <span className="flex min-w-0 flex-col gap-1">
                         <span className="flex items-baseline gap-2">
-                          <span className="text-[15px] font-bold tabular-nums text-foreground">
+                          <span className="text-body font-bold tabular-nums text-foreground">
                             #{ticket.number}
                           </span>
                           <span className="truncate text-[14px] font-semibold text-foreground">
                             {ticket.customerLabel}
                           </span>
                         </span>
-                        <span className="line-clamp-1 text-[13px] text-muted-foreground">
+                        <span className="line-clamp-1 text-label text-muted-foreground">
                           {ticket.subject}
                         </span>
-                        <span className="text-[12.5px] font-medium text-faint-foreground">
+                        <span className="text-caption font-medium text-faint-foreground">
                           {ticket.charges.length} un-invoiced charge
                           {ticket.charges.length === 1 ? "" : "s"}
                         </span>
                       </span>
-                      <span className="shrink-0 text-[15px] font-bold tabular-nums text-foreground">
+                      <span className="shrink-0 text-body font-bold tabular-nums text-foreground">
                         {formatCents(ticket.subtotalCents)}
                       </span>
                     </button>
@@ -153,7 +153,7 @@ export function TicketPickerDialog({
             )}
           </div>
 
-          <p className="text-[12.5px] leading-snug text-muted-foreground">
+          <p className="text-caption leading-snug text-muted-foreground">
             {compact ? "Repair" : "Ticket"} charges are billed at the price quoted on the bench and are
             not editable here. Change them on the {noun} if they are wrong.
           </p>

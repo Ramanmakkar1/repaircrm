@@ -42,13 +42,13 @@ export function PictureTile({
         className,
       )}
     >
-      <span className={cn("relative block w-full bg-white", small ? "aspect-[3/2]" : "aspect-[4/3]")}>
+      <span className={cn("relative block w-full rf-photo-frame", small ? "aspect-[3/2]" : "aspect-[4/3]")}>
         <Image src={entry.image} alt="" fill sizes={small ? "(max-width: 640px) 22vw, 120px" : "(max-width: 640px) 45vw, 200px"} className="object-contain p-1.5" />
       </span>
       <span className={cn("flex flex-col gap-0.5", small ? "px-1.5 pb-2 pt-1.5" : "px-3 pb-3 pt-2")}>
-        <span className={cn("font-semibold leading-tight [overflow-wrap:anywhere]", small ? "line-clamp-2 text-[13px]" : "line-clamp-2 text-[15px]")}>{entry.label}</span>
+        <span className={cn("font-semibold leading-tight [overflow-wrap:anywhere]", small ? "line-clamp-2 text-label" : "line-clamp-2 text-body")}>{entry.label}</span>
         {selected ? (
-          <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-foreground">
+          <span className="inline-flex items-center gap-1 text-label font-semibold text-foreground">
             <Check aria-hidden className="size-3.5" strokeWidth={3} />
             Selected
           </span>

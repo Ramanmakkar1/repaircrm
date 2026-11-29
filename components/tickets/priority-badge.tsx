@@ -20,7 +20,7 @@ export function PriorityBadge({
   return (
     <span
       className={cn(
-        "inline-flex w-fit items-center gap-1.5 rounded-md px-2 py-[3px] text-[12px] font-semibold leading-none",
+        "inline-flex w-fit items-center gap-1.5 rounded-md px-2 py-[3px] text-caption font-semibold leading-none",
         meta.chip,
         className,
       )}
@@ -42,7 +42,7 @@ export function PriorityCell({ priority }: { priority: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 text-[13.5px]",
+        "inline-flex items-center gap-2 text-label",
         key === "URGENT"
           ? "font-bold text-status-overdue"
           : key === "HIGH"

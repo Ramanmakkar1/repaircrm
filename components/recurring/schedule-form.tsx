@@ -160,7 +160,7 @@ export function ScheduleForm({
               maxLength={120}
               required
             />
-            <p className="text-[13.5px] text-muted-foreground">
+            <p className="text-label text-muted-foreground">
               Internal only — the customer never sees it.
             </p>
           </div>
@@ -213,7 +213,7 @@ export function ScheduleForm({
               defaultValue={initial?.nextRunAt ?? ""}
               required
             />
-            <p className="text-[13.5px] text-muted-foreground">
+            <p className="text-label text-muted-foreground">
               The bills after it follow on from this day.
             </p>
           </div>
@@ -233,7 +233,7 @@ export function ScheduleForm({
               />
               <span className="text-sm text-muted-foreground">days to pay</span>
             </div>
-            <p className="text-[13.5px] text-muted-foreground">
+            <p className="text-label text-muted-foreground">
               0 means they pay when they get it.
             </p>
           </div>
@@ -260,7 +260,7 @@ export function ScheduleForm({
                 {active ? "On" : "Paused"}
               </span>
             </div>
-            <p className="text-[13.5px] text-muted-foreground">
+            <p className="text-label text-muted-foreground">
               A paused recurring invoice makes no bills until it is turned back on.
             </p>
           </div>
@@ -353,7 +353,7 @@ function ToggleRow({
         <Label htmlFor={id} className="text-[14.5px] font-bold">
           {title}
         </Label>
-        <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+        <p className="text-label leading-relaxed text-muted-foreground">
           {detail}
         </p>
       </div>

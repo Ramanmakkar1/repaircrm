@@ -26,10 +26,13 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 const html = (node: ReturnType<typeof createElement>) => renderToStaticMarkup(node);
 
 describe("EmptyState: a picture, plain words, one big action", () => {
-  it("draws the picture, an 18px title and the one primary button", () => {
-    const out = html(createElement(EmptyState, { photo: "/images/home/pickup-bag.webp", title: "Nothing ready for pickup", hint: "Repairs marked Ready show up here.", actionLabel: "See all repairs", actionHref: "/tickets" }));
-    expect(out).toContain('src="/images/home/pickup-bag.webp"');
-    expect(out).toContain("text-[18px]");
+  it("draws the picture as an icon, a lead-size title and the one primary button", () => {
+    const out = html(createElement(EmptyState, { photo: "pickup-bag", title: "Nothing ready for pickup", hint: "Repairs marked Ready show up here.", actionLabel: "See all repairs", actionHref: "/tickets" }));
+    expect(out).toContain("lucide-shopping-bag");
+    expect(out).not.toContain("<img");
+    expect(out).toContain("text-lead");
+    // An old picture path still resolves to the same icon.
+    expect(html(createElement(EmptyState, { photo: "/images/home/pickup-bag.webp", title: "x" }))).toContain("lucide-shopping-bag");
     expect(out).toMatch(/<a href="\/tickets"[^>]*min-h-12[^>]*>See all repairs<\/a>/);
   });
 
@@ -85,17 +88,27 @@ describe("phone tab bar", () => {
     expect(activeTab(tabs, "/invoices/i1")).toBe("sell");
     expect(activeTab(tabs, "/estimates")).toBe("sell");
     expect(activeTab(tabs, "/appointments")).toBe("repairs");
-    expect(activeTab(tabs, "/customers/c1")).toBe("home");
+    expect(activeTab(tabs, "/customers/c1")).toBe("customers");
+    expect(activeTab(tabs, "/leads/l1")).toBe("customers");
     expect(activeTab(tabs, "/settings")).toBe("home");
-    expect(activeTab(tabs, "/inventory/vendors")).toBe("stock");
+    // Stock is one tap away on Home, so its screens light Home on the owner's bar.
+    expect(activeTab(tabs, "/inventory/vendors")).toBe("home");
     expect(activeTab(phoneTabs("TECH"), "/leads/l1")).toBe("customers");
+    expect(activeTab(phoneTabs("TECH"), "/inventory/p1")).toBe("stock");
+  });
+
+  it("has Home, Repairs, Customers and the money place for the counter; Stock instead for a technician", () => {
+    expect(phoneTabs("OWNER").map((tab) => tab.label)).toEqual(["Home", "Repairs", "Customers", "Sell"]);
+    expect(phoneTabs("FRONT_DESK", "computer_laptop").map((tab) => tab.label)).toEqual(["Home", "Bench", "Customers", "Quotes"]);
+    expect(phoneTabs("TECH").map((tab) => tab.label)).toEqual(["Home", "Repairs", "Customers", "Stock"]);
+    expect(phoneTabs("TECH").some((tab) => ["/pos", "/invoices", "/estimates"].includes(tab.href))).toBe(false);
   });
 
   it("calls the assistant Ask, labels at 12.5px, and still renders without the shell's provider", () => {
     nav.path = "/invoices/i1";
     const out = html(createElement(MobileNavigation, { role: "OWNER" }));
     expect(out).toContain(">Ask</button>");
-    expect(out).toContain("text-[12.5px]");
+    expect(out).toContain("text-caption");
     expect(out).toMatch(/<a href="\/pos" aria-current="page"/);
     expect(out).not.toContain("Assistant");
   });
@@ -169,9 +182,11 @@ describe("toasts", () => {
     expect(original.mock.calls[0][1]).toMatchObject({ duration: Number.POSITIVE_INFINITY });
   });
 
-  it("sits top centre, clear of the tab bar, the Next bars and the Ask button", () => {
+  it("sits bottom-right, clear of headers, the tab bar and the Ask button", () => {
     const toaster = read("components/ui/toaster.tsx");
-    expect(toaster).toContain('position="top-center"');
+    expect(toaster).toContain('position="bottom-right"');
+    expect(toaster).toContain("var(--rf-dock-space");
+    expect(toaster).toContain("4rem + env(safe-area-inset-bottom)");
     expect(read("app/layout.tsx")).toContain("<AppToaster theme={prefs.theme} />");
     const css = read("app/globals.css");
     expect(css).toMatch(/\[data-close-button\] \{[^}]*width: 48px;[^}]*height: 48px;/);

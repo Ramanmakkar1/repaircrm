@@ -45,7 +45,7 @@ function CustomerRow({ customer, onPick }: { customer: CustomerOption; onPick: (
       <InitialsVisual name={detail === "No name saved yet" ? "#" : customer.label} className="size-12 text-lg" />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-lg font-semibold leading-tight">{title}</span>
-        {detail ? <span className="truncate text-[15px] text-muted-foreground">{detail}</span> : null}
+        {detail ? <span className="truncate text-body text-muted-foreground">{detail}</span> : null}
       </span>
     </button>
   );
@@ -118,7 +118,7 @@ export function WhoStep({
         <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4">
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-lg font-semibold">New customer</h3>
-            <Button type="button" variant="ghost" className="h-12 px-4 text-[15px]" onClick={forget}>
+            <Button type="button" variant="ghost" className="h-12 px-4 text-body" onClick={forget}>
               Search instead
             </Button>
           </div>
@@ -148,10 +148,10 @@ export function WhoStep({
               />
             </Field>
           </div>
-          <p className="text-[13px] text-muted-foreground">A name or a phone number is enough. They&rsquo;re saved as a customer when you book.</p>
+          <p className="text-label text-muted-foreground">A name or a phone number is enough. They&rsquo;re saved as a customer when you book.</p>
           {/* Asked out loud at the counter, recorded here. Texting someone who
               never agreed to it is what gets a shop's number blocked. */}
-          <label className="flex min-h-12 items-start gap-3 text-[15px]">
+          <label className="flex min-h-12 items-start gap-3 text-body">
             <input
               type="checkbox"
               checked={values.newCustomerSmsOk !== false && hasPhone}
@@ -161,7 +161,7 @@ export function WhoStep({
             />
             <span>
               They&rsquo;re happy to get texts about this booking and their repair
-              <span className="block text-[13px] text-muted-foreground">
+              <span className="block text-label text-muted-foreground">
                 {hasPhone
                   ? "They get a confirmation text now and a reminder before the appointment."
                   : "Add a mobile number to text them."}
@@ -201,9 +201,9 @@ export function WhoStep({
           <InitialsVisual name={label} className="size-14 text-xl" />
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-xl font-semibold">{label}</span>
-            {contact ? <span className="truncate text-[15px] text-muted-foreground">{contact}</span> : null}
+            {contact ? <span className="truncate text-body text-muted-foreground">{contact}</span> : null}
           </div>
-          <Button type="button" variant="outline" className="h-12 px-5 text-[15px]" onClick={forget}>
+          <Button type="button" variant="outline" className="h-12 px-5 text-body" onClick={forget}>
             Change
           </Button>
         </div>
@@ -263,7 +263,7 @@ export function WhoStep({
           <span className="truncate text-lg font-semibold leading-tight">
             {typed && matches.length === 0 ? <>New customer: {typed}</> : "New customer"}
           </span>
-          <span className="text-[15px] text-muted-foreground">Just a name or a phone number</span>
+          <span className="text-body text-muted-foreground">Just a name or a phone number</span>
         </span>
       </button>
 

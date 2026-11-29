@@ -150,7 +150,7 @@ describe("stock group boxes", () => {
     expect(markup).toContain('href="/inventory?group=batteries"');
     expect(markup).toContain("Batteries");
     expect(markup).toContain("14 in stock · 1 item");
-    expect(markup).toContain("min-h-44");
+    expect(markup).toContain("min-h-36");
   });
 });
 
@@ -262,7 +262,7 @@ describe("purchase order header (Easy mode)", () => {
       }),
     );
 
-    expect(markup).toContain('<h1 class="text-balance text-[28px]');
+    expect(markup).toContain('<h1 class="text-balance text-display');
     expect(markup).toContain("Order #1002");
     expect(markup).toContain("$478.00");
     expect(markup).toContain('href="/inventory/purchase-orders"');

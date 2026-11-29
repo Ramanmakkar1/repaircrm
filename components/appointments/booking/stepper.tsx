@@ -42,7 +42,7 @@ export function Stepper({
                 <span
                   aria-hidden
                   className={cn(
-                    "flex size-6 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold sm:size-7 sm:text-sm",
+                    "flex size-6 shrink-0 items-center justify-center rounded-full text-label font-semibold sm:size-7 sm:text-sm",
                     current
                       ? "bg-accent-foreground text-accent"
                       : finished
@@ -52,7 +52,7 @@ export function Stepper({
                 >
                   {finished ? <Check className="size-4" strokeWidth={3} /> : index + 1}
                 </span>
-                <span className="truncate text-[15px] font-semibold leading-tight">
+                <span className="truncate text-body font-semibold leading-tight">
                   {item.label}
                   {finished ? <span className="sr-only"> (done)</span> : null}
                 </span>

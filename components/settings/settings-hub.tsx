@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ChevronRight } from "lucide-react";
 
@@ -11,6 +10,7 @@ import { InitialsVisual } from "@/components/ui/record-card";
 import { cn } from "@/components/ui/cn";
 import type { HubLine } from "./hub-status";
 import type { SettingsGroup, SettingsPanel } from "./settings-panels";
+import { ArtIcon } from "@/components/ui/art";
 
 /**
  * Settings in Easy mode opens like Home: every area at once, as picture tiles
@@ -70,14 +70,12 @@ function HubTile({ panel, line, me }: { panel: SettingsPanel; line?: HubLine; me
       {me ? (
         <InitialsVisual name={me} className="size-[4.5rem] text-2xl sm:size-[4.5rem] sm:text-2xl" />
       ) : (
-        <span className="relative block size-[4.5rem] shrink-0 overflow-hidden rounded-xl bg-white">
-          <Image src={panel.photo} alt="" fill sizes="72px" className="object-contain p-1.5" />
-        </span>
+        <ArtIcon art={panel.photo} size="2xl" />
       )}
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-[17px] font-semibold leading-tight text-foreground">{panel.label}</span>
+        <span className="text-lead font-semibold leading-tight text-foreground">{panel.label}</span>
         <span className="line-clamp-2 text-[14px] leading-snug text-muted-foreground">{line?.detail ?? panel.blurb}</span>
-        {line?.state ? <StatusPill tone={line.state.tone} label={line.state.label} className="mt-0.5 text-[13px]" /> : null}
+        {line?.state ? <StatusPill tone={line.state.tone} label={line.state.label} className="mt-0.5 text-label" /> : null}
       </span>
       <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
     </Link>
@@ -97,7 +95,7 @@ export function PanelHeading({
 }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-      <Button asChild variant="outline" className="h-12 w-fit shrink-0 px-4 text-[15px]">
+      <Button asChild variant="outline" className="h-12 w-fit shrink-0 px-4 text-body">
         <Link
           href="/settings"
           scroll={false}
@@ -111,12 +109,10 @@ export function PanelHeading({
         </Link>
       </Button>
       <div className="flex min-w-0 items-center gap-3.5">
-        <span className="relative block size-14 shrink-0 overflow-hidden rounded-xl bg-white">
-          <Image src={panel.photo} alt="" fill sizes="56px" className="object-contain p-1" />
-        </span>
+        <ArtIcon art={panel.photo} size="xl" className="size-14 rounded-2xl [&>svg]:size-7" />
         <div className="min-w-0">
-          <h1 className="text-[24px] font-semibold leading-tight tracking-tight text-foreground">{panel.label}</h1>
-          <p className="text-[15px] leading-snug text-muted-foreground">{panel.blurb}</p>
+          <h1 className="text-title font-semibold leading-tight tracking-tight text-foreground">{panel.label}</h1>
+          <p className="text-body leading-snug text-muted-foreground">{panel.blurb}</p>
         </div>
       </div>
     </div>

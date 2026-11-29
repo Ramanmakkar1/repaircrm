@@ -46,13 +46,13 @@ export function DayStrip({
                   : "border-border bg-surface text-foreground hover:border-ring",
             )}
           >
-            <span className={cn("text-[15px] leading-tight", day.isToday ? "font-bold" : "font-semibold")}>{day.label}</span>
+            <span className={cn("text-body leading-tight", day.isToday ? "font-bold" : "font-semibold")}>{day.label}</span>
             <span className={cn("text-sm leading-tight", day.selected ? "text-accent-foreground/80" : "text-muted-foreground")}>
               {day.date}
             </span>
             <span
               className={cn(
-                "rf-num mt-0.5 rounded-full px-2 py-0.5 text-[13px] font-semibold leading-tight",
+                "rf-num mt-0.5 rounded-full px-2 py-0.5 text-label font-semibold leading-tight",
                 day.selected
                   ? "bg-accent-foreground/15 text-accent-foreground"
                   : day.visits > 0

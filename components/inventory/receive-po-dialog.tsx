@@ -173,7 +173,7 @@ export function ReceivePoDialog({
               </DialogHeader>
 
               {state.error ? (
-                <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-[15px] font-medium text-destructive">
+                <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive">
                   {state.error}
                 </p>
               ) : null}
@@ -187,7 +187,7 @@ export function ReceivePoDialog({
                 </div>
               ) : (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-hover px-4 py-3">
-                  <p className="text-[15px] font-medium">Set how many of each actually came.</p>
+                  <p className="text-body font-medium">Set how many of each actually came.</p>
                   <Button
                     type="button"
                     variant="outline"
@@ -203,7 +203,7 @@ export function ReceivePoDialog({
               )}
 
               {(tried || (mode === "all" && hasSerials)) && issues.length > 0 ? (
-                <div role="alert" className="flex flex-col gap-1 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-[15px] font-medium text-destructive">
+                <div role="alert" className="flex flex-col gap-1 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive">
                   {issues.map((issue) => (
                     <p key={issue}>{issue}</p>
                   ))}
@@ -229,7 +229,7 @@ export function ReceivePoDialog({
                       />
                       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <span className="text-lg font-semibold leading-tight [overflow-wrap:anywhere]">{line.description}</span>
-                        <span className="text-[15px] text-muted-foreground">
+                        <span className="text-body text-muted-foreground">
                           {line.receivedQty > 0 ? `${owed} still to come (${line.receivedQty} already in)` : `${owed} coming`}
                         </span>
                       </div>
@@ -242,14 +242,14 @@ export function ReceivePoDialog({
 
                     {mode === "some" ? (
                       <div className="flex items-center gap-3">
-                        <span className="text-[15px] font-medium text-muted-foreground">Arrived</span>
+                        <span className="text-body font-medium text-muted-foreground">Arrived</span>
                         <Stepper
                           label={line.description}
                           value={qty}
                           max={owed}
                           onChange={(next) => setCounted((current) => ({ ...current, [line.id]: next }))}
                         />
-                        <span className="text-[15px] text-muted-foreground">of {owed}</span>
+                        <span className="text-body text-muted-foreground">of {owed}</span>
                       </div>
                     ) : null}
 
@@ -307,7 +307,7 @@ function Done({ result, onDone }: { result: BookInResult; onDone: () => void }) 
           <ul className="flex flex-col divide-y divide-border rounded-2xl border border-border">
             {result.labels.map((label) => (
               <li key={label.productId} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                <span className="min-w-0 flex-1 text-[15px] font-medium [overflow-wrap:anywhere]">{label.name}</span>
+                <span className="min-w-0 flex-1 text-body font-medium [overflow-wrap:anywhere]">{label.name}</span>
                 <Button variant="outline" asChild className={BIG}>
                   <Link href={`/print/labels/${label.productId}?count=${Math.min(30, label.count)}`}>
                     <Printer aria-hidden />
@@ -325,14 +325,14 @@ function Done({ result, onDone }: { result: BookInResult; onDone: () => void }) 
           <h3 id="book-in-missing" className="text-lg font-semibold">
             Still to come: {itemsWord(missingCount)}
           </h3>
-          <ul className="text-[15px] text-muted-foreground">
+          <ul className="text-body text-muted-foreground">
             {result.missing.map((line) => (
               <li key={`${line.productId ?? ""}${line.name}`}>
                 {line.count} × {line.name}
               </li>
             ))}
           </ul>
-          <p className="text-[15px] text-muted-foreground">This order stays open for them. If they are not coming, order them again.</p>
+          <p className="text-body text-muted-foreground">This order stays open for them. If they are not coming, order them again.</p>
           {rest ? (
             <Button variant="outline" asChild className={cn(BIG, "self-start")}>
               <Link href={rest}>

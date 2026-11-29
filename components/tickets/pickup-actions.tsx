@@ -57,7 +57,7 @@ export function PickupActions({
 
   if (pickedUp) {
     return (
-      <span className="inline-flex items-center gap-2 rounded-md bg-status-resolved-bg px-3 py-2 text-[13.5px] font-semibold text-status-resolved-fg">
+      <span className="inline-flex items-center gap-2 rounded-md bg-status-resolved-bg px-3 py-2 text-label font-semibold text-status-resolved-fg">
         <ACTIONS.receive className="size-4" />
         Picked up
       </span>

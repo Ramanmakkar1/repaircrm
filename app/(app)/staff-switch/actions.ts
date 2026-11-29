@@ -37,5 +37,5 @@ export async function switchStaffAction(_state: PinState, data: FormData): Promi
   await clearPushDevice(current.shopId, current.userId);
   await setSessionCookie({...sessionFor(user), pinv: user.pinVersion}, 8 * 60 * 60);
   await audit({shopId: current.shopId, userId: user.id, action: "user.staff_switch", entity: "user", entityId: user.id, summary: `${user.name} took over the counter`, meta: {fromUserId: current.userId}});
-  redirect("/");
+  redirect("/counter");
 }

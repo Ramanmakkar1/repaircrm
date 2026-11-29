@@ -74,8 +74,9 @@ describe("PickupCard: the top", () => {
     expect(out).toContain('href="/tickets/t_1"');
   });
 
-  it("shows the device-family picture, or the real intake photo when there is one", () => {
-    expect(out).toContain("/images/products/laptop.webp");
+  it("shows the device family as an icon, or the real intake photo when there is one", () => {
+    expect(out).toContain("lucide-laptop");
+    expect(out).not.toContain("/images/");
     const photo = render(card({ attachments: [{ id: "f_9", fileName: "receipt.png" }, { id: "f_10", fileName: "device-front.jpg" }] }));
     expect(photo).toContain('src="/files/f_10"');
   });
