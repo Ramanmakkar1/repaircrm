@@ -1,37 +1,30 @@
-import { PictureTileGridSkeleton, Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 
 /**
- * Home, in grey: the greeting, the two big start buttons, the Needs attention
- * list, the Today strip, the three area tabs and the picture boxes, each at
- * the size and place the real Home draws them, so nothing jumps when it lands.
+ * Home, in grey: the greeting and its line, the two start buttons, the numbers
+ * strip, Up next, and the Today column, each at the size and place the real
+ * Home draws them, so nothing jumps when it lands.
  */
 export default function HomeLoading() {
   return (
-    <div role="status" aria-label="Loading Home" className="mx-auto flex w-full max-w-7xl flex-col gap-6">
-      <div className="grid gap-5 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-6">
-        <div className="flex min-w-0 flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <Skeleton className="h-8 w-44" />
-            <Skeleton className="h-5 w-40" />
-          </div>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
-            <Skeleton className="min-h-28 rounded-2xl lg:min-h-24" />
-            <Skeleton className="min-h-28 rounded-2xl lg:min-h-24" />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Skeleton className="h-5 w-32" />
-            <div className="grid grid-cols-2 gap-2 lg:grid-cols-1 lg:gap-1.5">
-              {Array.from({ length: 4 }, (_, index) => (
-                <Skeleton key={index} className="h-12 rounded-xl" />
-              ))}
-            </div>
-          </div>
+    <div role="status" aria-label="Loading Home" className="@container/home mx-auto flex w-full max-w-7xl flex-col gap-5 pb-4">
+      <div className="flex flex-col gap-4 @2xl/home:flex-row @2xl/home:items-end @2xl/home:justify-between">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-8 w-56" />
+          <Skeleton className="h-5 w-72 max-w-full" />
         </div>
-        <div className="flex min-w-0 flex-col gap-4">
-          <Skeleton className="h-[88px] rounded-2xl" />
-          <Skeleton className="h-[68px] rounded-2xl" />
-          <PictureTileGridSkeleton count={6} />
+        <div className="grid grid-cols-2 gap-3 @2xl/home:flex">
+          <Skeleton className="h-12 rounded-md @2xl/home:w-40" />
+          <Skeleton className="h-12 rounded-md @2xl/home:w-36" />
         </div>
+      </div>
+      <Skeleton className="h-[164px] rounded-lg @xl/home:h-20" />
+      <div className="grid items-start gap-5 @3xl/home:grid-cols-[minmax(0,1fr)_18rem] @5xl/home:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <Skeleton className="h-36 rounded-lg" />
+          <Skeleton className="h-64 rounded-lg" />
+        </div>
+        <Skeleton className="h-44 rounded-lg" />
       </div>
     </div>
   );

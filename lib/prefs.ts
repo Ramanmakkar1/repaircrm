@@ -79,8 +79,8 @@ export async function readUiPrefs(): Promise<UiPrefs> {
   return parse(jar.get(UI_COOKIE)?.value);
 }
 
-/** Entry always selects Counter, even if this device last used another tab. */
-export const HOME_PATH = "/counter?tab=counter";
+/** Signing in always lands on Home (the Today page). */
+export const HOME_PATH = "/counter";
 
 export async function homePath(): Promise<typeof HOME_PATH> {
   return HOME_PATH;

@@ -18,7 +18,7 @@ import { ArtIcon } from "@/components/ui/art";
 export function NeedsYouSection({ rows, candidates }: { rows: readonly NeedsYouRow[]; candidates: number }) {
   const hidden = Math.max(0, candidates - rows.length);
   return (
-    // id="needs-you": other screens (Home's Today strip, a notification) can link straight to /dashboard#needs-you.
+    // id="needs-you": other screens (a notification, a bookmark) can link straight to /dashboard#needs-you.
     <section id="needs-you" aria-labelledby="needs-title" className="scroll-mt-24">
       <SectionTitle
         id="needs-title"
