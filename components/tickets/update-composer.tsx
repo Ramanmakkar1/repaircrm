@@ -102,7 +102,7 @@ export function UpdateComposer({
         setBody("");
         setSubject("");
         setCannedValue("none");
-        toast.success(formData.get("isPublic") === "on" ? "Update posted." : "Note added.");
+        toast.success(result.done ?? (formData.get("isPublic") === "on" ? "Update posted." : "Note added."));
         onPosted?.();
       }
       return result;

@@ -346,6 +346,29 @@ export function needsCustomerMessage(target: string, current: string): boolean {
 }
 
 /**
+ * Whether moving a repair this way should hand it to the person doing it:
+ * Start (or Resume) on a repair nobody has, pressed by someone who does the
+ * bench work. Front desk often presses Start FOR a technician, so it never
+ * claims; a repair that already has someone is never taken from them; and a
+ * note on a repair that is already In Progress (in any letter case) is not a
+ * start. The write itself is guarded too (`assignedToId: null`), so two people
+ * starting at once can't both win.
+ */
+export function claimsOnStart(input: {
+  from: string;
+  to: string;
+  assignedToId: string | null;
+  role: string;
+}): boolean {
+  return (
+    !input.assignedToId &&
+    (input.role === "TECH" || input.role === "OWNER") &&
+    same(input.to, IN_PROGRESS_STATUS) &&
+    !same(input.from, IN_PROGRESS_STATUS)
+  );
+}
+
+/**
  * How the "it is ready" notice would reach the customer, decided BEFORE anyone
  * presses the button: the same rule `notifyReadyForPickupAction` sends by (a
  * text to a mobile when they asked for texts, otherwise email), with the

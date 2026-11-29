@@ -38,7 +38,7 @@ import {
   type PartActionState,
 } from "@/components/tickets/part-meta";
 import type { ActionState } from "@/components/tickets/action-state";
-import { needsCustomerMessage } from "@/components/tickets/job-screen-logic";
+import { claimsOnStart, needsCustomerMessage } from "@/components/tickets/job-screen-logic";
 import { newCustomerSchema, newDeviceSchema, splitCustomerName, promisedDate } from "@/lib/intake";
 import { firstIssueMessage } from "@/lib/form-errors";
 import { parseZonedDateInput } from "@/lib/shop-time";
@@ -117,6 +117,7 @@ async function findTicket(shopId: string, ticketId: string) {
       number: true,
       subject: true,
       status: true,
+      assignedToId: true,
       customerId: true,
       customer: { select: { email: true, mobile: true, smsOptIn: true } },
     },
@@ -466,7 +467,7 @@ export async function postUpdateAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const { shopId, userId } = await requireUser();
+  const { shopId, userId, role, name } = await requireUser();
   const ticket = await findTicket(shopId, ticketId);
   if (!ticket) return { error: "Repair not found." };
 
@@ -493,6 +494,9 @@ export async function postUpdateAction(
 
   // A status-only submit still gets a body so the timeline never has a blank row.
   const commentBody = body || `Status changed to ${nextStatus}.`;
+  // Start on a repair nobody has: the person starting it takes it (see claimsOnStart).
+  const claim = statusChanged && claimsOnStart({ from: ticket.status, to: nextStatus, assignedToId: ticket.assignedToId, role });
+  let tookIt = false;
 
   await db.$transaction(async (tx) => {
     if (statusChanged) {
@@ -514,12 +518,23 @@ export async function postUpdateAction(
       });
     }
 
+    if (claim) {
+      // Only while it is still nobody's: if someone else started it a moment
+      // earlier, count is 0 and neither the note nor the toast claims it.
+      const claimed = await tx.ticket.updateMany({
+        where: { id: ticket.id, shopId, assignedToId: null },
+        data: { assignedToId: userId },
+      });
+      tookIt = claimed.count === 1;
+    }
+
     await tx.ticketComment.create({
       data: {
         shopId,
         ticketId: ticket.id,
         authorId: userId,
-        body: commentBody,
+        // A note the person wrote stays as written; the automatic status line says who took it.
+        body: tookIt && !body ? `${commentBody} Taken by ${name}.` : commentBody,
         isPublic,
         subject,
         updateType: statusChanged ? nextStatus : null,
@@ -566,7 +581,7 @@ export async function postUpdateAction(
   }
 
   revalidateTicket(ticket.id);
-  return { ok: true };
+  return tookIt ? { ok: true, done: "Started. It's yours now." } : { ok: true };
 }
 
 // ---------------------------------------------------------------------------

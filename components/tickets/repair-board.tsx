@@ -100,7 +100,7 @@ export function RepairBoard({
         toast.error(result.error);
         return;
       }
-      toast.success(`#${card.number} moved to ${step.target}.`);
+      toast.success(result.done ? `#${card.number}: ${result.done}` : `#${card.number} moved to ${step.target}.`);
       router.refresh();
     });
   }

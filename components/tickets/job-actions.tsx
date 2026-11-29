@@ -131,7 +131,8 @@ export function JobActionsProvider({
           toast.error(result.error);
           return;
         }
-        toast.success(`Moved to ${target}.`);
+        // `done` says what really happened ("Started. It's yours now.") when the server did more than move it.
+        toast.success(result.done ?? `Moved to ${target}.`);
       });
     },
     [ticketId, setOptimisticStatus],
