@@ -9,7 +9,7 @@ import { FeedbackForm } from "./feedback-form";
 export const metadata: Metadata = { title: "Report a bug or request a feature · Repairs helper", robots: { index: false, follow: true } };
 export default async function FeedbackPage() {
   const session = await getSession();
-  const returnHref = session ? "/counter?tab=counter" : "/";
+  const returnHref = session ? "/counter" : "/";
   // Signed in, the way out is back to the shop, not "Start free".
   const back = session ? (
     <Link href={returnHref} className="inline-flex min-h-12 items-center gap-2 rounded-full px-2 text-sm font-semibold text-(--site-accent-ink)">

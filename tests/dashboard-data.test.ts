@@ -5,7 +5,7 @@ import { calls, callsTo, fakeClient, handlers, resetDb, type DbCall } from "./he
 vi.mock("@/lib/db", () => ({ db: fakeClient }));
 
 const { loadShopOverview } = await import("@/lib/dashboard/overview");
-const { loadTodayStrip } = await import("@/lib/dashboard/today");
+const { buildTodayHome } = await import("@/components/counter/today-data");
 const { todayWindow } = await import("@/lib/dashboard/money");
 const { resolveReportPeriod } = await import("@/components/reports/period");
 
@@ -365,11 +365,6 @@ describe("takings: today is the shop's own day", () => {
   it("reads the shop's time zone before it cuts any day", async () => {
     install(world());
     await load();
-    expect(calls[0].path).toBe("shop.findUnique");
-    // Home's strip needs it first too.
-    resetDb();
-    install(world());
-    await loadTodayStrip(OWNER, {}, NOW);
     expect(calls[0].path).toBe("shop.findUnique");
   });
 
@@ -848,20 +843,25 @@ describe("an empty shop", () => {
   });
 });
 
-describe("the Home strip", () => {
-  it("gives a technician nothing and runs no query", async () => {
-    install(world());
-    expect(await loadTodayStrip(TECH, {}, NOW)).toBeNull();
-    expect(calls).toHaveLength(0);
+describe("Home (the Today page) reads the overview", () => {
+  it("gives a technician no money query and no money figure: Late stands where Owed would", async () => {
+    install(world({ readyTickets: [{ id: "r1", number: 7, updatedAt: at(5), customer, asset, comments: [] }] }));
+    const home = buildTodayHome(await load(TECH), "TECH");
+
+    for (const path of ["payment.findMany", "refund.findMany", "invoice.findMany", "invoiceLine.findMany"]) expect(callsTo(path), path).toHaveLength(0);
+    expect(home.numbers.map((number) => [number.label, number.value])).toEqual([
+      ["Ready for pickup", "2"],
+      ["In progress", "4"],
+      ["Due today", "3"],
+      ["Late", "5"],
+    ]);
+    // Late is in the strip, so the line under the greeting does not say it again.
+    expect(home.benchLine.map((part) => part.text).join("")).toBe("8 open repairs.");
+    expect(JSON.stringify(home)).not.toMatch(/\$|cents|owed|invoice|\/pos|estimate/i);
   });
 
-  it("gives the same takings and owed figures as the overview, and the ready count", async () => {
+  it("gives the owner the same owed figure as the overview, on the shop's branch", async () => {
     const data = world({
-      payments: [
-        { amountCents: 10_000, method: "CARD", createdAt: new Date(Date.UTC(2026, 9, 3, 9)) },
-        { amountCents: 2500, method: "CASH", createdAt: new Date(Date.UTC(2026, 9, 3, 12)) },
-      ],
-      refunds: [{ amountCents: 3000, createdAt: new Date(Date.UTC(2026, 9, 3, 14)) }],
       owedInvoices: [
         {
           id: "a",
@@ -877,23 +877,30 @@ describe("the Home strip", () => {
       dueToday: 2,
     });
     install(data);
-    const strip = await loadTodayStrip(OWNER, { locationId: "loc_1" }, NOW);
-    expect(strip).toEqual({ todayKey: "2026-10-03", takingsCents: 9500, owedCents: 40_000, owedTruncated: false, readyCount: 2 });
+    const overview = await load(OWNER, { locationId: "loc_1" });
+    const home = buildTodayHome(overview, "OWNER");
 
     for (const call of calls) expect(shopOf(call)).toBe("shop_1");
-    const ready = callsTo("ticket.count")[0].args.where;
-    expect(ready).toEqual({ shopId: "shop_1", locationId: "loc_1", status: "Ready for Pickup" });
-    expect((callsTo("payment.findMany")[0].args.where as Where).invoice).toEqual({ locationId: "loc_1" });
-
-    resetDb();
-    install(data);
-    const overview = await load(OWNER, { locationId: "loc_1" });
-    expect(overview.today?.netCents).toBe(strip?.takingsCents);
-    expect(overview.owed?.totalCents).toBe(strip?.owedCents);
+    expect(overview.owed?.totalCents).toBe(40_000);
+    expect(home.numbers.map((number) => [number.label, number.value, number.href])).toEqual([
+      ["Ready for pickup", "2", "/tickets?status=Ready%20for%20Pickup"],
+      ["In progress", "4", "/tickets?status=In%20Progress"],
+      ["Due today", "2", "/tickets?due=today"],
+      ["Owed to you", "$400.00", "/invoices?status=unpaid"],
+    ]);
+    // Late is not in an owner's strip, so the line says it (once, as a link).
+    expect(home.benchLine).toEqual([
+      { text: "8 open repairs", href: "/tickets" },
+      { text: "." },
+      { text: " " },
+      { text: "5 are late", href: "/tickets?due=overdue" },
+      { text: "." },
+    ]);
   });
 
-  it("gives front desk the strip too", async () => {
+  it("gives front desk the owed figure too", async () => {
     install(world());
-    expect(await loadTodayStrip(FRONT_DESK, {}, NOW)).toMatchObject({ takingsCents: 0, owedCents: 0 });
+    const home = buildTodayHome(await load(FRONT_DESK), "FRONT_DESK");
+    expect(home.numbers.at(-1)).toMatchObject({ label: "Owed to you", value: "$0.00" });
   });
 });
