@@ -108,10 +108,10 @@ describe("design guards", () => {
 });
 
 describe("pinned bottom bars", () => {
-  it("sit above the tab bar wherever it shows: Easy mode up to lg, Full view up to md", () => {
+  it("sit above the tab bar on a phone, on the bottom edge from md where the rail takes over", () => {
     const css = readFileSync(path.join(root, "app/globals.css"), "utf8");
-    expect(css).toMatch(/@media \(min-width: 48rem\) \{[^@]*\[data-touch-workspace="true"\] \{ --rf-tabbar: calc\(4rem/);
-    expect(css).toMatch(/@media \(min-width: 64rem\) \{[^@]*--rf-tabbar: 0px/);
+    expect(css).toMatch(/:root \{ --rf-tabbar: calc\(4rem \+ env\(safe-area-inset-bottom\)\)/);
+    expect(css).toMatch(/@media \(min-width: 48rem\) \{[^@]*--rf-tabbar: 0px/);
     expect(css).toMatch(/\.rf-sticky-bar \{[^}]*bottom: var\(--rf-tabbar\)/);
   });
 

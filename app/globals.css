@@ -55,27 +55,23 @@
 
 /*
  * The bottom of the screen. On a phone the tab bar sits under <main> (not over
- * it). From `sm` up the Ask button floats bottom-right: <main> keeps that much
- * room at its foot, so the last card and a page's Save button always scroll
- * into the open. One number, used by the shell and nothing else.
+ * it). Ask lives in the top bar (and the phone tab bar), so nothing floats over
+ * the page: <main> keeps a little room at its foot so the last card and a
+ * page's Save button scroll into the open, and toasts sit just above it.
  */
-:root { --rf-dock-space: 5.25rem; }
+:root { --rf-dock-space: 1.5rem; }
 
 /*
  * The tab bar's height, for anything pinned to the bottom (Next / Save / Pay
- * bars, the selection toolbar). The bar is in Easy mode up to `lg` and in Full
- * view up to `md`, so a pinned bar always sits just above it and never covers
- * it (an iPad in portrait in Easy mode used to lose its tab bar under them).
+ * bars, the selection toolbar). The tab bar is a phone's navigation (under
+ * `md`, both modes); from `md` the labelled rail takes over, so a pinned bar
+ * sits on the bottom edge there.
  * `--rf-bar-safe` is the home-indicator inset a pinned bar must clear itself
  * when there is no tab bar under it.
  */
 :root { --rf-tabbar: calc(4rem + env(safe-area-inset-bottom)); --rf-bar-safe: 0px; }
 @media (min-width: 48rem) {
   :root { --rf-tabbar: 0px; --rf-bar-safe: env(safe-area-inset-bottom); }
-  [data-touch-workspace="true"] { --rf-tabbar: calc(4rem + env(safe-area-inset-bottom)); --rf-bar-safe: 0px; }
-}
-@media (min-width: 64rem) {
-  :root, [data-touch-workspace="true"] { --rf-tabbar: 0px; --rf-bar-safe: env(safe-area-inset-bottom); }
 }
 
 /* One pinned action bar (components/ui/sticky-action-bar.tsx): above the tab bar, clear of the notch, softly frosted. In a layer, so a bar's own utilities (sm:pr-24, lg:hidden) still win. */

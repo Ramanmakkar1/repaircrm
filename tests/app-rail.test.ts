@@ -1,35 +1,75 @@
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
-import { railGroups } from "@/components/shell/rail-items";
+import { createElement, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
 
-const hrefs = (role: string) => railGroups(role).flatMap((group) => group.items.flatMap((item) => [item.href, ...(item.children ?? []).map((child) => child.href)]));
+/**
+ * The app's one navigation (AppSidebar): the same in Easy mode and Full view,
+ * a labelled rail on an iPad in portrait, the sidebar from lg, the bottom tab
+ * bar only on a phone. No count badges on places.
+ */
 
-describe("Full view's grouped rail", () => {
-  it("reaches every area in four named groups", () => {
-    expect(railGroups("OWNER").map((group) => group.label)).toEqual(["Counter", "Sales & payments", "Stock & purchasing", "Shop management"]);
-    for (const href of ["/tickets", "/appointments", "/customers", "/leads", "/pos", "/invoices", "/invoices/recurring", "/estimates", "/inventory", "/inventory/purchase-orders", "/inventory/vendors", "/dashboard", "/reports", "/time-clock", "/marketing", "/display", "/settings"]) {
-      expect(hrefs("OWNER")).toContain(href);
-    }
+const nav = vi.hoisted(() => ({ path: "/counter" }));
+vi.mock("next/navigation", () => ({ usePathname: () => nav.path, useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...rest }: { href: string; children: ReactNode }) => createElement("a", { href, ...rest }, children),
+}));
+vi.mock("@/app/(app)/prefs-actions", () => ({ setRailCollapsedAction: vi.fn() }));
+
+const { AppSidebar } = await import("@/components/shell/app-sidebar");
+
+const read = (file: string) => fs.readFileSync(path.resolve(__dirname, "..", file), "utf8");
+const draw = (role: string, at: string, collapsed = false) => {
+  nav.path = at;
+  return renderToStaticMarkup(createElement(AppSidebar, { role, collapsed }));
+};
+const hrefs = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+
+describe("AppSidebar", () => {
+  it("is the shell's only navigation beside the phone tab bar, in both modes", () => {
+    const shell = read("components/shell/app-shell.tsx");
+    expect(shell).toContain("<AppSidebar");
+    expect(shell).not.toContain("SlimRail");
+    expect(shell).not.toContain("GroupedRail");
+    const bar = read("components/shell/mobile-navigation.tsx");
+    expect(bar).toContain('"md:hidden"');
+    expect(bar).not.toContain("lg:hidden");
+    expect(bar).not.toContain("sm:hidden");
   });
 
-  it("shows a technician no money areas and no owner-only pages", () => {
-    const tech = hrefs("TECH");
-    for (const href of ["/pos", "/invoices", "/estimates", "/inventory/vendors", "/pos/drawers"]) expect(tech).not.toContain(href);
+  it("has the five everyday places, a short More group, All tools and Settings", () => {
+    const html = draw("OWNER", "/counter");
+    for (const href of ["/counter", "/tickets", "/customers", "/pos", "/inventory", "/appointments", "/invoices", "/reports", "/counter/tools", "/settings"]) {
+      expect(hrefs(html), href).toContain(href);
+    }
+    expect(html).toContain(">More<");
+  });
+
+  it("lights exactly one place, and its own row wins over a borrowed one", () => {
+    const at = (p: string) => [...draw("OWNER", p).matchAll(/<a href="([^"]+)"[^>]*aria-current="page"/g)].map((m) => m[1]);
+    expect(at("/counter")).toEqual(["/counter"]);
+    expect(at("/tickets/t1")).toEqual(["/tickets"]);
+    expect(at("/invoices/i1")).toEqual(["/invoices"]);
+    expect(at("/estimates")).toEqual(["/pos"]);
+    expect(at("/settings")).toEqual(["/settings"]);
+    expect(at("/counter/tools")).toEqual(["/counter/tools"]);
+  });
+
+  it("gives a technician no money places", () => {
+    const tech = hrefs(draw("TECH", "/counter"));
+    for (const href of ["/pos", "/invoices", "/estimates", "/pos/drawers"]) expect(tech).not.toContain(href);
     expect(tech).toContain("/tickets");
   });
 
-  it("uses the app's one vocabulary", () => {
-    const labels = railGroups("OWNER").flatMap((group) => group.items.flatMap((item) => [item.label, ...(item.children ?? []).map((child) => child.label)]));
-    for (const word of ["Leads", "Inventory", "Vendors", "Point of sale", "Dashboard", "Recurring bills"]) expect(labels).not.toContain(word);
+  it("carries no count badges", () => {
+    const html = draw("OWNER", "/counter");
+    expect(html).not.toContain("bg-destructive");
+    expect(read("components/shell/mobile-navigation.tsx")).not.toContain("bg-destructive");
   });
 
-  it("is in the shell: the rail in Full, the slim rail in Easy, and the bottom bar kept to lg in Easy", () => {
-    const shell = fs.readFileSync(path.resolve(__dirname, "../components/shell/app-shell.tsx"), "utf8");
-    expect(shell).toContain("<SlimRail");
-    expect(shell).toContain("<GroupedRail");
-    const bar = fs.readFileSync(path.resolve(__dirname, "../components/shell/mobile-navigation.tsx"), "utf8");
-    expect(bar).toContain('simple ? "lg:hidden" : "md:hidden"');
-    expect(bar).not.toContain("sm:hidden");
+  it("folds to the labelled rail when names are hidden", () => {
+    expect(draw("OWNER", "/counter", false)).toContain("lg:w-60");
+    expect(draw("OWNER", "/counter", true)).not.toContain("lg:w-60");
   });
 });

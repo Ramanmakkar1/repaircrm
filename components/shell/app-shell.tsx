@@ -15,7 +15,7 @@ import { WorkspaceControls } from "./workspace-controls";
 import type { CurrentUser } from "./user-menu";
 import { InstallProvider } from "@/components/pwa/install-provider";
 import { MobileNavigation } from "./mobile-navigation";
-import { GroupedRail, SlimRail } from "./app-rail";
+import { AppSidebar } from "./app-sidebar";
 import { AttentionProvider } from "./attention-provider";
 import { BackTrailRecorder } from "./back-button";
 import { NavigationProgress } from "./navigation-progress";
@@ -97,13 +97,13 @@ export function AppShell({
           className="flex h-dvh w-full flex-col overflow-hidden bg-background"
         >
           <div className="flex min-h-0 flex-1 overflow-hidden">
-            {/* Persistent navigation: Easy's five tabs as a slim rail from lg (the bottom bar below that), Full's uncluttered rail from md. */}
-            {prefs.simple ? <SlimRail role={user.role} /> : <GroupedRail role={user.role} collapsed={prefs.railCollapsed} />}
+            {/* One navigation in both modes: a labelled rail on an iPad in portrait, the sidebar from lg; the bottom tab bar on a phone. */}
+            <AppSidebar role={user.role} collapsed={prefs.railCollapsed} />
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               <div className="rf-gutter shrink-0 border-b border-border bg-surface pb-1.5 pt-[max(.375rem,env(safe-area-inset-top))] print:hidden"><div className="mx-auto w-full max-w-[1440px]">
                 <WorkspaceControls user={user} locations={locations} currentLocationId={currentLocationId} prefs={prefs} onSearch={() => setSearchOpen(true)} />
               </div></div>
-              {/* Bottom padding clears the floating Ask button (--rf-dock-space, globals.css), so the last row and a page's Save button can always be scrolled into the open. */}
+              {/* Bottom padding (--rf-dock-space, globals.css) leaves room under the last row and a page's Save button. */}
               <main className="rf-main min-h-0 flex-1 overflow-y-auto overscroll-y-contain pt-3.5 sm:pt-4">
                 <div className="rf-gutter mx-auto w-full max-w-[1440px]">
                   {children}
