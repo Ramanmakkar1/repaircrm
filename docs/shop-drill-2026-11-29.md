@@ -43,7 +43,7 @@ Signed up a brand-new shop and opened every list. Each empty page now has one we
 
 Errors: `lib/form-errors.ts` keeps every message we wrote on purpose and swaps zod's defaults, Prisma codes and raw `error.message` for a sentence that says what to do. Examples: duplicate SKU → "Another product already uses this SKU. Type a different one."; wrong password when setting a PIN → "That password didn’t match…" (it used to say "Enter your current password."); quantity 0 → "Enter a quantity of 1 or more."; bad email → "Enter a full email address, like name@example.com, or leave it blank."
 
-Left: product quick-add and the full product form still save a blank or "abc" price as $0, and setup's sales tax "abc" as 0% (validation changes, not wording). Phone numbers accept letters. Field errors stay up until the next save.
+Left: phone numbers accept letters, and field errors stay up until the next save. (The silent $0 prices and 0% tax rates are fixed — see "Follow-ups" below.)
 
 ## Keyboard and counter speed
 
@@ -53,12 +53,19 @@ Left: product quick-add and the full product form still save a blank or "abc" pr
 - Customer picker on New repair / invoice / estimate: Enter picks the top match (or starts a new customer) and never submits the half-filled form.
 - A scanner's Enter in a SKU, UPC, supplier-code or serial box no longer saves a half-finished product or repair.
 
+## Follow-ups decided after the drill (same day)
+
+- **Start now hands the repair to whoever starts it**, when they're a technician or owner and nobody has it. Front desk pressing Start leaves it unassigned; a repair that already has someone is never taken from them; a note on a repair already In Progress isn't a start. The save only claims it while it's still nobody's, so two people pressing Start at once can't both get it, and only the one who did sees "Started. It's yours now." and "Taken by …" on the timeline (`app/(app)/tickets/actions.ts`, `claimsOnStart` in `job-screen-logic.ts`, tests in `tests/start-claims-repair.test.ts`).
+- **No more silent $0 prices or 0% tax rates.** `lib/number-input.ts` checks the whole box as typed before anything is read, so a blank, "abc" or "12abc" is refused instead of becoming $0 or $12. Products (full form and quick add, which the assistant also uses) need a price — 0 for a free item; cost may stay blank. Setup's starter items are all checked before any is saved. Setup and Settings tax rates refuse "abc" and "8,25" (blank still means no tax); a named tax rate must be typed; the default labour rate refuses "abc". Tests: `tests/number-input.test.ts`, `tests/inventory-quick-add.test.ts`, `tests/setup-typed-numbers.test.ts`.
+- **"Mark ready · Call" on a computer** now reads "Mark ready · Copy number": it copies the number (inside the click, so Safari allows it) and says "Marked ready. Number copied: …". Phones, tablets and the app keep tap-to-call (`canPlaceCalls` in `lib/native/capacitor.ts`). The other Call buttons are unchanged, so shops with a phone app on the PC keep click-to-dial.
+
+**Saved for the Inventory + POS pass:**
+- **Technician "take a part from the shelf".** Today "Add part" only orders and receives. Tech part usage must not create customer charges until that pass decides who sees prices.
+- **Shelf-label barcodes print at about half height.** Not just CSS: full height pushes the name off the 1.2in label. Print one and scan it with the shop's scanner first; if it scans, it can wait.
+
 ## Seen, not changed (needs a decision)
 
-- **Technician "Start" doesn't assign the repair to them.** #1017 moved to In progress but stayed "Unassigned". Changing that is a behaviour change, not polish.
-- **"Add part" opens "Order a part".** For a technician there's no way to say "I used one from the shelf" — only order/receive. The tile name also differs from the dialog title, but the landing-page screenshots show "Add part", so it was left.
 - **Owner billing is two taps:** the big "Add a charge" button goes to the Charges card, where a second "Add charge" opens the form. Opening the form directly would need the dialog to open from the link.
-- **"Mark ready · Call" is a phone link.** On a counter PC with no phone app it opens the system "pick an app" box while marking ready.
 - **Phone numbers typed on the check-in page show as raw digits** (5125550199) everywhere after; there's no shared phone formatter yet.
 - **Staff switch doesn't show who is at the counter now.**
 - **Setup, step 4:** its error toast showed faint at the bottom of the screen, and the stepper's "Your team · Later" chip looks disabled.
