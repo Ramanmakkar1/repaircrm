@@ -30,7 +30,15 @@ export function RepairSheet({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const [open, setOpen] = React.useState(true);
+  // Opens one frame after mounting, not during the first paint: a panel that is
+  // already open while the page hydrates (a shared `?open=` link) marks the rest
+  // of the page aria-hidden before React has finished, which React reports as a
+  // hydration mismatch. A frame later it slides in as it does from the board.
+  const [open, setOpen] = React.useState(false);
+  React.useEffect(() => {
+    const frame = requestAnimationFrame(() => setOpen(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   const onOpenChange = React.useCallback(
     (next: boolean) => {
