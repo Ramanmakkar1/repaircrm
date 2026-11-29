@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 
 /**
  * The app's one navigation (AppSidebar): the same in Easy mode and Full view,
- * a labelled rail on an iPad in portrait, the sidebar from lg, the bottom tab
+ * a labelled rail from md (iPads, small laptops), the sidebar from xl, the bottom tab
  * bar only on a phone. No count badges on places.
  */
 
@@ -69,7 +69,7 @@ describe("AppSidebar", () => {
   });
 
   it("folds to the labelled rail when names are hidden", () => {
-    expect(draw("OWNER", "/counter", false)).toContain("lg:w-60");
-    expect(draw("OWNER", "/counter", true)).not.toContain("lg:w-60");
+    expect(draw("OWNER", "/counter", false)).toContain("xl:w-60");
+    expect(draw("OWNER", "/counter", true)).not.toContain("xl:w-60");
   });
 });

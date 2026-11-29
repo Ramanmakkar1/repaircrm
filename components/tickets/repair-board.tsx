@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Play, Wrench } from "lucide-react";
+import { Play, UserRound, Wrench } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -200,25 +200,26 @@ function BoardCardItem({
         scroll={false}
         aria-current={selected ? "true" : undefined}
         data-touch-control
-        className="flex min-w-0 gap-3 p-3 transition-colors hover:bg-surface-hover/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="flex min-w-0 flex-col gap-1.5 p-3 transition-colors hover:bg-surface-hover/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
-        <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-foreground">
-          <Icon className="size-5" strokeWidth={1.7} />
+        {/* The device beside its name; everything under it gets the card's full width, so a narrow column still reads. */}
+        <span className="flex min-w-0 items-start gap-2.5">
+          <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-foreground">
+            <Icon className="size-[18px]" strokeWidth={1.8} />
+          </span>
+          <span className="line-clamp-2 min-w-0 flex-1 break-words pt-1 text-body font-semibold leading-snug text-foreground">{title}</span>
         </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="line-clamp-2 break-words text-body font-semibold leading-snug text-foreground">{title}</span>
-          {problem ? <span className="line-clamp-2 text-label text-muted-foreground">{problem}</span> : null}
-          {note ? <span className="text-caption font-medium text-foreground">{note}</span> : null}
-          <span className="mt-1 truncate text-caption text-muted-foreground">
-            <span className="rf-num">#{card.number}</span> · {card.customer}
+        {problem ? <span className="line-clamp-2 text-label text-muted-foreground">{problem}</span> : null}
+        {note ? <span className="text-caption font-medium text-foreground">{note}</span> : null}
+        <span className="truncate text-caption text-muted-foreground">
+          <span className="rf-num">#{card.number}</span> · {card.customer}
+        </span>
+        <span className="flex items-center justify-between gap-2 pt-0.5">
+          {/* Red only once it is late; every other date stays grey. */}
+          <span className={cn("rf-num min-w-0 truncate text-caption font-medium", card.due?.alert ? "text-destructive" : "text-muted-foreground")}>
+            {card.due ? card.due.label : card.age}
           </span>
-          <span className="mt-1.5 flex items-center justify-between gap-2">
-            {/* Red only once it is late; every other date stays grey. */}
-            <span className={cn("rf-num min-w-0 text-caption font-medium", card.due?.alert ? "text-destructive" : "text-muted-foreground")}>
-              {card.due ? card.due.label : card.age}
-            </span>
-            <TechMark tech={card.tech} />
-          </span>
+          <TechMark tech={card.tech} />
         </span>
       </Link>
       {step ? (
@@ -241,16 +242,16 @@ function BoardCardItem({
   );
 }
 
-/** The assigned person as small initials in a soft circle; a dashed "?" when nobody has it. */
+/** The assigned person as small initials in a soft circle; a faint outline person when nobody has it yet. */
 function TechMark({ tech }: { tech: string | null }) {
   return tech ? (
-    <span title={tech} className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-caption font-semibold text-accent-soft-foreground">
+    <span title={tech} className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[11px] font-semibold text-accent-soft-foreground">
       <span aria-hidden>{nameInitials(tech)}</span>
       <span className="sr-only">Assigned to {tech}</span>
     </span>
   ) : (
-    <span title="Unassigned" className="flex size-7 shrink-0 items-center justify-center rounded-full border border-dashed border-border-strong text-caption font-semibold text-muted-foreground">
-      <span aria-hidden>?</span>
+    <span title="Not assigned yet" className="flex size-6 shrink-0 items-center justify-center rounded-full border border-dashed border-border-strong text-faint-foreground">
+      <UserRound aria-hidden className="size-3.5" strokeWidth={2} />
       <span className="sr-only">Unassigned</span>
     </span>
   );
