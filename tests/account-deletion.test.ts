@@ -136,7 +136,9 @@ describe("purgeShop — every delete is scoped to the one shop", () => {
     await purgeShop(SHOP, NOW);
     expect(removeUpload).toHaveBeenCalledTimes(3);
     expect(rm).toHaveBeenCalledTimes(1);
-    expect(String((rm.mock.calls[0] as unknown[])[0])).toMatch(new RegExp(`public/uploads/${SHOP}$`));
+    // Compared with forward slashes, so the check holds on Windows (which writes `\`) as well as Mac and Linux.
+    const removed = String((rm.mock.calls[0] as unknown[])[0]).split(String.fromCharCode(92)).join("/");
+    expect(removed).toMatch(new RegExp(`public/uploads/${SHOP}$`));
     expect(emails.sendShopDeletedEmail).toHaveBeenCalledWith(expect.objectContaining({ to: "owner@example.com" }));
   });
 
