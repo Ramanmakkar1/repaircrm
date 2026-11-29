@@ -7,6 +7,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { parseBps, parseCents } from "@/lib/money";
+import { percentProblem, priceProblem } from "@/lib/number-input";
 import { inviteUserAction } from "@/app/(app)/settings/actions";
 import {
   isStepKey,
@@ -210,6 +211,9 @@ export async function saveShopBasicsAction(input: {
   const name = input.name.trim().slice(0, 120);
   if (name.length < 2) return { ok: false, error: "The shop needs a name." };
 
+  // Checked as typed: parseBps reads "abc" as 0% and "8.25abc" as 8.25%. Blank still means no tax.
+  const taxProblem = percentProblem(input.taxRate);
+  if (taxProblem) return { ok: false, error: taxProblem };
   const taxRateBps = parseBps(input.taxRate);
   if (taxRateBps < 0 || taxRateBps > 10_000) {
     return { ok: false, error: "Enter a tax rate between 0 and 100%." };
@@ -330,17 +334,31 @@ export async function createStarterItemsAction(
   const { session, denied } = await ownerOnly();
   if (denied) return { ok: false, error: denied };
 
-  const wanted = rows
-    .map((row) => ({
-      name: row.name.trim().slice(0, 120),
-      priceCents: parseCents(row.price),
-      taxable: row.taxable,
-    }))
-    .filter((row) => row.name !== "");
-
-  if (wanted.length === 0) {
+  const named = rows.filter((row) => row.name.trim() !== "");
+  if (named.length === 0) {
     return { ok: false, error: "Add at least one item, or choose Do this later." };
   }
+  // Every row is checked before anything is saved: a bad price on the fourth
+  // row must not save the first three and leave duplicates on the retry.
+  // (parseCents would have read a blank or "abc" as $0.00.)
+  for (const row of named) {
+    const problem = priceProblem(row.price, { required: true });
+    if (problem) {
+      const label = row.name.trim().slice(0, 60);
+      return {
+        ok: false,
+        error: problem.startsWith("Enter a price.")
+          ? `Enter a price for “${label}”. Type 0 if it's free.`
+          : `For “${label}”: ${problem.charAt(0).toLowerCase()}${problem.slice(1)}`,
+      };
+    }
+  }
+
+  const wanted = named.map((row) => ({
+    name: row.name.trim().slice(0, 120),
+    priceCents: parseCents(row.price),
+    taxable: row.taxable,
+  }));
   if (wanted.some((row) => row.priceCents < 0)) {
     return { ok: false, error: "Enter a price of 0 or more for each item." };
   }

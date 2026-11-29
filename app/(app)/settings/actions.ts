@@ -11,6 +11,7 @@ import { hashPassword, requireUser } from "@/lib/auth";
 import { emailDriverName } from "@/lib/comms/config";
 import { db } from "@/lib/db";
 import { parseBps, parseCents } from "@/lib/money";
+import { percentProblem, priceProblem } from "@/lib/number-input";
 import {
   INVITE_TTL_MS,
   issueResetToken,
@@ -115,6 +116,9 @@ export async function updateShopAction(
 
   // The input is a percentage the way a human writes it ("8.25"); the column is
   // basis points. Anything outside 0–100% is a typo, not a tax rate.
+  // Checked as typed first: parseBps reads "abc" as 0% and "8.25abc" as 8.25%. Blank still means no tax.
+  const taxProblem = percentProblem(text(formData, "taxRate"));
+  if (taxProblem) return settingsError(taxProblem);
   const taxRateBps = parseBps(text(formData, "taxRate"));
   if (taxRateBps < 0 || taxRateBps > 10_000) {
     return settingsError("Enter a tax rate between 0 and 100%.");
@@ -123,6 +127,11 @@ export async function updateShopAction(
   // Labour defaults live in the settings JSON rather than in columns of their
   // own — they are shop preferences, not facts about a document. Merged in so a
   // future key stored beside them survives this save (see mergeSettings).
+  // "abc" would otherwise be read as $0/hour and bill time at nothing. Blank stays allowed (no default rate);
+  // a negative number gets the range message just below.
+  if (priceProblem(text(formData, "labourRate"), { allowNegative: true })) {
+    return settingsError("Enter the hourly labour rate as a number, like 75.00.");
+  }
   const labourRateCents = parseCents(text(formData, "labourRate"));
   if (labourRateCents < 0 || labourRateCents > 100_000_000) {
     return settingsError("Enter an hourly labour rate of $0 or more.");

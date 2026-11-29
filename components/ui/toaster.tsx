@@ -32,9 +32,17 @@ export const TOAST_MOBILE_OFFSET = {
   right: "12px",
 } as const;
 
-/** What to do, added under an error that does not already say. */
-export function errorNextStep(message: unknown): string {
-  const words = typeof message === "string" ? message.toLowerCase() : "";
+/**
+ * A message that is itself the fix for something typed ("Enter the tax rate as
+ * a number, like 8.25.") already says what to do; "reload the page" under it
+ * would send the person the wrong way.
+ */
+const SAYS_WHAT_TO_TYPE = /^(enter|type|pick|choose|fill|give|add|tell|use|keep|write|select)\b/;
+
+/** What to do, added under an error that does not already say; null when the message is the instruction. */
+export function errorNextStep(message: unknown): string | null {
+  const words = typeof message === "string" ? message.trim().toLowerCase() : "";
+  if (SAYS_WHAT_TO_TYPE.test(words)) return null;
   return /try again/.test(words)
     ? "If it keeps happening, reload the page."
     : "Try again. If it keeps happening, reload the page.";
@@ -42,10 +50,11 @@ export function errorNextStep(message: unknown): string {
 
 /** The options every error toast gets unless the caller chose otherwise. */
 export function errorToastOptions(message: unknown, data?: ExternalToast): ExternalToast {
+  const nextStep = typeof message === "string" ? errorNextStep(message) : null;
   return {
     duration: Number.POSITIVE_INFINITY,
     closeButton: true,
-    ...(data?.description === undefined && typeof message === "string" ? { description: errorNextStep(message) } : {}),
+    ...(data?.description === undefined && nextStep ? { description: nextStep } : {}),
     ...data,
   };
 }

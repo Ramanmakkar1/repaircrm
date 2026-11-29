@@ -30,7 +30,7 @@ import {
   updateChargeAction,
 } from "@/app/(app)/tickets/actions";
 import { EMPTY_STATE, type ActionState } from "./action-state";
-import { chargePriceProblem } from "./charge-price";
+import { priceProblem } from "@/lib/number-input";
 
 export type ProductOption = {
   id: string;
@@ -134,7 +134,8 @@ export function ChargeDialog({
           action={formAction}
           onSubmit={(event) => {
             // The server reads a blank or unreadable price as $0, which would quietly bill nothing.
-            const problem = chargePriceProblem(unitPrice);
+            // A negative line is a discount here, so it is allowed; a blank or "abc" is not.
+            const problem = priceProblem(unitPrice, { required: true, allowNegative: true });
             if (!problem) return;
             event.preventDefault();
             setPriceError(problem);

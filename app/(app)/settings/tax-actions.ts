@@ -6,6 +6,7 @@ import type { Prisma } from "@prisma/client";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { parseBps } from "@/lib/money";
+import { percentProblem } from "@/lib/number-input";
 import type { SettingsResult } from "@/components/settings/types";
 import { plainErrorMessage } from "@/lib/form-errors";
 
@@ -103,6 +104,10 @@ export async function saveTaxRateAction(input: {
   const name = input.name.trim().slice(0, 60);
   if (!name) return { ok: false, error: "Give this rate a name." };
 
+  // A named rate has to say what it is: a blank one would have been saved as 0% without a word.
+  if (!input.rate.trim()) return { ok: false, error: "Enter the rate, like 8.25. Type 0 for a tax-free rate." };
+  const rateProblem = percentProblem(input.rate);
+  if (rateProblem) return { ok: false, error: rateProblem };
   const rateBps = parseBps(input.rate);
   if (rateBps < 0 || rateBps > 10_000) {
     return { ok: false, error: "Enter a rate between 0 and 100%." };

@@ -345,3 +345,50 @@ describe("Quick Add form path", () => {
     expect(revalidatePath).toHaveBeenCalledWith("/inventory");
   });
 });
+
+describe("Prices are typed, never guessed (no silent $0)", () => {
+  it("quick add refuses a blank, a word or trailing junk, and saves nothing", async () => {
+    for (const [price, message] of [
+      ["", "Enter a price. Type 0 if it's free."],
+      ["abc", "Enter the price as a number, like 189.00."],
+      ["12abc", "Enter the price as a number, like 189.00."],
+      ["-50", "Enter a price of 0 or more."],
+    ] as const) {
+      const result = await quickAddProductAction(undefined, form({ name: "Screen", price }));
+      expect(result).toMatchObject({ ok: false, fieldErrors: { price: message } });
+    }
+    expect(callsTo("product.create")).toHaveLength(0);
+  });
+
+  it("quick add saves a deliberate 0 and a price written with commas", async () => {
+    handlers["product.findMany"] = () => [];
+    stubCreate();
+    await quickAddProductAction(undefined, form({ name: "Free check", price: "0" }));
+    expect(dataOf("product.create").priceCents).toBe(0);
+
+    resetDb();
+    handlers["product.findMany"] = () => [];
+    stubCreate();
+    await quickAddProductAction(undefined, form({ name: "MacBook board", price: "1,299.99" }));
+    expect(dataOf("product.create").priceCents).toBe(129_999);
+  });
+
+  it("the full form refuses a blank price, and an 'abc' cost, under their own boxes", async () => {
+    const result = await createProductAction(undefined, form({ name: "Screen", price: "", cost: "abc" }));
+    expect(result).toMatchObject({
+      fieldErrors: {
+        price: "Enter a price. Type 0 if it's free.",
+        cost: "Enter the cost as a number, like 189.00.",
+      },
+    });
+    expect(callsTo("product.create")).toHaveLength(0);
+  });
+
+  it("the full form still lets the cost stay blank (not known)", async () => {
+    handlers["product.findFirst"] = () => null;
+    handlers["product.findMany"] = () => [];
+    stubCreate();
+    await expect(createProductAction(undefined, form({ name: "Screen", price: "45" }))).rejects.toThrow(/REDIRECT/);
+    expect(dataOf("product.create").costCents).toBeNull();
+  });
+});

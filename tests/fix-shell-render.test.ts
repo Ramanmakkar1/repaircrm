@@ -172,6 +172,13 @@ describe("toasts", () => {
     expect(errorToastOptions("x", { duration: 3000, description: "Card declined" })).toMatchObject({ duration: 3000, description: "Card declined" });
   });
 
+  it("adds no 'reload the page' under a message that already says what to type", () => {
+    expect(errorNextStep("Enter the tax rate as a number, like 8.25.")).toBeNull();
+    const options = errorToastOptions("Enter a price for “Screen”. Type 0 if it's free.");
+    expect(options).toMatchObject({ duration: Number.POSITIVE_INFINITY, closeButton: true });
+    expect(options.description).toBeUndefined();
+  });
+
   it("wraps toast.error once", () => {
     const original = vi.fn();
     const target = { error: original as never };

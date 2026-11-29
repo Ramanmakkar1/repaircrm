@@ -16,6 +16,7 @@ import { nextSku } from "@/lib/inventory/sku";
 import { validateProductPhoto } from "@/lib/inventory/product-images";
 import { removeUpload, storeUpload, type StoredUpload } from "@/lib/storage";
 import { parseCents } from "@/lib/money";
+import { priceProblem } from "@/lib/number-input";
 import { fieldErrorsOf as plainFieldErrors } from "@/lib/form-errors";
 import { MAX_WARRANTY_DAYS } from "@/lib/warranty";
 import {
@@ -88,6 +89,21 @@ function flag(formData: FormData, key: string): boolean {
 function cents(formData: FormData, key: string): number | null {
   const raw = text(formData, key);
   return raw === undefined ? null : parseCents(raw);
+}
+
+/**
+ * The price and cost boxes as typed, before `cents()` reads them. `parseCents`
+ * reads a blank or "abc" price as $0.00 and "12abc" as $12, which saved
+ * products at the wrong price without a word. The price must be typed (0 for a
+ * free item); the cost may stay blank (not known) but must be a number if given.
+ */
+function moneyFieldErrors(formData: FormData): Record<string, string> {
+  const out: Record<string, string> = {};
+  const price = priceProblem(text(formData, "price"), { required: true });
+  if (price) out.price = price;
+  const cost = priceProblem(text(formData, "cost"));
+  if (cost) out.cost = cost.replace("price", "cost");
+  return out;
 }
 
 /**
@@ -339,10 +355,12 @@ export async function createProductAction(
   const { shopId, userId, role } = await requireUser();
 
   const parsed = productSchema.safeParse(readProduct(formData));
-  if (!parsed.success) {
+  const moneyErrors = moneyFieldErrors(formData);
+  if (!parsed.success || Object.keys(moneyErrors).length > 0) {
     return {
       error: "Please fix the highlighted fields.",
-      fieldErrors: fieldErrorsOf(parsed.error),
+      // The typed-money message wins over the schema's for the same box: it says what to type.
+      fieldErrors: { ...(parsed.success ? {} : fieldErrorsOf(parsed.error)), ...moneyErrors },
     };
   }
 
@@ -411,11 +429,12 @@ export async function quickAddProductAction(
   };
 
   const parsed = productSchema.safeParse(input);
-  if (!parsed.success) {
+  const moneyErrors = moneyFieldErrors(formData);
+  if (!parsed.success || Object.keys(moneyErrors).length > 0) {
     return {
       ok: false,
       error: "Please fix the highlighted fields.",
-      fieldErrors: fieldErrorsOf(parsed.error),
+      fieldErrors: { ...(parsed.success ? {} : fieldErrorsOf(parsed.error)), ...moneyErrors },
     };
   }
 
@@ -444,10 +463,12 @@ export async function updateProductAction(
   if (!owned) return { error: "Product not found." };
 
   const parsed = productSchema.safeParse(readProduct(formData));
-  if (!parsed.success) {
+  const moneyErrors = moneyFieldErrors(formData);
+  if (!parsed.success || Object.keys(moneyErrors).length > 0) {
     return {
       error: "Please fix the highlighted fields.",
-      fieldErrors: fieldErrorsOf(parsed.error),
+      // The typed-money message wins over the schema's for the same box: it says what to type.
+      fieldErrors: { ...(parsed.success ? {} : fieldErrorsOf(parsed.error)), ...moneyErrors },
     };
   }
   const input = parsed.data;
