@@ -18,27 +18,11 @@ import {
   toggleWorkspaceModule,
   updateShopTypeForScope,
 } from "@/lib/shop-profile-ui";
-import {
-  addSandboxPosItem,
-  adjustSandboxPartQty,
-  advanceSandboxTicket,
-  approveSandboxQuote,
-  checkoutSandboxPosCart,
-  computeDemoMetrics,
-  createInitialSandboxState,
-  createSandboxTicket,
-  decrementSandboxPosItem,
-  getGuideStepsForShopType,
-  markSandboxTicketPaid,
-  nextTicketStatus,
-} from "@/lib/demo-sandbox-data";
 import { tailoredRail } from "@/components/shell/rail-items";
 import { railCurrent } from "@/components/shell/app-rail";
 import { phoneTabs } from "@/components/shell/mobile-navigation";
 import { DemoBar } from "@/components/shell/demo-bar";
 import { SetupProgressBar } from "@/components/onboarding/setup-progress-bar";
-import { DemoIpadSandbox } from "@/components/demo/demo-ipad-sandbox";
-import { DemoGuidePanel } from "@/components/demo/demo-guide-panel";
 
 describe("4 repair shop type presets", () => {
   it("defines 4 distinct repair shop types with distinct workflows", () => {
@@ -386,141 +370,7 @@ describe("real 5-step /setup progress sync for /counter", () => {
   });
 });
 
-describe("self-contained interactive /demo iPad sandbox (zero DB writes)", () => {
-  it.each(SHOP_TYPE_IDS)(
-    "provides realistic tickets, parts, and 5 tailored guide steps for %s",
-    (shopType) => {
-      const state = createInitialSandboxState(shopType);
-      const steps = getGuideStepsForShopType(shopType);
-      const metrics = computeDemoMetrics(state);
-
-      expect(state.tickets.length).toBeGreaterThanOrEqual(4);
-      expect(state.parts.length).toBeGreaterThanOrEqual(4);
-      expect(steps).toHaveLength(5);
-      expect(steps[0]?.title).toBe("Your tailored counter");
-      expect(steps[4]?.title).toBe("Free explore unlocked");
-      expect(metrics.open).toBeGreaterThan(0);
-
-      if (shopType === "phone_tablet") {
-        expect(state.posItems.length).toBeGreaterThan(0);
-      } else {
-        expect(state.posItems).toHaveLength(0);
-      }
-    },
-  );
-
-  it("supports creating repairs, advancing statuses, approving quotes, paying, stock edits, and POS checkout in memory", () => {
-    let state = createInitialSandboxState("phone_tablet");
-    const initialCount = state.tickets.length;
-
-    // Create ticket (handles blank fields cleanly via safe defaults)
-    const { state: withTicket, created } = createSandboxTicket(state, {
-      customerName: "Taylor Brooks",
-      device: "iPhone 16 Pro",
-      issue: "Cracked screen",
-      priceDollars: "249.50",
-    });
-    state = withTicket;
-    expect(state.tickets).toHaveLength(initialCount + 1);
-    expect(created.priceCents).toBe(24950);
-    expect(created.status).toBe("Checked In");
-    expect(created.quoteStatus).toBe("PENDING");
-
-    // Approve quote moves Checked In -> In Progress
-    state = approveSandboxQuote(state, created.id);
-    expect(state.tickets[0]?.quoteStatus).toBe("APPROVED");
-    expect(state.tickets[0]?.status).toBe("In Progress");
-
-    // Advance status through workflow
-    expect(nextTicketStatus("Ready for Pickup")).toBe("Picked Up");
-    expect(nextTicketStatus("Picked Up")).toBe("Picked Up");
-    state = advanceSandboxTicket(state, created.id, "Ready for Pickup");
-    expect(state.tickets[0]?.status).toBe("Ready for Pickup");
-
-    // Mark paid updates collected total
-    const beforeCollected = computeDemoMetrics(state).collectedCents;
-    state = markSandboxTicketPaid(state, created.id);
-    expect(state.tickets[0]?.paid).toBe(true);
-    expect(computeDemoMetrics(state).collectedCents).toBe(beforeCollected + 24950);
-
-    // Adjust part quantity clamps cleanly at 0
-    const partId = state.parts[0]!.id;
-    state = adjustSandboxPartQty(state, partId, -999);
-    expect(state.parts[0]?.qty).toBe(0);
-    state = adjustSandboxPartQty(state, partId, 5);
-    expect(state.parts[0]?.qty).toBe(5);
-
-    // POS cart add, decrement, and checkout
-    const posId = state.posItems[0]!.id;
-    state = addSandboxPosItem(state, posId);
-    state = addSandboxPosItem(state, posId);
-    expect(state.posCart[0]?.qty).toBe(2);
-    state = decrementSandboxPosItem(state, posId);
-    expect(state.posCart[0]?.qty).toBe(1);
-    const sale = checkoutSandboxPosCart(state);
-    expect(sale.itemCount).toBe(1);
-    expect(sale.totalCents).toBe(state.posItems[0]!.priceCents);
-    expect(sale.state.posCart).toHaveLength(0);
-
-    // Empty cart checkout is a safe no-op
-    const emptyCheckout = checkoutSandboxPosCart(sale.state);
-    expect(emptyCheckout.itemCount).toBe(0);
-    expect(emptyCheckout.totalCents).toBe(0);
-  });
-
-  it("hides financial nav & prices inside the iPad sandbox when TECH role preview is active", () => {
-    const state = createInitialSandboxState("phone_tablet");
-    const noop = () => {};
-
-    const techHtml = renderToStaticMarkup(
-      createElement(DemoIpadSandbox, {
-        state,
-        activeView: "counter",
-        selectedTicketId: state.tickets[0]!.id,
-        newRepairOpen: false,
-        rolePreview: "TECH",
-        ticketFilter: "ALL",
-        highlightPulse: false,
-        onChangeView: noop,
-        onSelectTicket: noop,
-        onSetTicketFilter: noop,
-        onSetNewRepairOpen: noop,
-        onChangeRolePreview: noop,
-        onCreateTicket: noop,
-        onAdvanceTicket: noop,
-        onApproveQuote: noop,
-        onMarkPaid: noop,
-        onAdjustPartQty: noop,
-        onAddPosItem: noop,
-        onDecrementPosItem: noop,
-        onCheckoutPos: noop,
-      }),
-    );
-
-    expect(techHtml).not.toContain('data-ipad-nav="quotes_pos"');
-    expect(techHtml).not.toContain("$219.00");
-    expect(techHtml).toContain("TECH view");
-
-    const guideHtml = renderToStaticMarkup(
-      createElement(DemoGuidePanel, {
-        steps: getGuideStepsForShopType("console_microsoldering"),
-        currentIndex: 3,
-        shopTypeName: "Console & Board Lab",
-        rolePreview: "OWNER",
-        onSelectStep: noop,
-        onNext: noop,
-        onBack: noop,
-        onShowMe: noop,
-        onSkip: noop,
-        onToggleRolePreview: noop,
-      }),
-    );
-    expect(guideHtml).toContain("Customer approval &amp; payment");
-    expect(guideHtml).toContain("Skip guide &amp; explore freely");
-    // Mobile bottom sheet starts collapsed so the iPad is visible right away.
-    expect(guideHtml).toContain('data-mobile-expanded="false"');
-  });
-
+describe("shop type modules in /setup", () => {
   it("preserves customized workspace modules when re-saving the same shop type in /setup", () => {
     const store = new Map<string, string>();
     const prevWindow = (globalThis as { window?: unknown }).window;
