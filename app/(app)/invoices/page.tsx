@@ -42,6 +42,7 @@ import {
   INVOICE_STATUS_OPTIONS,
   INVOICE_STATUSES,
   InvoiceStatusBadge,
+  invoiceStatusLabel,
 } from "@/components/billing/status-badge";
 
 export const metadata = { title: "Invoices · Repairs helper" };
@@ -146,7 +147,6 @@ export default async function InvoicesPage({
       : Promise.resolve([]),
   ]);
 
-  const filtered = Boolean(q || status || customerId || receipts);
   // Calendar rules (late, "Raised Sep 18") read the shop's own wall clock.
   const now = shopNow(requestNow(), zone);
   const tabCounts = easy ? invoiceTabCounts(statusCounts) : null;
@@ -157,30 +157,40 @@ export default async function InvoicesPage({
       ? summariseOwed((await loadOwedInvoices(shopId, branch.locationId)).invoices, now)
       : null;
 
-  const emptyState = (
-    <EmptyState
-      icon={ICONS.invoice}
-      title={filtered ? "No invoices match those filters" : "No invoices yet"}
-      hint={
-        filtered
-          ? "Try a different search term, or pick another view."
-          : "Raise one from a repair, or start from scratch."
-      }
-      action={
-        filtered ? (
+  // What an empty list says: a search that found nothing, a view with nothing
+  // in it, or (no invoices at all) the welcome with the one big button.
+  const empty = invoiceEmpty({ q, status, receipts, customer: customerId !== "" });
+  const emptyState =
+    empty.action === "new" ? (
+      <EmptyState
+        icon={ICONS.invoice}
+        title={empty.title}
+        hint={empty.hint}
+        actionLabel="Create your first invoice"
+        actionHref="/invoices/new"
+      />
+    ) : (
+      <EmptyState
+        icon={ICONS.invoice}
+        title={empty.title}
+        hint={empty.hint}
+        action={
           <Button variant="outline" asChild className={cn(easy && "px-6 text-base")}>
-            <Link href="/invoices">Clear filters</Link>
-          </Button>
-        ) : (
-          <Button asChild className={cn(easy && "px-6 text-base")}>
-            <Link href="/invoices/new">
-              <ACTIONS.add /> New invoice
+            <Link
+              href={
+                empty.action === "search"
+                  ? receipts
+                    ? receiptsHref("")
+                    : hrefFor(status, "", customerId)
+                  : "/invoices"
+              }
+            >
+              {empty.action === "search" ? "Clear search" : "See all invoices"}
             </Link>
           </Button>
-        )
-      }
-    />
-  );
+        }
+      />
+    );
 
   return (
     <div className="flex flex-col gap-6">
@@ -200,7 +210,8 @@ export default async function InvoicesPage({
                 <ICONS.recurring /> Recurring invoices
               </Link>
             </Button>
-            <Button asChild className={cn(easy && "px-5 text-base")}>
+            {/* Steps back to an outline while the welcome below carries the one primary. */}
+            <Button asChild variant={empty.action === "new" ? "outline" : "default"} className={cn(easy && "px-5 text-base")}>
               <Link href="/invoices/new">
                 <ACTIONS.add /> New invoice
               </Link>
@@ -491,4 +502,41 @@ function hrefFor(status: string, q: string, customerId: string): string {
   if (customerId) search.set("customerId", customerId);
   const qs = search.toString();
   return qs ? `/invoices?${qs}` : "/invoices";
+}
+
+/** What an empty invoice list says, and which way its one button points. */
+function invoiceEmpty(view: {
+  q: string;
+  status: string;
+  receipts: boolean;
+  customer: boolean;
+}): { title: string; hint: string; action: "new" | "search" | "all" } {
+  if (view.q) {
+    return {
+      title: `No invoices match “${view.q}”`,
+      hint: "Check the spelling, or search by the customer’s name, phone or the invoice number.",
+      action: "search",
+    };
+  }
+  if (view.receipts) {
+    return { title: "No receipts yet", hint: "Every sale and payment shows up here, ready to print again.", action: "all" };
+  }
+  if (view.status === UNPAID_VIEW) {
+    return { title: "Nobody owes you money", hint: "Invoices still waiting to be paid show up here.", action: "all" };
+  }
+  if (view.status) {
+    return {
+      title: `No ${invoiceStatusLabel(view.status).toLowerCase()} invoices`,
+      hint: "Pick another tab, or see all your invoices.",
+      action: "all",
+    };
+  }
+  if (view.customer) {
+    return { title: "No invoices for this customer yet", hint: "Bill them from one of their repairs, or start a new invoice.", action: "all" };
+  }
+  return {
+    title: "No invoices yet",
+    hint: "Most invoices start from a finished repair. You can also bill a customer straight away.",
+    action: "new",
+  };
 }

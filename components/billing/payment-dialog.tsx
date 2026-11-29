@@ -147,10 +147,18 @@ export function PaymentDialog({
 
       setOpen(false);
       if (result.settled && receiptAction) {
+        // Cash posts "Tendered $220.00" when more was handed over; the change
+        // was on the closed dialog, so the toast keeps it in front of the cashier.
+        const tendered = String(formData.get("reference") ?? "");
+        const changeCents = tendered.startsWith("Tendered ")
+          ? parseCents(tendered) - parseCents(String(formData.get("amount") ?? ""))
+          : 0;
         offerReceiptToast(
           invoiceId,
           receiptAction,
-          "Paid in full — nothing left owing.",
+          changeCents > 0
+            ? `Paid in full. Give ${formatCents(changeCents)} change.`
+            : "Paid in full — nothing left owing.",
         );
       }
       return result;

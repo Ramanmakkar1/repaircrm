@@ -16,6 +16,7 @@ import { nextSku } from "@/lib/inventory/sku";
 import { validateProductPhoto } from "@/lib/inventory/product-images";
 import { removeUpload, storeUpload, type StoredUpload } from "@/lib/storage";
 import { parseCents } from "@/lib/money";
+import { fieldErrorsOf as plainFieldErrors } from "@/lib/form-errors";
 import { MAX_WARRANTY_DAYS } from "@/lib/warranty";
 import {
   SerialError,
@@ -105,14 +106,9 @@ function whole(formData: FormData, key: string): number | null {
   return Number.isSafeInteger(n) && Math.abs(n) <= 2_147_483_647 ? n : Number.NaN;
 }
 
+/** One plain message per field (lib/form-errors), under the form's own names. */
 function fieldErrorsOf(error: z.ZodError): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const issue of error.issues) {
-    const rawKey = issue.path[0];
-    const key = rawKey === "priceCents" ? "price" : rawKey === "costCents" ? "cost" : rawKey;
-    if (typeof key === "string" && !out[key]) out[key] = issue.message;
-  }
-  return out;
+  return plainFieldErrors(error, { priceCents: "price", costCents: "cost" });
 }
 
 /** Prisma's unique-constraint violation. */
@@ -122,7 +118,7 @@ function isUniqueViolation(error: unknown): boolean {
   );
 }
 
-const DUPLICATE_SKU = "Another product in this shop already uses that SKU.";
+const DUPLICATE_SKU = "Another product already uses this SKU. Type a different one.";
 
 /** How many times a MINTED (auto) SKU will re-draw its number after a race. */
 const MAX_SKU_ATTEMPTS = 5;
@@ -142,15 +138,15 @@ function wholeNumber(what: string) {
 }
 
 const productSchema = z.object({
-  name: z.string().min(1, "Product name is required").max(160),
+  name: z.string().min(1, "Give it a name, like “iPhone 14 screen”.").max(160),
   category: z.string().max(80).nullable(),
   sku: z.string().max(60).nullable(),
   upc: z.string().max(40).nullable(),
   description: z.string().max(2000).nullable(),
   // Capped below the 32-bit column: past it Postgres refused the row and the
   // save threw a 500 rather than saying what was wrong.
-  priceCents: z.number().int().min(0, "Price can't be negative").max(100_000_000, "Price must be under $1,000,000"),
-  costCents: z.number().int().min(0, "Cost can't be negative").max(100_000_000, "Cost must be under $1,000,000").nullable(),
+  priceCents: z.number().int().min(0, "Enter a price of 0 or more.").max(100_000_000, "Enter a price under $1,000,000."),
+  costCents: z.number().int().min(0, "Enter a cost of 0 or more.").max(100_000_000, "Enter a cost under $1,000,000.").nullable(),
   taxable: z.boolean(),
   stockQty: wholeNumber("Stock"),
   lowStockAt: wholeNumber("The reorder point")
@@ -439,7 +435,7 @@ export async function updateProductAction(
   const { shopId, userId, role } = await requireUser();
 
   const id = text(formData, "id");
-  if (!id) return { error: "Missing product id." };
+  if (!id) return { error: "Couldn’t find this product. Go back to Stock and open it again." };
 
   const owned = await db.product.findFirst({
     where: { id, shopId },
@@ -566,7 +562,7 @@ export async function adjustStockAction(
     return { error: "Choose a reason for this adjustment." };
   }
   if ((note?.length ?? 0) > 500) {
-    return { error: "Notes are limited to 500 characters." };
+    return { error: "Keep the note to 500 characters or fewer." };
   }
 
   const product = await db.product.findFirst({
@@ -592,7 +588,7 @@ export async function adjustStockAction(
     return { error: amount === null ? `Enter ${what}.` : `Enter ${what} as a whole number, like 5.` };
   }
   if (mode === "count" && amount < 0) {
-    return { error: "A counted quantity can't be negative." };
+    return { error: "Enter what you counted: 0 or more." };
   }
 
   const outcome = await db.$transaction(async (tx) => {

@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { Home, Search, Sparkles } from "lucide-react";
 import { OPEN_SHOP_ASSISTANT } from "@/components/assistant/assistant-events";
+import { useSearchShortcutLabel } from "@/components/search/open-search-button";
 import type { UiPrefs } from "@/lib/prefs";
 import { useShopProfile } from "@/components/shop-profile/shop-profile-provider";
 import { BackHomeControls } from "./back-button";
@@ -24,6 +25,7 @@ export function WorkspaceControls({ user, locations, currentLocationId, prefs, o
   const shopCtx = useShopProfile();
   const shopName = shopCtx?.displayShopName || "Repairs helper";
   const logoUrl = shopCtx?.displayLogoUrl;
+  const shortcut = useSearchShortcutLabel();
 
   return (
     <nav aria-label="Workspace controls" className="flex items-center justify-between gap-2 sm:gap-3">
@@ -56,7 +58,7 @@ export function WorkspaceControls({ user, locations, currentLocationId, prefs, o
         >
           <Search aria-hidden className="size-[18px] shrink-0 text-faint-foreground" />
           <span className="min-w-0 flex-1 truncate">Search name, phone or #</span>
-          <kbd className="hidden rounded bg-surface-hover px-1.5 py-0.5 font-sans text-caption text-faint-foreground lg:inline">⌘K</kbd>
+          <kbd className="hidden rounded bg-surface-hover px-1.5 py-0.5 font-sans text-caption text-faint-foreground lg:inline">{shortcut}</kbd>
         </button>
       </div>
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">

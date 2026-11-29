@@ -25,3 +25,14 @@ export const SEARCH_FIELD = {
 export function searchField(large: boolean) {
   return large ? SEARCH_FIELD.large : SEARCH_FIELD.compact;
 }
+
+/**
+ * For a box a barcode gun types into (a SKU, a UPC, a serial number). The gun
+ * ends every code with Enter, and that Enter must not send the form around the
+ * box: the code is one field of a record that is not finished yet.
+ *
+ *   <Input {...field("upc")} onKeyDown={keepScanEnter} />
+ */
+export function keepScanEnter(event: { key: string; nativeEvent: { isComposing: boolean }; preventDefault: () => void }) {
+  if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault();
+}

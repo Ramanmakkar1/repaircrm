@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { keepScanEnter } from "@/components/ui/search-field";
 import { Button } from "@/components/ui/button";
 import { DEVICE_BOXES, deviceIntakeProfile, deviceModelOptions } from "@/lib/device-intake";
 import { promisedIso, quickPromisedLocal } from "@/lib/intake";
@@ -49,7 +50,7 @@ export function NewDeviceFields({ onIdentityChange }: { onIdentityChange?: (devi
     <details className="sm:col-span-2">
       <summary className="flex min-h-12 cursor-pointer items-center text-sm font-medium">Serial / IMEI and unlock code · optional</summary>
       <div className="grid gap-3 pt-2 sm:grid-cols-2">
-        <label className="space-y-1">Serial / IMEI (optional)<Input name="newDeviceSerial" maxLength={120} /></label>
+        <label className="space-y-1">Serial / IMEI (optional)<Input name="newDeviceSerial" maxLength={120} onKeyDown={keepScanEnter} /></label>
         <label className="space-y-1">Unlock code (optional)<Input name="newDevicePassword" type="password" autoComplete="new-password" maxLength={80} /></label>
         <p className="text-xs text-muted-foreground sm:col-span-2">Leave these blank if unknown or the customer prefers not to share. Unlock codes are cleared when the device is collected and no other repair is open for it.</p>
       </div>

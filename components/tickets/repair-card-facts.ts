@@ -259,26 +259,78 @@ export function buildViewCounts(
 export type RepairEmpty = {
   title: string;
   hint: string;
-  /** "new": check one in. "open": back to the open jobs. "clear": drop the filters. */
-  action: "new" | "open" | "clear";
+  /**
+   * "new": check one in (the screen's one primary button, so the header's New
+   * repair steps back to an outline). "open": back to the open jobs.
+   * "clear": drop the filters. "search": drop just the search words.
+   */
+  action: "new" | "open" | "clear" | "search";
+  /** The button's words. */
+  label: string;
 };
 
-/** What an empty Repairs list says, and the one thing to do next. */
-export function repairEmpty(current: { status: string; due: string; filtered: boolean }): RepairEmpty {
+/**
+ * What an empty Repairs list (or board) says, and the one thing to do next.
+ *
+ * `q` is the search on screen: a search that finds nothing says so in its own
+ * words ("No repairs match …"). The views that answer a question (Needs reply,
+ * Overdue, Ready for pickup) keep their own answer. `anyRepairs` is whether the
+ * shop has any repair at all under the same branch and people filters: false is
+ * a brand-new shop, which gets the welcome on every other tab rather than a "no
+ * results" shrug; true with nothing open is "all caught up". Left out, an
+ * unfiltered list reads as a new shop.
+ */
+export function repairEmpty(current: {
+  status: string;
+  due: string;
+  filtered: boolean;
+  q?: string;
+  anyRepairs?: boolean;
+}): RepairEmpty {
+  const q = current.q?.trim() ?? "";
+  if (q) {
+    return {
+      title: `No repairs match “${q}”`,
+      hint: "Check the spelling, or try their phone number or the repair number.",
+      action: "search",
+      label: "Clear search",
+    };
+  }
   if (current.status === NEEDS_REPLY_FILTER) {
-    return { title: "Nobody is waiting on you", hint: "Every customer message has been answered.", action: "open" };
+    return { title: "Nobody is waiting on you", hint: "Every customer message has been answered.", action: "open", label: "Show open repairs" };
   }
   if (current.due === "overdue") {
-    return { title: "Nothing is overdue", hint: "Every open repair is on time.", action: "open" };
+    return { title: "Nothing is overdue", hint: "Every open repair is on time.", action: "open", label: "Show open repairs" };
   }
   if (isReadyForPickup(current.status)) {
-    return { title: "Nothing is waiting for pickup", hint: "Repairs you mark Ready for pickup will show up here.", action: "open" };
+    return { title: "Nothing is waiting for pickup", hint: "Repairs you mark Ready for pickup will show up here.", action: "open", label: "Show open repairs" };
   }
+  if (current.anyRepairs === false) return FIRST_REPAIR;
   if (current.filtered) {
-    return { title: "No repairs match", hint: "Try another tab, or clear the search to see everything.", action: "clear" };
+    return {
+      title: "No repairs match these filters",
+      hint: "Pick another tab, or clear the filters to see every open repair.",
+      action: "clear",
+      label: "Clear filters",
+    };
   }
-  return { title: "No repairs yet", hint: "Tap New repair to check in the first device.", action: "new" };
+  if (current.anyRepairs) {
+    return {
+      title: "No open repairs",
+      hint: "Everything on the bench is finished. Check in the next device when it comes in.",
+      action: "new",
+      label: "Check in a repair",
+    };
+  }
+  return FIRST_REPAIR;
 }
+
+const FIRST_REPAIR: RepairEmpty = {
+  title: "No repairs yet",
+  hint: "Check in a customer’s device and it shows up here, from the bench to pickup.",
+  action: "new",
+  label: "Check in your first repair",
+};
 
 // ---------------------------------------------------------------------------
 // The one big button on a repair

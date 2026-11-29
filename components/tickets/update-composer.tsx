@@ -102,7 +102,7 @@ export function UpdateComposer({
         setBody("");
         setSubject("");
         setCannedValue("none");
-        toast.success("Update posted.");
+        toast.success(formData.get("isPublic") === "on" ? "Update posted." : "Note added.");
         onPosted?.();
       }
       return result;
@@ -224,6 +224,13 @@ export function UpdateComposer({
         name="body"
         value={body}
         onChange={(event) => setBody(event.target.value)}
+        // Enter is a new line; Ctrl+Enter (⌘+Enter on a Mac) posts, as in every chat and mail box.
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey) || pending) return;
+          event.preventDefault();
+          event.currentTarget.form?.requestSubmit();
+        }}
+        aria-keyshortcuts="Control+Enter Meta+Enter"
         rows={4}
         autoFocus={autoFocus}
         aria-label={isPublic ? "Message to customer" : "Internal note"}

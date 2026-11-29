@@ -315,7 +315,7 @@ describe("Quick Add form path", () => {
   it("shows a negative price under the price box", async () => {
     const result = await quickAddProductAction(undefined, form({ name: "Screen", price: "-5" }));
 
-    expect(result).toMatchObject({ ok: false, fieldErrors: { price: "Price can't be negative" } });
+    expect(result).toMatchObject({ ok: false, fieldErrors: { price: "Enter a price of 0 or more." } });
     expect(callsTo("product.create")).toHaveLength(0);
   });
 

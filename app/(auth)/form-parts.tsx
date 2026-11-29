@@ -5,6 +5,7 @@ import { AlertCircle, Eye, EyeOff } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useFineAutoFocus } from "@/components/ui/auto-focus";
 import { SubmitButton as UiSubmitButton } from "@/components/ui/submit-button";
 
 /**
@@ -28,6 +29,7 @@ export function Field({
   required = true,
   defaultValue,
   minLength,
+  fineAutoFocus = false,
 }: {
   label: string;
   name: string;
@@ -37,7 +39,10 @@ export function Field({
   required?: boolean;
   defaultValue?: string;
   minLength?: number;
+  /** Take the cursor on arrival with a mouse (not on a phone, where it would pop the keyboard). */
+  fineAutoFocus?: boolean;
 }) {
+  const ref = useFineAutoFocus<HTMLInputElement>(fineAutoFocus && type !== "password");
   if (type === "password") {
     return (
       <PasswordField
@@ -56,6 +61,7 @@ export function Field({
         {label}
       </Label>
       <Input
+        ref={ref}
         id={name}
         name={name}
         type={type}

@@ -28,6 +28,7 @@ import {
   ESTIMATE_STATUS_OPTIONS,
   ESTIMATE_STATUSES,
   EstimateStatusBadge,
+  estimateStatusLabel,
 } from "@/components/billing/status-badge";
 import { AreaName } from "@/components/shop-profile/area-name";
 
@@ -101,27 +102,36 @@ export default async function EstimatesPage({
   const now = shopNow(requestNow(), zone);
   const tabCounts = easy ? estimateTabCounts(statusCounts) : null;
 
-  const emptyState = (
+  // A search that found nothing, a tab with nothing in it, or (no estimates at
+  // all) the welcome, whose big button is the screen's one primary.
+  const welcome = !filtered;
+  const emptyState = welcome ? (
     <EmptyState
       icon={ICONS.estimate}
-      title={filtered ? "No estimates match those filters" : "No estimates yet"}
+      title="No estimates yet"
+      hint="Quote a job before the work starts. Once the customer says yes, it becomes an invoice in one tap."
+      actionLabel="Write your first estimate"
+      actionHref="/estimates/new"
+    />
+  ) : (
+    <EmptyState
+      icon={ICONS.estimate}
+      title={
+        q
+          ? `No estimates match “${q}”`
+          : status
+            ? `No ${estimateStatusLabel(status).toLowerCase()} estimates`
+            : "No estimates for this customer yet"
+      }
       hint={
-        filtered
-          ? "Try a different search term, or pick another view."
-          : "Quote a job before the work starts — approved estimates convert to an invoice in one click."
+        q
+          ? "Check the spelling, or search by the customer’s name, phone or the estimate number."
+          : "Pick another tab, or see all your estimates."
       }
       action={
-        filtered ? (
-          <Button variant="outline" asChild className={cn(easy && "px-6 text-base")}>
-            <Link href="/estimates">Clear filters</Link>
-          </Button>
-        ) : (
-          <Button asChild className={cn(easy && "px-6 text-base")}>
-            <Link href="/estimates/new">
-              <ACTIONS.add /> New estimate
-            </Link>
-          </Button>
-        )
+        <Button variant="outline" asChild className={cn(easy && "px-6 text-base")}>
+          <Link href={q ? hrefFor(status, "", customerId) : "/estimates"}>{q ? "Clear search" : "See all estimates"}</Link>
+        </Button>
       }
     />
   );
@@ -136,7 +146,8 @@ export default async function EstimatesPage({
             : "Draft and send repair estimates for approval."
         }
         actions={
-          <Button asChild className={cn(easy && "px-5 text-base")}>
+          // Steps back to an outline while the welcome below carries the one primary.
+          <Button asChild variant={welcome && total === 0 ? "outline" : "default"} className={cn(easy && "px-5 text-base")}>
             <Link href="/estimates/new">
               <ACTIONS.add /> New estimate
             </Link>

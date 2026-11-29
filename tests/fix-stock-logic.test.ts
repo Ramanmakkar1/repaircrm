@@ -163,7 +163,8 @@ describe("stock empty states", () => {
   });
 
   it("only calls it 'nothing matches' when a search or category found nothing", () => {
-    expect(stockEmptyState({ ...view, filter: "out", query: "zzz" })).toMatchObject({ title: "Nothing matches those filters", action: "clear" });
+    expect(stockEmptyState({ ...view, filter: "out", query: "zzz" })).toMatchObject({ title: "No products match “zzz”", action: "search" });
+    expect(stockEmptyState({ ...view, filter: "all", category: "Screens" })).toMatchObject({ title: "Nothing matches those filters", action: "clear" });
     expect(stockEmptyState({ ...view, filter: "all" })).toMatchObject({ title: "No products yet", action: "add" });
   });
 });

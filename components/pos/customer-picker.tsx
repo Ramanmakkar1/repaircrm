@@ -171,8 +171,17 @@ export function CustomerPicker({
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                // Enter takes the top match, the same as at check-in.
+                if (e.key !== "Enter" || e.nativeEvent.isComposing || !query.trim() || !visible[0]) return;
+                e.preventDefault();
+                onCustomerChange(visible[0].id);
+                setOpen(false);
+              }}
+              enterKeyHint="search"
               placeholder="Search by name, phone, or email…"
               className="h-12 pl-10 pr-9 text-[14px]"
+              // Opened to search: the cursor (and a phone's keyboard) is wanted here.
               autoFocus
             />
             {query.length > 0 && (
@@ -196,7 +205,7 @@ export function CustomerPicker({
                 setOpen(false);
               }}
               className={cn(
-                "flex w-full items-center justify-between border-b border-border px-4 py-3 text-left transition-colors hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none",
+                "flex w-full items-center justify-between border-b border-border px-4 py-3 text-left transition-colors hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                 !customerId ? "bg-accent/5 font-medium" : "",
               )}
             >
@@ -239,7 +248,7 @@ export function CustomerPicker({
                           setOpen(false);
                         }}
                         className={cn(
-                          "flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none",
+                          "flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                           isCurrent ? "bg-accent/5" : "",
                         )}
                       >

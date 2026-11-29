@@ -18,6 +18,12 @@
  *  - Black-on-white first. The accent is a single deep petrol blue used for the
  *    masthead rule, the document wordmark, the balance panel and the stamp; it
  *    reads as dark grey on a monochrome laser printer, so nothing depends on it.
+ *  - Paper ignores the screen theme. The palette below is fixed hex (never the
+ *    app's light/dark tokens), `.print-root` sets its own ink so the Dark
+ *    theme's near-white body text cannot inherit onto the sheet, and print
+ *    forces `color-scheme: light` (see the @media print block). Every TEXT
+ *    colour is at least 7:1 on white and on the tint, so a label still reads
+ *    with Chrome's default "Background graphics" off and on a tired laser.
  *  - Every dimension that lands on paper is in inches or points, not rems. A
  *    sheet is a physical object and `@page` already speaks inches.
  *  - `@page` sets margins but NOT a paper size, so the same sheet composes
@@ -28,15 +34,22 @@
 export const PRINT_BASE_CSS = `
 .print-root {
   color-scheme: light;
+  /* Own ink, not the body's: in Dark mode the body colour is near-white. */
+  color: var(--rf-ink);
 
   /* ------------------------------------------------------------- palette -- */
+  /* Contrast on white / on --rf-tint: ink 18.5 / 16.9, soft 10.2 / 9.3,
+     faint 7.9 / 7.2, accent 12.9, accent-soft 8.2, alarm 8.3 / 7.5. The
+     softer greys used to be 6.7:1 and 3.3:1 — the eyebrow labels, table heads
+     and addresses came off a laser printer washed out. Rules stay light: they
+     are hairlines, not words. */
   --rf-ink: #101418;
-  --rf-ink-soft: #545d69;
-  --rf-ink-faint: #868e99;
+  --rf-ink-soft: #3a424d;
+  --rf-ink-faint: #4a525d;
   --rf-rule: #e0e4e9;
   --rf-rule-mid: #b6bdc6;
   --rf-accent: #0f3355;
-  --rf-accent-soft: #3d668f;
+  --rf-accent-soft: #2e5179;
   --rf-alarm: #8c2f22;
   --rf-tint: #f1f5f9;
   --rf-paper: #ffffff;
@@ -185,11 +198,18 @@ export const PRINT_BASE_CSS = `
   color: var(--rf-ink);
   font-size: 9.5pt;
   line-height: 1.5;
+  /* A pasted serial, URL or e-mail with no spaces breaks instead of running
+     off the paper. */
+  overflow-wrap: break-word;
   box-shadow:
     0 0 0 1px rgb(16 20 24 / 0.07),
     0 1px 2px rgb(16 20 24 / 0.1),
     0 20px 44px -14px rgb(16 20 24 / 0.28);
 }
+/* \`break-word\` cannot shrink a table column or a grid track below its
+   longest word; \`anywhere\` can. Money cells stay whole (\`.rf-num\` is nowrap). */
+.rf-items td, .rf-mini td, .rf-meta td, .rf-note, .rf-party-lines, .rf-shop-lines,
+.rf-stub-lines, .rf-foot-text, .rf-callout { overflow-wrap: anywhere; }
 .rf-body { position: relative; z-index: 1; }
 
 /* ============================================================= masthead === */
@@ -241,7 +261,10 @@ export const PRINT_BASE_CSS = `
   line-height: 1.5;
   color: var(--rf-ink-soft);
 }
-.rf-doc { flex: none; text-align: right; }
+/* \`clip\` trims only the doctype's trailing letter-space (see below), so the
+   page is never wider than the paper. Without it the sheet overflowed by
+   ~5px, and on paper that overhang was cut off at the page edge. */
+.rf-doc { flex: none; text-align: right; overflow-x: clip; }
 .rf-doctype {
   font-size: 23pt;
   font-weight: 700;
@@ -300,6 +323,9 @@ export const PRINT_BASE_CSS = `
   flex: none;
   border-collapse: collapse;
   min-width: 2.55in;
+  /* A long technician or status name wraps inside its cell instead of
+     squeezing the customer's name and address to nothing. */
+  max-width: 55%;
 }
 .rf-meta th {
   padding: 0.05in 0.4in 0.05in 0;
@@ -319,7 +345,6 @@ export const PRINT_BASE_CSS = `
   font-size: 8.5pt;
   font-variant-numeric: tabular-nums;
   text-align: right;
-  white-space: nowrap;
 }
 .rf-meta tr:first-child th, .rf-meta tr:first-child td { padding-top: 0; }
 .rf-meta tr:last-child th, .rf-meta tr:last-child td { border-bottom: 0; }
@@ -701,6 +726,11 @@ export const PRINT_BASE_CSS = `
   border-top: 1.5px dashed var(--rf-rule-mid);
   break-before: avoid;
   page-break-before: avoid;
+  /* A sheet too long for one page carries the scissors line over WITH the
+     stub, never leaving a tear line at the foot of page 1 and the stub alone
+     on page 2. */
+  break-after: avoid;
+  page-break-after: avoid;
 }
 .rf-cut span {
   position: absolute;
@@ -775,7 +805,8 @@ export const PRINT_BASE_CSS = `
 .rf-wo .rf-section { margin-top: 0.13in; }
 .rf-wo .rf-section-tight { margin-top: 0.1in; }
 .rf-wo .rf-sign-img, .rf-wo .rf-sign-blank { height: 0.4in; }
-.rf-wo-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3in; }
+/* minmax(0, …): a long unbroken word in one half must not crush the other. */
+.rf-wo-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.3in; }
 .rf-wo-total {
   display: flex;
   flex-wrap: wrap;
@@ -796,7 +827,12 @@ export const PRINT_BASE_CSS = `
 
 @media print {
   .no-print, .rf-toolbar { display: none !important; }
+  /* Paper is light whatever the screen theme. With the app's Dark setting the
+     root says \`color-scheme: dark\`, and Chrome then painted the @page margin
+     band near-black and clipped whatever touched it (app/globals.css carries
+     the same rule for every other page). */
   html, body, .print-root {
+    color-scheme: light !important;
     background: #ffffff !important;
     margin: 0 !important;
     padding: 0 !important;

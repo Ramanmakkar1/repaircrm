@@ -685,13 +685,20 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
   from { opacity: 1; transform: scale(1); }
   to { opacity: 0; transform: scale(0.96); }
 }
+/*
+ * Scale only. The dialog is already centred by Tailwind's
+ * -translate-x-1/2 -translate-y-1/2, which (in Tailwind 4) is the separate
+ * `translate` property; a translate() inside `transform` here was applied on
+ * top of it, so every dialog opened half its size up and to the left and then
+ * snapped to the centre.
+ */
 @keyframes rf-dialog-in {
-  from { opacity: 0; transform: translate(-50%, -50%) scale(0.96); }
-  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
 }
 @keyframes rf-dialog-out {
-  from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  to { opacity: 0; transform: translate(-50%, -50%) scale(0.98); }
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.98); }
 }
 
 .rf-overlay[data-state="open"] {
@@ -951,4 +958,28 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
   .rf-dialog-content { --tw-translate-x: 0px !important; --tw-translate-y: 0px !important; top: auto !important; bottom: 0; left: 0 !important; width: 100%; max-width: none; max-height: 92dvh; transform: none !important; translate: none !important; border-radius: 20px 20px 0 0; overflow-y: auto; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
   .rf-dialog-content :is(button, input, select, [role="combobox"]):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([role="checkbox"]):not([role="switch"]) { min-height: 48px; }
   .rf-dialog-content :is(input, select, textarea) { font-size: 16px; }
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * PRINT: PAPER IS ALWAYS LIGHT (the print pass; keep this block last)
+ * ---------------------------------------------------------------------------
+ * With the Dark setting, <html> carries color-scheme: dark, and Chrome then
+ * paints every printed page's @page margin band near-black and clips whatever
+ * touches it. The sheets have their own fixed black-on-white palette
+ * (components/billing/print-styles.ts); this only makes sure the page around
+ * them is paper, on every route, including the customer portal.
+ *
+ * Toasts are position: fixed, so one still on screen when Print is pressed
+ * would be stamped onto every page of the document.
+ */
+@media print {
+  html,
+  html[data-theme="dark"] {
+    color-scheme: light !important;
+  }
+
+  [data-sonner-toaster] {
+    display: none !important;
+  }
 }

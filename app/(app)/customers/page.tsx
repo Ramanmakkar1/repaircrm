@@ -159,6 +159,10 @@ export default async function CustomersPage({
   const firstRow = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const lastRow = Math.min(page * PAGE_SIZE, total);
 
+  // Nobody on file yet: the welcome below carries the one big "Add your first
+  // customer" button, so the header's add button steps back to an outline.
+  const noCustomers = total === 0 && !query;
+
   if (easy) {
     return (
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-5">
@@ -166,7 +170,7 @@ export default async function CustomersPage({
           title="Customers"
           description="Find someone by name or phone, or add a new customer."
           actions={
-            <Button size="lg" className={BIG_BUTTON} asChild>
+            <Button size="lg" variant={noCustomers ? "outline" : "default"} className={BIG_BUTTON} asChild>
               <Link href="/customers/new">
                 <ACTIONS.add />
                 Add customer
@@ -179,30 +183,26 @@ export default async function CustomersPage({
 
         {customers.length === 0 ? (
           <div className="rounded-2xl border border-border bg-surface">
-            <EmptyState
-              icon={ICONS.customer}
-              title={query ? "No customer found" : "No customers yet"}
-              hint={
-                query
-                  ? `Nothing matches “${query}”. Check the spelling, or try just the last digits of their phone.`
-                  : "Add your first customer to start writing repairs."
-              }
-              action={
-                <div className="flex flex-wrap items-center justify-center gap-3">
-                  {query ? (
-                    <Button variant="outline" size="lg" className={BIG_BUTTON} asChild>
-                      <Link href="/customers">Clear search</Link>
-                    </Button>
-                  ) : null}
-                  <Button size="lg" className={BIG_BUTTON} asChild>
-                    <Link href="/customers/new">
-                      <ACTIONS.add />
-                      Add customer
-                    </Link>
+            {query ? (
+              <EmptyState
+                icon={ICONS.customer}
+                title={`No customers match “${query}”`}
+                hint="Check the spelling, or try just the last digits of their phone. New here? Add them with Add customer."
+                action={
+                  <Button variant="outline" size="lg" className={BIG_BUTTON} asChild>
+                    <Link href="/customers">Clear search</Link>
                   </Button>
-                </div>
-              }
-            />
+                }
+              />
+            ) : (
+              <EmptyState
+                icon={ICONS.customer}
+                title="No customers yet"
+                hint="Add the people you fix things for. Their phone, repairs and invoices then live in one place."
+                actionLabel="Add your first customer"
+                actionHref="/customers/new"
+              />
+            )}
           </div>
         ) : (
           <>
@@ -259,7 +259,7 @@ export default async function CustomersPage({
                 </Link>
               </Button>
             ) : null}
-            <Button asChild>
+            <Button asChild variant={noCustomers ? "outline" : "default"}>
               <Link href="/customers/new">
                 <ACTIONS.add />
                 New customer
@@ -274,29 +274,26 @@ export default async function CustomersPage({
       <Card className="overflow-hidden">
         <CardContent className="px-0 py-0">
           {customers.length === 0 ? (
-            <EmptyState
-              icon={ICONS.customer}
-              title={query ? "No matching customers" : "No customers yet"}
-              hint={
-                query
-                  ? `Nothing matches “${query}”. Try a shorter search.`
-                  : "Add your first customer to start booking in repairs."
-              }
-              action={
-                query ? (
+            query ? (
+              <EmptyState
+                icon={ICONS.customer}
+                title={`No customers match “${query}”`}
+                hint="Check the spelling, or try a shorter search such as the last digits of their phone."
+                action={
                   <Button variant="outline" asChild>
                     <Link href="/customers">Clear search</Link>
                   </Button>
-                ) : (
-                  <Button asChild>
-                    <Link href="/customers/new">
-                      <ACTIONS.add />
-                      New customer
-                    </Link>
-                  </Button>
-                )
-              }
-            />
+                }
+              />
+            ) : (
+              <EmptyState
+                icon={ICONS.customer}
+                title="No customers yet"
+                hint="Add the people you fix things for. Their phone, repairs and invoices then live in one place."
+                actionLabel="Add your first customer"
+                actionHref="/customers/new"
+              />
+            )
           ) : (
             <>
               <Table>

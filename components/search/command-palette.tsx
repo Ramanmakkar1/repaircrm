@@ -7,7 +7,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ArrowRight, ChevronRight, Loader2, Plus, X } from "lucide-react";
 
 import { ScanButton } from "@/components/scan/scan-button";
-import { Dialog, DialogOverlay, DialogPortal } from "@/components/ui/dialog";
+import { Dialog, DialogOverlay, DialogPortal, RememberOpener, useReturnFocus } from "@/components/ui/dialog";
 import { ICONS } from "@/components/ui/icons";
 import { StatusPill } from "@/components/ui/badge";
 import { cn } from "@/components/ui/cn";
@@ -113,8 +113,17 @@ export function CommandPalette({
   const [answer, setAnswer] = React.useState<Answer | null>(null);
   const [selection, setSelection] = React.useState<Selection>(NO_SELECTION);
   const [recent, setRecent] = React.useState<Row[]>([]);
+  /**
+   * The words an Enter was pressed on before their answer came back. A barcode
+   * gun types the code and presses Enter in the same instant, so the Enter is
+   * held until the answer arrives and then opens its first row.
+   */
+  const [enterFor, setEnterFor] = React.useState<string | null>(null);
 
   const listRef = React.useRef<HTMLDivElement>(null);
+  // Esc or Close puts the cursor back on the Search button; picking a row is a
+  // trip to another screen, which decides its own focus.
+  const focusBack = useReturnFocus();
 
   const q = query.trim();
   const searchable = open && q.length >= MIN_QUERY;
@@ -132,6 +141,7 @@ export function CommandPalette({
         setQuery("");
         setAnswer(null);
         setSelection(NO_SELECTION);
+        setEnterFor(null);
       } else {
         setRecent(readRecent());
       }
@@ -222,13 +232,29 @@ export function CommandPalette({
   const go = React.useCallback(
     (row: Row | { href: string }) => {
       if ("title" in row && q.length > 0 && !row.id.startsWith("go-") && !row.id.startsWith("start-")) rememberRecent(row);
+      focusBack.leaveFocus();
       setOpen(false);
       router.push(row.href);
     },
-    [setOpen, router, q],
+    [setOpen, router, q, focusBack],
   );
 
+  // The answer to a held Enter is here: open its first row, as Enter does.
+  // Typing again drops the held Enter (see the field's onChange).
+  const heldRow = enterFor !== null && enterFor === q && answered !== null ? rows[0] : undefined;
+  React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- acts on the search answer arriving (a network event): closes the sheet and navigates
+    if (heldRow) go(heldRow);
+  }, [heldRow, go]);
+
   function onKeyDown(event: React.KeyboardEvent) {
+    // Enter before the answer is back (a scan, or quick typing): hold it rather
+    // than do nothing, or open a row the previous words found.
+    if (event.key === "Enter" && loading && active < 0) {
+      event.preventDefault();
+      setEnterFor(q);
+      return;
+    }
     if (rows.length === 0) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -255,6 +281,7 @@ export function CommandPalette({
         <DialogPrimitive.Content
           aria-describedby={undefined}
           onKeyDown={onKeyDown}
+          onCloseAutoFocus={focusBack.onCloseAutoFocus}
           className={cn(
             // A full-screen sheet on a phone; a tall panel from the top of a tablet,
             // so the on-screen keyboard leaves the answers visible.
@@ -263,6 +290,7 @@ export function CommandPalette({
             "rf-overlay",
           )}
         >
+          <RememberOpener onOpen={focusBack.remember} />
           <DialogPrimitive.Title className="sr-only">Search the shop</DialogPrimitive.Title>
 
           {/* ---------------------------------------------------- the field */}
@@ -278,7 +306,10 @@ export function CommandPalette({
                 // The person opened Search to type, so the keyboard is wanted here.
                 autoFocus
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setEnterFor(null);
+                }}
                 placeholder="Name, phone or repair #"
                 aria-label="Search the shop: name, phone or number"
                 role="combobox"

@@ -342,7 +342,7 @@ export async function createStarterItemsAction(
     return { ok: false, error: "Add at least one item, or choose Do this later." };
   }
   if (wanted.some((row) => row.priceCents < 0)) {
-    return { ok: false, error: "A price cannot be negative." };
+    return { ok: false, error: "Enter a price of 0 or more for each item." };
   }
 
   // createMany, not a loop: three items are one round trip, and a partial

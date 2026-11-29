@@ -206,8 +206,31 @@ describe("repairEmpty", () => {
     expect(repairEmpty({ status: "needs-reply", due: "all", filtered: true })).toMatchObject({ title: "Nobody is waiting on you", action: "open" });
     expect(repairEmpty({ status: "open", due: "overdue", filtered: true })).toMatchObject({ title: "Nothing is overdue", action: "open" });
     expect(repairEmpty({ status: "Ready for Pickup", due: "all", filtered: true })).toMatchObject({ title: "Nothing is waiting for pickup", action: "open" });
-    expect(repairEmpty({ status: "open", due: "all", filtered: true })).toMatchObject({ title: "No repairs match", action: "clear" });
+    expect(repairEmpty({ status: "open", due: "all", filtered: true })).toMatchObject({ title: "No repairs match these filters", action: "clear", label: "Clear filters" });
     expect(repairEmpty({ status: "open", due: "all", filtered: false })).toMatchObject({ title: "No repairs yet", action: "new" });
+  });
+
+  it("names the search that found nothing, on any tab", () => {
+    expect(repairEmpty({ status: "Ready for Pickup", due: "all", filtered: true, q: " pixel ", anyRepairs: true })).toMatchObject({
+      title: "No repairs match “pixel”",
+      action: "search",
+      label: "Clear search",
+    });
+  });
+
+  it("welcomes a brand-new shop with one big first step on the ordinary tabs", () => {
+    expect(repairEmpty({ status: "needs-reply", due: "all", filtered: true, anyRepairs: false }).title).toBe("Nobody is waiting on you");
+    for (const status of ["open", "all", "In Progress"]) {
+      expect(repairEmpty({ status, due: "all", filtered: status !== "open", anyRepairs: false })).toMatchObject({
+        title: "No repairs yet",
+        action: "new",
+        label: "Check in your first repair",
+      });
+    }
+  });
+
+  it("says all caught up when every repair is finished", () => {
+    expect(repairEmpty({ status: "open", due: "all", filtered: false, anyRepairs: true })).toMatchObject({ title: "No open repairs", action: "new", label: "Check in a repair" });
   });
 });
 

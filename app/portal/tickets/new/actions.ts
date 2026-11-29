@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { db } from "@/lib/db";
+import { firstIssueMessage } from "@/lib/form-errors";
 import { getPortalSession } from "@/lib/portal-session";
 import { withNextNumber } from "@/lib/sequence";
 
@@ -70,7 +71,8 @@ export async function createPortalTicketAction(
     description: text(formData, "description"),
   });
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Please check the form." };
+    // A rule without its own sentence (the length caps) must not show zod's English to a customer.
+    return { ok: false, error: firstIssueMessage(parsed.error, "Please check the form.") };
   }
   const input = parsed.data;
 

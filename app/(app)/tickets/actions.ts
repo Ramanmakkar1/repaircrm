@@ -40,6 +40,7 @@ import {
 import type { ActionState } from "@/components/tickets/action-state";
 import { needsCustomerMessage } from "@/components/tickets/job-screen-logic";
 import { newCustomerSchema, newDeviceSchema, splitCustomerName, promisedDate } from "@/lib/intake";
+import { firstIssueMessage } from "@/lib/form-errors";
 import { parseZonedDateInput } from "@/lib/shop-time";
 import { samePhoneClause } from "@/lib/customers/phone-search";
 
@@ -231,13 +232,13 @@ export async function createTicketAction(
   const subject = str(formData, "subject");
   const problemType = str(formData, "problemType");
 
-  if (!selectedCustomerId) return { error: "Pick a customer for this ticket." };
-  if (!subject) return { error: "A subject is required." };
-  if (subject.length > 200 || problemType.length > 80) return { error: "Shorten the subject or problem type." };
+  if (!selectedCustomerId) return { error: "Pick a customer for this repair." };
+  if (!subject) return { error: "Say what the problem is, like “Cracked screen”." };
+  if (subject.length > 200 || problemType.length > 80) return { error: "Shorten the problem to 200 characters or fewer." };
   if (!problemType) return { error: "Pick a problem type." };
 
   const newCustomer = isNewCustomer ? newCustomerSchema.safeParse({ name: str(formData, "newCustomerName"), email: str(formData, "newCustomerEmail").toLowerCase(), phone: str(formData, "newCustomerPhone") }) : null;
-  if (newCustomer && !newCustomer.success) return { error: newCustomer.error.issues[0].message };
+  if (newCustomer && !newCustomer.success) return { error: firstIssueMessage(newCustomer.error) };
   const newDevice = str(formData, "assetId") === "__new__" ? newDeviceSchema.safeParse({ type: str(formData, "newDeviceType"), make: str(formData, "newDeviceMake"), model: str(formData, "newDeviceModel"), serial: str(formData, "newDeviceSerial"), password: str(formData, "newDevicePassword") }) : null;
   if (newDevice && !newDevice.success) return { error: "Check the new device details." };
   if (newCustomer?.success) {
@@ -251,9 +252,9 @@ export async function createTicketAction(
   }
   const quotedPriceCents = str(formData, "quotedPrice") ? parseCents(str(formData, "quotedPrice")) : null;
   const inspectionFeeCents = parseCents(str(formData, "inspectionFee"));
-  if ([quotedPriceCents ?? 0, inspectionFeeCents].some(v => v < 0 || v > 100_000_000)) return { error: "Enter valid non-negative prices." };
+  if ([quotedPriceCents ?? 0, inspectionFeeCents].some(v => v < 0 || v > 100_000_000)) return { error: "Enter a price of 0 or more, under $1,000,000." };
   const promisedAt = promisedDate(str(formData, "promisedAt"));
-  if (str(formData, "promisedAt") && !promisedAt) return { error: "Choose a valid pickup date and time." };
+  if (str(formData, "promisedAt") && !promisedAt) return { error: "Pick a pickup date and time." };
 
   const customer = isNewCustomer ? null : await db.customer.findFirst({
     where: { id: customerId, shopId },
@@ -382,7 +383,7 @@ export async function updateTicketAction(
   if (!ticket) return { error: "Repair not found." };
 
   const subject = str(formData, "subject");
-  if (!subject) return { error: "A subject is required." };
+  if (!subject) return { error: "Say what the problem is, like “Cracked screen”." };
 
   const warrantyLineId = await validWarrantyLineId(
     shopId,

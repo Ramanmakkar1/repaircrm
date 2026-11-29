@@ -19,6 +19,7 @@ import {
   syncSerializedStock,
 } from "@/lib/serials";
 import type { CheckoutInput, CheckoutResult } from "@/components/pos/types";
+import { firstIssueMessage } from "@/lib/form-errors";
 
 /**
  * The POS sale itself.
@@ -408,7 +409,7 @@ export async function priceCart(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "That sale is not valid.",
+      error: firstIssueMessage(parsed.error, "Something in the cart needs another look. Check it and try again."),
     };
   }
 
@@ -420,7 +421,7 @@ export async function priceCart(
   } catch (error) {
     if (error instanceof SaleError) return { ok: false, error: error.message };
     console.error("[pos] pricing failed", error);
-    return { ok: false, error: "Could not price that cart." };
+    return { ok: false, error: "Couldn’t work out the total just now. Try again." };
   }
 }
 
@@ -432,7 +433,7 @@ export async function performCheckout(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "That sale is not valid.",
+      error: firstIssueMessage(parsed.error, "Something in the cart needs another look. Check it and try again."),
     };
   }
   const sale = parsed.data;

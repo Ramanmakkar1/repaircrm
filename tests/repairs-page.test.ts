@@ -271,6 +271,27 @@ describe("Repairs board (the default view)", () => {
     expect(html).toContain('aria-label="Search repairs"');
   });
 
+  it("welcomes a brand-new shop with one big first step instead of four empty columns", async () => {
+    handlers["ticket.findMany"] = (args) => ("distinct" in args ? [] : []);
+    handlers["ticket.groupBy"] = () => [];
+    handlers["ticket.count"] = () => 0;
+    const html = await render();
+    expect(html).toContain("No repairs yet");
+    expect(html).toContain('href="/tickets/new">Check in your first repair</a>');
+    expect(html).not.toContain("Nothing here");
+    expect(html).not.toContain('aria-label="Repairs board"');
+    // One primary: the header's New repair steps back to an outline.
+    expect(html).toMatch(/border-border-strong[^"]*"[^>]*href="\/tickets\/new">.*?New repair/);
+  });
+
+  it("names a search that finds no open repair, with a way to clear it", async () => {
+    handlers["ticket.findMany"] = (args) => ("distinct" in args ? [] : []);
+    const html = await render({ q: "pixel" });
+    expect(html).toContain("No open repairs match “pixel”");
+    expect(html).toContain(">Clear search</a>");
+    expect(html).not.toContain("Check in your first repair");
+  });
+
   it("says the open work in one plain line", async () => {
     const html = await render();
     // groupBy: 1 New + 1 In Progress + 1 Ready + 2 Resolved; the late count is 7.

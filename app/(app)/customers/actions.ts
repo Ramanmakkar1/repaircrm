@@ -10,6 +10,7 @@ import { requireRole, requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { duplicateCheck, findDuplicateCustomers, type DuplicateCustomer } from "@/lib/customers/duplicates";
 import { emitCustomerEvent } from "@/lib/events";
+import { fieldErrorsOf, firstIssueMessage } from "@/lib/form-errors";
 
 /**
  * Server actions for the Customers module.
@@ -60,14 +61,6 @@ function flag(formData: FormData, key: string): boolean {
   return raw === "on" || raw === "true" || raw === "1";
 }
 
-function fieldErrorsOf(error: z.ZodError): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const issue of error.issues) {
-    const key = issue.path[0];
-    if (typeof key === "string" && !out[key]) out[key] = issue.message;
-  }
-  return out;
-}
 
 // ---------------------------------------------------------------------------
 // Customer create / update
@@ -77,7 +70,7 @@ const customerSchema = z.object({
   firstName: z.string().max(80),
   lastName: z.string().max(80),
   businessName: z.string().max(120).optional(),
-  email: z.email("Enter a valid email address").max(160).optional(),
+  email: z.email("Enter a full email address, like name@example.com, or leave it blank.").max(160).optional(),
   phone: z.string().max(40).optional(),
   mobile: z.string().max(40).optional(),
   address1: z.string().max(160).optional(),
@@ -246,7 +239,7 @@ export async function updateCustomerAction(
   const { shopId } = await requireUser();
 
   const id = text(formData, "id");
-  if (!id) return { error: "Missing customer id." };
+  if (!id) return { error: "Couldn’t find this customer. Go back to Customers and open them again." };
 
   const owned = await db.customer.findFirst({
     where: { id, shopId },
@@ -312,8 +305,8 @@ export async function saveCustomerNotesAction(
 // ---------------------------------------------------------------------------
 
 const contactSchema = z.object({
-  name: z.string().min(1, "Name is required").max(120),
-  email: z.email("Enter a valid email address").max(160).optional(),
+  name: z.string().min(1, "Give this contact a name.").max(120),
+  email: z.email("Enter a full email address, like name@example.com, or leave it blank.").max(160).optional(),
   phone: z.string().max(40).optional(),
   label: z.string().max(60).optional(),
 });
@@ -335,7 +328,7 @@ export async function createContactAction(
 
   const parsed = contactSchema.safeParse(readContact(formData));
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+    return { ok: false, error: firstIssueMessage(parsed.error) };
   }
 
   const owned = await db.customer.findFirst({
@@ -366,7 +359,7 @@ export async function updateContactAction(
 
   const parsed = contactSchema.safeParse(readContact(formData));
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+    return { ok: false, error: firstIssueMessage(parsed.error) };
   }
 
   // Contact has no shopId of its own — scope through its customer.
@@ -410,7 +403,7 @@ export async function deleteContactAction(contactId: string): Promise<ActionResu
 // ---------------------------------------------------------------------------
 
 const assetSchema = z.object({
-  type: z.string().min(1, "Device type is required").max(60),
+  type: z.string().min(1, "Pick what kind of device it is, like Phone or Laptop.").max(60),
   make: z.string().max(60).optional(),
   model: z.string().max(80).optional(),
   serial: z.string().max(80).optional(),
@@ -448,7 +441,7 @@ export async function createAssetAction(
 
   const parsed = assetSchema.safeParse(readAsset(formData));
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+    return { ok: false, error: firstIssueMessage(parsed.error) };
   }
 
   const owned = await db.customer.findFirst({
@@ -473,7 +466,7 @@ export async function updateAssetAction(
 
   const parsed = assetSchema.safeParse(readAsset(formData));
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+    return { ok: false, error: firstIssueMessage(parsed.error) };
   }
 
   const asset = await db.asset.findFirst({

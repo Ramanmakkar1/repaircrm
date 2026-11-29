@@ -67,16 +67,26 @@ export type SubmittedLine = {
 /** Server-side validation for the JSON blob the editor posts as `lines`. */
 export const submittedLineSchema = z.object({
   productId: z.string().min(1).nullable().catch(null),
-  description: z.string().trim().min(1, "Every line needs a description").max(500),
-  quantity: z.coerce.number().int().min(1).max(100_000),
-  unitPriceCents: z.coerce.number().int().min(-100_000_000).max(100_000_000),
+  // Plain words that say what to do; each keeps "item", "description",
+  // "quantity" or "price" so the bill flow sends it back to the Items step.
+  description: z.string().trim().min(1, "Every item needs a description, like “Screen replacement”.").max(500, "Shorten the item description to 500 characters or fewer."),
+  quantity: z.coerce
+    .number({ error: "Enter a quantity as a whole number, like 1." })
+    .int("Enter a quantity as a whole number, like 1.")
+    .min(1, "Enter a quantity of 1 or more.")
+    .max(100_000, "Enter a quantity under 100,000."),
+  unitPriceCents: z.coerce
+    .number({ error: "Enter a price as a number, like 49.99." })
+    .int("Enter a price as a number, like 49.99.")
+    .min(-100_000_000, "Enter a price between −$1,000,000 and $1,000,000.")
+    .max(100_000_000, "Enter a price between −$1,000,000 and $1,000,000."),
   taxable: z.boolean(),
   serial: z.string().trim().max(120).nullable().catch(null),
 });
 
 export const submittedLinesSchema = z
   .array(submittedLineSchema)
-  .min(1, "Add at least one line item");
+  .min(1, "Add at least one item.");
 
 /**
  * Parses the hidden `lines` field. Returns a friendly message rather than a
@@ -89,13 +99,13 @@ export function parseLines(
   try {
     json = JSON.parse(String(raw ?? "[]"));
   } catch {
-    return { ok: false, error: "Could not read the line items." };
+    return { ok: false, error: "Couldn’t read the items. Reload the page and try again." };
   }
   const parsed = submittedLinesSchema.safeParse(json);
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Invalid line items.",
+      error: parsed.error.issues[0]?.message ?? "Check the items and try again.",
     };
   }
   return { ok: true, lines: parsed.data };

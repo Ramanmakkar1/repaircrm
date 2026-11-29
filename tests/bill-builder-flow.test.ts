@@ -271,7 +271,7 @@ describe("lines are encoded the way the old line editor encoded them", () => {
 
   it("an empty bill is refused by the server's parser with the same message the form showed", () => {
     const ctx = context("invoice");
-    expect(parseLines(flow.toFormData(flow.initialBillState(ctx, { customerId: "c1" }), ctx).get("lines"))).toEqual({ ok: false, error: "Add at least one line item" });
+    expect(parseLines(flow.toFormData(flow.initialBillState(ctx, { customerId: "c1" }), ctx).get("lines"))).toEqual({ ok: false, error: "Add at least one item." });
   });
 });
 
@@ -468,8 +468,9 @@ describe("what stops a save, in plain words", () => {
     expect(flow.stepForServerError("Choose a customer for this invoice, or add a new one.")).toBe(0);
     expect(flow.stepForServerError("Add the new customer's name or phone number.")).toBe(0);
     expect(flow.stepForServerError("That email doesn't look right — fix it or leave it blank.")).toBe(0);
-    expect(flow.stepForServerError("Every line needs a description")).toBe(1);
-    expect(flow.stepForServerError("Add at least one line item")).toBe(1);
+    expect(flow.stepForServerError("Every item needs a description, like “Screen replacement”.")).toBe(1);
+    expect(flow.stepForServerError("Add at least one item.")).toBe(1);
+    expect(flow.stepForServerError("Enter a quantity of 1 or more.")).toBe(1);
     expect(flow.stepForServerError("Serial SN-100 is not in stock — pick another unit.")).toBe(1);
     expect(flow.stepForServerError("Something else went wrong.")).toBeNull();
   });

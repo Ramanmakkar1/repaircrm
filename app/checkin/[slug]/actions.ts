@@ -3,6 +3,7 @@
 import { z } from "zod";
 
 import { db } from "@/lib/db";
+import { firstIssueMessage } from "@/lib/form-errors";
 import { portalUrl, sendEmail, sendSms } from "@/lib/comms";
 import { withNextNumber } from "@/lib/sequence";
 import { readCheckinSettings } from "@/components/settings/checkin-meta";
@@ -101,7 +102,8 @@ export async function submitCheckinAction(
     description: text(formData, "description"),
   });
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Please check the form." };
+    // A rule without its own sentence (the length caps) must not show zod's English to a customer.
+    return { ok: false, error: firstIssueMessage(parsed.error, "Please check the form.") };
   }
   const input = parsed.data;
 

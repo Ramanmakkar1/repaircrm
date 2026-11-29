@@ -30,6 +30,7 @@ import {
   updateChargeAction,
 } from "@/app/(app)/tickets/actions";
 import { EMPTY_STATE, type ActionState } from "./action-state";
+import { chargePriceProblem } from "./charge-price";
 
 export type ProductOption = {
   id: string;
@@ -83,6 +84,7 @@ export function ChargeDialog({
     charge ? dollars(charge.unitPriceCents) : warranty ? "0.00" : "",
   );
   const [taxable, setTaxable] = React.useState(charge?.taxable ?? true);
+  const [priceError, setPriceError] = React.useState<string | null>(null);
 
   // Closing/resetting happens as part of the submit rather than in an effect
   // watching `state`, so it fires exactly once per successful save.
@@ -100,6 +102,7 @@ export function ChargeDialog({
           setQuantity("1");
           setUnitPrice(warranty ? "0.00" : "");
           setTaxable(true);
+          setPriceError(null);
         }
       }
       return result;
@@ -127,7 +130,18 @@ export function ChargeDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form action={formAction} className="flex flex-col gap-3">
+        <form
+          action={formAction}
+          onSubmit={(event) => {
+            // The server reads a blank or unreadable price as $0, which would quietly bill nothing.
+            const problem = chargePriceProblem(unitPrice);
+            if (!problem) return;
+            event.preventDefault();
+            setPriceError(problem);
+            document.getElementById("charge-price")?.focus();
+          }}
+          className="flex flex-col gap-3"
+        >
           <input type="hidden" name="taxable" value={taxable ? "on" : ""} />
           {!isEdit ? (
             <input type="hidden" name="productId" value={productId} />
@@ -197,9 +211,19 @@ export function ChargeDialog({
                 name="unitPrice"
                 inputMode="decimal"
                 value={unitPrice}
-                onChange={(event) => setUnitPrice(event.target.value)}
+                onChange={(event) => {
+                  setUnitPrice(event.target.value);
+                  setPriceError(null);
+                }}
                 placeholder="0.00"
+                aria-invalid={priceError ? true : undefined}
+                aria-describedby={priceError ? "charge-price-error" : undefined}
               />
+              {priceError ? (
+                <p id="charge-price-error" role="alert" className="text-xs text-destructive">
+                  {priceError}
+                </p>
+              ) : null}
             </div>
           </div>
 

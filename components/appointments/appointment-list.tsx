@@ -70,7 +70,7 @@ export function AppointmentList({
           hint={
             filtered
               ? "Switch Staff back to All to see the rest of the week."
-              : "Click any empty slot on the calendar to book something into it."
+              : "Pick an empty slot on the calendar, or use Book appointment."
           }
         />
       </Card>

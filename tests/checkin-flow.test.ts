@@ -331,15 +331,18 @@ describe("what is missing, in plain words, on the right step", () => {
     const source = readFileSync("app/(app)/tickets/actions.ts", "utf8");
     const body = source.slice(source.indexOf("export async function createTicketAction"), source.indexOf("// Edit / delete"));
     const expected: Record<string, number> = {
-      "Pick a customer for this ticket.": 0,
-      "A subject is required.": 2,
-      "Shorten the subject or problem type.": 2,
+      "Pick a customer for this repair.": 0,
+      "Say what the problem is, like “Cracked screen”.": 2,
+      "Shorten the problem to 200 characters or fewer.": 2,
       "Pick a problem type.": 2,
       "Check the new device details.": 1,
-      "Enter valid non-negative prices.": 3,
-      "Choose a valid pickup date and time.": 3,
+      "Enter a price of 0 or more, under $1,000,000.": 3,
+      "Pick a pickup date and time.": 3,
       "That customer no longer exists.": 0,
       "Enter a name or a phone number.": 0,
+      "Enter the customer’s full email address, like name@example.com, or leave it blank.": 0,
+      "Shorten the customer’s name to 160 characters or fewer.": 0,
+      "Check the customer’s phone number. It’s too long.": 0,
       "This contact matches Anna Lopez. Select that existing customer to avoid a duplicate.": 0,
     };
     for (const [message, step] of Object.entries(expected)) expect(stepForServerError(message), message).toBe(step);

@@ -179,18 +179,19 @@ export default async function LeadsPage({
             : "Every enquiry that hasn't become a customer yet — web forms, phone calls and walk-ins."
         }
         actions={
+          // Steps back to an outline while the welcome below carries the one primary.
           easy ? (
-            <Button size="lg" className="h-12 px-6 text-base" asChild>
+            <Button size="lg" variant={nothingAtAll ? "outline" : "default"} className="h-12 px-6 text-base" asChild>
               <Link href="/leads/new">
                 <ACTIONS.add />
                 New enquiry
               </Link>
             </Button>
           ) : (
-            <Button asChild>
+            <Button asChild variant={nothingAtAll ? "outline" : "default"}>
               <Link href="/leads/new">
                 <ACTIONS.add />
-                New Lead
+                New lead
               </Link>
             </Button>
           )
@@ -236,7 +237,7 @@ export default async function LeadsPage({
               title={nothingAtAll ? "No enquiries yet" : "Nothing in this view"}
               hint={
                 nothingAtAll
-                  ? "Log a phone call or a walk-in with New enquiry, or connect your website form below so they arrive by themselves."
+                  ? "Log a phone call or a walk-in here, or connect your website form below so they arrive by themselves."
                   : "Try another tab above. The enquiries are all still here."
               }
               action={
@@ -244,7 +245,7 @@ export default async function LeadsPage({
                   <Button size="lg" className="h-12 px-6 text-base" asChild>
                     <Link href="/leads/new">
                       <ACTIONS.add />
-                      New enquiry
+                      Add your first enquiry
                     </Link>
                   </Button>
                 ) : (
@@ -282,7 +283,7 @@ export default async function LeadsPage({
                         <Button asChild>
                           <Link href="/leads/new">
                             <ACTIONS.add />
-                            New Lead
+                            Add your first lead
                           </Link>
                         </Button>
                       ) : (

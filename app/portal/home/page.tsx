@@ -152,6 +152,10 @@ export default async function PortalHomePage() {
   const ready = repairs.filter((r) => r.words.stage === 2);
   const waitingQuotes = quotes.filter((q) => q.status === "SENT");
   const unpaid = bills.filter((bill) => bill.owed > 0);
+  const answer = repairs.find((r) => r.words.needsYou && r.words.stage === 1);
+  const open = repairs.find((r) => r.words.stage === 0 || r.words.stage === 1);
+  // Nothing for the Now card to show: it becomes "All caught up" with Start a repair request as its button.
+  const caughtUp = !ready[0] && !waitingQuotes[0] && !answer && !unpaid[0] && !open;
 
   return (
     <PortalShell shop={shop} customerName={`${customer.firstName} ${customer.lastName}`.trim()}>
@@ -159,7 +163,7 @@ export default async function PortalHomePage() {
         <div className="flex flex-col gap-1">
           <h1 className="text-display font-bold leading-tight tracking-tight">Hi {customer.firstName}</h1>
           <p className="text-body text-muted-foreground">
-            {summaryLine({ fixing, ready: ready.length, waiting: waitingQuotes.length, outstanding })}
+            {summaryLine({ fixing, ready: ready.length, waiting: waitingQuotes.length, outstanding, shopName: shop.name })}
           </p>
         </div>
 
@@ -167,9 +171,9 @@ export default async function PortalHomePage() {
           shop={shop}
           ready={ready[0]}
           quote={waitingQuotes[0]}
-          answer={repairs.find((r) => r.words.needsYou && r.words.stage === 1)}
+          answer={answer}
           bill={unpaid[0]}
-          open={repairs.find((r) => r.words.stage === 0 || r.words.stage === 1)}
+          open={open}
           nowMs={now}
         />
 
@@ -179,12 +183,15 @@ export default async function PortalHomePage() {
             <h2 id="repairs-title" className="text-xl font-semibold">
               Your repairs <span className="text-muted-foreground">({repairs.length})</span>
             </h2>
-            <Button asChild size="lg" variant="outline" className={BIG_BUTTON}>
-              <Link href="/portal/tickets/new">
-                <Plus aria-hidden />
-                New repair request
-              </Link>
-            </Button>
+            {/* When the card above is "All caught up", its button already starts a request: one button per job. */}
+            {caughtUp ? null : (
+              <Button asChild size="lg" variant="outline" className={BIG_BUTTON}>
+                <Link href="/portal/tickets/new">
+                  <Plus aria-hidden />
+                  New repair request
+                </Link>
+              </Button>
+            )}
           </div>
           {repairs.length === 0 ? (
             <Empty>
@@ -441,11 +448,13 @@ function summaryLine({
   ready,
   waiting,
   outstanding,
+  shopName,
 }: {
   fixing: number;
   ready: number;
   waiting: number;
   outstanding: number;
+  shopName: string;
 }): string {
   const parts: string[] = [];
   if (ready > 0) parts.push(ready === 1 ? "1 repair ready to collect" : `${ready} repairs ready to collect`);
@@ -453,7 +462,8 @@ function summaryLine({
   if (waiting > 0) parts.push(waiting === 1 ? "1 estimate waiting for your answer" : `${waiting} estimates waiting for your answer`);
   if (outstanding > 0) parts.push(`${formatCents(outstanding)} to pay`);
 
-  if (parts.length === 0) return "You are all caught up. Nothing needs your attention.";
+  // The card below already says "All caught up"; this line doesn't repeat it.
+  if (parts.length === 0) return `Your repairs and bills with ${shopName}, in one place.`;
   if (parts.length === 1) return `${capital(parts[0])}.`;
   return `${capital(parts.slice(0, -1).join(", "))} and ${parts[parts.length - 1]}.`;
 }

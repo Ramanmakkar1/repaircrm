@@ -2,18 +2,22 @@ import { z } from "zod";
 import { addDaysToKey, dayKeyIn, parseWallDateTime } from "@/lib/dashboard/zone";
 
 /** A name OR a phone number is enough — customers often only give their number. */
+const CUSTOMER_EMAIL = "Enter the customer’s full email address, like name@example.com, or leave it blank.";
+
+// The messages name the customer on purpose: the check-in form sends a server
+// refusal back to the step whose words it uses (components/tickets/intake/flow.ts).
 export const newCustomerSchema = z.object({
-  name: z.string().trim().max(160).default(""),
-  email: z.union([z.email(), z.literal("")]).default(""),
-  phone: z.string().trim().max(40).default(""),
+  name: z.string().trim().max(160, "Shorten the customer’s name to 160 characters or fewer.").default(""),
+  email: z.union([z.email(CUSTOMER_EMAIL), z.literal("")], { error: CUSTOMER_EMAIL }).default(""),
+  phone: z.string().trim().max(40, "Check the customer’s phone number. It’s too long.").default(""),
 }).refine((c) => Boolean(c.name || c.phone), { path: ["name"], message: "Enter a name or a phone number." });
 
 export const newDeviceSchema = z.object({
-  type: z.string().trim().min(1).max(80),
-  make: z.string().trim().max(80).default(""),
-  model: z.string().trim().max(120).default(""),
-  serial: z.string().trim().max(120).default(""),
-  password: z.string().max(80).default(""),
+  type: z.string().trim().min(1, "Pick what kind of device it is, like Phone or Laptop.").max(80, "Shorten the device type."),
+  make: z.string().trim().max(80, "Shorten the device brand to 80 characters or fewer.").default(""),
+  model: z.string().trim().max(120, "Shorten the device model to 120 characters or fewer.").default(""),
+  serial: z.string().trim().max(120, "Check the device serial or IMEI. It’s too long.").default(""),
+  password: z.string().max(80, "Shorten the device passcode to 80 characters or fewer.").default(""),
 });
 
 export function splitCustomerName(name: string, phone = "") {

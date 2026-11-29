@@ -361,7 +361,8 @@ export type ReadyReach =
 export const READY_CALL_REASON: Record<Extract<ReadyReach, { kind: "call" }>["reason"], string> = {
   "opted-out": "they said no to messages",
   "no-address": "there is no mobile or email on file",
-  "messaging-off": "messaging is not switched on yet, so nothing would be sent",
+  // Read after "No message will be sent:" in the Ready dialog, so it doesn't repeat that.
+  "messaging-off": "texts and emails are not switched on yet",
 };
 
 export function readyReach(

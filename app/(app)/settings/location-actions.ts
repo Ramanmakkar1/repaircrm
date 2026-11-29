@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import type { SettingsResult } from "@/components/settings/types";
+import { firstIssueMessage } from "@/lib/form-errors";
 
 /**
  * Branch (Location) management — OWNER only.
@@ -77,7 +78,7 @@ export async function saveLocationAction(
     phone: blankToNull(input.phone),
   });
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input." };
+    return { ok: false, error: firstIssueMessage(parsed.error) };
   }
 
   if (input.id) {

@@ -472,7 +472,8 @@ export function MakeInvoiceButton({
               <ICONS.invoice />
               Create invoice
             </Button>
-            <Button type="submit" name="next" value="pay" className="h-12 text-base" disabled={pending || billable === 0}>
+            {/* The dialog opens on its primary, not on Cancel: Enter at the counter should bill, not back out. */}
+            <Button type="submit" name="next" value="pay" className="h-12 text-base" disabled={pending || billable === 0} autoFocus>
               <ACTIONS.pay />
               {pending ? "Creating…" : "Create & take payment"}
             </Button>

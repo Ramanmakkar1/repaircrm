@@ -5,7 +5,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
 import { cn } from "./cn";
-import { DialogOverlay } from "./dialog";
+import { DialogOverlay, RememberOpener, useReturnFocus } from "./dialog";
 
 /**
  * A panel that slides over the page: in from the right from 640px up (the
@@ -25,8 +25,11 @@ export const SheetClose = DialogPrimitive.Close;
 export function SheetContent({
   className,
   children,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>) {
+  // Esc puts the cursor back on the card (or button) that opened the panel.
+  const focusBack = useReturnFocus(onCloseAutoFocus);
   return (
     <DialogPrimitive.Portal>
       <DialogOverlay />
@@ -43,7 +46,9 @@ export function SheetContent({
           className,
         )}
         {...props}
+        onCloseAutoFocus={focusBack.onCloseAutoFocus}
       >
+        <RememberOpener onOpen={focusBack.remember} />
         {children}
         <DialogPrimitive.Close className="absolute right-2 top-2 flex size-12 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:right-3 sm:top-3">
           <X aria-hidden className="size-5" />

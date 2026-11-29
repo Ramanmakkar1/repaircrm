@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/components/ui/cn";
 import { ACTIONS } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui/empty-state";
+import { prefersFinePointer } from "@/components/ui/auto-focus";
 import { looksLikeUpc } from "@/lib/scan/codes";
 import { formatCents } from "@/lib/money";
 import { ProductImage } from "@/components/inventory/product-image";
@@ -66,12 +67,20 @@ export function focusAfterShelfChange(
 export function ProductGrid({
   products,
   onAdd,
+  onCode,
   inputRef,
   scanSlot,
   layout = "classic",
 }: {
   products: PosProduct[];
   onAdd: (product: PosProduct) => void;
+  /**
+   * A code typed or scanned into the box that is nothing on these shelves: a
+   * serialised unit's own serial, a repair's work order. The register looks it
+   * up the way it does a camera scan; resolves false when the shop has no such
+   * code, which leaves it in the box with the "create a product" shortcut.
+   */
+  onCode?: (code: string) => Promise<boolean>;
   /**
    * Handles a scanned code — from the camera or a paired phone. `message` is
    * the one line to show for it ("Added iPhone 14 Case", or why not); `matched`
@@ -121,6 +130,12 @@ export function ProductGrid({
     return [...map.values()].sort((a, b) => order(a.key) - order(b.key) || a.label.localeCompare(b.label));
   }, [products]);
   const shelfLabel = category === ALL ? "All products" : shelves.find((shelf) => shelf.key === category)?.label;
+
+  // On arrival the caret waits in the scan box on a counter PC, so the first
+  // scan lands in the sale; on a touch screen it waits for a tap (auto-focus.ts).
+  React.useEffect(() => {
+    if (prefersFinePointer()) inputRef.current?.focus({ preventScroll: true });
+  }, [inputRef]);
 
   // Not on first mount: only a change of shelf moves focus (see above).
   const shownShelf = React.useRef(category);
@@ -175,6 +190,18 @@ export function ProductGrid({
       add(target);
       return;
     }
+    // Not even a filter match: a scanned serial or work order, which the shop
+    // can still answer. The box clears at once so a second scan starts clean.
+    if (onCode && visible.length === 0) {
+      setQuery("");
+      setMiss(null);
+      void onCode(code).then((matched) => {
+        if (matched) return;
+        setQuery((current) => current || code);
+        setMiss(code);
+      });
+      return;
+    }
     // Nothing to add — keep the text as a filter and say so.
     setMiss(code);
   };
@@ -214,6 +241,7 @@ export function ProductGrid({
             name="pos-scan"
             autoComplete="off"
             spellCheck={false}
+            enterKeyHint="enter"
             aria-label="Scan a barcode or search products"
             placeholder={terminal ? "Scan or search products…" : "Scan a barcode or search products…"}
             className={cn(

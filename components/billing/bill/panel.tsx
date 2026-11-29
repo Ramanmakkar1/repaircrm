@@ -120,7 +120,10 @@ export function BillPanel({
         {empty ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-1 px-4 py-6 text-center">
             <p className="text-[16px] font-semibold text-foreground">Nothing here yet</p>
-            <p className="text-[14px] leading-snug text-muted-foreground">Tap a picture to add it.</p>
+            <p className="text-[14px] leading-snug text-muted-foreground">
+              {/* A brand-new shop has no pictures to tap yet. */}
+              {ctx.products.length > 0 ? "Tap a picture to add it." : "Add a one-off item to start."}
+            </p>
           </div>
         ) : (
           <ul className="divide-y divide-border">

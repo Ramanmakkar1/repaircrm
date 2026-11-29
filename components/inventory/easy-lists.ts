@@ -161,22 +161,26 @@ export function lineArrival(quantity: number, receivedQty: number): { text: stri
  * says so, with a way back to everything. Only a search or a category that
  * finds nothing is "nothing matches".
  *
- * `action`: "clear" drops every filter, "all" opens all stock, "everyShelf"
- * keeps the view (Low / Out) but looks on every shelf, "add" adds a product.
+ * `action`: "clear" drops every filter, "search" drops just the search words,
+ * "all" opens all stock, "everyShelf" keeps the view (Low / Out) but looks on
+ * every shelf, "add" adds a product.
  */
 export function stockEmptyState(view: {
   filter: InventoryFilter;
   query: string;
   category: string;
   group: string;
-}): { title: string; hint: string; action: "clear" | "all" | "everyShelf" | "add" } {
+}): { title: string; hint: string; action: "clear" | "search" | "all" | "everyShelf" | "add" } {
   const shelf = view.group !== "" && view.group !== "all";
-  if (view.query !== "" || view.category !== "") {
+  if (view.query !== "") {
     return {
-      title: "Nothing matches those filters",
-      hint: view.query ? "Try a shorter search, or clear it to see all your stock." : "Clear the filters to see all your stock.",
-      action: "clear",
+      title: `No products match “${view.query}”`,
+      hint: "Check the spelling, or try a shorter search, the SKU or the barcode.",
+      action: "search",
     };
+  }
+  if (view.category !== "") {
+    return { title: "Nothing matches those filters", hint: "Clear the filters to see all your stock.", action: "clear" };
   }
   if (view.filter === "low") {
     return shelf
@@ -192,7 +196,7 @@ export function stockEmptyState(view: {
     return { title: "No hidden products", hint: "Products you stop selling are kept here, out of the way.", action: "all" };
   }
   if (shelf) return { title: "This shelf is empty", hint: "Choose another group, or see all your stock.", action: "clear" };
-  return { title: "No products yet", hint: "Add the parts and services you sell, so they are one tap away on repairs and sales.", action: "add" };
+  return { title: "No products yet", hint: "Add the parts and services you sell, so they’re one tap away on repairs and sales.", action: "add" };
 }
 
 /**

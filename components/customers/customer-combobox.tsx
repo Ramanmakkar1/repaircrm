@@ -4,6 +4,7 @@ import * as React from "react";
 import { Search, UserPlus, X } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
+import { prefersFinePointer } from "@/components/ui/auto-focus";
 import { cn } from "@/components/ui/cn";
 import { contactFromQuery, matchesCustomer, newCustomerContactMessage, type SearchCustomer } from "@/lib/customers/search-options";
 
@@ -29,6 +30,7 @@ export function CustomerCombobox({
   invalid = false,
   newValue = NEW,
   id,
+  autoFocus = false,
 }: {
   customers: ComboCustomer[];
   value: string;
@@ -37,6 +39,11 @@ export function CustomerCombobox({
   invalid?: boolean;
   newValue?: string;
   id?: string;
+  /**
+   * The form's first question: the cursor waits in the search on a counter PC
+   * and waits for a tap on a touch screen (components/ui/auto-focus.ts).
+   */
+  autoFocus?: boolean;
 }) {
   const [query, setQuery] = React.useState("");
   const [person, setPerson] = React.useState({ name: "", phone: "", email: "", smsOk: true });
@@ -54,6 +61,30 @@ export function CustomerCombobox({
     nameRef.current?.setCustomValidity(newCustomerContactMessage(person.name, person.phone));
   }, [adding, person.name, person.phone]);
 
+  // Picking, changing or adding swaps the box out from under the focus. Put the
+  // caret back where the person is (the chosen card, or the search to try
+  // again) rather than on <body>, where the next Tab starts over at the top.
+  const searchRef = React.useRef<HTMLInputElement>(null);
+  const chosenRef = React.useRef<HTMLDivElement>(null);
+  const refocus = React.useRef<"search" | "chosen" | null>(null);
+  React.useEffect(() => {
+    if (autoFocus && prefersFinePointer()) searchRef.current?.focus({ preventScroll: true });
+  }, [autoFocus]);
+  React.useEffect(() => {
+    const target = refocus.current;
+    refocus.current = null;
+    if (target === "search") searchRef.current?.focus();
+    else if (target === "chosen") chosenRef.current?.focus({ preventScroll: true });
+  }, [value]);
+  const choose = (next: string) => {
+    refocus.current = next === "" ? "search" : next === newValue ? null : "chosen";
+    onChange(next);
+  };
+  const startNew = (text: string) => {
+    setPerson((current) => ({ ...current, ...contactFromQuery(text) }));
+    choose(newValue);
+  };
+
   if (adding) {
     return (
       <div className="flex flex-col gap-3 rounded-md border border-border-strong bg-surface-hover p-3.5">
@@ -63,7 +94,7 @@ export function CustomerCombobox({
           <button
             type="button"
             onClick={() => {
-              onChange("");
+              choose("");
               setQuery("");
             }}
             className="text-label font-semibold text-muted-foreground underline underline-offset-2 hover:text-foreground"
@@ -135,16 +166,18 @@ export function CustomerCombobox({
 
   if (selected) {
     return (
-      <div className="flex min-h-12 items-center justify-between gap-2 rounded-md border border-border-strong bg-surface px-3.5 text-sm">
+      // Focusable from code only: where the caret waits after a pick, so a second
+      // Enter does nothing and the next Tab goes on to "Change customer".
+      <div ref={chosenRef} tabIndex={-1} className="flex min-h-12 items-center justify-between gap-2 rounded-md border border-border-strong bg-surface px-3.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
         <input type="hidden" name="customerId" value={selected.id} />
         <span className="min-w-0"><span className="block truncate font-medium text-foreground">{selected.label}</span>{selected.mobile || selected.phone || selected.email ? <span className="block truncate text-xs text-muted-foreground">{selected.mobile || selected.phone || selected.email}</span> : null}</span>
         <button
           type="button"
           onClick={() => {
-            onChange("");
+            choose("");
             setQuery("");
           }}
-          className="flex size-12 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
+          className="flex size-12 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Change customer"
         >
           <X className="size-4" />
@@ -160,9 +193,24 @@ export function CustomerCombobox({
       <div className="relative">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-faint-foreground" />
         <Input
+          ref={searchRef}
           id={id}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+            // Enter here never sends the form: a half-typed name is not a finished
+            // repair or invoice. Like check-in, it takes the top match, or starts
+            // a new customer from what was typed. The guided form's own Enter
+            // ("next step") must not also run: it would check the step before
+            // the pick has landed and call the customer missing.
+            event.preventDefault();
+            event.stopPropagation();
+            if (!typed) return;
+            if (matches[0]) choose(matches[0].id);
+            else if (allowNew) startNew(typed);
+          }}
+          enterKeyHint="search"
           placeholder="Search by name, mobile, or email…"
           aria-label="Customer"
           aria-invalid={invalid || undefined}
@@ -178,8 +226,8 @@ export function CustomerCombobox({
                 <li key={customer.id}>
                   <button
                     type="button"
-                    onClick={() => onChange(customer.id)}
-                    className="w-full px-3.5 py-2.5 text-left text-[14px] text-foreground transition-colors hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none"
+                    onClick={() => choose(customer.id)}
+                    className="w-full px-3.5 py-2.5 text-left text-[14px] text-foreground transition-colors hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                   >
                     <span className="block font-medium">{customer.label}</span>
                     {customer.mobile || customer.phone || customer.email ? <span className="block text-xs text-muted-foreground">{customer.mobile || customer.phone || customer.email}</span> : null}
@@ -193,13 +241,10 @@ export function CustomerCombobox({
           {allowNew ? (
             <button
               type="button"
-              onClick={() => {
-                setPerson((current) => ({ ...current, ...contactFromQuery(typed) }));
-                onChange(newValue);
-              }}
+              onClick={() => startNew(typed)}
               className={cn(
                 "flex w-full items-center gap-2 border-t border-border px-3.5 py-3 text-left text-[14px] font-semibold text-foreground transition-colors",
-                "hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none",
+                "hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               )}
             >
               <UserPlus className="size-4 shrink-0" />
@@ -207,7 +252,7 @@ export function CustomerCombobox({
             </button>
           ) : null}
         </div>
-      ) : allowNew ? <button type="button" onClick={() => onChange(newValue)} className="flex min-h-12 items-center gap-2 text-left text-sm font-semibold text-foreground underline underline-offset-2"><UserPlus className="size-4" /> Add a new customer</button> : null}
+      ) : allowNew ? <button type="button" onClick={() => choose(newValue)} className="flex min-h-12 items-center gap-2 text-left text-sm font-semibold text-foreground underline underline-offset-2"><UserPlus className="size-4" /> Add a new customer</button> : null}
     </div>
   );
 }

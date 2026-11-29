@@ -447,7 +447,7 @@ describe("Stock page, Easy mode", () => {
     expect(html).toContain("min-h-36");
     expect(html).toContain('href="/inventory?group=screens"');
     expect(html).toContain("Add product");
-    expect(html).not.toContain("New Product");
+    expect(html).not.toContain("New product");
     // The boxes are the whole screen: open, and nothing to "change".
     expect(html).toMatch(/<details open=""/);
   });
@@ -495,13 +495,13 @@ describe("Stock page, Easy mode", () => {
     expect(html).toContain("h-12 rounded-xl pl-12");
   });
 
-  it("keeps the dense table and its New Product button in Full mode", async () => {
+  it("keeps the dense table and its New product button in Full mode", async () => {
     prefs.simple = false;
     seedStock();
     const html = await render(InventoryPage);
 
     expect(html).toContain("<table");
-    expect(html).toContain("New Product");
+    expect(html).toContain("New product");
     expect(html).not.toContain('aria-label="Inventory groups"');
     expect(html).not.toContain("h-12 rounded-xl pl-12");
   });

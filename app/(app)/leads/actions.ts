@@ -14,6 +14,7 @@ import { requireRole, requireUser } from "@/lib/auth";
 import { bulkIds, plural, type BulkResult } from "@/lib/bulk";
 import { db } from "@/lib/db";
 import { emitLeadEvent } from "@/lib/events";
+import { fieldErrorsOf, firstIssueMessage } from "@/lib/form-errors";
 import { newRecordLocationId } from "@/lib/location";
 import { slaDueDate } from "@/lib/sla";
 import { withNextNumber } from "@/lib/sequence";
@@ -41,14 +42,6 @@ function text(fd: FormData, key: string): string | undefined {
   return trimmed === "" || trimmed === NONE ? undefined : trimmed;
 }
 
-function fieldErrorsOf(error: z.ZodError): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const issue of error.issues) {
-    const key = issue.path[0];
-    if (typeof key === "string" && !out[key]) out[key] = issue.message;
-  }
-  return out;
-}
 
 function revalidateLead(leadId?: string) {
   revalidatePath("/leads");
@@ -60,8 +53,8 @@ function revalidateLead(leadId?: string) {
 // ---------------------------------------------------------------------------
 
 const leadSchema = z.object({
-  name: z.string().min(1, "A name is required").max(120),
-  email: z.email("Enter a valid email address").max(160).optional(),
+  name: z.string().min(1, "Add their name so you know who to call back.").max(120),
+  email: z.email("Enter a full email address, like name@example.com, or leave it blank.").max(160).optional(),
   phone: z.string().max(40).optional(),
   source: z.string().max(60).optional(),
   message: z.string().max(5000).optional(),
@@ -279,7 +272,7 @@ export async function convertLeadAction(
     ticketProblemType: text(formData, "ticketProblemType"),
   });
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+    return { ok: false, error: firstIssueMessage(parsed.error) };
   }
   const input = parsed.data;
 

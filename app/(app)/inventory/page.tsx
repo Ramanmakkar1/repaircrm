@@ -150,6 +150,9 @@ export default async function InventoryPage({
   // Purchasing is the owner's (the order pages show buying prices), so only the owner gets the way to it.
   const canOrder = role === "OWNER";
   const empty = stockEmptyState({ filter, query, category, group });
+  // Nothing on the shelves yet: the welcome's "Add your first part" is the one
+  // primary, so the header's add button steps back to an outline.
+  const firstProduct = !overview && products.length === 0 && empty.action === "add";
 
   return (
     <div className="flex flex-col gap-6">
@@ -188,7 +191,12 @@ export default async function InventoryPage({
             ) : null}
             {/* A new product is priced as it is added: not a technician's form. */}
             {showPrice ? (
-              <QuickAddProduct aiEnabled={aiOn} cloudVoice={sttOn} label={prefs.simple ? "Add product" : undefined} />
+              <QuickAddProduct
+                aiEnabled={aiOn}
+                cloudVoice={sttOn}
+                label={prefs.simple ? "Add product" : undefined}
+                variant={firstProduct ? "outline" : "default"}
+              />
             ) : null}
           </>
         }
@@ -244,7 +252,10 @@ export default async function InventoryPage({
 
         <InventoryFilters filter={filter} query={query} category={category} group={group} easy={prefs.simple} />
 
-        {prefs.simple && canOrder ? (
+        {/* Not while the shelves are still empty: on a phone the three boxes pushed the
+            welcome's "Add your first part" off the screen. Suppliers and Orders stay on
+            Home's Stock tab and in search. */}
+        {prefs.simple && canOrder && !firstProduct ? (
           <RestockRow
             links={[
               // While something is low, the first box says so and opens the shopping list.
@@ -360,14 +371,37 @@ export default async function InventoryPage({
             <EmptyState
               icon={ICONS.inventory}
               title={empty.title}
-              hint={empty.hint}
+              hint={
+                empty.action === "add" && !showPrice
+                  ? "The parts and services the shop sells show up here once the owner or front desk adds them."
+                  : empty.hint
+              }
               action={
                 empty.action === "add" && !showPrice ? null : empty.action === "add" ? (
-                  <QuickAddProduct aiEnabled={aiOn} cloudVoice={sttOn} label={prefs.simple ? "Add product" : undefined} />
+                  <QuickAddProduct
+                    aiEnabled={aiOn}
+                    cloudVoice={sttOn}
+                    label="Add your first part"
+                    className={prefs.simple ? "h-12 px-6 text-base" : undefined}
+                  />
                 ) : (
                   <Button variant="outline" asChild className={prefs.simple ? "h-12 px-5 text-base" : undefined}>
-                    <Link href={empty.action === "everyShelf" ? hrefFor(filter, "", "", "") : "/inventory"}>
-                      {empty.action === "clear" ? "Clear filters" : empty.action === "everyShelf" ? "Look on every shelf" : "See all stock"}
+                    <Link
+                      href={
+                        empty.action === "everyShelf"
+                          ? hrefFor(filter, "", "", "")
+                          : empty.action === "search"
+                            ? hrefFor(filter, category, "", group)
+                            : "/inventory"
+                      }
+                    >
+                      {empty.action === "clear"
+                        ? "Clear filters"
+                        : empty.action === "search"
+                          ? "Clear search"
+                          : empty.action === "everyShelf"
+                            ? "Look on every shelf"
+                            : "See all stock"}
                     </Link>
                   </Button>
                 )

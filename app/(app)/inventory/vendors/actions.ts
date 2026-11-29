@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { fieldErrorsOf } from "@/lib/form-errors";
 
 /**
  * Vendor book mutations.
@@ -28,9 +29,9 @@ export type VendorActionState = {
 const OWNER_ONLY = "Only an owner can manage vendors.";
 
 const vendorSchema = z.object({
-  name: z.string().trim().min(1, "Vendor name is required").max(160),
+  name: z.string().trim().min(1, "Give the supplier a name.").max(160),
   email: z
-    .union([z.literal(""), z.email("Enter a valid email address")])
+    .union([z.literal(""), z.email("Enter a full email address, like name@example.com, or leave it blank.")])
     .transform((value) => (value === "" ? null : value.toLowerCase())),
   phone: z.string().trim().max(40).transform(nullIfBlank),
   website: z.string().trim().max(200).transform(nullIfBlank),
@@ -62,14 +63,6 @@ function readVendor(formData: FormData) {
   };
 }
 
-function fieldErrorsOf(error: z.ZodError): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const issue of error.issues) {
-    const key = issue.path[0];
-    if (typeof key === "string" && !out[key]) out[key] = issue.message;
-  }
-  return out;
-}
 
 function revalidateVendors(vendorId?: string): void {
   revalidatePath("/inventory/vendors");

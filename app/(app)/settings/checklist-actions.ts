@@ -11,6 +11,7 @@ import {
   parseTemplateItems,
 } from "@/lib/checklist";
 import type { SettingsResult } from "@/components/settings/types";
+import { firstIssueMessage } from "@/lib/form-errors";
 
 /**
  * Checklist templates — OWNER only.
@@ -53,7 +54,7 @@ export async function saveChecklistTemplateAction(
     problemType: problemType === "" ? null : problemType,
   });
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input." };
+    return { ok: false, error: firstIssueMessage(parsed.error) };
   }
 
   const items = parseTemplateItems(input.items);

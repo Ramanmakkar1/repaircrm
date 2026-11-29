@@ -235,6 +235,8 @@ function ClassicDocumentForm({
               // to a brand-new person is a new document, not an edit.
               allowNew={!initial?.id}
               invalid={simple && guidedIssues.some((issue) => issue.step === 0)}
+              // A new document starts with "who for?"; an edit is opened to change something else.
+              autoFocus={!initial?.id}
             />
           </div>
           <details data-guided-step="2" hidden={staged && activeStep !== 2} open={!simple} className={staged && activeStep !== 2 ? "hidden" : simple ? "sm:col-span-3" : "contents"}>

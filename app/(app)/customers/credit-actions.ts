@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatCents, parseCents } from "@/lib/money";
+import { plainErrorMessage } from "@/lib/form-errors";
 
 /**
  * Store-credit adjustments.
@@ -128,7 +129,7 @@ export async function adjustCustomerCreditAction(input: {
     return {
       ok: false,
       error:
-        error instanceof Error ? error.message : "Could not adjust that balance.",
+        plainErrorMessage(error, "Couldn’t change that balance just now. Try again."),
     };
   }
 }

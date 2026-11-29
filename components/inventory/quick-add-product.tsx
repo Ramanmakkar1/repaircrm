@@ -46,7 +46,8 @@ export function QuickAddProduct({
   aiEnabled,
   cloudVoice = false,
   className,
-  label = "New Product",
+  label = "New product",
+  variant = "default",
 }: {
   /** Whether the AI driver is configured — gates the mic (voice needs a model). */
   aiEnabled: boolean;
@@ -54,6 +55,8 @@ export function QuickAddProduct({
   cloudVoice?: boolean;
   className?: string;
   label?: string;
+  /** "outline" while an empty Stock page's own big button is the one primary. */
+  variant?: "default" | "outline";
 }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
@@ -128,7 +131,7 @@ export function QuickAddProduct({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button className={className}>
+        <Button variant={variant} className={className}>
           <ACTIONS.add />
           {label}
         </Button>

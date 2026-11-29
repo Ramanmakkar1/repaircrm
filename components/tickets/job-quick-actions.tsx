@@ -61,10 +61,12 @@ export function JobQuickActions({
           }
         />
         <JobPhotoTile ticketId={ticketId} />
-        <Link href={jobTabHref(ticketId, "updates", "message")} className={TILE} data-touch-control>
+        {/* scroll={false}: the composer focuses itself on arrival, which brings it into view;
+            Next's scroll-to-top after the navigation would otherwise put it back off-screen. */}
+        <Link href={jobTabHref(ticketId, "updates", "message")} scroll={false} className={TILE} data-touch-control>
           <TileFace icon={MessageSquare} label="Message customer" />
         </Link>
-        <Link href={jobTabHref(ticketId, "updates", "note")} className={TILE} data-touch-control>
+        <Link href={jobTabHref(ticketId, "updates", "note")} scroll={false} className={TILE} data-touch-control>
           <TileFace icon={StickyNote} label="Add note" />
         </Link>
         {!showMoney ? null : invoice ? (

@@ -25,6 +25,7 @@ import {
   syncSerializedStock,
 } from "@/lib/serials";
 import { withNextNumber } from "@/lib/sequence";
+import { firstIssueMessage } from "@/lib/form-errors";
 
 /**
  * Purchase orders: what the shop asked a vendor for, and what actually turned up.
@@ -123,7 +124,7 @@ export async function createPurchaseOrderAction(
   }
   const parsed = linesSchema.safeParse(json);
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Invalid order lines." };
+    return { error: firstIssueMessage(parsed.error, "Check the order lines and try again.") };
   }
 
   // Product ids arrive from the client, so only the ones this shop owns are

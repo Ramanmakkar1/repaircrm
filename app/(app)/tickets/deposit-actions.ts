@@ -7,6 +7,7 @@ import { sendEmail } from "@/lib/comms";
 import { db } from "@/lib/db";
 import { formatCents, parseCents } from "@/lib/money";
 import { formatInZone } from "@/lib/shop-time";
+import { plainErrorMessage } from "@/lib/form-errors";
 
 /**
  * Deposits taken at intake.
@@ -215,7 +216,7 @@ export async function refundDepositAction(
     return {
       ok: false,
       error:
-        error instanceof Error ? error.message : "Could not refund that deposit.",
+        plainErrorMessage(error, "Couldn’t refund that deposit just now. Try again."),
     };
   }
 

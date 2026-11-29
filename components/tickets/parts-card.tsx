@@ -110,8 +110,8 @@ export function PartsCard({
    * dialog: the tech is holding a part, and the answer is one tap either way.
    * Declining is simply not tapping it — nothing is forced, which is the point.
    */
-  const offerResume = () => {
-    toast.success("Part received — stock updated.", {
+  const offerResume = (message: string) => {
+    toast.success(`${message}.`, {
       duration: 10_000,
       description: "This repair is still parked on “Waiting for Parts”.",
       action: {
@@ -140,7 +140,7 @@ export function PartsCard({
         toast.error(result.error);
         return;
       }
-      if (result.offerResume) offerResume();
+      if (result.offerResume) offerResume(successMessage);
       else toast.success(successMessage);
     });
   };
@@ -196,7 +196,8 @@ export function PartsCard({
                   run(
                     part.id,
                     markPartReceivedAction,
-                    "Part received — stock updated",
+                    // Only a catalogue part goes back on the shelf; a one-off part has no stock to update.
+                    part.productName ? "Part received — stock updated" : "Part received",
                   )
                 }
                 onCancel={() =>

@@ -185,7 +185,7 @@ function FullTicketForm({
           <div data-guided-step="0" hidden={staged && activeStep !== 0} className={staged && activeStep !== 0 ? "hidden" : "contents"}>
           <div className={simple ? "grid gap-4" : "grid gap-4 sm:grid-cols-2"}>
             <Field label="Customer" htmlFor="customerId" required>
-              <CustomerCombobox id="customerId" customers={customers} value={customerId} onChange={selectCustomer} newValue="__new__" invalid={guidedIssues.some((issue) => issue.field === "customerId")} />
+              <CustomerCombobox id="customerId" customers={customers} value={customerId} onChange={selectCustomer} newValue="__new__" invalid={guidedIssues.some((issue) => issue.field === "customerId")} autoFocus />
             </Field>
 
             {!simple ? deviceField : null}

@@ -5,6 +5,7 @@ import { getSession, requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { rateLimit, retryAfterLabel } from "@/lib/rate-limit";
 import { feedbackSchema, type FeedbackState, type FeedbackValues } from "@/lib/product-feedback";
+import { firstIssueMessage } from "@/lib/form-errors";
 
 export async function submitFeedbackAction(_previous: FeedbackState, form: FormData): Promise<FeedbackState> {
   const text = (name: string) => typeof form.get(name) === "string" ? String(form.get(name)) : "";
@@ -16,7 +17,7 @@ export async function submitFeedbackAction(_previous: FeedbackState, form: FormD
   const limit = rateLimit(`product-feedback:${ip}`, 5, 10 * 60_000);
   if (!limit.allowed) return { error: `You’ve sent several reports. Please try again ${retryAfterLabel(limit.retryAfterMs)}.`, values: values as FeedbackValues };
   const parsed = feedbackSchema.safeParse(values);
-  if (!parsed.success) return { error: parsed.error.issues[0].message, values: values as FeedbackValues };
+  if (!parsed.success) return { error: firstIssueMessage(parsed.error), values: values as FeedbackValues };
   const input = parsed.data;
   const session = await getSession();
   // Signed-in attribution must pass the live account guard, not trust stale JWTs.

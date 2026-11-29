@@ -64,6 +64,7 @@ import {
   parseLines,
   type FormState,
 } from "@/components/billing/types";
+import { plainErrorMessage } from "@/lib/form-errors";
 
 /**
  * Invoice mutations.
@@ -647,7 +648,7 @@ export async function refundInvoiceAction(
     });
   } catch (error) {
     return formError(
-      error instanceof Error ? error.message : "Could not record that refund."
+      plainErrorMessage(error, "Couldn’t record that refund just now. Nothing was refunded; try again.")
     );
   }
 

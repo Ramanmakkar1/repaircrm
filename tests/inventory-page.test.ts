@@ -146,7 +146,8 @@ describe("Stock page, other views still page the list", () => {
     handlers["product.count"] = () => 0;
 
     const html = await render({ q: "zzz" });
-    expect(html).toContain("Nothing matches those filters");
+    expect(html).toContain("No products match “zzz”");
+    expect(html).toContain("Clear search");
   });
 });
 

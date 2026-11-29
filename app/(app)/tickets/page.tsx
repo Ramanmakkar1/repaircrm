@@ -26,6 +26,7 @@ import { RevealActiveTab } from "@/components/tickets/reveal-active-tab";
 import {
   buildViewCounts,
   repairEmpty,
+  type RepairEmpty,
   repairViews,
   viewCount,
   viewIsActive,
@@ -191,8 +192,10 @@ export default async function TicketsPage({
   const now = requestNow.getTime();
 
   // The Board/List switch and the one New repair button, the same in every
-  // header so switching views never moves them.
-  const viewActions = (current: "board" | "list") => (
+  // header so switching views never moves them. `quiet`: the empty state below
+  // carries the big "Check in your first repair" button, so this one steps back
+  // to an outline and the screen still has one primary.
+  const viewActions = (current: "board" | "list", quiet = false) => (
     <>
       <RepairsViewSwitch
         view={current}
@@ -203,7 +206,7 @@ export default async function TicketsPage({
         easy={simple}
       />
       {/* Full width on a phone, under the switch. */}
-      <Button asChild size={simple ? "xl" : "default"} className="flex-1 sm:flex-none">
+      <Button asChild size={simple ? "xl" : "default"} variant={quiet ? "outline" : "default"} className="flex-1 sm:flex-none">
         <Link href="/tickets/new">
           <ACTIONS.add />
           New repair
@@ -249,13 +252,32 @@ export default async function TicketsPage({
     const boardHref = ticketsHref(filters, 1);
     // Finished repairs are never on the board: a search can still reach them.
     const searchAllHref = q ? ticketsHref({ ...filters, status: "all", due: "all", view: "list" }, 1) : null;
+    // No open card at all: one calm message and one next step instead of four
+    // columns that each say "Nothing here". A brand-new shop gets the welcome.
+    const boardFiltered = tech !== "all" || problemType !== "all" || customerId !== "" || due !== "all";
+    const boardEmpty =
+      cards.length === 0
+        ? repairEmpty({
+            status: "open",
+            due,
+            filtered: boardFiltered,
+            q,
+            anyRepairs: counts.all > 0 || tech !== "all" || problemType !== "all" || customerId !== "",
+          })
+        : null;
+    const boardEmptyHref =
+      boardEmpty?.action === "search"
+        ? ticketsHref({ ...filters, q: "" }, 1)
+        : boardEmpty?.action === "open"
+          ? ticketsHref({ ...filters, due: "all" }, 1)
+          : ticketsHref({ ...filters, q: "", tech: "all", problemType: "all", due: "all", customerId: "" }, 1);
 
     return (
       <div className="flex flex-col gap-5">
         <PageHeader
           title={<AreaName href="/tickets" fallback="Repairs" />}
           description={boardSummary({ open: counts.open, ready, late: lateCount })}
-          actions={viewActions("board")}
+          actions={viewActions("board", boardEmpty?.action === "new")}
         />
 
         <div className="flex flex-col gap-3">
@@ -279,14 +301,40 @@ export default async function TicketsPage({
           ) : null}
         </div>
 
-        <RepairBoard
-          cards={cards}
-          statuses={ticketStatuses(shop?.settings)}
-          baseHref={boardHref}
-          openId={panel?.id ?? null}
-          easy={simple}
-          capped={capped}
-        />
+        {boardEmpty ? (
+          <Card className="rounded-2xl shadow-none">
+            {boardEmpty.action === "new" ? (
+              <EmptyState
+                icon={ICONS.ticket}
+                title={boardEmpty.title}
+                hint={boardEmpty.hint}
+                actionLabel={boardEmpty.label}
+                actionHref="/tickets/new"
+              />
+            ) : (
+              <EmptyState
+                icon={ICONS.ticket}
+                // The board holds open repairs only; the link above searches the rest.
+                title={boardEmpty.action === "search" ? `No open repairs match “${q}”` : boardEmpty.title}
+                hint={boardEmpty.hint}
+                action={
+                  <Button asChild variant="outline" size={simple ? "lg" : "default"}>
+                    <Link href={boardEmptyHref}>{boardEmpty.label}</Link>
+                  </Button>
+                }
+              />
+            )}
+          </Card>
+        ) : (
+          <RepairBoard
+            cards={cards}
+            statuses={ticketStatuses(shop?.settings)}
+            baseHref={boardHref}
+            openId={panel?.id ?? null}
+            easy={simple}
+            capped={capped}
+          />
+        )}
 
         {panel ? (
           <RepairSheet key={panel.id} closeHref={boardHref} title={panel.title} subtitle={panel.subtitle}>
@@ -450,6 +498,24 @@ export default async function TicketsPage({
     statusRows.map((row) => ({ status: row.status, count: row._count._all })),
     { needsReply: needsReplyCount, overdue: overdueCount },
   );
+  // What an empty list says in both modes, and where its one button goes. A
+  // shop with no repairs at all (under the same branch and people filters)
+  // gets the welcome; a search that finds nothing says so in its own words.
+  const empty = repairEmpty({
+    status,
+    due,
+    filtered: isFiltered,
+    q,
+    anyRepairs: counts.all > 0 || tech !== "all" || problemType !== "all" || customerId !== "",
+  });
+  const emptyHref =
+    empty.action === "new"
+      ? "/tickets/new"
+      : empty.action === "search"
+        ? filterHref({ q: "" })
+        : filterHref({ q: "", status: "open", tech: "all", problemType: "all", due: "all" });
+  // The welcome's big button is the screen's one primary while the list is empty.
+  const quietHeader = tickets.length === 0 && empty.action === "new";
   // A Full-view tab's number. A due filter (set from Filters) replaces the
   // status a tab picks, so under one the per-status numbers would not be what
   // the tab opens: then the tabs carry none.
@@ -474,7 +540,6 @@ export default async function TicketsPage({
     const easyViews = repairViews(statuses);
     const from = (page - 1) * PAGE_SIZE + 1;
     const clearHref = filterHref({ q: "", status: "open", tech: "all", problemType: "all", due: "all" });
-    const empty = repairEmpty({ status, due, filtered: isFiltered });
 
     // The view tabs are drawn once and shared by the ordinary Easy list and the
     // pickup counter below, so the two can never offer different tabs.
@@ -547,7 +612,7 @@ export default async function TicketsPage({
         <PageHeader
           title={<AreaName href="/tickets" fallback="Repairs" />}
           description="Every job, from check-in to pickup."
-          actions={viewActions("list")}
+          actions={viewActions("list", quietHeader)}
         />
 
         <div className="flex flex-col gap-3">
@@ -564,25 +629,7 @@ export default async function TicketsPage({
 
         {tickets.length === 0 ? (
           <Card className="rounded-2xl shadow-none">
-            <EmptyState
-              icon={ICONS.ticket}
-              title={empty.title}
-              hint={empty.hint}
-              action={
-                empty.action === "new" ? (
-                  <Button asChild variant="outline" size="lg">
-                    <Link href="/tickets/new">
-                      <ACTIONS.add />
-                      New repair
-                    </Link>
-                  </Button>
-                ) : (
-                  <Button asChild variant="outline" size="lg">
-                    <Link href={clearHref}>{empty.action === "open" ? "Show open repairs" : "Clear filters"}</Link>
-                  </Button>
-                )
-              }
-            />
+            <RepairListEmpty empty={empty} href={emptyHref} big />
           </Card>
         ) : (
           <div className="flex flex-col gap-5">
@@ -622,7 +669,7 @@ export default async function TicketsPage({
       <PageHeader
         title={<AreaName href="/tickets" fallback="Repairs" />}
         description="Track repair jobs from intake to pickup."
-        actions={viewActions("list")}
+        actions={viewActions("list", quietHeader)}
       />
 
       <div className="flex flex-col gap-3">
@@ -685,47 +732,7 @@ export default async function TicketsPage({
       <SelectionScope ids={tickets.map((ticket) => ticket.id)}>
         {tickets.length === 0 ? (
           <Card>
-            <EmptyState
-              icon={ICONS.ticket}
-              title={
-                status === NEEDS_REPLY_FILTER
-                  ? "Nobody is waiting on you"
-                  : isFiltered
-                    ? "No tickets match those filters"
-                    : "No tickets yet"
-              }
-              hint={
-                status === NEEDS_REPLY_FILTER
-                  ? "Every customer email and text has been answered."
-                  : isFiltered
-                    ? "Try another view, or clear the filters to see everything."
-                    : "Create the first ticket to start tracking a repair."
-              }
-              action={
-                isFiltered ? (
-                  <Button asChild variant="outline">
-                    <Link
-                      href={filterHref({
-                        q: "",
-                        status: "open",
-                        tech: "all",
-                        problemType: "all",
-                        due: "all",
-                      })}
-                    >
-                      Clear filters
-                    </Link>
-                  </Button>
-                ) : (
-                  <Button asChild>
-                    <Link href="/tickets/new">
-                      <ACTIONS.add />
-                      New repair
-                    </Link>
-                  </Button>
-                )
-              }
-            />
+            <RepairListEmpty empty={empty} href={emptyHref} />
           </Card>
         ) : (
           <div className="flex flex-col gap-4">
@@ -846,4 +853,27 @@ function loadToolbarLookups(shopId: string) {
       select: { problemType: true },
     }),
   ]).then(([techs, problems]) => ({ techs, problems }));
+}
+
+/**
+ * An empty Repairs list, in either mode: the welcome's "Check in your first
+ * repair" is the big primary button (the header's New repair has stepped back),
+ * anything else (a search or a tab with nothing in it) is one outline button
+ * that widens the view again.
+ */
+function RepairListEmpty({ empty, href, big = false }: { empty: RepairEmpty; href: string; big?: boolean }) {
+  return empty.action === "new" ? (
+    <EmptyState icon={ICONS.ticket} title={empty.title} hint={empty.hint} actionLabel={empty.label} actionHref={href} />
+  ) : (
+    <EmptyState
+      icon={ICONS.ticket}
+      title={empty.title}
+      hint={empty.hint}
+      action={
+        <Button asChild variant="outline" size={big ? "lg" : "default"}>
+          <Link href={href}>{empty.label}</Link>
+        </Button>
+      }
+    />
+  );
 }

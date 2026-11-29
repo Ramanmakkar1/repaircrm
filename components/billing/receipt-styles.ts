@@ -6,8 +6,15 @@
  * different shop's paperwork would be its own small betrayal of trust.
  *
  * A plain string rather than a CSS file because these pages render inside the
- * print layout and need to WIN on document order — `@page { size: 80mm auto }`
- * has to override the layout's letter-sized page box.
+ * print layout and need to WIN on document order — the 3mm `@page` margin
+ * has to override the layout's 0.5in one.
+ *
+ * PAPER SIZE comes from the print dialog, not from here. CSS cannot say "80mm
+ * wide, as long as it needs": `size: 80mm auto` is not valid and browsers drop
+ * it, and `size: 80mm` alone is an 80mm SQUARE that slices a receipt into
+ * pages. So the thermal printer's own roll width wins, and on a Letter or A4
+ * office printer the slip prints as one 80mm column instead of being stretched
+ * across the whole sheet.
  */
 export const RECEIPT_CSS = `
 .receipt-sheet {
@@ -22,6 +29,8 @@ export const RECEIPT_CSS = `
   font-size: 11px;
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
+  /* Long names, e-mails and part numbers wrap on a 72mm print line. */
+  overflow-wrap: break-word;
   box-shadow:
     0 0 0 1px rgb(16 20 24 / 0.07),
     0 1px 2px rgb(16 20 24 / 0.1),
@@ -47,7 +56,8 @@ export const RECEIPT_CSS = `
   gap: 8px;
 }
 .rc-meta > * + * { margin-top: 1px; }
-.rc-meta-row > span:last-child { font-weight: 700; text-align: right; }
+.rc-meta-row > span:first-child { flex: none; }
+.rc-meta-row > span:last-child { min-width: 0; overflow-wrap: anywhere; font-weight: 700; text-align: right; }
 .rc-lines > * + * { margin-top: 7px; }
 .rc-line-name {
   font-weight: 700;
@@ -91,13 +101,16 @@ export const RECEIPT_CSS = `
 }
 .rc-footer svg { max-width: 100%; height: auto; margin: 0 auto; }
 
-/* A receipt is roll stock, not a page: fixed width, unlimited length. */
-@page { size: 80mm auto; margin: 3mm; }
+/* A receipt is roll stock, not a page: the dialog's paper sets the length
+   (see the note at the top on why there is no \`size\` here). */
+@page { margin: 3mm; }
 
 @media print {
   .receipt-sheet {
+    /* Fills a 58–80mm roll; on Letter/A4 stays a centred 80mm column. */
     width: auto;
-    margin: 0;
+    max-width: 80mm;
+    margin: 0 auto;
     padding: 0;
     box-shadow: none;
     font-size: 11px;

@@ -91,7 +91,14 @@ export function CheckinForm({
   const titleRef = React.useRef<HTMLHeadingElement | null>(null);
   const moved = React.useRef(false);
 
-  const update = (patch: Partial<CheckinState>) => setState((current) => ({ ...current, ...patch }));
+  const update = (patch: Partial<CheckinState>) => {
+    setState((current) => ({ ...current, ...patch }));
+    // A problem on screen goes away as soon as the customer fixes it; new ones wait for Next.
+    if (issues.length > 0) {
+      const still = checkinIssues(step, { ...state, ...patch });
+      setIssues((current) => current.filter((issue) => still.includes(issue)));
+    }
+  };
   const kind = kinds.find((item) => item.type === state.kindType);
   const deviceLabel = checkinDeviceLabel(state, kind?.label ?? "");
 

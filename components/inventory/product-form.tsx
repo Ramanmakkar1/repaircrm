@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/components/ui/cn";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { keepScanEnter } from "@/components/ui/search-field";
 import {
   Select,
   SelectContent,
@@ -645,6 +646,7 @@ function SkuField({ api, customSku, onCustomSku, className }: { api: Api; custom
         <div className="flex items-center gap-2">
         <Input
           {...api.field("sku")}
+          onKeyDown={keepScanEnter}
           className={cn("flex-1 font-mono uppercase", inputClass(api))}
           placeholder="Your existing product code"
           maxLength={60}
@@ -681,6 +683,7 @@ function UpcField({ api, className }: { api: Api; className?: string }) {
       <div className="flex items-center gap-2">
         <Input
           {...api.field("upc")}
+          onKeyDown={keepScanEnter}
           className={cn("flex-1 font-mono", inputClass(api))}
           inputMode="numeric"
           placeholder="0810001100011"
@@ -866,6 +869,7 @@ function VendorFields({ api, vendors }: { api: Api; vendors: VendorOption[] }) {
         <div className="flex items-center gap-2">
           <Input
             {...api.field("vendorSku")}
+            onKeyDown={keepScanEnter}
             className={cn("font-mono", inputClass(api))}
             placeholder="MS-IP14-OLED"
           />

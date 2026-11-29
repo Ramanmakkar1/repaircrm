@@ -29,6 +29,7 @@ export function MoreActions({
 }) {
   const [open, setOpen] = React.useState(false);
   const root = React.useRef<HTMLDivElement>(null);
+  const button = React.useRef<HTMLButtonElement>(null);
   const panelId = React.useId();
 
   React.useEffect(() => {
@@ -37,7 +38,11 @@ export function MoreActions({
       if (!root.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key !== "Escape") return;
+      // Hiding the panel would drop a focused action onto <body>; hand focus back to More.
+      const hadFocus = root.current?.contains(document.activeElement) ?? false;
+      setOpen(false);
+      if (hadFocus) button.current?.focus({ preventScroll: true });
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKey);
@@ -50,6 +55,7 @@ export function MoreActions({
   return (
     <div ref={root} className={cn("relative", className)}>
       <Button
+        ref={button}
         type="button"
         variant="outline"
         size="lg"

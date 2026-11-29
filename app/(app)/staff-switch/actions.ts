@@ -13,12 +13,12 @@ export async function saveStaffPinAction(_state: PinState, data: FormData): Prom
   const session = await requireUser();
   if (!rateLimit(`pin-settings:${session.userId}`, 5, WINDOW).allowed) return {error: "Too many attempts. Try again in 15 minutes."};
   const user = await db.user.findFirst({where: {id: session.userId, shopId: session.shopId}, select: {passwordHash: true, totpEnabledAt: true, mustChangePassword: true}});
-  if (!user || !await verifyPassword(String(data.get("password") ?? ""), user.passwordHash)) return {error: "Enter your current password."};
+  if (!user || !await verifyPassword(String(data.get("password") ?? ""), user.passwordHash)) return {error: "That password didn’t match. Type the password you sign in with."};
   const remove = data.get("remove") === "yes";
   const pin = String(data.get("pin") ?? "");
   if (!remove && (user.totpEnabledAt || user.mustChangePassword)) return {error: "Finish account setup or use full sign-in while two-step sign-in is on."};
-  if (!remove && !/^\d{6}$/.test(pin)) return {error: "Choose exactly six digits."};
-  if (!remove && pin !== String(data.get("confirm") ?? "")) return {error: "The two PINs do not match."};
+  if (!remove && !/^\d{6}$/.test(pin)) return {error: "Make your PIN exactly six numbers."};
+  if (!remove && pin !== String(data.get("confirm") ?? "")) return {error: "The two PINs don’t match. Type the same six numbers in both boxes."};
   await db.user.updateMany({where: {id: session.userId, shopId: session.shopId, active: true}, data: {pinHash: remove ? null : await hashPassword(pin), pinVersion: crypto.randomUUID()}});
   clearRateLimit(`pin-settings:${session.userId}`);
   await audit({shopId: session.shopId, userId: session.userId, action: "user.pin_changed", entity: "user", entityId: session.userId, summary: remove ? "Staff PIN removed" : "Staff PIN changed"});
@@ -32,7 +32,7 @@ export async function switchStaffAction(_state: PinState, data: FormData): Promi
   const pin = String(data.get("pin") ?? "");
   if (!/^\d{6}$/.test(pin)) return {error: "Enter a six-digit PIN."};
   const user = await db.user.findFirst({where: {id, shopId: current.shopId, active: true, mustChangePassword: false, totpEnabledAt: null, pinHash: {not: null}, pinVersion: {not: null}}});
-  if (!user?.pinHash || !user.pinVersion || !await verifyPassword(pin, user.pinHash)) return {error: "That PIN did not match. Try again."};
+  if (!user?.pinHash || !user.pinVersion || !await verifyPassword(pin, user.pinHash)) return {error: "That PIN didn’t match. Check it and try again, or use full sign-in."};
   clearRateLimit(`pin:${current.shopId}:${id}`);
   await clearPushDevice(current.shopId, current.userId);
   await setSessionCookie({...sessionFor(user), pinv: user.pinVersion}, 8 * 60 * 60);

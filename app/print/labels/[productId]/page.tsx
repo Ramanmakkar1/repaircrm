@@ -155,6 +155,10 @@ const LABEL_CSS = `
 }
 .label-roll .label { width: 2.25in; height: 1.25in; }
 .label-small .label { height: 0.8in; padding: 0.05in; }
+/* The head is at most two lines of name and ONE line of category (clamped
+   below), so however long either is, the price and barcode keep their room in
+   the label's fixed height. An unclamped category used to push the barcode
+   clean off the label. */
 .label-head { width: 100%; }
 .label-name {
   display: -webkit-box;
@@ -174,6 +178,9 @@ const LABEL_CSS = `
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--rf-ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .label-price {
   font-family: var(--rf-sans);
@@ -199,6 +206,8 @@ const LABEL_CSS = `
   /* A roll printer feeds one label per page: no gaps, a page break after each. */
   .label-roll .label-grid { display: block; }
   .label-roll .label { border: 0; break-after: page; page-break-after: always; margin: 0 auto; }
+  /* …except the last, which used to feed one blank label off the roll. */
+  .label-roll .label:last-child { break-after: auto; page-break-after: auto; }
   /* Cut guides only help on screen; on paper they waste toner. */
   .label { border-color: var(--rf-rule); }
 }

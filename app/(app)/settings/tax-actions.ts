@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { parseBps } from "@/lib/money";
 import type { SettingsResult } from "@/components/settings/types";
+import { plainErrorMessage } from "@/lib/form-errors";
 
 /**
  * Named sales-tax rates.
@@ -162,7 +163,7 @@ export async function saveTaxRateAction(input: {
   } catch (error) {
     return {
       ok: false,
-      error: error instanceof Error ? error.message : "Could not save that rate.",
+      error: plainErrorMessage(error, "Couldn’t save that tax rate just now. Try again."),
     };
   }
 
@@ -199,7 +200,7 @@ export async function deleteTaxRateAction(id: string): Promise<SettingsResult> {
     return {
       ok: false,
       error:
-        error instanceof Error ? error.message : "Could not delete that rate.",
+        plainErrorMessage(error, "Couldn’t delete that tax rate just now. Try again."),
     };
   }
 

@@ -7,6 +7,7 @@ import { AlertCircle } from "lucide-react";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
 import { PhoneScanDialog } from "@/components/scan/phone-scan-dialog";
 import { ScanButton } from "@/components/scan/scan-button";
+import { useHardwareScanner } from "@/components/scan/use-hardware-scanner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { PageHeader } from "@/components/ui/page-header";
@@ -286,6 +287,34 @@ export function Register({
     setError(`No product matches ${value}.`);
     return { message: `No product matches ${value}`, matched: false };
   };
+
+  /**
+   * A code entered in the scan box that no product on the shelves carries (a
+   * serial, a work order): the same lookup as a camera scan. A miss stays in
+   * the box, which says so itself, so the banner is not raised twice.
+   */
+  const scanFromBox = async (code: string): Promise<boolean> => {
+    const { matched } = await handleScan(code);
+    if (!matched) setError(null);
+    return matched;
+  };
+
+  /*
+   * A USB gun fired while the caret is NOT in a field — on a cart button after
+   * tapping +, on a tender button — must still add the item, and its closing
+   * Enter must not press whatever button has focus (that bumped a quantity or
+   * opened Cash). The app-wide wedge stands down on /pos for exactly this
+   * (components/scan/hardware-scan-router.tsx). While a dialog is up the scan
+   * is dropped (its Enter still swallowed): it never lands in a cart hidden
+   * behind one.
+   */
+  useHardwareScanner({
+    onScan: (code) => {
+      if (document.querySelector('[role="dialog"]')) return;
+      void handleScan(code);
+    },
+    disabled: Boolean(sale),
+  });
 
   const addCustom = (item: {
     name: string;
@@ -660,6 +689,7 @@ export function Register({
           <ProductGrid
             products={products}
             onAdd={addProduct}
+            onCode={scanFromBox}
             inputRef={scanRef}
             layout={simple ? "terminal" : "classic"}
             scanSlot={scanButton}

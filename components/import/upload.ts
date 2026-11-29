@@ -6,6 +6,7 @@ import { readSpreadsheet } from "@/lib/spreadsheet-import";
 import { saveImportBatch } from "@/lib/import-store";
 import { autoMap, fieldsFor, SAMPLE_CSV, type ImportKind } from "./fields";
 import type { UploadResult } from "./import-wizard";
+import { plainErrorMessage } from "@/lib/form-errors";
 
 /**
  * The body of both import upload endpoints.
@@ -88,7 +89,7 @@ export async function handleImportUpload(
       headerRow: form.get("headerRow") ? Number(form.get("headerRow")) : undefined,
     });
   } catch (error) {
-    return json({ ok: false, error: error instanceof Error ? error.message : "Unable to read this spreadsheet. Try exporting it as Excel or CSV." }, 400);
+    return json({ ok: false, error: plainErrorMessage(error, "Couldn’t read this spreadsheet. Save it as Excel (.xlsx) or CSV and try again.") }, 400);
   }
   if (table.headers.length === 0) {
     return json({ ok: false, error: "That file has no header row." }, 400);

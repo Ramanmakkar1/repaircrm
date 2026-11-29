@@ -36,6 +36,7 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
         type="email"
         autoComplete="email"
         placeholder="you@shop.com"
+        fineAutoFocus
       />
       <Field
         label="Password"
