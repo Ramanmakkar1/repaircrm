@@ -173,7 +173,7 @@ describe("Repairs page, Ready for pickup view, Easy mode", () => {
 
 describe("Repairs page: where the pickup counter does not apply", () => {
   it("keeps the ordinary cards on every other view", async () => {
-    for (const params of [{}, { status: "all" }, { status: "In Progress" }] as Record<string, string>[]) {
+    for (const params of [{ view: "list" }, { status: "all" }, { status: "In Progress" }] as Record<string, string>[]) {
       const html = await render(params);
       expect(html, JSON.stringify(params)).toContain("Every job, from check-in to pickup.");
       expect(html).not.toContain("Hand the device back and collect payment.");

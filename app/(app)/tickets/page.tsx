@@ -43,6 +43,7 @@ import {
   type TicketFilterValues,
 } from "@/components/tickets/ticket-toolbar";
 import {
+  isReadyForPickup,
   isResolved,
   NEEDS_REPLY_FILTER,
   RESOLVED_STATUS,
@@ -56,6 +57,14 @@ import { checklistProgress, parseChecklist } from "@/lib/checklist";
 import { listSavedViews } from "@/lib/saved-views-query";
 import { normalizeViewQuery, savedViewHref } from "@/lib/saved-views";
 import { AreaName } from "@/components/shop-profile/area-name";
+import { RepairBoard } from "@/components/tickets/repair-board";
+import { BOARD_CAP, boardSummary } from "@/components/tickets/repair-board-logic";
+import { BOARD_CARD_SELECT, toBoardCards } from "@/components/tickets/repair-board-data";
+import { loadRepairPanel } from "@/components/tickets/repair-panel-data";
+import { RepairPanel } from "@/components/tickets/repair-panel";
+import { RepairSheet } from "@/components/tickets/repair-sheet";
+import { RepairsViewSwitch } from "@/components/tickets/repairs-view-switch";
+import { parseRepairsView, ticketsHref } from "@/components/tickets/tickets-href";
 
 export const metadata: Metadata = { title: "Repairs · Repairs helper" };
 
@@ -87,16 +96,20 @@ export default async function TicketsPage({
   // counter with balances (lib/money-access.ts).
   const showMoney = canSeeMoney(role);
 
+  const requestedStatus = one(params.status, "open");
   const filters: TicketFilterValues = {
     q: one(params.q, "").trim(),
-    status: one(params.status, "open"),
+    status: requestedStatus,
     tech: one(params.tech, "all"),
     problemType: one(params.problemType, "all"),
     sort: one(params.sort, DEFAULT_TICKET_SORT),
     due: one(params.due, "all"),
     customerId: one(params.customerId, ""),
+    // Board (the default) or List. A link that asks for one status lens (Ready
+    // for pickup, Needs reply...) opens the list, which is where that lens lives.
+    view: parseRepairsView(one(params.view, ""), requestedStatus),
   };
-  const { q, status, tech, problemType, sort, due, customerId } = filters;
+  const { q, status, tech, problemType, sort, due, customerId, view } = filters;
   const page = Math.max(1, Number.parseInt(one(params.page, "1"), 10) || 1);
 
   // ------------------------------------------------------------- filters ---
@@ -174,6 +187,116 @@ export default async function TicketsPage({
     where.status = { not: RESOLVED_STATUS };
   }
 
+  // The one request-time clock as a number, for every date in the render.
+  const now = requestNow.getTime();
+
+  // The Board/List switch and the one New repair button, the same in every
+  // header so switching views never moves them.
+  const viewActions = (current: "board" | "list") => (
+    <>
+      <RepairsViewSwitch
+        view={current}
+        // The board shows every open repair, so it drops a status lens; the
+        // list keeps everything the board was filtered by.
+        boardHref={ticketsHref({ ...filters, status: "open", view: "board" }, 1)}
+        listHref={ticketsHref({ ...filters, view: "list" }, 1)}
+        easy={simple}
+      />
+      {/* Full width on a phone, under the switch. */}
+      <Button asChild size={simple ? "xl" : "default"} className="flex-1 sm:flex-none">
+        <Link href="/tickets/new">
+          <ACTIONS.add />
+          New repair
+        </Link>
+      </Button>
+    </>
+  );
+
+  // ------------------------------------------------------------- board ---
+  // Every open repair in four fixed columns (components/tickets/repair-board).
+  // One light query over the same `base` (shop, branch, tech, problem,
+  // customer, search), never a finished repair, ordered in memory like the
+  // list's urgency sort. A due filter set from Filters narrows it too.
+  if (view === "board") {
+    const boardWhere: Prisma.TicketWhereInput = { ...base, status: { not: RESOLVED_STATUS } };
+    if (due === "overdue") boardWhere.dueDate = { lt: requestNow };
+    else if (due === "today") boardWhere.dueDate = dueTodayRange(now, timeZone);
+    // The side panel (?open=<id>): loaded alongside, shop-scoped, money only for those who see it.
+    const openId = one(params.open, "").trim();
+
+    const [lookups, rows, statusRows, lateCount, panel] = await Promise.all([
+      loadToolbarLookups(shopId),
+      db.ticket.findMany({
+        where: boardWhere,
+        orderBy: { createdAt: "desc" },
+        take: BOARD_CAP + 1,
+        select: BOARD_CARD_SELECT,
+      }),
+      db.ticket.groupBy({ by: ["status"], where: base, _count: { _all: true } }),
+      db.ticket.count({ where: { ...base, dueDate: { lt: requestNow }, status: { not: RESOLVED_STATUS } } }),
+      openId ? loadRepairPanel({ shopId, role, ticketId: openId, now }) : Promise.resolve(null),
+    ]);
+
+    const capped = rows.length > BOARD_CAP;
+    const cards = toBoardCards(rows.slice(0, BOARD_CAP), { now, timeZone, sort });
+    const counts = buildViewCounts(
+      statusRows.map((row) => ({ status: row.status, count: row._count._all })),
+      { needsReply: 0, overdue: lateCount },
+    );
+    const ready = statusRows.reduce((sum, row) => sum + (isReadyForPickup(row.status) ? row._count._all : 0), 0);
+    // This board's own URL, without ?open: every card links to it plus its id,
+    // and closing the panel comes back to exactly it.
+    const boardHref = ticketsHref(filters, 1);
+    // Finished repairs are never on the board: a search can still reach them.
+    const searchAllHref = q ? ticketsHref({ ...filters, status: "all", due: "all", view: "list" }, 1) : null;
+
+    return (
+      <div className="flex flex-col gap-5">
+        <PageHeader
+          title={<AreaName href="/tickets" fallback="Repairs" />}
+          description={boardSummary({ open: counts.open, ready, late: lateCount })}
+          actions={viewActions("board")}
+        />
+
+        <div className="flex flex-col gap-3">
+          <TicketToolbar
+            simple={simple}
+            values={filters}
+            problemTypes={lookups.problems.map((p) => p.problemType)}
+            techs={lookups.techs}
+          />
+          {searchAllHref ? (
+            <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+              Only open repairs are on the board.
+              <Link
+                href={searchAllHref}
+                data-touch-control
+                className="inline-flex min-h-12 items-center font-semibold text-accent-soft-foreground hover:underline"
+              >
+                Search all repairs for &ldquo;{q}&rdquo;
+              </Link>
+            </p>
+          ) : null}
+        </div>
+
+        <RepairBoard
+          cards={cards}
+          statuses={ticketStatuses(shop?.settings)}
+          baseHref={boardHref}
+          openId={panel?.id ?? null}
+          easy={simple}
+          capped={capped}
+        />
+
+        {panel ? (
+          <RepairSheet key={panel.id} closeHref={boardHref} title={panel.title} subtitle={panel.subtitle}>
+            <RepairPanel panel={panel} easy={simple} />
+          </RepairSheet>
+        ) : null}
+      </div>
+    );
+  }
+
   // "Due soonest" puts undated tickets last — otherwise a null dueDate would
   // sort to the top and bury the work that actually has a deadline.
   const orderBy: Prisma.TicketOrderByWithRelationInput[] =
@@ -200,18 +323,8 @@ export default async function TicketsPage({
         .map((row) => row.id)
     : null;
 
-  const [techs, problems, total, loaded, statusRows, overdueCount, needsReplyCount] = await Promise.all([
-    db.user.findMany({
-      where: { shopId, active: true },
-      orderBy: { name: "asc" },
-      select: { id: true, name: true },
-    }),
-    db.ticket.findMany({
-      where: { shopId },
-      distinct: ["problemType"],
-      orderBy: { problemType: "asc" },
-      select: { problemType: true },
-    }),
+  const [{ techs, problems }, total, loaded, statusRows, overdueCount, needsReplyCount] = await Promise.all([
+    loadToolbarLookups(shopId),
     db.ticket.count({ where }),
     db.ticket.findMany({
       where: pageIds ? { ...where, AND: [{ id: { in: pageIds } }] } : where,
@@ -274,9 +387,6 @@ export default async function TicketsPage({
     : loaded;
   const tickets = ordered.map((ticket) => ({ ...ticket, depositCents: showMoney ? ticket.depositCents : null }));
 
-  // Single request-time clock, so every row in this render is measured against
-  // the same instant.
-  const now = requestNow.getTime();
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const isFiltered =
     q !== "" ||
@@ -437,14 +547,7 @@ export default async function TicketsPage({
         <PageHeader
           title={<AreaName href="/tickets" fallback="Repairs" />}
           description="Every job, from check-in to pickup."
-          actions={
-            <Button asChild size="lg" className="w-full sm:w-auto">
-              <Link href="/tickets/new">
-                <ACTIONS.add />
-                New repair
-              </Link>
-            </Button>
-          }
+          actions={viewActions("list")}
         />
 
         <div className="flex flex-col gap-3">
@@ -519,14 +622,7 @@ export default async function TicketsPage({
       <PageHeader
         title={<AreaName href="/tickets" fallback="Repairs" />}
         description="Track repair jobs from intake to pickup."
-        actions={
-          <Button asChild>
-            <Link href="/tickets/new">
-              <ACTIONS.add />
-              New repair
-            </Link>
-          </Button>
-        }
+        actions={viewActions("list")}
       />
 
       <div className="flex flex-col gap-3">
@@ -733,24 +829,21 @@ export default async function TicketsPage({
 // ---------------------------------------------------------------------------
 
 /**
- * The one place a /tickets URL is spelled. Defaults are stripped so the
- * everyday views stay on clean, shareable links; `customerId` survives every
- * filter change because it scopes the list rather than filtering it.
- *
- * `components/tickets/ticket-toolbar.tsx` carries a copy for the controls that
- * genuinely need a client — a helper exported from a `"use client"` module
- * cannot be called during a server render.
+ * What the toolbar's Filters dialog offers, in both views: the shop's active
+ * people (Tech) and every problem type its repairs have used.
  */
-function ticketsHref(values: TicketFilterValues, page: number): string {
-  const params = new URLSearchParams();
-  if (values.q) params.set("q", values.q);
-  if (values.status !== "open") params.set("status", values.status);
-  if (values.tech !== "all") params.set("tech", values.tech);
-  if (values.problemType !== "all") params.set("problemType", values.problemType);
-  if (values.sort !== DEFAULT_TICKET_SORT) params.set("sort", values.sort);
-  if (values.due !== "all") params.set("due", values.due);
-  if (values.customerId) params.set("customerId", values.customerId);
-  if (page > 1) params.set("page", String(page));
-  const qs = params.toString();
-  return qs ? `/tickets?${qs}` : "/tickets";
+function loadToolbarLookups(shopId: string) {
+  return Promise.all([
+    db.user.findMany({
+      where: { shopId, active: true },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true },
+    }),
+    db.ticket.findMany({
+      where: { shopId },
+      distinct: ["problemType"],
+      orderBy: { problemType: "asc" },
+      select: { problemType: true },
+    }),
+  ]).then(([techs, problems]) => ({ techs, problems }));
 }
