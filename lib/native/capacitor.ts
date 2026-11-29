@@ -81,6 +81,19 @@ export function isNativeApp(): boolean {
   return capacitor() !== null;
 }
 
+/**
+ * Whether a `tel:` link will ring a phone here: inside the app, and in a phone
+ * or tablet browser (iPadOS reports itself as a Mac, so a Mac with a touch
+ * screen counts too). On a PC or a Mac, `tel:` opens the system's "pick an app"
+ * box instead, so callers offer to copy the number. False on the server.
+ */
+export function canPlaceCalls(): boolean {
+  if (typeof navigator === "undefined") return false;
+  if (isNativeApp()) return true;
+  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return true;
+  return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+}
+
 /** "ios" | "android" inside the app, null elsewhere. */
 export function nativePlatform(): "ios" | "android" | null {
   const platform = capacitor()?.getPlatform?.();

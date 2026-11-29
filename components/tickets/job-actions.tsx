@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { BellRing, Phone, TriangleAlert } from "lucide-react";
+import { BellRing, Copy, Phone, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ import {
   notifyReadyForPickupAction,
   postUpdateAction,
 } from "@/app/(app)/tickets/actions";
+import { canPlaceCalls } from "@/lib/native/capacitor";
 import { EMPTY_STATE } from "./action-state";
 import type { Canned } from "./canned-manager";
 import { READY_CALL_REASON, sheetShortcut, type ReadyReach } from "./job-screen-logic";
@@ -52,8 +53,11 @@ type JobActionsValue = {
   status: string;
   /** A write is in flight. */
   busy: boolean;
-  /** A plain move with no note and no message: Start repair, Resume repair. */
-  changeStatus: (target: string) => void;
+  /**
+   * A plain move with no note and no message: Start repair, Resume repair.
+   * `success` words the toast when the caller knows more (Mark ready · Copy number).
+   */
+  changeStatus: (target: string, success?: () => string | Promise<string>) => void;
   /** The status sheet: an optional note, an optional message to the customer, then the move. */
   openStatus: (target: string) => void;
   /** "Tell the customer it is ready" confirmation. */
@@ -119,7 +123,7 @@ export function JobActionsProvider({
     READY_FOR_PICKUP_STATUS;
 
   const changeStatus = React.useCallback(
-    (target: string) => {
+    (target: string, success?: () => string | Promise<string>) => {
       setBusy(true);
       startTransition(async () => {
         setOptimisticStatus(target);
@@ -132,7 +136,7 @@ export function JobActionsProvider({
           return;
         }
         // `done` says what really happened ("Started. It's yours now.") when the server did more than move it.
-        toast.success(result.done ?? `Moved to ${target}.`);
+        toast.success(success ? await success() : (result.done ?? `Moved to ${target}.`));
       });
     },
     [ticketId, setOptimisticStatus],
@@ -194,10 +198,10 @@ export function JobActionsProvider({
   // Nothing would reach the customer: offer the call, never a message that does not go.
   const callInstead = reach?.kind === "call" ? reach : null;
   const sendWord = reach?.kind === "message" ? (reach.channel === "text" ? "text" : "email") : "tell";
-  /** Marks it ready with no message, then dials. The tel: link opens the phone; the move happens beside it. */
-  const markReadyAndCall = () => {
+  /** Marks it ready with no message. The call (or the copied number) happens beside it. */
+  const markReadyAndCall = (success?: () => string | Promise<string>) => {
     setSheet(null);
-    changeStatus(readyStatus);
+    changeStatus(readyStatus, success);
   };
 
   return (
@@ -288,14 +292,9 @@ export function JobActionsProvider({
                   Add a note first
                 </Button>
                 {callInstead.phone ? (
-                  <Button asChild className="h-12 text-base">
-                    <a href={`tel:${callInstead.phone.replace(/[^\d+]/g, "")}`} onClick={markReadyAndCall} aria-disabled={busy || undefined}>
-                      <Phone aria-hidden />
-                      Mark ready · Call {callInstead.phone}
-                    </a>
-                  </Button>
+                  <MarkReadyCallButton phone={callInstead.phone} busy={busy} onMarkReady={markReadyAndCall} />
                 ) : (
-                  <Button type="button" className="h-12 text-base" disabled={busy} onClick={markReadyAndCall}>
+                  <Button type="button" className="h-12 text-base" disabled={busy} onClick={() => markReadyAndCall()}>
                     Mark ready
                   </Button>
                 )}
@@ -377,4 +376,65 @@ function ShortcutBlock({ title, hint, action }: { title: string; hint: string; a
       {action}
     </div>
   );
+}
+
+/**
+ * "Mark ready · Call": a tel: link where it rings a phone (the app, a phone or
+ * tablet browser). On a counter PC a tel: link only opens the system's "pick an
+ * app" box, so there it marks the repair ready and copies the number instead.
+ *
+ * Rendered only inside the open Ready dialog, so the device check runs in the
+ * browser, never on the server.
+ */
+function MarkReadyCallButton({
+  phone,
+  busy,
+  onMarkReady,
+}: {
+  phone: string;
+  busy: boolean;
+  onMarkReady: (success?: () => string | Promise<string>) => void;
+}) {
+  const [dials] = React.useState(canPlaceCalls);
+
+  if (dials) {
+    return (
+      <Button asChild className="h-12 text-base">
+        <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} onClick={() => onMarkReady()} aria-disabled={busy || undefined}>
+          <Phone aria-hidden />
+          Mark ready · Call {phone}
+        </a>
+      </Button>
+    );
+  }
+
+  return (
+    <Button
+      type="button"
+      className="h-12 text-base"
+      disabled={busy}
+      onClick={() => {
+        // The copy starts inside the click itself: Safari (and Firefox on a slow
+        // reply) drops clipboard permission once anything has been awaited first.
+        // If marking ready then fails, the number on the clipboard does no harm.
+        const copied = copyText(phone);
+        onMarkReady(async () => ((await copied) ? `Marked ready. Number copied: ${phone}` : `Marked ready. Call ${phone}`));
+      }}
+    >
+      <Copy aria-hidden />
+      Mark ready · Copy number
+    </Button>
+  );
+}
+
+/** True once the text is on the clipboard; false where there is no clipboard (an insecure page, a locked-down browser). */
+function copyText(text: string): Promise<boolean> {
+  try {
+    return navigator.clipboard.writeText(text).then(
+      () => true,
+      () => false,
+    );
+  } catch {
+    return Promise.resolve(false);
+  }
 }
