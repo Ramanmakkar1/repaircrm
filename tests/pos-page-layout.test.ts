@@ -72,9 +72,10 @@ vi.mock("next/image", () => ({
 
 const { default: PosPage } = await import("@/app/(app)/pos/page");
 
-type PageProps = { searchParams?: Promise<Record<string, string>> };
-const render = async (props?: PageProps) =>
-  renderToStaticMarkup(await (PosPage as (props?: PageProps) => Promise<React.ReactElement>)(props));
+type PageProps = { searchParams: Promise<Record<string, string>> };
+// Next always hands a page its searchParams, so the helper does too (an empty query by default).
+const render = async (props: PageProps = { searchParams: Promise.resolve({}) }) =>
+  renderToStaticMarkup(await (PosPage as (props: PageProps) => Promise<React.ReactElement>)(props));
 
 function seed(drawer: unknown = null) {
   handlers["product.findMany"] = () => [

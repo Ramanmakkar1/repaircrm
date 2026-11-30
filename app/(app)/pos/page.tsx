@@ -32,9 +32,11 @@ export const dynamic = "force-dynamic";
 export default async function PosPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
-} = {}) {
-  const [{ shopId, role }, query] = await Promise.all([requireMoneyUser(), searchParams ?? Promise.resolve({} as Record<string, string | string[] | undefined>)]);
+  // Required, with no `= {}` default: Next's build checks a page's props against PageProps,
+  // and an optional props object (`| undefined`) fails that check.
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const [{ shopId, role }, query] = await Promise.all([requireMoneyUser(), searchParams]);
   // ?ticket=<id>: "Take payment at the till" on a repair opens the till with it on the bill.
   const ticketParam = Array.isArray(query.ticket) ? query.ticket[0] : query.ticket;
   const [products, customerRows, ticketRows, shop, taxRates] =

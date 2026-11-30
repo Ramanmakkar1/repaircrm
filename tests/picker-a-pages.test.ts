@@ -124,7 +124,8 @@ describe("Sell page", () => {
     handlers["taxRate.findMany"] = () => [];
     handlers["cashDrawerSession.findFirst"] = () => null;
   }
-  const renderSell = async () => renderToStaticMarkup(await (PosPage as () => Promise<React.ReactElement>)());
+  const renderSell = async () =>
+    renderToStaticMarkup(await (PosPage as (props: { searchParams: Promise<Record<string, string>> }) => Promise<React.ReactElement>)({ searchParams: Promise.resolve({}) }));
 
   it("loads catalogImage with the products", async () => {
     seedSell("wall-charger");
