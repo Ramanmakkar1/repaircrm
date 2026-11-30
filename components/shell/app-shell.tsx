@@ -21,7 +21,6 @@ import { BackTrailRecorder } from "./back-button";
 import { NavigationProgress } from "./navigation-progress";
 import { usePathname } from "next/navigation";
 import { cn } from "@/components/ui/cn";
-import type { OpenDrawer } from "@/components/pos/drawer-types";
 
 /**
  * Screens drawn as a till: full-bleed, one fixed screen from `md`, the bill (or
@@ -76,7 +75,6 @@ export function AppShell({
   currentLocationId,
   prefs,
   assistant,
-  drawer,
   children,
 }: {
   user: CurrentUser;
@@ -88,8 +86,6 @@ export function AppShell({
   /** Per-device display preferences, read from the cookie on the server. */
   prefs: UiPrefs;
   assistant: { enabled: boolean; cloud: boolean };
-  /** The open cash drawer for the top bar's light; null when closed, undefined for a technician. */
-  drawer?: OpenDrawer | null;
   children: React.ReactNode;
 }) {
   // The shell owns palette state so both the Search button and the global ⌘K
@@ -117,10 +113,20 @@ export function AppShell({
         >
           <div className="flex min-h-0 flex-1 overflow-hidden">
             {/* One navigation in both modes: a labelled rail on an iPad in portrait, the sidebar from lg; the bottom tab bar on a phone. */}
-            <AppSidebar role={user.role} collapsed={prefs.railCollapsed} userName={user.name} />
+            <AppSidebar role={user.role} collapsed={prefs.railCollapsed} userName={user.name} locations={locations} currentLocationId={currentLocationId} />
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-              <div className="rf-gutter shrink-0 border-b border-border bg-surface pb-1.5 pt-[max(.375rem,env(safe-area-inset-top))] print:hidden">
-                <WorkspaceControls user={user} locations={locations} currentLocationId={currentLocationId} prefs={prefs} drawer={drawer} onSearch={() => setSearchOpen(true)} />
+              {/*
+                A till is full-bleed from md with its own padding (POS p-5, check-in px-6), so the
+                bar takes the same edge there and the search and avatar line up with the till below.
+                `!`: the gutter rule in globals.css is unlayered, so only an important utility outranks it.
+              */}
+              <div
+                className={cn(
+                  "rf-gutter shrink-0 border-b border-border bg-surface pb-2 pt-[max(.5rem,env(safe-area-inset-top))] print:hidden",
+                  till && (path === "/pos" ? "md:[--gutter:1.25rem]!" : "md:[--gutter:1.5rem]!"),
+                )}
+              >
+                <WorkspaceControls user={user} locations={locations} currentLocationId={currentLocationId} prefs={prefs} onSearch={() => setSearchOpen(true)} />
               </div>
               {/* Bottom padding (--rf-dock-space, globals.css) leaves room under the last row and a page's Save button. */}
               <main

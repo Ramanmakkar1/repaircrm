@@ -54,8 +54,8 @@ export default async function AssistantSetupPage() {
         }
       />
 
-      <section aria-labelledby="try-it" className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
-        <h2 id="try-it" className="text-lg font-semibold">Try it</h2>
+      <section aria-labelledby="try-it" className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4">
+        <h2 id="try-it" className="text-[15px] font-semibold">Try it</h2>
         <TryAssistant phrases={PHRASES} />
       </section>
 

@@ -63,8 +63,8 @@ const WHEN_TONE: Record<WhenTone, string> = {
 function WhenLine({ text, tone }: { text: string; tone: WhenTone }) {
   const Icon = tone === "alert" ? AlertCircle : tone === "good" ? Check : null;
   return (
-    <p className={cn("flex items-start gap-1.5 text-base leading-snug", WHEN_TONE[tone])}>
-      {Icon ? <Icon aria-hidden className="mt-0.5 size-[18px] shrink-0" /> : null}
+    <p className={cn("flex items-start gap-1.5 text-[14px] leading-snug", WHEN_TONE[tone])}>
+      {Icon ? <Icon aria-hidden className="mt-px size-4 shrink-0" /> : null}
       <span>{text}</span>
     </p>
   );
@@ -92,14 +92,14 @@ export function BalanceHero({ block, className }: { block: BalanceBlock; classNa
     >
       {block.figure ? (
         <p className="flex flex-wrap items-baseline gap-x-2">
-          <span className={cn("rf-num text-[44px] font-bold leading-none tracking-tight tabular-nums", figureTone)}>
+          <span className={cn("rf-num text-[28px] font-bold leading-none tracking-tight tabular-nums", figureTone)}>
             {block.figure}
           </span>
-          <span className="text-xl font-semibold text-muted-foreground">{block.word}</span>
+          <span className="text-[15px] font-medium text-muted-foreground">{block.word}</span>
         </p>
       ) : (
-        <p className={cn("flex items-center gap-2 text-[34px] font-bold leading-none tracking-tight", figureTone)}>
-          {block.state === "paid" ? <Check aria-hidden className="size-8 shrink-0" strokeWidth={3} /> : null}
+        <p className={cn("flex items-center gap-2 text-[22px] font-semibold leading-none tracking-tight", figureTone)}>
+          {block.state === "paid" ? <Check aria-hidden className="size-5 shrink-0" strokeWidth={3} /> : null}
           {block.word}
         </p>
       )}
@@ -119,21 +119,21 @@ export function QuoteHero({ block, expired, className }: { block: QuoteBlock; ex
       <p className="flex flex-wrap items-baseline gap-x-2">
         <span
           className={cn(
-            "rf-num text-[44px] font-bold leading-none tracking-tight tabular-nums",
+            "rf-num text-[28px] font-bold leading-none tracking-tight tabular-nums",
             expired ? "text-status-overdue-fg" : "text-foreground",
           )}
         >
           {block.figure}
         </span>
-        <span className="text-xl font-semibold text-muted-foreground">{block.word}</span>
+        <span className="text-[15px] font-medium text-muted-foreground">{block.word}</span>
       </p>
-      <p className="text-base font-semibold leading-snug text-foreground">{block.state}</p>
+      <p className="text-[14px] font-semibold leading-snug text-foreground">{block.state}</p>
       {block.when ? <WhenLine text={block.when} tone={block.whenTone} /> : null}
     </div>
   );
 }
 
-/** "Call": a 48px pill with the phone glyph and the word. The number itself is printed beside the name. */
+/** "Call": a 36px pill (48px on a touch screen) with the phone glyph and the word. The number itself is printed beside the name. */
 export function CallLink({ phone, who, className }: { phone: string; who: string; className?: string }) {
   return (
     <a
@@ -141,11 +141,11 @@ export function CallLink({ phone, who, className }: { phone: string; who: string
       data-touch-control
       aria-label={`Call ${who} on ${phone}`}
       className={cn(
-        "inline-flex min-h-12 shrink-0 items-center gap-2 rounded-xl bg-accent-soft px-4 text-base font-semibold text-accent-soft-foreground transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-accent-soft px-3 text-[14px] font-semibold text-accent-soft-foreground transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-12 [&_svg]:size-4",
         className,
       )}
     >
-      <Phone aria-hidden className="size-5 shrink-0" />
+      <Phone aria-hidden className="shrink-0" />
       Call
     </a>
   );
@@ -186,11 +186,11 @@ export function BillSummary({
   className?: string;
 }) {
   return (
-    <section aria-label="Summary" className={cn("rounded-2xl border border-border bg-surface p-4 sm:p-5", className)}>
+    <section aria-label="Summary" className={cn("rounded-xl border border-border bg-surface p-4", className)}>
       <div className="flex flex-col gap-4 sm:grid sm:grid-cols-2 sm:gap-6 lg:flex lg:gap-4">
         <div className="flex min-w-0 flex-col gap-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 className="min-w-0 break-words text-title font-semibold leading-tight tracking-tight text-foreground sm:text-display">
+            <h1 className="min-w-0 break-words text-[22px] font-semibold leading-tight tracking-tight text-foreground">
               {title}
             </h1>
             {status}
@@ -201,14 +201,14 @@ export function BillSummary({
             <Link
               href={customer.href}
               data-touch-control
-              className="inline-flex min-h-12 w-fit max-w-full items-center gap-1 rounded-lg text-lg font-semibold text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex min-h-9 w-fit max-w-full items-center gap-1 rounded-lg text-[15px] font-semibold text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-12"
             >
               <span className="min-w-0 break-words">{customer.name}</span>
-              <ChevronRight aria-hidden className="size-5 shrink-0" />
+              <ChevronRight aria-hidden className="size-4 shrink-0" />
             </Link>
             {customer.phone ? (
               <div className="flex items-center justify-between gap-3">
-                <span className="rf-num min-w-0 truncate text-lg tabular-nums text-foreground">{customer.phone}</span>
+                <span className="rf-num min-w-0 truncate text-[14px] tabular-nums text-foreground">{customer.phone}</span>
                 <CallLink phone={customer.phone} who={customer.name} />
               </div>
             ) : null}

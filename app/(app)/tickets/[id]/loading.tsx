@@ -40,20 +40,21 @@ export default async function TicketDetailLoading() {
 
 function EasyLoading() {
   return (
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_auto_1fr] lg:gap-x-6">
+    // The same frame as JobScreen: the status row spans both columns from lg, the side column is 21rem.
+    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_auto_1fr] lg:gap-x-6">
       <div className="flex flex-col gap-3 lg:col-span-2">
         <Skeleton className="h-12 w-28" />
-        <Skeleton className="h-64 rounded-2xl sm:h-52" />
+        <Skeleton className="h-64 rounded-xl sm:h-52" />
       </div>
-      <div className="grid grid-cols-3 gap-2 lg:col-start-1 lg:row-start-2 sm:grid-cols-6">
+      <div className="grid grid-cols-3 gap-2 lg:col-span-2 lg:row-start-2 sm:grid-cols-6">
         {Array.from({ length: 6 }, (_, index) => (
-          <Skeleton key={index} className="h-14 rounded-xl" />
+          <Skeleton key={index} className="h-11 rounded-lg sm:h-10" />
         ))}
       </div>
-      <div className="flex flex-col gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:self-start">
-        <Skeleton className="h-14 rounded-xl max-sm:hidden" />
-        <Skeleton className="h-16 rounded-2xl lg:h-72" />
-        <Skeleton className="h-24 rounded-2xl lg:h-52" />
+      <div className="flex flex-col gap-3 lg:col-start-2 lg:row-start-3 lg:self-start">
+        <Skeleton className="h-12 rounded-lg max-sm:hidden" />
+        <Skeleton className="h-16 rounded-xl lg:h-72" />
+        <Skeleton className="h-24 rounded-xl lg:h-52" />
       </div>
       <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-3">
         <Skeleton className="h-12 rounded-xl" />

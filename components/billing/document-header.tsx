@@ -82,7 +82,7 @@ export function DocumentHeader({
                 <Link
                   href={customer.href}
                   data-touch-control
-                  className="inline-flex w-fit max-w-full items-center gap-1 rounded-lg text-lg font-semibold text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex w-fit max-w-full items-center gap-1 rounded-lg text-[15px] font-semibold text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span className="min-w-0 break-words">{customer.name}</span>
                   <ChevronRight aria-hidden className="size-5 shrink-0" />
@@ -92,7 +92,7 @@ export function DocumentHeader({
 
             {amount ? (
               <div className="flex flex-col sm:items-end sm:text-right">
-                <p className={cn("rf-num text-[34px] font-semibold leading-none tracking-tight tabular-nums", amount.className)}>
+                <p className={cn("rf-num text-[28px] font-semibold leading-none tracking-tight tabular-nums", amount.className)}>
                   {amount.value}
                 </p>
                 {amount.hint ? <p className="mt-1.5 text-sm text-muted-foreground">{amount.hint}</p> : null}

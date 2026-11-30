@@ -265,7 +265,7 @@ export function TenderForm({
       type="submit"
       form={inline.formId}
       disabled={blocked}
-      className="h-[68px] w-full rounded-2xl text-[19px] font-extrabold"
+      className="h-14 w-full rounded-xl text-[17px] font-bold"
     >
       {pending ? <Loader2 className="animate-spin" /> : <ACTIONS.save />}
       {confirmLabel}

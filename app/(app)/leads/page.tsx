@@ -181,7 +181,7 @@ export default async function LeadsPage({
         actions={
           // Steps back to an outline while the welcome below carries the one primary.
           easy ? (
-            <Button size="lg" variant={nothingAtAll ? "outline" : "default"} className="h-12 px-6 text-base" asChild>
+            <Button size="lg" variant={nothingAtAll ? "outline" : "default"} className="pointer-coarse:h-12 pointer-coarse:px-6 pointer-coarse:text-base" asChild>
               <Link href="/leads/new">
                 <ACTIONS.add />
                 New enquiry
@@ -242,14 +242,14 @@ export default async function LeadsPage({
               }
               action={
                 nothingAtAll ? (
-                  <Button size="lg" className="h-12 px-6 text-base" asChild>
+                  <Button size="lg" className="pointer-coarse:h-12 pointer-coarse:px-6 pointer-coarse:text-base" asChild>
                     <Link href="/leads/new">
                       <ACTIONS.add />
                       Add your first enquiry
                     </Link>
                   </Button>
                 ) : (
-                  <Button variant="outline" size="lg" className="h-12 px-6 text-base" asChild>
+                  <Button variant="outline" size="lg" className="pointer-coarse:h-12 pointer-coarse:px-6 pointer-coarse:text-base" asChild>
                     <Link href="/leads">Show open enquiries</Link>
                   </Button>
                 )
@@ -403,7 +403,7 @@ export default async function LeadsPage({
       */}
       {easy ? (
         <details open={nothingAtAll} className="group">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 text-base font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 text-[14.5px] font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             Connect your website form
             <ChevronDown aria-hidden className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
           </summary>

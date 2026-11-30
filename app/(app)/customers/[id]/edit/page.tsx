@@ -63,7 +63,7 @@ export default async function EditCustomerPage({
 
   return (
     // Easy mode is a register: the boxes on the left, "This customer" on the right, so it needs the width.
-    <div className={simple ? "mx-auto flex w-full max-w-6xl flex-col gap-4" : "mx-auto flex w-full max-w-3xl flex-col gap-4"}>
+    <div className={simple ? "mx-auto flex w-full max-w-5xl flex-col gap-4" : "mx-auto flex w-full max-w-3xl flex-col gap-4"}>
       <PageHeader
         breadcrumbs={[
           { label: "Customers", href: "/customers" },

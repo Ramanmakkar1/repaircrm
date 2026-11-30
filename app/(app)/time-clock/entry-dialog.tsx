@@ -107,7 +107,7 @@ export function EntryDialog({
         // One worded button per shift; deleting is a choice inside the dialog, never a red bin beside the pencil.
         <Button
           variant={suggestedOut ? "default" : "outline"}
-          className="h-12 shrink-0 px-4 text-base"
+          className="h-10 pointer-coarse:h-12 shrink-0 px-4 text-[14px] pointer-coarse:text-base"
           onClick={openEditor}
           aria-label={`Fix ${userName}'s shift`}
         >
@@ -191,7 +191,7 @@ export function EntryDialog({
             {easy ? (
               <Button
                 variant="ghost"
-                className="h-12 text-base text-destructive hover:bg-destructive-soft hover:text-destructive"
+                className="h-10 pointer-coarse:h-12 text-[14px] pointer-coarse:text-base text-destructive hover:bg-destructive-soft hover:text-destructive"
                 onClick={() => setConfirming(true)}
                 disabled={busy}
               >
@@ -200,10 +200,10 @@ export function EntryDialog({
               </Button>
             ) : null}
             <div className="flex gap-2 sm:justify-end">
-              <Button variant="ghost" className={easy ? "h-12 text-base" : undefined} onClick={() => setOpen(false)} disabled={busy}>
+              <Button variant="ghost" className={easy ? "h-10 pointer-coarse:h-12 text-[14px] pointer-coarse:text-base" : undefined} onClick={() => setOpen(false)} disabled={busy}>
                 Cancel
               </Button>
-              <Button className={easy ? "h-12 flex-1 px-6 text-base sm:flex-none" : undefined} onClick={save} disabled={busy}>
+              <Button className={easy ? "h-10 pointer-coarse:h-12 flex-1 px-6 text-[14px] pointer-coarse:text-base sm:flex-none" : undefined} onClick={save} disabled={busy}>
                 {busy ? <Loader2 className="animate-spin" /> : <ACTIONS.save />}
                 {busy ? "Saving…" : "Save changes"}
               </Button>

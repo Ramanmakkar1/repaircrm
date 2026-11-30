@@ -119,10 +119,12 @@ export function CampaignActiveSwitch({
 }
 
 /**
- * The Easy-mode on/off control under a campaign card: the whole 56px strip is
- * the tap target (a bare switch is only 44 x 24), and the words follow the
- * switch the instant it is pressed. The strip is a `<label>`, so pressing
- * anywhere on it presses the switch inside it.
+ * The Easy-mode on/off control: the footer row of a campaign card (no top
+ * border or top corners of its own, it shares the card's). The whole strip is
+ * the tap target (40px with a mouse, 48px under a finger; a bare switch is
+ * only 44 x 24), and the words follow the switch the instant it is pressed.
+ * The strip is a `<label>`, so pressing anywhere on it presses the switch
+ * inside it.
  */
 export function CampaignActiveStrip({
   campaignId,
@@ -138,13 +140,13 @@ export function CampaignActiveStrip({
   return (
     <label
       className={cn(
-        "flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4",
-        "transition-colors hover:border-ring active:bg-surface-hover",
+        "flex min-h-10 cursor-pointer items-center justify-between gap-3 rounded-b-xl border border-t-0 border-border bg-surface px-4 py-1.5 pointer-coarse:min-h-12",
+        "transition-colors hover:bg-surface-hover active:bg-surface-hover",
         "focus-within:ring-2 focus-within:ring-ring",
         busy && "cursor-wait opacity-70",
       )}
     >
-      <span className="text-body font-medium text-muted-foreground">
+      <span className="text-[14px] font-medium text-muted-foreground">
         {checked ? "Sending on its own" : "Not sending"}
       </span>
       <Switch
@@ -191,7 +193,7 @@ export function CampaignActiveButton({
 
   if (big) {
     return (
-      <Button size="lg" disabled={busy} onClick={toggle} className="h-14 px-6 text-base [&_svg]:size-5">
+      <Button size="lg" disabled={busy} onClick={toggle} className="h-11 pointer-coarse:h-14 px-6 text-[14px] pointer-coarse:text-base [&_svg]:size-5">
         {busy ? <Loader2 className="animate-spin" /> : active ? <Pause /> : <ACTIONS.run />}
         {active ? "Pause" : "Turn on"}
       </Button>
@@ -245,20 +247,20 @@ export function CampaignMoreMenu({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" disabled={busy} className="h-14 px-5 text-base [&_svg]:size-5" aria-label={`More for ${campaignName}`}>
+          <Button variant="outline" disabled={busy} className="h-11 pointer-coarse:h-14 px-5 text-[14px] pointer-coarse:text-base [&_svg]:size-5" aria-label={`More for ${campaignName}`}>
             {busy ? <Loader2 className="animate-spin" /> : <ACTIONS.more />}
             More
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-60">
-          <DropdownMenuItem asChild className="min-h-12 text-body">
+          <DropdownMenuItem asChild className="min-h-10 pointer-coarse:min-h-12 text-body">
             <Link href={`/marketing/${campaignId}/edit`}>
               <ACTIONS.edit className="size-4 text-muted-foreground" />
               Change the message or timing
             </Link>
           </DropdownMenuItem>
           {active ? (
-            <DropdownMenuItem className="min-h-12 text-body" onSelect={() => void sendNow()}>
+            <DropdownMenuItem className="min-h-10 pointer-coarse:min-h-12 text-body" onSelect={() => void sendNow()}>
               <ACTIONS.send className="size-4 text-muted-foreground" />
               Send what is due now
             </DropdownMenuItem>
@@ -267,7 +269,7 @@ export function CampaignMoreMenu({
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                className="min-h-12 text-body text-destructive focus:bg-destructive-soft"
+                className="min-h-10 pointer-coarse:min-h-12 text-body text-destructive focus:bg-destructive-soft"
                 onSelect={(event) => {
                   event.preventDefault();
                   setDeleting(true);

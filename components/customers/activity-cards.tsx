@@ -343,7 +343,7 @@ export function PaymentsCard({
                   </>
                 }
                 trailing={
-                  <span className="rf-num shrink-0 text-base font-bold tabular-nums text-status-resolved-fg">
+                  <span className="rf-num shrink-0 text-[14px] font-semibold tabular-nums text-status-resolved-fg">
                     {formatCents(payment.amountCents)}
                   </span>
                 }
@@ -499,7 +499,7 @@ export function CommunicationsCard({
 // ---------------------------------------------------------------------------
 
 /**
- * A whole row as one link, at least 56px tall: a bold first line, a quiet
+ * A whole row as one link, at least 48px tall (56px under a finger): a bold first line, a quiet
  * second line, the figure or status on the right and a chevron. Used where a
  * table's only way in was a small "#1012" link (Payments, Warranties).
  */
@@ -519,14 +519,14 @@ export function BigRowLink({
     <Link
       href={href}
       data-touch-control
-      className="flex min-h-14 items-center gap-3 px-5 py-3 transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      className="flex min-h-12 items-center gap-3 px-5 py-2.5 transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:min-h-14"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="break-words text-base font-semibold text-foreground">{title}</span>
-        {detail ? <span className="break-words text-sm text-muted-foreground">{detail}</span> : null}
+        <span className="break-words text-[14px] font-semibold text-foreground">{title}</span>
+        {detail ? <span className="break-words text-[13px] text-muted-foreground">{detail}</span> : null}
       </span>
       {trailing}
-      <ChevronRight aria-hidden className="size-5 shrink-0 text-faint-foreground" />
+      <ChevronRight aria-hidden className="size-4 shrink-0 text-faint-foreground" />
     </Link>
   );
 }

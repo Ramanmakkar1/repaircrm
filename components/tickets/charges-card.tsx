@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Table, TBody, THead, Th, Td } from "@/components/ui/table";
 import { AddChargeButton, EditChargeButton, type ProductOption } from "./charge-dialog";
 import { ChargeRemoveButton } from "./charge-remove-button";
+import { EMPTY_IN_CARD } from "./job-tile";
 
 export type ChargeRow = {
   id: string;
@@ -51,14 +52,14 @@ export function ChargesCard({
         icon={ICONS.invoice}
         title="Charges"
         action={
-          <AddChargeButton ticketId={ticketId} products={products} warranty={warranty} large={easy} />
+          <AddChargeButton ticketId={ticketId} products={products} warranty={warranty} />
         }
       />
 
       <CardContent className="px-0 py-0">
         {charges.length === 0 ? (
           <EmptyState
-            className="px-5 py-10"
+            className={EMPTY_IN_CARD}
             icon={ICONS.invoice}
             title="No charges yet"
             hint="Parts and labour added here become the lines on this repair's invoice."
@@ -68,18 +69,18 @@ export function ChargesCard({
             {charges.map((charge) => (
               <li key={charge.id} className="flex items-center gap-3 px-4 py-3">
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="text-base text-foreground">{charge.description}</span>
-                  <span className="text-sm text-muted-foreground">
+                  <span className="text-[14px] text-foreground">{charge.description}</span>
+                  <span className="text-label text-muted-foreground">
                     {charge.quantity} × {formatCents(charge.unitPriceCents)}
                     {!charge.taxable ? " · No tax" : ""}
                     {charge.invoice ? ` · On invoice #${charge.invoice.number}` : ""}
                   </span>
                 </div>
-                <span className="rf-num text-base font-semibold">
+                <span className="rf-num text-[14px] font-semibold">
                   {formatCents(charge.quantity * charge.unitPriceCents)}
                 </span>
                 {charge.invoiceId === null ? (
-                  <div className="flex shrink-0 gap-3">
+                  <div className="flex shrink-0 gap-1">
                     <EditChargeButton ticketId={ticketId} products={products} charge={charge} />
                     <ChargeRemoveButton chargeId={charge.id} description={charge.description} />
                   </div>
@@ -147,7 +148,7 @@ export function ChargesCard({
       </CardContent>
 
       {charges.length > 0 ? (
-        <div className={easy ? "flex flex-col gap-1 border-t border-border px-4 py-3 text-base" : "flex flex-col gap-1 border-t border-border px-4 py-3 text-sm"}>
+        <div className={easy ? "flex flex-col gap-1 border-t border-border px-4 py-3 text-[14px]" : "flex flex-col gap-1 border-t border-border px-4 py-3 text-sm"}>
           <TotalRow label="Subtotal" value={formatCents(totals.subtotalCents)} />
           <TotalRow
             label={`Tax (${formatBps(taxRateBps)})`}

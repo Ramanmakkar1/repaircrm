@@ -419,16 +419,16 @@ export function TerminalLine({
           category={product.category}
           catalogImage={product.catalogImage}
           imageUrl={product.imageUrl}
-          className="size-12 shrink-0 rounded-md"
-          sizes="48px"
+          className="size-11 shrink-0 rounded-lg rf-photo-frame p-1"
+          sizes="44px"
         />
       ) : null}
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex items-start justify-between gap-3">
           <span className="line-clamp-2 min-w-0 flex-1 text-[14px] font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">
             {line.name}
           </span>
-          <span className="shrink-0 text-body font-bold tabular-nums text-foreground">
+          <span className="shrink-0 text-[14.5px] font-bold tabular-nums text-foreground">
             {formatCents(lineTotal)}
           </span>
         </div>
@@ -440,20 +440,21 @@ export function TerminalLine({
           </span>
         ) : null}
 
-        <div className="flex items-center gap-1">
+        {/* A compact 40px stepper and bin: the bill is a list, and big
+            48px boxes on every line were what made it feel crowded. */}
+        <div className="flex items-center gap-2">
           {serialised ? (
-            <span className="flex-1 text-label tabular-nums text-muted-foreground">
-              1 × {formatCents(line.unitPriceCents)}
-            </span>
+            <span className="flex-1 text-[12.5px] tabular-nums text-muted-foreground">1 × {formatCents(line.unitPriceCents)}</span>
           ) : (
             <>
+            <div className="inline-flex shrink-0 items-center rounded-lg border border-border bg-surface">
               <Stepper
                 label={`Fewer ${line.name}`}
                 icon={Minus}
                 disabled={disabled}
                 onClick={() => onQuantityChange(line.key, line.quantity - 1)}
               />
-              <span className="w-8 text-center text-[16px] font-bold tabular-nums text-foreground">
+              <span className="w-8 text-center text-[14.5px] font-semibold tabular-nums text-foreground">
                 {line.quantity}
               </span>
               <Stepper
@@ -462,9 +463,8 @@ export function TerminalLine({
                 disabled={disabled}
                 onClick={() => onQuantityChange(line.key, line.quantity + 1)}
               />
-              <span className="ml-1.5 min-w-0 flex-1 truncate text-label tabular-nums text-muted-foreground">
-                {formatCents(line.unitPriceCents)} each
-              </span>
+            </div>
+            <span className="min-w-0 flex-1 truncate text-[12.5px] tabular-nums text-muted-foreground">{formatCents(line.unitPriceCents)} each</span>
             </>
           )}
           <button
@@ -472,9 +472,9 @@ export function TerminalLine({
             onClick={() => onRemove(line.key)}
             disabled={disabled}
             aria-label={`Remove ${line.name}`}
-            className="-mr-3 flex size-12 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
+            className="-mr-2 flex size-10 !min-h-10 !min-w-10 shrink-0 items-center justify-center rounded-lg text-faint-foreground transition-colors hover:bg-destructive-soft hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
           >
-            <Trash2 className="size-5" aria-hidden />
+            <Trash2 className="size-[18px]" aria-hidden />
           </button>
         </div>
 
@@ -506,13 +506,13 @@ function Stepper({
       disabled={disabled}
       aria-label={label}
       className={cn(
-        "flex size-12 shrink-0 items-center justify-center rounded-lg border border-border-strong bg-surface text-foreground transition-colors",
-        "hover:bg-surface-hover active:translate-y-px",
+        "flex size-10 !min-h-10 !min-w-10 shrink-0 items-center justify-center rounded-lg text-foreground transition-colors",
+        "hover:bg-surface-hover active:bg-surface-hover",
         "disabled:pointer-events-none disabled:opacity-50",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
       )}
     >
-      <Icon className="size-5" aria-hidden />
+      <Icon className="size-4" aria-hidden />
     </button>
   );
 }

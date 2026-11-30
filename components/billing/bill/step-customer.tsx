@@ -18,19 +18,19 @@ function phoneOf(customer: SearchCustomer) {
   return customer.mobile || customer.phone || customer.email || "";
 }
 
-/** A person as one large tap row: initials, name, number. */
+/** A person as one tap row: initials, name, number. */
 function CustomerRow({ customer, onPick }: { customer: SearchCustomer; onPick: () => void }) {
   const phone = phoneOf(customer);
   return (
     <button
       type="button"
       onClick={onPick}
-      className="flex min-h-[4.5rem] w-full min-w-0 items-center gap-4 rounded-2xl border border-border bg-surface p-3 text-left transition-[border-color,transform] duration-150 hover:border-ring active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex min-h-14 w-full min-w-0 items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2 text-left transition-colors duration-150 hover:border-ring hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <InitialsVisual name={customer.label} className="size-12 text-lg sm:size-14 sm:text-xl" />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-lg font-semibold leading-tight">{customer.label}</span>
-        {phone ? <span className="truncate text-body text-muted-foreground">{phone}</span> : null}
+      <InitialsVisual name={customer.label} className="size-9 text-[13px]" />
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="truncate text-[14px] font-semibold leading-tight">{customer.label}</span>
+        {phone ? <span className="truncate text-[13px] leading-tight text-muted-foreground">{phone}</span> : null}
       </span>
     </button>
   );
@@ -94,13 +94,13 @@ export function CustomerStep({
   if (selected) {
     return (
       <div className="flex flex-col gap-4">
-        <div className="flex items-center gap-4 rounded-2xl border border-accent bg-surface p-4 ring-1 ring-accent">
-          <InitialsVisual name={selected.label} />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-xl font-semibold">{selected.label}</span>
-            {phoneOf(selected) ? <span className="truncate text-body text-muted-foreground">{phoneOf(selected)}</span> : null}
+        <div className="flex items-center gap-3 rounded-xl border border-accent bg-surface px-4 py-3 ring-1 ring-accent">
+          <InitialsVisual name={selected.label} className="size-10" />
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="truncate text-[15px] font-semibold leading-tight">{selected.label}</span>
+            {phoneOf(selected) ? <span className="truncate text-[13px] leading-tight text-muted-foreground">{phoneOf(selected)}</span> : null}
           </div>
-          <Button type="button" variant="outline" className="h-12 px-5 text-body" onClick={() => setState((current) => withCustomer(current, "", ctx))}>
+          <Button type="button" variant="outline" onClick={() => setState((current) => withCustomer(current, "", ctx))}>
             Change
           </Button>
         </div>
@@ -113,10 +113,10 @@ export function CustomerStep({
     return (
       <div className="flex flex-col gap-4">
         <IssueLines messages={messages} />
-        <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+        <div className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="text-lg font-semibold">New customer</h3>
-            <Button type="button" variant="ghost" className="h-12 px-4 text-body" onClick={() => setState((current) => withCustomer(current, "", ctx))}>
+            <h3 className="text-[15px] font-semibold">New customer</h3>
+            <Button type="button" variant="ghost" className="px-3" onClick={() => setState((current) => withCustomer(current, "", ctx))}>
               Search instead
             </Button>
           </div>
@@ -131,7 +131,7 @@ export function CustomerStep({
                 autoComplete="off"
                 autoFocus
                 maxLength={160}
-                className="h-14 text-lg"
+                className="h-10 rounded-lg text-[14px]"
               />
             </Field>
             <Field label="Mobile number" htmlFor="bill-new-phone">
@@ -144,7 +144,7 @@ export function CustomerStep({
                 inputMode="tel"
                 autoComplete="off"
                 maxLength={40}
-                className="h-14 text-lg"
+                className="h-10 rounded-lg text-[14px]"
               />
             </Field>
           </div>
@@ -162,20 +162,20 @@ export function CustomerStep({
                   placeholder="name@example.com"
                   autoComplete="off"
                   maxLength={160}
-                  className="h-14 text-lg"
+                  className="h-10 rounded-lg text-[14px]"
                 />
               </Field>
-              <label className="flex min-h-12 items-start gap-3 text-body">
+              <label className="flex min-h-10 items-start gap-3 text-[14px]">
                 <input
                   type="checkbox"
                   checked={person.smsOk && person.phone.trim() !== ""}
                   disabled={person.phone.trim() === ""}
                   onChange={(event) => setPerson({ smsOk: event.target.checked })}
-                  className="mt-0.5 size-6 shrink-0 accent-[var(--accent)]"
+                  className="mt-0.5 size-[18px] shrink-0 accent-[var(--accent)]"
                 />
                 <span>
                   Happy to get texts from the shop
-                  <span className="block text-label text-muted-foreground">
+                  <span className="block text-[13px] text-muted-foreground">
                     {person.phone.trim() === "" ? "Add a mobile number to text them." : "Receipts and updates can go by text."}
                   </span>
                 </span>
@@ -192,7 +192,7 @@ export function CustomerStep({
     <div className="flex flex-col gap-4">
       <IssueLines messages={messages} />
       <div className="relative">
-        <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-faint-foreground" />
+        <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-faint-foreground" />
         <Input
           id="bill-search"
           aria-label="Search customers by name or phone"
@@ -208,7 +208,7 @@ export function CustomerStep({
           placeholder="Name or phone number"
           autoComplete="off"
           autoFocus
-          className="h-16 pl-12 text-lg"
+          className="h-11 rounded-lg pl-10 text-[15px]"
         />
       </div>
 
@@ -218,42 +218,42 @@ export function CustomerStep({
             <CustomerRow key={customer.id} customer={customer} onPick={() => pick(customer.id)} />
           ))}
           {matches.length === 0 ? (
-            <p className="px-1 text-base text-muted-foreground">Nobody on file matches &ldquo;{typed}&rdquo;.</p>
+            <p className="px-1 text-[14px] text-muted-foreground">Nobody on file matches &ldquo;{typed}&rdquo;.</p>
           ) : null}
           {matches.length > SHOWN ? (
-            <p className="px-1 text-sm text-muted-foreground">{matches.length - SHOWN} more match. Keep typing to narrow it down.</p>
+            <p className="px-1 text-[13px] text-muted-foreground">{matches.length - SHOWN} more match. Keep typing to narrow it down.</p>
           ) : null}
         </div>
       ) : ctx.customers.length === 0 ? (
-        <p className="px-1 text-base text-muted-foreground">Start typing a name or a phone number.</p>
+        <p className="px-1 text-[14px] text-muted-foreground">Start typing a name or a phone number.</p>
       ) : null}
 
       {allowNew ? (
       <button
         type="button"
         onClick={() => startNew(typed)}
-        className="flex min-h-[4.5rem] w-full min-w-0 items-center gap-4 rounded-2xl border border-border bg-surface p-3 text-left transition-[border-color,transform] duration-150 hover:border-ring active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-h-14 w-full min-w-0 items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2 text-left transition-colors duration-150 hover:border-ring hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground sm:size-14">
-          <UserPlus className="size-6" />
+        <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+          <UserPlus className="size-[18px]" />
         </span>
-        <span className="flex min-w-0 flex-col">
-          <span className="truncate text-lg font-semibold leading-tight">{typed && matches.length === 0 ? <>New customer: {typed}</> : "New customer"}</span>
-          <span className="text-body text-muted-foreground">Just a name or a phone number</span>
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="truncate text-[14px] font-semibold leading-tight">{typed && matches.length === 0 ? <>New customer: {typed}</> : "New customer"}</span>
+          <span className="text-[13px] leading-tight text-muted-foreground">Just a name or a phone number</span>
         </span>
       </button>
       ) : null}
 
       {!typed && recent.length > 0 ? (
         <div className="flex flex-col gap-2">
-          <h3 className="px-1 text-sm font-semibold text-muted-foreground">{ctx.recentCustomerIds.length > 0 ? "Recent customers" : "Or tap a customer"}</h3>
+          <h3 className="px-1 text-[13px] font-medium text-muted-foreground">{ctx.recentCustomerIds.length > 0 ? "Recent customers" : "Or tap a customer"}</h3>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {recent.map((customer) => (
               <CustomerRow key={customer.id} customer={customer} onPick={() => pick(customer.id)} />
             ))}
           </div>
           {ctx.customers.length > RECENT ? (
-            <p className="px-1 text-sm text-muted-foreground">Start typing to find anyone else.</p>
+            <p className="px-1 text-[13px] text-muted-foreground">Start typing to find anyone else.</p>
           ) : null}
         </div>
       ) : null}

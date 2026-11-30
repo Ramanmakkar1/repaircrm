@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useActionState } from "react";
 
+import { ListPlus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -74,8 +75,11 @@ export function CustomFieldsCard({
 
   return (
     <Card>
-      <CardHeader className="flex-row items-center justify-between gap-2">
-        <CardTitle>Custom fields</CardTitle>
+      <CardHeader className="flex-row items-center justify-between gap-2 py-2.5">
+        <div className="flex min-w-0 items-center gap-3">
+          <ListPlus aria-hidden className="size-4 shrink-0 text-faint-foreground" />
+          <CardTitle>Custom fields</CardTitle>
+        </div>
         <Dialog open={open} onOpenChange={handleOpenChange}>
           <DialogTrigger asChild>
             <Button variant="ghost" size="sm">

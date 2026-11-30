@@ -148,12 +148,12 @@ export default async function MarketingPage({
         simple ? (
           <>
             {dueCount > 0 ? (
-              <div className="flex flex-col gap-3 rounded-2xl border border-status-waiting/40 bg-status-waiting-bg p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 rounded-xl border border-status-waiting/40 bg-status-waiting-bg p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-lg font-semibold text-status-waiting-fg">
+                  <span className="text-[15px] font-semibold text-status-waiting-fg">
                     {dueCount} message{dueCount === 1 ? "" : "s"} due to go out
                   </span>
-                  <span className="text-sm text-status-waiting-fg/80">
+                  <span className="text-[13px] text-status-waiting-fg/80">
                     They go out on their own within fifteen minutes, or send them now.
                   </span>
                 </div>
@@ -174,8 +174,8 @@ export default async function MarketingPage({
             <CampaignCards rows={rows} stats={stats} />
 
             {dueCount === 0 ? (
-              <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-sm text-muted-foreground">
+              <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-[14px] text-muted-foreground">
                   Messages go out on their own every fifteen minutes. Nothing is
                   waiting right now.
                 </p>

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { BellRing } from "lucide-react";
 import { pushDeviceStatusAction, pushPublicKeyAction, subscribePushAction, unsubscribePushAction, testPushAction } from "@/app/(app)/settings/push-actions";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -24,5 +25,5 @@ export function PushSettings() {
   } catch(e) {setMessage(e instanceof Error ? e.message : "Could not change notifications.");} finally {setPending(false);}
  }
  async function test() {setPending(true); try {const result = await testPushAction(); setMessage(result.ok ? "Test sent. Check your phone’s notifications." : result.error ?? "Could not send the test.");} catch {setMessage("Could not send the test.");} finally {setPending(false);}}
- return <Card><CardHeader title="Phone notifications" description="Get an alert when more work needs you. Turn on separately on each personal device. Signing out or switching staff stops delivery to the previous person." /><CardContent className="flex flex-col gap-4"><p>{ready ? on ? "On on this device" : "Off on this device" : "Use a browser that supports push notifications. On iPhone, add this app to your Home Screen first."}</p><div className="flex flex-wrap gap-3"><Button disabled={!ready || pending} onClick={() => void toggle()} className="min-h-12">{pending ? "Working…" : on ? "Turn off notifications" : "Turn on notifications"}</Button>{on ? <Button variant="outline" onClick={() => void test()} disabled={pending} className="min-h-12">Send a test</Button> : null}</div>{message ? <p role="status">{message}</p> : null}</CardContent></Card>;
+ return <Card><CardHeader icon={BellRing} title="Phone notifications" description="Get an alert when more work needs you. Turn on separately on each personal device. Signing out or switching staff stops delivery to the previous person." /><CardContent className="flex flex-col gap-4"><p className="text-[14px] text-muted-foreground">{ready ? on ? "On on this device" : "Off on this device" : "Use a browser that supports push notifications. On iPhone, add this app to your Home Screen first."}</p><div className="flex flex-wrap gap-3"><Button disabled={!ready || pending} onClick={() => void toggle()} className="pointer-coarse:h-12">{pending ? "Working…" : on ? "Turn off notifications" : "Turn on notifications"}</Button>{on ? <Button variant="outline" onClick={() => void test()} disabled={pending} className="pointer-coarse:h-12">Send a test</Button> : null}</div>{message ? <p role="status" className="text-[14px]">{message}</p> : null}</CardContent></Card>;
 }

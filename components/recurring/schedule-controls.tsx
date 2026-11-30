@@ -202,10 +202,10 @@ export function RunNowButton({
             <DialogDescription>{confirm}</DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:gap-2.5">
-            <Button type="button" variant="outline" className="h-12 w-full px-5 text-base sm:w-auto" disabled={busy} onClick={() => setAsking(false)}>
+            <Button type="button" variant="outline" className="h-10 pointer-coarse:h-12 w-full px-5 text-[14px] pointer-coarse:text-base sm:w-auto" disabled={busy} onClick={() => setAsking(false)}>
               Not now
             </Button>
-            <Button type="button" className="h-12 w-full px-5 text-base sm:w-auto" disabled={busy} onClick={run}>
+            <Button type="button" className="h-10 pointer-coarse:h-12 w-full px-5 text-[14px] pointer-coarse:text-base sm:w-auto" disabled={busy} onClick={run}>
               {busy ? <Loader2 className="animate-spin" /> : <ACTIONS.run />}
               {label}
             </Button>

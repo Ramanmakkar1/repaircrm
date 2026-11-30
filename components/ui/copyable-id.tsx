@@ -21,6 +21,14 @@ import { cn } from "./cn";
  * origin, an old in-app browser): the id stays selectable text, which is what
  * anyone would have done by hand anyway.
  */
+/**
+ * The copy / copied icon. After the id in a header or a table cell; in a
+ * label/value list (`<dd>`) it floats in the gap to the id's left and takes no
+ * room, so the id ends on the same edge as the plain values around it.
+ */
+const HINT_ICON =
+  "pointer-events-none size-3.5 shrink-0 [dd_&]:absolute [dd_&]:top-1/2 [dd_&]:right-full [dd_&]:-translate-y-1/2";
+
 export function CopyableId({
   value,
   label,
@@ -62,18 +70,21 @@ export function CopyableId({
       onClick={copy}
       aria-label={copied ? `Copied ${label ?? "id"}` : `Copy ${label ?? "id"}`}
       className={cn(
-        "group inline-flex items-center gap-1.5 rounded-sm px-1 py-0.5 -mx-1 text-caption transition-colors",
+        "group relative inline-flex items-center gap-1.5 rounded-sm px-1 py-0.5 -mx-1 text-caption transition-colors",
         "hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
         className,
       )}
     >
       <span className="rf-id text-muted-foreground">{value}</span>
       {copied ? (
-        <Check aria-hidden className="size-3.5 shrink-0 text-status-resolved" />
+        <Check aria-hidden className={cn(HINT_ICON, "text-status-resolved")} />
       ) : (
         <Copy
           aria-hidden
-          className="size-3.5 shrink-0 text-faint-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+          className={cn(
+            HINT_ICON,
+            "text-faint-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100",
+          )}
         />
       )}
     </button>

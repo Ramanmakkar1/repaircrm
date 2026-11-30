@@ -65,6 +65,7 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import { catalogEntryByKey } from "@/lib/catalog/match";
 import { cn } from "./cn";
 import { IconChip, type IconChipSize, type IconTone } from "./chip";
 
@@ -199,6 +200,35 @@ export function artKeyForBox(src: string | null | undefined): ArtKey | null {
   if (strict || !src) return strict;
   const name = LIBRARY.exec(src)?.[1];
   return name && isArtKey(name) ? name : null;
+}
+
+/** The decorative Home pictures (/public/images/home): hub and empty-state art, never a device or part. */
+const HOME_PICTURES = new Set([
+  "card-terminal", "cash-register", "customers-cards", "delivery-boxes", "delivery-van", "diary", "display-screen", "gears",
+  "import-folder", "invoice-pad", "megaphone", "parts-bin", "pickup-bag", "price-tag", "report-chart", "time-clock", "toolbox",
+]);
+
+/**
+ * The real photo for a device or part picture reference, or null when there is
+ * none. Devices and parts are shown as their photos (on `.rf-photo-frame`, a
+ * light frame in both themes), the way the app first drew them: a path is
+ * returned as-is, and a bare picture name ("phone", "charging-port",
+ * "water-damage", "toolbox") is found in the catalog (/images/products and
+ * /images/catalog) or among the Home pictures.
+ */
+export function pictureSrc(src: string | null | undefined): string | null {
+  const value = src?.trim();
+  if (!value) return null;
+  if (value.startsWith("/")) return value;
+  const entry = catalogEntryByKey(value);
+  if (entry) return entry.image;
+  return HOME_PICTURES.has(value) ? `/images/home/${value}.webp` : null;
+}
+
+/** A Home hub picture (decorative art, drawn as an icon), as opposed to a device or part photo. */
+export function isHomeArt(src: string | null | undefined): boolean {
+  if (!src) return false;
+  return /\/images\/home\//.test(src) || (HOME_PICTURES.has(src) && !catalogEntryByKey(src));
 }
 
 /** The icon for a picture reference, with a calm fallback so nothing renders blank. */

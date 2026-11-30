@@ -3,7 +3,6 @@
 import * as React from "react";
 import Image from "next/image";
 import { Check, ImageOff, Search } from "lucide-react";
-import { ArtIcon, artKeyForBox } from "@/components/ui/art";
 
 import { cn } from "@/components/ui/cn";
 import { Input } from "@/components/ui/input";
@@ -43,15 +42,10 @@ export function PictureChoice({
         selected ? "border-accent ring-1 ring-accent" : "border-border hover:border-ring",
       )}
     >
-      {artKeyForBox(entry.image) ? (
-        <span className="flex aspect-square w-full items-center justify-center">
-          <ArtIcon art={artKeyForBox(entry.image)} size="xl" />
-        </span>
-      ) : (
-        <span className="rf-photo-frame relative block aspect-square w-full border-b border-border">
-          <Image src={entry.image} alt="" fill sizes="(max-width: 640px) 30vw, 120px" className="object-contain p-1.5" />
-        </span>
-      )}
+      {/* The photo the check-in box will show (devices and parts are photos, see TileFace). */}
+      <span className="rf-photo-frame relative block aspect-square w-full border-b border-border">
+        <Image src={entry.image} alt="" fill sizes="(max-width: 640px) 30vw, 120px" className="object-contain p-1.5" />
+      </span>
       <span className="flex flex-col gap-0.5 px-2 pb-2 pt-1.5">
         <span className="text-label font-semibold leading-tight [overflow-wrap:anywhere]">{entry.label}</span>
         {selected ? <span className="text-caption font-semibold text-muted-foreground">Selected</span> : hint ? <span className="text-caption text-muted-foreground">{hint}</span> : null}
@@ -134,7 +128,7 @@ export function PictureChooser({
             // Enter in this box searches; it must not save the sheet it sits in.
             if (event.key === "Enter") event.preventDefault();
           }}
-          className="h-12 pl-9 text-base"
+          className="h-11 pl-9 pointer-coarse:h-12"
         />
       </div>
 
@@ -160,7 +154,7 @@ export function PictureChooser({
                 setGroup(item.name);
               }}
               className={cn(
-                "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-xl border px-4 text-body font-semibold transition-colors",
+                "inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-lg border px-3.5 text-[14px] font-medium transition-colors pointer-coarse:h-11",
                 FOCUS,
                 active ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-muted-foreground hover:border-ring hover:text-foreground",
               )}

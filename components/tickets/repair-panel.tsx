@@ -37,13 +37,14 @@ export function RepairPanel({ panel, easy = false }: { panel: RepairPanelData; e
       : primary.pickedUp
         ? "It has gone home. Nothing left to do here."
         : "Nothing to do here right now.";
+  // Both are the 40px control with a mouse; Easy's `xl` lifts to 48px on a touch screen.
   const tall = easy ? "xl" : "lg";
 
   return (
     <TicketStatusScope status={panel.status}>
       <JobActionsProvider {...provider}>
         <div className="flex min-h-full flex-col">
-          <div className="flex flex-col gap-6 px-5 py-5">
+          <div className="flex flex-col gap-5 px-5 py-4">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <LiveStatusBadge status={panel.status} className="py-1 text-label" />
               {panel.due ? (
@@ -140,7 +141,7 @@ export function RepairPanel({ panel, easy = false }: { panel: RepairPanelData; e
 
 function PanelSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2.5">
+    <section className="flex flex-col gap-2">
       <h3 className="text-label font-semibold text-muted-foreground">{title}</h3>
       {children}
     </section>

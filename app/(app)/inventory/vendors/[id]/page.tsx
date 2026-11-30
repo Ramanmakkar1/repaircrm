@@ -384,16 +384,16 @@ function EasyVendor({
   const todayKey = shopTodayKey(requestNow(), zone);
   const open = orders.filter((order) => ["DRAFT", "ORDERED", "PARTIAL"].includes(order.status));
   const past = orders.filter((order) => !["DRAFT", "ORDERED", "PARTIAL"].includes(order.status));
-  const big = "h-12 px-5 text-base [&_svg]:size-5";
+  const big = "h-10 px-4 text-[14px] pointer-coarse:h-12 pointer-coarse:px-5";
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-4 sm:p-6">
+      <section className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 sm:p-5">
         <div className="flex min-w-0 items-center gap-4">
           <InitialsVisual name={vendor.name} />
           <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="text-balance text-display font-semibold leading-tight tracking-tight [overflow-wrap:anywhere]">{vendor.name}</h1>
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-muted-foreground">
+            <h1 className="text-balance text-title font-semibold leading-tight tracking-tight [overflow-wrap:anywhere]">{vendor.name}</h1>
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-muted-foreground">
               {vendor.active ? <span>Supplier</span> : <StatusPill tone="neutral" label="Inactive" />}
               {vendor.accountNumber ? <span>Your account: {vendor.accountNumber}</span> : null}
               <span>Since {formatInstantDay(vendor.createdAt, zone)}</span>
@@ -430,11 +430,11 @@ function EasyVendor({
       </section>
 
       <section aria-labelledby="vendor-open" className="flex flex-col gap-3">
-        <h2 id="vendor-open" className="text-lg font-semibold">
+        <h2 id="vendor-open" className="text-[15px] font-semibold">
           On order with them <span className="rf-num text-muted-foreground">({open.length})</span>
         </h2>
         {open.length === 0 ? (
-          <p className="rounded-2xl border border-border bg-surface p-4 text-base text-muted-foreground">
+          <p className="rounded-xl border border-border bg-surface p-4 text-[14px] text-muted-foreground">
             Nothing on order. {vendor.active ? "Tap New order when you need something from them." : null}
           </p>
         ) : (
@@ -447,12 +447,12 @@ function EasyVendor({
       </section>
 
       <section aria-labelledby="vendor-parts" className="flex flex-col gap-3">
-        <h2 id="vendor-parts" className="text-lg font-semibold">
+        <h2 id="vendor-parts" className="text-[15px] font-semibold">
           Parts from this supplier <span className="rf-num text-muted-foreground">({products.length})</span>
         </h2>
         {products.length === 0 ? (
-          <div className="flex flex-col items-start gap-3 rounded-2xl border border-border bg-surface p-4">
-            <p className="text-base text-muted-foreground">
+          <div className="flex flex-col items-start gap-3 rounded-xl border border-border bg-surface p-4">
+            <p className="text-[14px] text-muted-foreground">
               No products name this supplier yet. Choose them as the supplier on a product, and new orders fill in its cost for you.
             </p>
             <Button variant="outline" asChild className={big}>
@@ -473,8 +473,8 @@ function EasyVendor({
                     category={product.category}
                     catalogImage={product.catalogImage}
                     imageUrl={product.attachments[0] ? `/files/${product.attachments[0].id}` : null}
-                    className="size-20 rounded-xl border border-border sm:size-24"
-                    sizes="96px"
+                    className="size-14 rounded-lg border border-border"
+                    sizes="56px"
                   />
                 ),
                 title: <span className="block line-clamp-2 whitespace-normal break-words">{product.name}</span>,
@@ -488,8 +488,8 @@ function EasyVendor({
                 trailing: (
                   <span className="flex h-full min-w-14 flex-col items-end justify-center gap-1.5">
                     <span className="flex flex-col items-end leading-none">
-                      <span className="rf-num text-display font-semibold tabular-nums">{count.value}</span>
-                      <span className="mt-1 text-right text-sm leading-tight text-muted-foreground">{count.unit}</span>
+                      <span className="rf-num text-[20px] font-semibold tabular-nums">{count.value}</span>
+                      <span className="mt-1 text-right text-label leading-tight text-muted-foreground">{count.unit}</span>
                     </span>
                     {product.active ? <StockFlag product={product} size="md" /> : null}
                   </span>
@@ -519,7 +519,7 @@ function EasyVendor({
 
       {past.length > 0 ? (
         <section aria-labelledby="vendor-past" className="flex flex-col gap-3">
-          <h2 id="vendor-past" className="text-lg font-semibold">
+          <h2 id="vendor-past" className="text-[15px] font-semibold">
             Past orders <span className="rf-num text-muted-foreground">({past.length})</span>
           </h2>
           <RecordGrid>
@@ -531,10 +531,10 @@ function EasyVendor({
       ) : null}
 
       <section aria-labelledby="vendor-contact" className="flex flex-col gap-3">
-        <h2 id="vendor-contact" className="text-lg font-semibold">
+        <h2 id="vendor-contact" className="text-[15px] font-semibold">
           Contact and notes
         </h2>
-        <dl className="grid grid-cols-1 gap-4 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-4 rounded-xl border border-border bg-surface p-4 sm:grid-cols-2">
           <EasyDetail label="Phone" value={vendor.phone} href={vendor.phone ? `tel:${vendor.phone.replace(/[^0-9+]/g, "")}` : null} />
           <EasyDetail label="Email" value={vendor.email} href={vendor.email ? `mailto:${vendor.email}` : null} />
           <EasyDetail label="Website" value={vendor.website} href={vendor.website ? externalHref(vendor.website) : null} icon={<Globe className="size-4" aria-hidden />} />
@@ -551,11 +551,11 @@ function EasyVendor({
 function EasyDetail({ label, value, href, icon }: { label: string; value: string | null; href?: string | null; icon?: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 text-base">
+      <dt className="text-label text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 text-[14px]">
         {value ? (
           href ? (
-            <a href={href} className="inline-flex min-h-12 items-center gap-1.5 font-semibold underline underline-offset-4 [overflow-wrap:anywhere]">
+            <a href={href} className="inline-flex items-center gap-1.5 font-semibold underline pointer-coarse:min-h-12 underline-offset-4 [overflow-wrap:anywhere]">
               {icon}
               {value}
             </a>

@@ -7,14 +7,7 @@ import { Loader2, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { IconChip } from "@/components/ui/chip";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
 
 /** What the server tells the browser about a saved card. Never a card number. */
@@ -117,26 +110,14 @@ export function CardOnFileCard({
 
   return (
     <Card>
-      <CardHeader className="flex-row items-center gap-3.5">
-        <IconChip
-          icon={ICONS.payment}
-          className={
-            card
-              ? "bg-status-resolved-bg text-status-resolved-fg"
-              : "bg-surface-hover text-muted-foreground"
-          }
-        />
-        <div className="flex min-w-0 flex-col gap-1">
-          <CardTitle>Payment methods</CardTitle>
-          <CardDescription>
-            {card
-              ? `Invoices for ${customerName} can be charged without asking again.`
-              : "A card kept at Stripe, so repeat invoices can be settled in one click."}
-          </CardDescription>
-        </div>
-      </CardHeader>
+      <CardHeader icon={ICONS.payment} title="Payment methods" />
 
-      <CardContent className="flex flex-col gap-4">
+      <CardContent className="flex flex-col gap-3">
+        <p className="text-[13px] leading-relaxed text-muted-foreground">
+          {card
+            ? `Invoices for ${customerName} can be charged without asking again.`
+            : "A card kept at Stripe, so repeat invoices can be settled in one click."}
+        </p>
         {!paymentsConfigured ? (
           <p className="rounded-md bg-surface-hover px-3.5 py-3 text-label leading-relaxed text-muted-foreground">
             Card payments are off, so there is nowhere to keep a card yet. Turn

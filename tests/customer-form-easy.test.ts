@@ -189,9 +189,9 @@ describe("Easy-mode New customer, first paint", () => {
     // Same field names the action has always read.
     expect(html).toMatch(/<input[^>]*id="name"[^>]*name="name"/);
     expect(html).toMatch(/<input[^>]*id="mobile"[^>]*name="mobile"/);
-    // 56px phone / 64px tablet boxes, never the 36px toolbar input.
-    expect(input(html, "name")).toMatch(/class="[^"]*\bh-14\b/);
-    expect(input(html, "mobile")).toMatch(/class="[^"]*\bh-14\b/);
+    // 44px boxes on a mouse (48px for a finger, globals.css), never the 36px toolbar input.
+    expect(input(html, "name")).toMatch(/class="[^"]*\bh-11\b/);
+    expect(input(html, "mobile")).toMatch(/class="[^"]*\bh-11\b/);
     expect(words).toContain("A name or a mobile number is enough.");
 
     expect(words).toContain("Text updates: Off");

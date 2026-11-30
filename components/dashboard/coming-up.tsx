@@ -10,7 +10,8 @@ import { Panel } from "./panel";
 import { ProductThumb } from "./thumbs";
 import { ArtIcon } from "@/components/ui/art";
 
-const CARD_TITLE = "text-lg font-semibold";
+const CARD_TITLE = "text-[15px] font-semibold leading-tight";
+const CARD_LINK = "inline-flex min-h-8 shrink-0 items-center text-[13px] font-semibold text-accent-soft-foreground hover:underline";
 
 /**
  * "Next visits": the next visits booked, each one a big tap that opens that day.
@@ -24,16 +25,16 @@ export function AppointmentsCard({ appointments, className }: { appointments: Sh
         <h2 id="visits-title" className={CARD_TITLE}>
           Next appointments
         </h2>
-        <Link href="/appointments" data-touch-control className="inline-flex min-h-11 items-center text-body font-semibold text-accent-soft-foreground hover:underline">
+        <Link href="/appointments" data-touch-control className={CARD_LINK}>
           All appointments →
         </Link>
       </div>
       {appointments.length === 0 ? (
-        <div className="mt-2 flex items-center gap-4 rounded-xl bg-surface-hover p-3">
-          <ArtIcon art="diary" size="2xl" />
+        <div className="mt-2 flex items-center gap-3 rounded-lg bg-surface-hover p-3">
+          <ArtIcon art="diary" size="lg" />
           <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
-            <p className="text-body font-medium text-muted-foreground">No appointments booked.</p>
-            <Button asChild variant="outline" className="h-12 text-body">
+            <p className="text-[14px] font-medium text-muted-foreground">No appointments booked.</p>
+            <Button asChild variant="outline" size="xl">
               <Link href="/appointments?book=1">
                 <Plus aria-hidden />
                 Book appointment
@@ -42,21 +43,21 @@ export function AppointmentsCard({ appointments, className }: { appointments: Sh
           </div>
         </div>
       ) : (
-        <ul className="mt-2 flex flex-col gap-1.5">
+        <ul className="mt-2.5 flex flex-col gap-1.5">
           {appointments.map((appointment) => (
             <li key={appointment.id}>
               <Link
                 href={appointment.href}
                 data-touch-control
-                className="flex min-h-14 items-center gap-3 rounded-xl border border-border px-3 py-1.5 hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex min-h-12 items-center gap-3 rounded-lg border border-border px-3 py-2 hover:border-ring hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span className="flex w-20 shrink-0 flex-col leading-tight">
-                  <span className="rf-num text-body font-semibold">{appointment.time}</span>
-                  <span className="text-sm text-muted-foreground">{appointment.day}</span>
+                <span className="flex w-[4.5rem] shrink-0 flex-col gap-0.5 leading-tight">
+                  <span className="rf-num text-[14px] font-semibold">{appointment.time}</span>
+                  <span className="text-[12.5px] text-muted-foreground">{appointment.day}</span>
                 </span>
-                <span className="flex min-w-0 flex-col leading-tight">
-                  <span className="truncate text-body font-semibold">{appointment.customerName ?? appointment.title}</span>
-                  {appointment.customerName ? <span className="truncate text-sm text-muted-foreground">{appointment.title}</span> : null}
+                <span className="flex min-w-0 flex-col gap-0.5 leading-tight">
+                  <span className="truncate text-[14px] font-semibold">{appointment.customerName ?? appointment.title}</span>
+                  {appointment.customerName ? <span className="truncate text-[12.5px] text-muted-foreground">{appointment.title}</span> : null}
                 </span>
               </Link>
             </li>
@@ -76,30 +77,30 @@ export function StockWatchCard({ stock, canOrder, className }: { stock: ShopOver
         <h2 id="stock-title" className={CARD_TITLE}>
           Stock watch
         </h2>
-        <Link href="/inventory?filter=low" data-touch-control className="inline-flex min-h-11 items-center text-body font-semibold text-accent-soft-foreground hover:underline">
+        <Link href="/inventory?filter=low" data-touch-control className={CARD_LINK}>
           {stock.total > 0 ? `All ${stock.total} low` : "Stock"} →
         </Link>
       </div>
       {stock.items.length === 0 ? (
-        <p className="mt-2 flex items-center gap-2 rounded-xl bg-surface-hover px-3 py-4 text-body font-medium text-muted-foreground">
-          <CircleCheck className="size-5 shrink-0" aria-hidden />
+        <p className="mt-2 flex items-center gap-2 rounded-lg bg-surface-hover px-3 py-3 text-[14px] font-medium text-muted-foreground">
+          <CircleCheck className="size-[18px] shrink-0" aria-hidden />
           Nothing is running low.
         </p>
       ) : (
-        <ul className="mt-2 flex flex-col gap-1.5">
+        <ul className="mt-2.5 flex flex-col gap-1.5">
           {stock.items.map((item) => {
             const out = item.stockQty <= 0;
             return (
-              <li key={item.id} className="flex items-center gap-3 rounded-xl border border-border p-2">
-                <ProductThumb name={item.name} category={item.category} catalogImage={item.catalogImage} imageUrl={item.imageUrl} className="size-14" />
+              <li key={item.id} className="flex items-center gap-3 rounded-lg border border-border p-2">
+                <ProductThumb name={item.name} category={item.category} catalogImage={item.catalogImage} imageUrl={item.imageUrl} className="size-11 rounded-lg" />
                 <div className="flex min-w-0 flex-1 flex-col items-start gap-1 leading-tight">
-                  <span className="line-clamp-2 text-body font-semibold">{item.name}</span>
+                  <span className="line-clamp-2 text-[14px] font-semibold">{item.name}</span>
                   <MetaChip tone={out ? "alert" : "neutral"}>
                     {stockLeftWords(item.stockQty)}
                     {item.lowStockAt != null && !out ? ` · reorder at ${item.lowStockAt}` : ""}
                   </MetaChip>
                 </div>
-                <Button asChild variant={canOrder ? "default" : "outline"} className={cn("h-12 min-w-24 shrink-0 text-body")}>
+                <Button asChild variant="outline" size="xl" className={cn("shrink-0 px-3.5")}>
                   <Link href={orderMoreHref({ canOrder, productId: item.id, vendorId: item.vendorId })}>{canOrder ? "Reorder" : "Open"}</Link>
                 </Button>
               </li>
@@ -107,7 +108,7 @@ export function StockWatchCard({ stock, canOrder, className }: { stock: ShopOver
           })}
         </ul>
       )}
-      {hidden > 0 ? <p className="mt-2 text-sm text-muted-foreground">{hidden} more at or below their reorder point.</p> : null}
+      {hidden > 0 ? <p className="mt-2 text-[13px] text-muted-foreground">{hidden} more at or below their reorder point.</p> : null}
     </Panel>
   );
 }

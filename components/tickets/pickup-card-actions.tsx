@@ -30,8 +30,10 @@ import {
   type PickupPlan,
 } from "./pickup-card-facts";
 
-const BIG = "h-14 w-full text-base [&_svg]:size-5";
-const SMALL = "h-12 flex-1 basis-40 text-body";
+// The 40px control (a touch screen's Easy workspace lifts both to 48px): the card's main step full width,
+// the quiet ones sharing the row under it.
+const BIG = "h-10 w-full";
+const SMALL = "h-10 flex-1 basis-40";
 const DIALOG = "w-[calc(100%-2rem)] max-w-md";
 
 /**
@@ -83,9 +85,9 @@ export function PickupCardActions({
     return (
       <p
         role="status"
-        className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-status-resolved-bg px-4 text-base font-semibold text-status-resolved-fg"
+        className="flex min-h-10 items-center justify-center gap-2 rounded-lg bg-status-resolved-bg px-4 text-[14px] font-semibold text-status-resolved-fg"
       >
-        <ACTIONS.approve className="size-5" aria-hidden />
+        <ACTIONS.approve className="size-4" aria-hidden />
         Handed over
       </p>
     );
@@ -230,15 +232,15 @@ function HandOverButton({
       >
         <DialogHeader>
           <DialogTitle className="text-lg">{handOverQuestion(number, customerName)}</DialogTitle>
-          <DialogDescription className="text-base">{handOverNote(money, unbilledCharges)}</DialogDescription>
+          <DialogDescription className="text-[14px]">{handOverNote(money, unbilledCharges)}</DialogDescription>
         </DialogHeader>
         <DialogFooter className="flex-col-reverse gap-2.5 sm:flex-row">
           <DialogClose asChild>
-            <Button type="button" variant="outline" className="h-12 w-full text-base sm:w-auto" disabled={busy}>
+            <Button type="button" variant="outline" className="w-full sm:w-auto" disabled={busy}>
               Cancel
             </Button>
           </DialogClose>
-          <Button type="button" className="h-12 w-full text-base sm:w-auto" disabled={busy} onClick={confirm}>
+          <Button type="button" className="w-full sm:w-auto" disabled={busy} onClick={confirm}>
             <ACTIONS.receive aria-hidden />
             {busy ? "Handing over…" : "Hand over"}
           </Button>
@@ -297,15 +299,15 @@ function CreateInvoiceButton({
       <DialogContent className={DIALOG}>
         <DialogHeader>
           <DialogTitle className="text-lg">{invoiceQuestion(number)}</DialogTitle>
-          <DialogDescription className="text-base">{invoiceNote(unbilledCharges)}</DialogDescription>
+          <DialogDescription className="text-[14px]">{invoiceNote(unbilledCharges)}</DialogDescription>
         </DialogHeader>
         <DialogFooter className="flex-col-reverse gap-2.5 sm:flex-row">
           <DialogClose asChild>
-            <Button type="button" variant="outline" className="h-12 w-full text-base sm:w-auto" disabled={busy}>
+            <Button type="button" variant="outline" className="w-full sm:w-auto" disabled={busy}>
               Cancel
             </Button>
           </DialogClose>
-          <Button type="button" className="h-12 w-full text-base sm:w-auto" disabled={busy} onClick={confirm}>
+          <Button type="button" className="w-full sm:w-auto" disabled={busy} onClick={confirm}>
             <ICONS.invoice aria-hidden />
             {busy ? "Creating…" : "Create invoice"}
           </Button>

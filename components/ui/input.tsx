@@ -9,6 +9,7 @@ export const Input = React.forwardRef<
     <input
       ref={ref}
       type={type}
+      data-slot="input"
       className={cn(
         "flex h-9 w-full pointer-coarse:min-h-11 pointer-coarse:text-base rounded-md border border-border-strong bg-surface px-3 text-label text-foreground placeholder:text-faint-foreground shadow-xs transition-colors outline-none",
         // soft 3px indigo halo + a solid accent edge — legible on pure white

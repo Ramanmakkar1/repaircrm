@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarPlus, Clock } from "lucide-react";
+import { CalendarPlus, Clock, Megaphone } from "lucide-react";
 
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -9,7 +9,7 @@ import { loadShopZone } from "@/lib/dashboard/shop-zone";
 import { formatIn } from "@/lib/dashboard/zone";
 import { readUiPrefs } from "@/lib/prefs";
 import { StatusPill } from "@/components/ui/badge";
-import { InitialsVisual, PhotoVisual } from "@/components/ui/record-card";
+import { IconVisual, InitialsVisual } from "@/components/ui/record-card";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
 import { Breadcrumbs } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
@@ -127,13 +127,14 @@ export default async function CampaignDetailPage({
     const recent = campaign.sends.slice(0, 8);
     return (
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
-        <section className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          <div className="flex min-w-0 items-center gap-4">
-            <PhotoVisual src="/images/home/megaphone.webp" className="size-20 sm:size-24" />
+        <section className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-start gap-3.5">
+            {/* The same megaphone chip as the campaign's card in the list. */}
+            <IconVisual icon={Megaphone} className="size-10" />
             <div className="flex min-w-0 flex-col items-start gap-1.5">
-              <h1 className="text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{campaign.name}</h1>
+              <h1 className="text-[22px] font-semibold leading-tight tracking-tight">{campaign.name}</h1>
               <StatusPill tone={campaign.active ? "success" : "neutral"} label={campaign.active ? "Live" : "Paused"} />
-              <p className="text-base text-muted-foreground">
+              <p className="text-[14px] pointer-coarse:text-base text-muted-foreground">
                 {TRIGGER_WORDS[trigger]} · {waitWords(campaign.delayDays).toLowerCase()} · {channel === "SMS" ? "Text message" : "Email"}
               </p>
             </div>
@@ -158,14 +159,14 @@ export default async function CampaignDetailPage({
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <section aria-labelledby="gets-title" className="flex flex-col gap-2">
-            <h2 id="gets-title" className="text-lg font-semibold">What the customer gets</h2>
+            <h2 id="gets-title" className="text-[15px] font-semibold">What the customer gets</h2>
             <MessagePreview sms={channel === "SMS"} subject={previewSubject} body={previewBody} />
           </section>
 
           <section aria-labelledby="recent-title" className="flex flex-col gap-2">
-            <h2 id="recent-title" className="text-lg font-semibold">Latest customers</h2>
+            <h2 id="recent-title" className="text-[15px] font-semibold">Latest customers</h2>
             {recent.length === 0 ? (
-              <p className="rounded-2xl border border-border bg-surface px-4 py-5 text-base text-muted-foreground">
+              <p className="rounded-xl border border-border bg-surface px-4 py-5 text-[14px] pointer-coarse:text-base text-muted-foreground">
                 {campaign.active
                   ? "Nobody yet. It goes to customers as they qualify; More, then Send what is due now, looks back over the last few weeks."
                   : "Nobody yet. Turn it on and it starts with the customers who qualify."}
@@ -180,11 +181,11 @@ export default async function CampaignDetailPage({
                       <Link
                         href={`/customers/${send.customer.id}`}
                         data-touch-control
-                        className="flex min-h-16 items-center gap-3 rounded-2xl border border-border bg-surface px-3 py-2 transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="flex min-h-14 items-center gap-3 rounded-xl border border-border bg-surface px-3 py-2 transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        <InitialsVisual name={name} className="size-11 text-base sm:size-11 sm:text-base" />
+                        <InitialsVisual name={name} className="size-11 text-[14px] pointer-coarse:text-base sm:size-11 sm:text-base" />
                         <span className="flex min-w-0 flex-1 flex-col">
-                          <span className="truncate text-base font-semibold">{name}</span>
+                          <span className="truncate text-[14px] pointer-coarse:text-base font-semibold">{name}</span>
                           <span className="text-sm text-muted-foreground">
                             {send.sentAt
                               ? `Sent ${formatIn(send.sentAt.getTime(), zone, { month: "short", day: "numeric" })}`
@@ -201,8 +202,8 @@ export default async function CampaignDetailPage({
           </section>
         </div>
 
-        <details className="group/how rounded-2xl border border-border bg-surface">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 text-base font-semibold [&::-webkit-details-marker]:hidden">
+        <details className="group/how rounded-xl border border-border bg-surface">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-[14px] pointer-coarse:text-base font-semibold [&::-webkit-details-marker]:hidden">
             How it works, and every message
             <span className="text-body text-accent-soft-foreground">
               <span className="group-open/how:hidden">Show</span>
@@ -256,7 +257,7 @@ export default async function CampaignDetailPage({
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex min-w-0 flex-col gap-2">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="text-3xl font-bold leading-tight tracking-tight text-foreground">
+                <span className="text-2xl font-bold leading-tight tracking-tight text-foreground">
                   {campaign.name}
                 </span>
                 <StatusPill
@@ -472,8 +473,8 @@ const SEND_WORDS: Record<SendBucket, string> = {
 
 function EasyStat({ label, value }: { label: string; value: number }) {
   return (
-    <li className="flex flex-col gap-1 rounded-2xl border border-border bg-surface p-4">
-      <span className="rf-num text-3xl font-semibold leading-none">{value}</span>
+    <li className="flex flex-col gap-1 rounded-xl border border-border bg-surface p-4">
+      <span className="rf-num text-2xl font-semibold leading-none">{value}</span>
       <span className="text-body text-muted-foreground">{label}</span>
     </li>
   );

@@ -110,15 +110,14 @@ export function LeadActions({
   const easyRow = (
     <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
       {isOpen ? (
-        <Button size="lg" className="h-14 px-6 text-base [&_svg]:size-5" onClick={() => startConvert(true)} disabled={busy}>
+        <Button size="xl" onClick={() => startConvert(true)} disabled={busy}>
           <Wrench />
           Start a repair
         </Button>
       ) : null}
       {isClosed ? (
         <Button
-          size="lg"
-          className="h-14 px-6 text-base [&_svg]:size-5"
+          size="xl"
           disabled={busy}
           onClick={() => run(() => reopenLeadAction(lead.id), "Enquiry reopened.")}
         >
@@ -126,11 +125,13 @@ export function LeadActions({
           Reopen enquiry
         </Button>
       ) : null}
-      <div className="flex gap-2">
+      {/* Two to a row on a phone; from sm each is as wide as its words. */}
+      <div className="flex gap-2 sm:shrink-0">
         {lead.status === "NEW" ? (
           <Button
             variant="outline"
-            className="h-14 flex-1 px-5 text-base [&_svg]:size-5"
+            size="lg"
+            className="flex-1 sm:flex-none"
             disabled={busy}
             onClick={() => run(() => markContactedAction(lead.id), "Marked as called.")}
           >
@@ -141,24 +142,24 @@ export function LeadActions({
         {!isConverted ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="h-14 flex-1 px-5 text-base [&_svg]:size-5" disabled={busy} aria-label="More for this enquiry">
+              <Button variant="outline" size="lg" className="flex-1 sm:flex-none" disabled={busy} aria-label="More for this enquiry">
                 <ACTIONS.more />
                 More
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-56">
-              <DropdownMenuItem className="min-h-12 text-body" onSelect={() => setEditing(true)}>
+              <DropdownMenuItem className="min-h-9 text-[14px] pointer-coarse:min-h-12" onSelect={() => setEditing(true)}>
                 <ACTIONS.edit className="size-4 text-muted-foreground" />
                 Edit details
               </DropdownMenuItem>
               {isOpen ? (
-                <DropdownMenuItem className="min-h-12 text-body" onSelect={() => startConvert(false)}>
+                <DropdownMenuItem className="min-h-9 text-[14px] pointer-coarse:min-h-12" onSelect={() => startConvert(false)}>
                   <UserPlus className="size-4 text-muted-foreground" />
                   Save as a customer only
                 </DropdownMenuItem>
               ) : null}
               {isOpen ? (
-                <DropdownMenuItem className="min-h-12 text-body" onSelect={() => setClosing(true)}>
+                <DropdownMenuItem className="min-h-9 text-[14px] pointer-coarse:min-h-12" onSelect={() => setClosing(true)}>
                   <ACTIONS.archive className="size-4 text-muted-foreground" />
                   Close enquiry
                 </DropdownMenuItem>
@@ -167,7 +168,7 @@ export function LeadActions({
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
-                    className="min-h-12 text-body text-destructive focus:bg-destructive-soft"
+                    className="min-h-9 text-[14px] text-destructive focus:bg-destructive-soft pointer-coarse:min-h-12"
                     onSelect={(event) => {
                       event.preventDefault();
                       setDeleting(true);

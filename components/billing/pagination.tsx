@@ -57,7 +57,7 @@ export function Pagination({
           asChild={page > 1}
           variant="outline"
           disabled={page <= 1}
-          className="h-12 flex-1 text-base sm:max-w-48 sm:flex-none"
+          className="h-10 flex-1 pointer-coarse:h-12 sm:max-w-48 sm:flex-none"
         >
           {page > 1 ? (
             <Link href={href(page - 1)} scroll={false}>
@@ -72,7 +72,7 @@ export function Pagination({
           )}
         </Button>
         <p className="rf-num shrink-0 text-center leading-tight">
-          <span className="block text-base font-semibold text-foreground">
+          <span className="block text-[14px] font-semibold text-foreground">
             Page {page} of {pageCount}
           </span>
           <span className="block text-label text-muted-foreground">
@@ -83,7 +83,7 @@ export function Pagination({
           asChild={page < pageCount}
           variant="outline"
           disabled={page >= pageCount}
-          className="h-12 flex-1 text-base sm:max-w-48 sm:flex-none"
+          className="h-10 flex-1 pointer-coarse:h-12 sm:max-w-48 sm:flex-none"
         >
           {page < pageCount ? (
             <Link href={href(page + 1)} scroll={false}>

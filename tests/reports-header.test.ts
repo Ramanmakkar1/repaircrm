@@ -28,7 +28,7 @@ describe("periodTabs", () => {
 });
 
 describe("PeriodPills", () => {
-  it("renders the same big pill tabs as every list screen", () => {
+  it("renders the same pill tabs as every list screen", () => {
     const html = renderToStaticMarkup(React.createElement(PeriodPills, { active: "this-year" }));
     expect(html).toContain('aria-label="Reporting period"');
     expect((html.match(/<a\b/g) ?? []).length).toBe(4);
@@ -36,14 +36,15 @@ describe("PeriodPills", () => {
     expect(html.match(/aria-current="page"/g)?.length).toBe(1);
     expect(html).toMatch(/aria-current="page"[^>]*>This year/);
     expect(html).toContain("data-touch-control");
-    expect(html).toContain("bg-accent");
+    // The chosen one is the dark filled pill, like the till's tabs.
+    expect(html).toMatch(/aria-current="page"[^>]*bg-foreground/);
   });
 });
 
 describe("DateRangeForm", () => {
   const period = resolveReportPeriod({ period: "custom", from: "2026-09-01", to: "2026-09-30" });
 
-  it("Easy mode tucks the dates behind one big button, open when a custom range is on screen", () => {
+  it("Easy mode tucks the dates behind one button (a small panel), filled and showing the range when a custom range is on screen", () => {
     const closed = renderToStaticMarkup(
       React.createElement(DateRangeForm, { period: resolveReportPeriod({}), simple: true }),
     );
@@ -56,7 +57,8 @@ describe("DateRangeForm", () => {
     expect(closed).toContain('name="period" value="custom"');
 
     const open = renderToStaticMarkup(React.createElement(DateRangeForm, { period, simple: true }));
-    expect(open).toContain('open=""');
+    expect(open).toMatch(/<summary[^>]*bg-foreground/);
+    expect(open).toContain(period.rangeLabel);
     expect(open).toContain('value="2026-09-01"');
     expect(open).toContain('value="2026-09-30"');
   });
@@ -77,13 +79,13 @@ describe("KpiTile", () => {
     expect(html).toContain("Net revenue");
     expect(html).toContain("$2,362.66");
     expect(html).toContain("$2,427.59 collected");
-    expect(html).toContain("text-4xl");
+    expect(html).toContain("text-[28px]");
   });
 
   it("small is the same tile, a size down", () => {
     const html = renderToStaticMarkup(React.createElement(KpiTile, { ...props, variant: "small" }));
-    expect(html).toContain("text-2xl");
-    expect(html).not.toContain("text-4xl");
+    expect(html).toContain("text-[22px]");
+    expect(html).not.toContain("text-[28px]");
   });
 
   it("opens the list behind the figure when it has one", () => {

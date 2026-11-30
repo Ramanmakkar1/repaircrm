@@ -53,8 +53,8 @@ function FigureTile({
   const body = (
     <div
       className={cn(
-        "flex h-full flex-col rounded-2xl border border-border bg-surface",
-        large ? "gap-3 p-5" : "gap-2 p-4",
+        "flex h-full flex-col rounded-xl border border-border bg-surface",
+        large ? "gap-2.5 p-5" : "gap-2 p-4",
         href && "transition-colors group-hover:border-ring",
       )}
     >
@@ -62,17 +62,17 @@ function FigureTile({
         <span
           aria-hidden
           className={cn(
-            "flex shrink-0 items-center justify-center rounded-xl",
-            large ? "size-10" : "size-8",
+            "flex shrink-0 items-center justify-center rounded-lg",
+            large ? "size-8" : "size-7",
             TONE_CLASS[tone].chip,
           )}
         >
-          <Icon className={large ? "size-5" : "size-4"} />
+          <Icon className={large ? "size-4" : "size-[15px]"} />
         </span>
         <span
           className={cn(
-            "min-w-0 font-semibold text-muted-foreground",
-            large ? "text-base" : "text-body",
+            "min-w-0 font-medium text-muted-foreground",
+            large ? "text-[14px]" : "text-[13.5px]",
           )}
         >
           {label}
@@ -81,13 +81,13 @@ function FigureTile({
       <span
         className={cn(
           "rf-num break-words font-semibold leading-none tracking-tight text-foreground",
-          large ? "text-4xl" : "text-2xl",
+          large ? "text-[28px]" : "text-[22px]",
         )}
       >
         {value}
       </span>
       {hint ? (
-        <span className="text-sm leading-snug text-muted-foreground">{hint}</span>
+        <span className="text-[13px] leading-snug text-muted-foreground">{hint}</span>
       ) : null}
     </div>
   );

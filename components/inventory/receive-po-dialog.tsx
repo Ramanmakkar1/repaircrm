@@ -42,7 +42,7 @@ export type { ReceivableLine } from "./receive-flow";
 const EMPTY: PoActionState = {};
 
 /** Every control in the sheet is a thumb-sized 48px or more, words beside icons. */
-const BIG = "h-12 px-5 text-base [&_svg]:size-5";
+const BIG = "h-10 px-4 text-[14px] pointer-coarse:h-12 pointer-coarse:px-5";
 
 /**
  * "Book in delivery": the moment a box turns into stock.
@@ -138,7 +138,7 @@ export function ReceivePoDialog({
           setTried(true);
         }
       }}
-      className={cn("h-14 w-full px-6 text-base sm:w-auto [&_svg]:size-5", issues.length > 0 && "opacity-60")}
+      className={cn("h-10 w-full px-4 text-[14px] sm:w-auto pointer-coarse:h-12 pointer-coarse:px-5", issues.length > 0 && "opacity-60")}
     >
       <PackageCheck aria-hidden />
       {pending ? "Booking in…" : label}
@@ -149,7 +149,7 @@ export function ReceivePoDialog({
     <Dialog open={open} onOpenChange={change}>
       {available ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
       <DialogContent
-        className="max-h-[92dvh] overflow-y-auto p-0 sm:max-w-3xl"
+        className="max-h-[92dvh] overflow-y-auto p-0 sm:max-w-2xl"
         onOpenAutoFocus={(event) => {
           // Nothing should look pre-pressed: focus the sheet, not its first button.
           event.preventDefault();
@@ -166,14 +166,14 @@ export function ReceivePoDialog({
 
             <div className="flex flex-col gap-4 p-5 pb-4">
               <DialogHeader>
-                <DialogTitle className="text-2xl font-semibold tracking-tight">Book in delivery</DialogTitle>
-                <DialogDescription className="text-base">
+                <DialogTitle className="text-lg font-semibold tracking-tight">Book in delivery</DialogTitle>
+                <DialogDescription className="text-[14px]">
                   {heading ? `${heading}. ` : ""}Check the box against this list.
                 </DialogDescription>
               </DialogHeader>
 
               {state.error ? (
-                <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive">
+                <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-[14px] font-medium text-destructive">
                   {state.error}
                 </p>
               ) : null}
@@ -181,13 +181,13 @@ export function ReceivePoDialog({
               {mode === "all" ? (
                 <div className="flex flex-col gap-2 sm:flex-row">
                   {submitButton(`Everything arrived (${itemsWord(owedTotal)})`)}
-                  <Button type="button" variant="outline" className={cn(BIG, "h-14")} onClick={() => setMode("some")}>
+                  <Button type="button" variant="outline" className={BIG} onClick={() => setMode("some")}>
                     Something is missing
                   </Button>
                 </div>
               ) : (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-hover px-4 py-3">
-                  <p className="text-body font-medium">Set how many of each actually came.</p>
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-hover px-4 py-2.5">
+                  <p className="text-[14px] font-medium">Set how many of each actually came.</p>
                   <Button
                     type="button"
                     variant="outline"
@@ -203,7 +203,7 @@ export function ReceivePoDialog({
               )}
 
               {(tried || (mode === "all" && hasSerials)) && issues.length > 0 ? (
-                <div role="alert" className="flex flex-col gap-1 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive">
+                <div role="alert" className="flex flex-col gap-1 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-[14px] font-medium text-destructive">
                   {issues.map((issue) => (
                     <p key={issue}>{issue}</p>
                   ))}
@@ -211,30 +211,30 @@ export function ReceivePoDialog({
               ) : null}
             </div>
 
-            <ul className="flex flex-col gap-3 px-5 pb-5" aria-label="What is in the delivery">
+            <ul className="flex flex-col gap-2 px-5 pb-5" aria-label="What is in the delivery">
               {outstanding.map((line) => {
                 const owed = stillOwed(line);
                 const qty = quantities[line.id] ?? 0;
                 return (
-                  <li key={line.id} className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4">
-                    <div className="flex items-center gap-4">
+                  <li key={line.id} className="flex flex-col gap-3 rounded-xl border border-border bg-surface px-4 py-3">
+                    <div className="flex items-center gap-3">
                       <ProductImage
                         productId={line.productId ?? undefined}
                         name={line.description}
                         category={line.category}
                         catalogImage={line.catalogImage}
                         imageUrl={line.imageUrl}
-                        className="size-16 shrink-0 rounded-xl border border-border sm:size-20"
-                        sizes="80px"
+                        className="size-12 shrink-0 rounded-lg border border-border sm:size-14"
+                        sizes="56px"
                       />
                       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="text-lg font-semibold leading-tight [overflow-wrap:anywhere]">{line.description}</span>
-                        <span className="text-body text-muted-foreground">
+                        <span className="text-[15px] font-semibold leading-tight [overflow-wrap:anywhere]">{line.description}</span>
+                        <span className="text-[13px] text-muted-foreground">
                           {line.receivedQty > 0 ? `${owed} still to come (${line.receivedQty} already in)` : `${owed} coming`}
                         </span>
                       </div>
                       {mode === "all" ? (
-                        <span className="rf-num shrink-0 text-2xl font-semibold tabular-nums" aria-label={`${owed} arriving`}>
+                        <span className="rf-num shrink-0 text-lead font-semibold tabular-nums" aria-label={`${owed} arriving`}>
                           {owed}
                         </span>
                       ) : null}
@@ -242,14 +242,14 @@ export function ReceivePoDialog({
 
                     {mode === "some" ? (
                       <div className="flex items-center gap-3">
-                        <span className="text-body font-medium text-muted-foreground">Arrived</span>
+                        <span className="text-[14px] font-medium text-muted-foreground">Arrived</span>
                         <Stepper
                           label={line.description}
                           value={qty}
                           max={owed}
                           onChange={(next) => setCounted((current) => ({ ...current, [line.id]: next }))}
                         />
-                        <span className="text-body text-muted-foreground">of {owed}</span>
+                        <span className="text-[14px] text-muted-foreground">of {owed}</span>
                       </div>
                     ) : null}
 
@@ -290,24 +290,24 @@ function Done({ result, onDone }: { result: BookInResult; onDone: () => void }) 
   const rest = orderTheRestHref(result.missing);
   const missingCount = result.missing.reduce((sum, line) => sum + line.count, 0);
   return (
-    <div className="flex flex-col gap-5 p-5">
-      <div className="flex flex-col items-center gap-3 pt-2 text-center">
-        <CheckCircle2 aria-hidden className="size-12 text-foreground" strokeWidth={1.75} />
-        <DialogTitle className="text-2xl font-semibold tracking-tight">Booked in</DialogTitle>
-        <DialogDescription className="text-base">
+    <div className="flex flex-col gap-4 p-5">
+      <div className="flex flex-col items-center gap-2 pt-2 text-center">
+        <CheckCircle2 aria-hidden className="size-10 text-foreground" strokeWidth={1.75} />
+        <DialogTitle className="text-lg font-semibold tracking-tight">Booked in</DialogTitle>
+        <DialogDescription className="text-[14px]">
           {itemsWord(result.items)} {result.items === 1 ? "is" : "are"} on the shelf. Stock and costs are updated.
         </DialogDescription>
       </div>
 
       {result.labels.length > 0 ? (
         <section aria-labelledby="book-in-labels" className="flex flex-col gap-2">
-          <h3 id="book-in-labels" className="text-lg font-semibold">
+          <h3 id="book-in-labels" className="text-[15px] font-semibold">
             Print shelf labels
           </h3>
-          <ul className="flex flex-col divide-y divide-border rounded-2xl border border-border">
+          <ul className="flex flex-col divide-y divide-border rounded-xl border border-border">
             {result.labels.map((label) => (
               <li key={label.productId} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                <span className="min-w-0 flex-1 text-body font-medium [overflow-wrap:anywhere]">{label.name}</span>
+                <span className="min-w-0 flex-1 text-[14px] font-medium [overflow-wrap:anywhere]">{label.name}</span>
                 <Button variant="outline" asChild className={BIG}>
                   <Link href={`/print/labels/${label.productId}?count=${Math.min(30, label.count)}`}>
                     <Printer aria-hidden />
@@ -321,18 +321,18 @@ function Done({ result, onDone }: { result: BookInResult; onDone: () => void }) 
       ) : null}
 
       {missingCount > 0 ? (
-        <section aria-labelledby="book-in-missing" className="flex flex-col gap-2 rounded-2xl border border-border p-4">
-          <h3 id="book-in-missing" className="text-lg font-semibold">
+        <section aria-labelledby="book-in-missing" className="flex flex-col gap-2 rounded-xl border border-border p-4">
+          <h3 id="book-in-missing" className="text-[15px] font-semibold">
             Still to come: {itemsWord(missingCount)}
           </h3>
-          <ul className="text-body text-muted-foreground">
+          <ul className="text-[14px] text-muted-foreground">
             {result.missing.map((line) => (
               <li key={`${line.productId ?? ""}${line.name}`}>
                 {line.count} × {line.name}
               </li>
             ))}
           </ul>
-          <p className="text-body text-muted-foreground">This order stays open for them. If they are not coming, order them again.</p>
+          <p className="text-[14px] text-muted-foreground">This order stays open for them. If they are not coming, order them again.</p>
           {rest ? (
             <Button variant="outline" asChild className={cn(BIG, "self-start")}>
               <Link href={rest}>
@@ -344,26 +344,26 @@ function Done({ result, onDone }: { result: BookInResult; onDone: () => void }) 
         </section>
       ) : null}
 
-      <Button type="button" className="h-14 text-base" onClick={onDone}>
+      <Button type="button" className="h-11 text-[15px] pointer-coarse:h-12" onClick={onDone}>
         Done
       </Button>
     </div>
   );
 }
 
-/** A big minus, the number, a big plus: 48px each, with words for screen readers. */
+/** A minus, the number, a plus: 40px each (48px on a touch screen), with words for screen readers. */
 function Stepper({ label, value, max, onChange }: { label: string; value: number; max: number; onChange: (next: number) => void }) {
-  const step = "flex size-12 shrink-0 items-center justify-center rounded-xl border border-border-strong bg-surface text-foreground transition-colors hover:bg-surface-hover disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
+  const step = "flex size-10 shrink-0 items-center justify-center rounded-lg border pointer-coarse:size-12 border-border-strong bg-surface text-foreground transition-colors hover:bg-surface-hover disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
   return (
     <div className="flex items-center gap-2">
       <button type="button" className={step} aria-label={`One fewer ${label}`} disabled={value <= 0} onClick={() => onChange(Math.max(0, value - 1))}>
-        <Minus className="size-5" aria-hidden />
+        <Minus className="size-4" aria-hidden />
       </button>
-      <span className="rf-num w-10 text-center text-2xl font-semibold tabular-nums" aria-live="polite">
+      <span className="rf-num w-9 text-center text-[16px] font-semibold tabular-nums" aria-live="polite">
         {value}
       </span>
       <button type="button" className={step} aria-label={`One more ${label}`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + 1))}>
-        <Plus className="size-5" aria-hidden />
+        <Plus className="size-4" aria-hidden />
       </button>
     </div>
   );

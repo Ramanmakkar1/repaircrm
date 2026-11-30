@@ -32,8 +32,8 @@ import { BIG_INPUT, FIELD_INPUT, Field, InlineSwitch, SECTION_TILES, SectionCard
 import { MobileBar, SummaryPanel } from "./summary";
 
 /**
- * The Easy-mode customer form, the counter's quick add: two huge boxes (name,
- * mobile number), a live picture, one big Save button, and five tiles that
+ * The Easy-mode customer form, the counter's quick add: two clear boxes (name,
+ * mobile number), a live picture, one Save button, and five small buttons that
  * switch the optional sections on.
  *
  * The rules are the full form's, field for field: the same names go to the same
@@ -133,20 +133,20 @@ export function EasyCustomerForm({
       {/* Editing: a switched-off section still posts its stored values, or saving would wipe them. */}
       {isEdit ? keptFields(SECTION_FIELDS, open, values).map(({ name, value }) => <input key={name} type="hidden" name={name} value={value} />) : null}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-6">
-        <div className="flex min-w-0 flex-col gap-5">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="flex min-w-0 flex-col gap-4">
           {state?.error ? (
             <div
               ref={alertRef}
               role="alert"
-              className="flex scroll-mt-28 scroll-mb-44 items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-base font-medium text-destructive"
+              className="flex scroll-mt-28 scroll-mb-44 items-start gap-2.5 rounded-lg border border-destructive/40 bg-destructive-soft px-3.5 py-2.5 text-[14px] font-medium text-destructive"
             >
-              <AlertCircle aria-hidden className="mt-0.5 size-5 shrink-0" />
+              <AlertCircle aria-hidden className="mt-px size-[18px] shrink-0" />
               <span>{errors.name ?? state.error}</span>
             </div>
           ) : null}
 
-          <section aria-label="Who is the customer" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+          <section aria-label="Who is the customer" className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 sm:p-5">
             <Field label="Name" htmlFor="name" error={errors.name ?? errors.firstName} big>
               <Input
                 {...field("name")}
@@ -186,11 +186,11 @@ export function EasyCustomerForm({
             />
           </section>
 
-          <section aria-labelledby="cf-more" className="flex flex-col gap-3">
-            <h2 id="cf-more" className="text-lg font-semibold">
-              Add more <span className="text-sm font-normal text-muted-foreground">(optional)</span>
+          <section aria-labelledby="cf-more" className="flex flex-col gap-2.5">
+            <h2 id="cf-more" className="text-[15px] font-semibold">
+              Add more <span className="text-[13px] font-normal text-muted-foreground">(optional)</span>
             </h2>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
               {SECTION_TILES.map((tile) => (
                 <SectionTile
                   key={tile.section}
@@ -198,7 +198,7 @@ export function EasyCustomerForm({
                   title={tile.title}
                   open={open[tile.section]}
                   onToggle={() => toggleSection(tile.section)}
-                  // Five boxes: two by two and one wide on a phone, all in one row from a tablet up.
+                  // Five buttons: two by two and one wide on a phone, all in one row from a tablet up.
                   className={tile.section === "tax" ? "col-span-2 sm:col-span-1" : undefined}
                 />
               ))}
@@ -207,7 +207,7 @@ export function EasyCustomerForm({
 
           {open.email ? (
             <SectionCard icon={SECTION_TILES[0].icon} heading={SECTION_TILES[0].heading}>
-              <Field label="Email" htmlFor="email" error={errors.email}>
+              <Field label="Email" htmlFor="email" error={errors.email} hideLabel>
                 <Input
                   {...field("email")}
                   className={FIELD_INPUT}
@@ -259,7 +259,7 @@ export function EasyCustomerForm({
           {open.notes ? (
             <SectionCard icon={SECTION_TILES[3].icon} heading={SECTION_TILES[3].heading}>
               <Field label="Notes" htmlFor="notes" error={errors.notes}>
-                <Textarea {...field("notes")} rows={3} className="rounded-xl px-4 py-3 text-lead!" autoFocus={justOpened === "notes"} placeholder="Prefers texts after 5pm…" />
+                <Textarea {...field("notes")} rows={3} className="rounded-lg px-3 py-2 text-[14px]" autoFocus={justOpened === "notes"} placeholder="Prefers texts after 5pm…" />
               </Field>
               <Field label="How did they find you?" htmlFor="referredBy" error={errors.referredBy}>
                 <Input {...field("referredBy")} className={FIELD_INPUT} placeholder="Google, walk-in, a friend…" />

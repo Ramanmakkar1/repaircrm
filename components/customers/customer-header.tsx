@@ -58,22 +58,21 @@ export function CustomerHeader({
   moreMenu: React.ReactNode;
 }) {
   return (
-    <section aria-label="Customer" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-3 sm:gap-5 sm:p-6">
+    <section aria-label="Customer" className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 sm:p-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
-        <div className="flex min-w-0 items-center gap-4 sm:gap-5">
+        <div className="flex min-w-0 items-center gap-4">
           <span className="shrink-0">{visual}</span>
           <div className="flex min-w-0 flex-col gap-0.5">
-            {/* 30px on a portrait tablet, 36px from lg: a long name ("Maximilian Okonkwo-Fitzgerald") breaks
-                into two even lines instead of one word hanging alone under a 36px line. */}
-            <h1 className="min-w-0 text-balance break-words text-2xl font-semibold leading-tight tracking-tight sm:text-3xl lg:text-4xl">{name}</h1>
-            {business ? <p className="break-words text-lg leading-snug text-muted-foreground">{business}</p> : null}
+            {/* 22px, 24px from sm: a long name ("Maximilian Okonkwo-Fitzgerald") breaks into two even lines. */}
+            <h1 className="min-w-0 text-balance break-words text-[22px] font-semibold leading-tight tracking-tight sm:text-2xl">{name}</h1>
+            {business ? <p className="break-words text-[14px] leading-snug text-muted-foreground">{business}</p> : null}
             {email ? (
               <a
                 href={`mailto:${email}`}
                 data-touch-control
-                className="inline-flex min-h-12 max-w-full items-center gap-2 text-base font-medium text-accent-soft-foreground hover:underline max-sm:-my-3"
+                className="inline-flex max-w-full items-center gap-1.5 text-[14px] font-medium text-accent-soft-foreground hover:underline max-sm:-my-3"
               >
-                <Mail className="size-5 shrink-0" aria-hidden />
+                <Mail className="size-4 shrink-0" aria-hidden />
                 <span className="truncate">{email}</span>
               </a>
             ) : null}
@@ -82,33 +81,33 @@ export function CustomerHeader({
 
         {phone ? (
           // On a narrow phone the number needs its full width, so Text drops to the next line rather than squeezing it.
-          <div className="flex flex-wrap items-stretch gap-3 lg:shrink-0 lg:flex-nowrap">
+          <div className="flex flex-wrap items-stretch gap-2 lg:shrink-0 lg:flex-nowrap">
             <a
               href={telHref(phone)}
               data-touch-control
               aria-label={`Call ${phone}`}
-              className="rf-num inline-flex min-h-16 min-w-[12.5rem] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-accent-soft px-3 text-xl font-semibold text-accent-soft-foreground transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-3 sm:px-5 sm:text-2xl lg:flex-none"
+              className="rf-num inline-flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-accent-soft px-3.5 text-[15px] font-semibold text-accent-soft-foreground transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:flex-none"
             >
-              <Phone className="size-5 shrink-0 sm:size-6" aria-hidden />
+              <Phone className="size-4 shrink-0" aria-hidden />
               <span className="truncate">{phone}</span>
             </a>
             <a
               href={smsHref(phone)}
               data-touch-control
               aria-label={`Text ${phone}`}
-              className="inline-flex min-h-16 shrink-0 items-center gap-2 rounded-2xl border border-border bg-surface-hover px-4 text-lg font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-5"
+              className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border border-border-strong bg-surface px-3.5 text-[14px] font-medium transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <MessageCircle className="size-6 shrink-0 text-accent-soft-foreground" aria-hidden />
+              <MessageCircle className="size-4 shrink-0 text-accent-soft-foreground" aria-hidden />
               Text
             </a>
           </div>
         ) : (
-          <p className="flex flex-wrap items-center gap-x-3 text-base text-muted-foreground lg:max-w-xs lg:justify-end lg:text-right">
+          <p className="flex flex-wrap items-center gap-x-3 text-[14px] text-muted-foreground lg:max-w-xs lg:justify-end lg:text-right">
             No phone number yet.
             <Link
               href={detailsHref}
               data-touch-control
-              className="inline-flex min-h-12 items-center font-semibold text-accent-soft-foreground hover:underline"
+              className="inline-flex items-center font-semibold text-accent-soft-foreground hover:underline"
             >
               Add a phone number
             </Link>
@@ -116,12 +115,11 @@ export function CustomerHeader({
         )}
       </div>
 
-      <div className="grid grid-cols-4 gap-2 sm:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))] sm:gap-3">
-        <Button
-          size="lg"
-          className="h-20 w-full flex-col gap-1.5 rounded-2xl text-lg max-sm:hidden [&_svg]:size-6"
-          asChild
-        >
+      {/* One row of ordinary buttons from sm (New repair the filled one); four tiles on a phone. Each phone column is
+          a quarter of the row but never narrower than its longest word ("appointment"), and a very narrow phone
+          (under 360px) puts them two by two instead. */}
+      <div className="grid grid-cols-[repeat(4,minmax(min-content,1fr))] gap-2 border-t border-border pt-4 max-[359px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center">
+        <Button className="rounded-lg max-sm:hidden" asChild>
           <Link href={newRepairHref}>
             <ICONS.ticket aria-hidden />
             New repair

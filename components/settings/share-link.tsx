@@ -23,7 +23,7 @@ import { ACTIONS } from "@/components/ui/icons";
  * box to select by hand.
  */
 
-const BUTTON = "h-12 px-4 text-body";
+const BUTTON = "h-10 px-3.5 text-[14px] pointer-coarse:h-12";
 
 /** Escapes text for the little HTML document the printed sign is made of. */
 export function escapeHtml(text: string): string {

@@ -2,6 +2,8 @@ import { db } from "@/lib/db";
 import { calcTotals } from "@/lib/money";
 import { canSeeMoney } from "@/lib/money-access";
 import { jobActionTicketSelect, loadJobActionContext, type JobActionContext } from "./job-action-context";
+import { deviceImageSource } from "@/lib/inventory/product-images";
+import { devicePhoto } from "./repair-board-data";
 import { deviceName, dueWords, type DueWords } from "./repair-card-facts";
 import { customerLabel, isResolved } from "./ticket-meta";
 
@@ -23,6 +25,8 @@ export type RepairPanelData = {
   title: string;
   /** "#1008 · Owen Fitzgerald". */
   subtitle: string;
+  /** The device family's photo (/images/...), from the saved device or else the title; null when none fits. */
+  photo: string | null;
   status: string;
   /** The problem, as written at check-in. */
   subject: string;
@@ -77,6 +81,7 @@ export async function loadRepairPanel(input: {
     number: ticket.number,
     title: device ?? ticket.subject,
     subtitle: `#${ticket.number} · ${customer}`,
+    photo: devicePhoto(ticket.asset) ?? deviceImageSource(ticket.subject)?.src ?? null,
     status: ticket.status,
     subject: ticket.subject,
     notes: ticket.diagnosticNotes?.trim() || null,

@@ -77,7 +77,7 @@ beforeEach(() => {
 describe("/customers/new", () => {
   it("draws the Easy quick add, wide, without the long description", async () => {
     const html = await renderNew();
-    expect(html).toContain("max-w-6xl");
+    expect(html).toContain("max-w-5xl");
     expect(html).not.toContain("max-w-3xl");
     expect(text(html)).toContain("New customer");
     expect(text(html)).toContain("Mobile number");
@@ -104,7 +104,7 @@ describe("/customers/new", () => {
 describe("/customers/[id]/edit", () => {
   it("draws the Easy quick add for the customer, found in this shop only", async () => {
     const html = await renderEdit();
-    expect(html).toContain("max-w-6xl");
+    expect(html).toContain("max-w-5xl");
     expect(text(html)).toContain("Edit customer");
     expect(text(html)).toContain("Save changes");
     expect(html).toMatch(/<input[^>]*id="name"[^>]*value="Anna Lopez"/);

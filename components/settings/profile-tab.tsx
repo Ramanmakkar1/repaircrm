@@ -59,11 +59,11 @@ const ShieldIcon = ICONS.security;
 export function ProfileTab({ profile }: { profile: ProfileValues }) {
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-center gap-4 rounded-2xl border border-border bg-surface p-4">
-        <InitialsVisual name={profile.name} />
+      <div className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3.5">
+        <InitialsVisual name={profile.name} className="size-10 shrink-0 text-[13px]" />
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="truncate text-xl font-semibold leading-tight">{profile.name}</span>
-          <span className="truncate text-body text-muted-foreground">{profile.email}</span>
+          <span className="truncate text-[16px] font-semibold leading-tight">{profile.name}</span>
+          <span className="truncate text-[14px] text-muted-foreground">{profile.email}</span>
           <span className="flex flex-wrap items-center gap-2">
             <Badge variant="outline" className="text-label">{ROLE_LABEL[profile.role] ?? profile.role}</Badge>
             <StatusPill
@@ -164,7 +164,7 @@ function DetailsCard({ profile }: { profile: ProfileValues }) {
               defaultValue={profile.name}
               maxLength={120}
               required
-              className="h-12 text-base"
+              className="h-10 text-[14px]"
             />
             <p className="text-[14px] text-muted-foreground">
               What colleagues see on tickets, notes and time entries.
@@ -178,7 +178,7 @@ function DetailsCard({ profile }: { profile: ProfileValues }) {
               value={profile.email}
               readOnly
               aria-describedby="profile-email-hint"
-              className="h-12 bg-surface-hover text-base text-muted-foreground"
+              className="h-10 bg-surface-hover text-[14px] text-muted-foreground"
             />
             <p id="profile-email-hint" className="text-[14px] text-muted-foreground">
               Your sign-in address. Ask an owner to change it for you.
@@ -201,7 +201,7 @@ function DetailsCard({ profile }: { profile: ProfileValues }) {
         </CardContent>
         {/* The button belongs to this card, so it sits inside it. */}
         <CardFooter>
-          <SubmitButton pendingLabel="Saving…" className="h-12 px-5 text-base">
+          <SubmitButton pendingLabel="Saving…" className="pointer-coarse:h-12">
             <SaveIcon aria-hidden />
             Save name
           </SubmitButton>
@@ -311,7 +311,7 @@ function GoogleCard({ profile }: { profile: ProfileValues }) {
             <GoogleButton
               intent="link"
               label="Connect"
-              className="w-auto px-5"
+              className="h-10 w-auto rounded-lg px-4 text-[14px] pointer-coarse:h-12"
             />
           </div>
         )}
@@ -398,7 +398,7 @@ function PasswordCard() {
           </p>
         </CardContent>
         <CardFooter>
-          <SubmitButton pendingLabel="Changing…" className="h-12 px-5 text-base">
+          <SubmitButton pendingLabel="Changing…" className="pointer-coarse:h-12">
             <SaveIcon aria-hidden />
             Change password
           </SubmitButton>
@@ -449,13 +449,13 @@ function TwoFactorCard({ profile }: { profile: ProfileValues }) {
             enabled ? (
               <Button
                 variant="outline"
-                className="h-12 text-destructive hover:bg-destructive-soft hover:text-destructive"
+                className="text-destructive hover:bg-destructive-soft hover:text-destructive pointer-coarse:h-12"
                 onClick={() => setDisabling(true)}
               >
                 <CancelIcon aria-hidden /> Turn off
               </Button>
             ) : (
-              <Button onClick={start} disabled={starting} className="h-12 px-5">
+              <Button onClick={start} disabled={starting} className="pointer-coarse:h-12">
                 {starting ? (
                   <Loader2 className="animate-spin" />
                 ) : (

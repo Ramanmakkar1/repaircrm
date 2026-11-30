@@ -26,6 +26,9 @@ export function PeriodPills({
     <FilterTabs
       aria-label="Reporting period"
       tabs={periodTabs(active, location)}
+      // On a phone the four short periods sit two by two, all in view, instead
+      // of scrolling "This year" off the edge with nothing to hint at it.
+      className="max-sm:grid max-sm:grid-cols-2 max-sm:overflow-visible max-sm:[mask-image:none] max-sm:[&>a]:justify-center"
     />
   );
 }

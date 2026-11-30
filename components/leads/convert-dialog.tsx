@@ -219,12 +219,12 @@ export function ConvertLeadDialog({
                     onChange={(event) => setSubject(event.target.value)}
                     maxLength={200}
                     required
-                    className={easy ? "h-12 text-base" : undefined}
+                    className={easy ? "pointer-coarse:h-12 pointer-coarse:text-base" : undefined}
                   />
                 </Field>
                 <Field label={words.problem} htmlFor="ticketProblemType">
                   <Select value={problemType} onValueChange={setProblemType}>
-                    <SelectTrigger id="ticketProblemType" className={easy ? "h-12 text-base" : undefined}>
+                    <SelectTrigger id="ticketProblemType" className={easy ? "pointer-coarse:h-12 pointer-coarse:text-base" : undefined}>
                       <SelectValue placeholder="Choose…" />
                     </SelectTrigger>
                     <SelectContent className="max-h-72">
@@ -246,11 +246,11 @@ export function ConvertLeadDialog({
               variant="ghost"
               onClick={() => onOpenChange(false)}
               disabled={busy}
-              className={easy ? "h-12 px-5 text-base" : undefined}
+              className={easy ? "pointer-coarse:h-12 pointer-coarse:px-5 pointer-coarse:text-base" : undefined}
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={busy} className={easy ? "h-12 px-6 text-base" : undefined}>
+            <Button type="submit" disabled={busy} className={easy ? "pointer-coarse:h-12 pointer-coarse:px-6 pointer-coarse:text-base" : undefined}>
               {easy ? null : <Sparkles />}
               {busy ? words.busy : words.submit}
               <ArrowRight />

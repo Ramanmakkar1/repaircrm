@@ -89,7 +89,7 @@ function FullCustomerForm({
   };
 
   const toggle = (section: Section) => (next: boolean) => setOpen((prev) => ({ ...prev, [section]: next }));
-  const big = "h-14 pointer-coarse:min-h-14 text-lead pointer-coarse:text-lead rounded-xl";
+  const big = "h-10 rounded-lg text-[14px]";
 
   return (
     <form action={formAction} className="flex flex-col gap-5">
@@ -105,14 +105,14 @@ function FullCustomerForm({
       {state?.error ? (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-destructive/30 bg-destructive-soft px-4 py-3 text-base font-medium text-destructive"
+          className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive-soft px-3.5 py-2.5 text-[14px] font-medium text-destructive"
         >
-          <AlertCircle className="mt-0.5 size-5 shrink-0" />
+          <AlertCircle className="mt-px size-[18px] shrink-0" />
           <span>{errors.name ?? state.error}</span>
         </div>
       ) : null}
 
-      <section className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+      <section className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 sm:p-5">
         <Field label="Name" htmlFor="name" error={errors.name ?? errors.firstName}>
           <Input
             {...field("name")}
@@ -136,10 +136,10 @@ function FullCustomerForm({
             placeholder="(512) 555-0111"
           />
         </Field>
-        <p className="text-sm text-muted-foreground">A name or a phone number is enough to save. Everything below is optional.</p>
+        <p className="text-[13px] text-muted-foreground">A name or a phone number is enough to save. Everything below is optional.</p>
       </section>
 
-      <section aria-label="Optional details" className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+      <section aria-label="Optional details" className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
         <ToggleRow
           icon={MessageSquareText}
           label="Text repair updates"
@@ -186,7 +186,7 @@ function FullCustomerForm({
 
         <ToggleRow icon={FileText} label="Add notes" hint="Anything the team should know." checked={open.notes} onChange={toggle("notes")}>
           <Field label="Notes" htmlFor="notes" error={errors.notes}>
-            <Textarea {...field("notes")} rows={3} className="text-lead" placeholder="Prefers texts after 5pm…" />
+            <Textarea {...field("notes")} rows={3} className="text-[14px]" placeholder="Prefers texts after 5pm…" />
           </Field>
           <Field label="How did they find you?" htmlFor="referredBy" error={errors.referredBy}>
             <Input {...field("referredBy")} className={big} placeholder="Google, walk-in, a friend…" />
@@ -210,10 +210,10 @@ function FullCustomerForm({
       </section>
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Button variant="ghost" size="lg" asChild className="min-h-14">
+        <Button variant="ghost" size="xl" asChild>
           <Link href={cancelHref}>Cancel</Link>
         </Button>
-        <SubmitButton pendingLabel="Saving…" className="min-h-14 px-8 text-base">
+        <SubmitButton pendingLabel="Saving…" size="xl" className="px-5">
           {isEdit ? <ACTIONS.save /> : <ACTIONS.add />}
           {isEdit ? "Save changes" : "Save customer"}
         </SubmitButton>
@@ -260,13 +260,13 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
-      <Label htmlFor={htmlFor} className="text-base">{label}</Label>
+    <div className={cn("flex flex-col gap-1.5", className)}>
+      <Label htmlFor={htmlFor} className="text-[14px]">{label}</Label>
       {children}
       {error ? (
-        <p className="text-sm font-medium text-destructive">{error}</p>
+        <p className="text-[13px] font-medium text-destructive">{error}</p>
       ) : hint ? (
-        <p className="text-sm text-muted-foreground">{hint}</p>
+        <p className="text-[13px] text-muted-foreground">{hint}</p>
       ) : null}
     </div>
   );
@@ -291,25 +291,25 @@ function ToggleRow({
   const id = React.useId();
   return (
     <div className="flex flex-col">
-      <label htmlFor={id} className="flex min-h-16 cursor-pointer items-center gap-4 px-5 py-3 active:bg-surface-hover">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-hover">
-          <Icon className="size-5" aria-hidden />
+      <label htmlFor={id} className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2.5 hover:bg-surface-hover/60 active:bg-surface-hover">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-hover">
+          <Icon className="size-[18px]" aria-hidden />
         </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-base font-semibold">{label}</span>
-          <span className="text-sm text-muted-foreground">{hint}</span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="text-[14px] font-semibold">{label}</span>
+          <span className="text-[13px] text-muted-foreground">{hint}</span>
         </span>
-        <Switch id={id} checked={checked} onCheckedChange={onChange} className="scale-125" />
+        <Switch id={id} checked={checked} onCheckedChange={onChange} />
       </label>
-      {checked && children ? <div className="flex flex-col gap-4 px-5 pb-5">{children}</div> : null}
+      {checked && children ? <div className="flex flex-col gap-3.5 px-4 pb-4">{children}</div> : null}
     </div>
   );
 }
 
 function InlineSwitch({ name, label, checked, onChange }: { name: string; label: string; checked: boolean; onChange: (next: boolean) => void }) {
   return (
-    <div className="flex min-h-12 items-center justify-between gap-4">
-      <Label htmlFor={name} className="text-base font-normal">{label}</Label>
+    <div className="flex min-h-10 items-center justify-between gap-4">
+      <Label htmlFor={name} className="text-[14px] font-normal">{label}</Label>
       <Switch id={name} name={name} checked={checked} onCheckedChange={onChange} />
     </div>
   );

@@ -35,7 +35,7 @@ export function TodayStrip({
   next: CalendarAppointment | null;
   now: Date;
   editHref: (id: string) => string;
-  /** Easy mode: bigger type, bigger tap target, "visits" not "appointments". */
+  /** Easy mode: a roomier card with plainer words. */
   simple?: boolean;
   /** The shop's time zone: what "today" and the times are read in. */
   zone?: string;
@@ -50,17 +50,17 @@ export function TodayStrip({
     return (
       <section
         aria-label="Today"
-        className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between"
+        className="flex flex-col gap-3 rounded-xl border border-border bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
       >
-        <div className="flex items-center gap-4">
-          <IconVisual icon={CalendarCheck} className="size-14 sm:size-14" />
+        <div className="flex items-center gap-3">
+          <IconVisual icon={CalendarCheck} className="size-10" />
           <div className="flex flex-col gap-0.5">
-            <span className="text-xl font-semibold leading-tight text-foreground">
+            <span className="text-[16px] font-semibold leading-tight text-foreground">
               {count === 0
                 ? "Nothing booked today"
                 : `${count} booked today`}
             </span>
-            <span className="text-sm text-muted-foreground">
+            <span className="text-[13px] text-muted-foreground">
               {dateLabel}
               {todayHref ? (
                 <>
@@ -79,19 +79,19 @@ export function TodayStrip({
             href={editHref(next.id)}
             scroll={false}
             className={cn(
-              "flex min-h-16 min-w-0 items-center gap-3 rounded-xl border border-border bg-surface-hover px-4 py-2 transition-colors",
+              "flex min-h-12 min-w-0 items-center gap-3 rounded-lg border border-border bg-surface-hover px-3.5 py-1.5 transition-colors",
               "hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:max-w-md",
             )}
           >
-            <Clock className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+            <Clock className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             <span className="flex min-w-0 flex-col">
-              <span className="text-sm font-semibold text-muted-foreground">
+              <span className="text-[12.5px] font-semibold text-muted-foreground">
                 {started ? "Happening now" : `Next · ${shortTime(next.startsAt, zone)}`}
               </span>
-              <span className="truncate text-base font-semibold text-foreground">
+              <span className="truncate text-[14px] font-semibold text-foreground">
                 {customerName ?? next.title}
               </span>
-              <span className="truncate text-sm text-muted-foreground">
+              <span className="truncate text-[12.5px] text-muted-foreground">
                 {customerName ? `${next.title} · ` : ""}
                 {timeRange(next.startsAt, next.endsAt, zone)}
                 {next.assignedTo ? ` · ${next.assignedTo.name}` : ""}

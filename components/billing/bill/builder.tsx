@@ -308,8 +308,8 @@ export function BillBuilder({
           <input key={name} type="hidden" name={name} value={value} />
         ))}
 
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-6">
-          <div ref={leftRef} className="flex min-w-0 flex-col gap-5">
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6">
+          <div ref={leftRef} className="flex min-w-0 flex-col gap-4">
             {header}
             {notice}
             <div ref={stepperRef}>
@@ -317,18 +317,18 @@ export function BillBuilder({
             </div>
 
             {server?.error ? (
-              <div role="alert" data-issues="" className="flex scroll-mt-28 scroll-mb-44 items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive">
+              <div role="alert" data-issues="" className="flex scroll-mt-28 scroll-mb-44 items-start gap-2.5 rounded-lg border border-destructive/40 bg-destructive-soft px-3.5 py-2.5 text-[14px] font-medium text-destructive">
                 <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
                 <span>{server.error}</span>
               </div>
             ) : null}
 
-            <section aria-labelledby="bill-heading" className="flex flex-col gap-5">
+            <section aria-labelledby="bill-heading" className="flex flex-col gap-4">
               <div>
-                <h2 id="bill-heading" ref={headingRef} tabIndex={-1} className="text-2xl font-semibold tracking-tight outline-none">
+                <h2 id="bill-heading" ref={headingRef} tabIndex={-1} className="text-base font-semibold leading-tight outline-none">
                   {title}
                 </h2>
-                <p className="text-base text-muted-foreground">{hint}</p>
+                <p className="mt-0.5 text-[13px] text-muted-foreground">{hint}</p>
               </div>
 
               {step === 0 ? (
@@ -469,9 +469,9 @@ export function BillBuilder({
           <DialogFooter className="sticky bottom-0 -mx-5 -mb-5 items-center justify-between gap-3 border-t border-border bg-surface px-5 py-3">
             <span className="flex flex-col leading-tight">
               <span className="text-xs font-semibold text-muted-foreground">Total</span>
-              <span className="text-2xl font-bold tabular-nums tracking-tight">{formatCents(totals.totalCents)}</span>
+              <span className="text-[22px] font-bold tabular-nums tracking-tight">{formatCents(totals.totalCents)}</span>
             </span>
-            <Button type="button" className="h-12 px-8" onClick={() => setSheetOpen(false)}>Done</Button>
+            <Button type="button" size="xl" className="px-6" onClick={() => setSheetOpen(false)}>Done</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

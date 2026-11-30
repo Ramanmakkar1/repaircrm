@@ -132,18 +132,18 @@ export default async function CustomerStatementPage({
 
     return (
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
-        <section aria-label="What they owe" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-center sm:p-5">
+        <section aria-label="What they owe" className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-1 items-center gap-4">
             <InitialsVisual name={name} />
             <div className="flex min-w-0 flex-col gap-1">
-              <p className="text-body font-semibold text-muted-foreground">Statement for</p>
-              <h1 className="break-words text-2xl font-semibold leading-tight tracking-tight text-foreground">
+              <p className="text-[13px] font-medium text-muted-foreground">Statement for</p>
+              <h1 className="break-words text-xl font-semibold leading-tight tracking-tight text-foreground">
                 <Link href={`/customers/${customer.id}`} className="hover:underline">{name}</Link>
               </h1>
-              <p className={cn("rf-num text-display font-bold leading-tight tracking-tight", owedNow > 0 ? (lateCount > 0 ? "text-status-overdue-fg" : "text-foreground") : "text-status-resolved-fg")}>
+              <p className={cn("rf-num text-[28px] font-bold leading-tight tracking-tight", owedNow > 0 ? (lateCount > 0 ? "text-status-overdue-fg" : "text-foreground") : "text-status-resolved-fg")}>
                 {owedNow > 0 ? `Owes ${formatCents(owedNow)}` : "Owes nothing"}
               </p>
-              <p className="text-base text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 {owedNow > 0
                   ? `${owing.length} unpaid invoice${owing.length === 1 ? "" : "s"}${lateCount > 0 ? ` · ${lateCount} late` : ""} · right now`
                   : "Every invoice is paid."}
@@ -153,8 +153,8 @@ export default async function CustomerStatementPage({
               </p>
             </div>
           </div>
-          <div className="flex flex-col gap-2 sm:w-64">
-            <Button asChild className="h-14 w-full px-6 text-lg">
+          <div className="flex flex-col gap-2 sm:w-56">
+            <Button asChild className="w-full">
               <Link href={printHref} target="_blank">
                 <ICONS.print /> Print statement
               </Link>
@@ -164,15 +164,15 @@ export default async function CustomerStatementPage({
               from={period.fromValue}
               to={period.toValue}
               disabledReason={customer.email ? undefined : "No email address on file"}
-              className="h-14 w-full px-6 text-lg"
+              className="w-full"
             />
           </div>
         </section>
 
         <div className="flex flex-col gap-3">
           <FilterTabs aria-label="Statement period" tabs={tabs} />
-          <details open={period.presetDays === null} className="group w-full rounded-2xl border border-border bg-surface sm:w-fit sm:open:w-full">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-6 rounded-2xl px-4 text-body font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+          <details open={period.presetDays === null} className="group w-full rounded-xl border border-border bg-surface sm:w-fit sm:open:w-full">
+            <summary className="flex min-h-10 pointer-coarse:min-h-12 cursor-pointer list-none items-center justify-between gap-6 rounded-xl px-4 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
               <span>
                 Pick your own dates
                 {period.presetDays === null ? (
@@ -184,14 +184,14 @@ export default async function CustomerStatementPage({
             </summary>
             <form method="get" action={basePath} className="flex flex-wrap items-end gap-3 border-t border-border p-4">
               <label className="flex flex-col gap-1">
-                <span className="text-[14px] font-semibold text-muted-foreground">From</span>
-                <input type="date" name="from" defaultValue={period.fromValue} className="h-12 rounded-xl border border-border-strong bg-surface px-3.5 text-body font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40" />
+                <span className="text-[13px] font-medium text-muted-foreground">From</span>
+                <input type="date" name="from" defaultValue={period.fromValue} className="h-10 pointer-coarse:h-12 rounded-lg border border-border-strong bg-surface px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40" />
               </label>
               <label className="flex flex-col gap-1">
-                <span className="text-[14px] font-semibold text-muted-foreground">To</span>
-                <input type="date" name="to" defaultValue={period.toValue} className="h-12 rounded-xl border border-border-strong bg-surface px-3.5 text-body font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40" />
+                <span className="text-[13px] font-medium text-muted-foreground">To</span>
+                <input type="date" name="to" defaultValue={period.toValue} className="h-10 pointer-coarse:h-12 rounded-lg border border-border-strong bg-surface px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40" />
               </label>
-              <Button type="submit" variant="outline" className="h-12 px-5 text-base">Show these dates</Button>
+              <Button type="submit" variant="outline">Show these dates</Button>
             </form>
           </details>
         </div>
@@ -203,8 +203,8 @@ export default async function CustomerStatementPage({
             { label: "Refunded", value: formatCents(totals.refundedCents) },
             { label: "Still owed on these", value: formatCents(totals.outstandingCents) },
           ].map((figure) => (
-            <div key={figure.label} className="flex flex-col gap-1 rounded-2xl border border-border bg-surface p-4">
-              <dt className="text-[14px] font-semibold text-muted-foreground">{figure.label}</dt>
+            <div key={figure.label} className="flex flex-col gap-1 rounded-xl border border-border bg-surface px-4 py-3.5">
+              <dt className="text-[13px] font-medium text-muted-foreground">{figure.label}</dt>
               <dd className="rf-num text-2xl font-semibold tracking-tight text-foreground">{figure.value}</dd>
             </div>
           ))}
@@ -212,7 +212,7 @@ export default async function CustomerStatementPage({
 
         <Section title={`Invoices from ${formatDate(period.from)} to ${formatDate(period.to)}`}>
           {invoices.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-border-strong px-5 py-6 text-base text-muted-foreground">
+            <p className="rounded-xl border border-dashed border-border-strong px-4 py-5 text-sm text-muted-foreground">
               No invoices in these dates. Pick a longer period above.
             </p>
           ) : (

@@ -46,25 +46,25 @@ export function SummaryPanel({
     const last = step === LAST_STEP;
     return (
       <div className={cn("flex min-h-0 flex-1 flex-col", className)}>
-        <div className="flex h-[60px] shrink-0 items-center justify-between gap-3 border-b border-border px-5">
-          <h2 className="text-[18px] font-extrabold tracking-tight">This repair</h2>
-          <span className="rounded-md bg-surface-hover px-2.5 py-1 text-label font-bold text-muted-foreground">Not saved yet</span>
+        <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border px-5">
+          <h2 className="text-[17px] font-bold tracking-tight">This repair</h2>
+          <span className="rounded-md bg-surface-hover px-2 py-0.5 text-[12px] font-semibold text-muted-foreground">Not saved yet</span>
         </div>
         <dl className="min-h-0 flex-1 divide-y divide-border overflow-y-auto px-5">
           {rows.map((row) => {
             const current = row.step === step;
             return (
-              <div key={row.label} className="flex min-h-[72px] items-center gap-3 py-2">
+              <div key={row.label} className="flex min-h-14 items-center gap-3 py-2.5">
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <dt className={cn("text-caption font-extrabold uppercase tracking-wider", current ? "text-accent-soft-foreground" : "text-faint-foreground")}>{row.label}</dt>
-                  <dd className="min-w-0 break-words text-[16px] font-bold leading-snug">
-                    {row.value || <span className="font-semibold text-faint-foreground">{row.empty}</span>}
+                  <dt className={cn("text-[12.5px] font-medium leading-4", current ? "text-accent-soft-foreground" : "text-muted-foreground")}>{row.label}</dt>
+                  <dd className="min-w-0 break-words text-[14.5px] font-semibold leading-snug">
+                    {row.value || <span className="font-normal text-faint-foreground">{row.empty}</span>}
                   </dd>
                 </div>
                 <Button
                   type="button"
                   variant="ghost"
-                  className="h-11 shrink-0 px-3 text-label font-bold"
+                  className="h-8 shrink-0 px-2.5 text-[13px] font-semibold"
                   aria-label={`Change ${row.label.toLowerCase()}`}
                   onClick={() => onChange(row.step)}
                 >
@@ -74,9 +74,9 @@ export function SummaryPanel({
             );
           })}
         </dl>
-        <div className="flex shrink-0 flex-col gap-2.5 border-t border-border px-5 pb-5 pt-4">
+        <div className="flex shrink-0 flex-col gap-2 border-t border-border px-5 pb-4 pt-3.5">
           {last && reason ? (
-            <p id="ci-reason" role="status" className="text-[14px] font-semibold text-muted-foreground">{reason}</p>
+            <p id="ci-reason" role="status" className="text-[13.5px] font-medium text-muted-foreground">{reason}</p>
           ) : null}
           {last ? (
             <Button
@@ -84,19 +84,19 @@ export function SummaryPanel({
               disabled={pending}
               aria-disabled={reason ? true : undefined}
               aria-describedby={reason ? "ci-reason" : undefined}
-              className={cn("h-[68px] w-full rounded-2xl text-[19px] font-extrabold", reason && "opacity-60")}
+              className={cn("h-12 w-full rounded-lg text-[15px] font-semibold", reason && "opacity-60")}
             >
               {pending ? "Checking in…" : "Check in repair"}
             </Button>
           ) : (
-            <Button type="button" onClick={onNext} className="h-[68px] w-full rounded-2xl text-[19px] font-extrabold">
+            <Button type="button" onClick={onNext} className="h-12 w-full rounded-lg text-[15px] font-semibold">
               Next: {STEPS[step + 1]?.label}
-              <ArrowRight aria-hidden className="size-5" />
+              <ArrowRight aria-hidden className="size-4" />
             </Button>
           )}
           {step > 0 && onBack ? (
-            <Button type="button" variant="outline" onClick={onBack} className="h-12 w-full rounded-xl text-[15px] font-bold">
-              <ArrowLeft aria-hidden className="size-5" />
+            <Button type="button" variant="outline" onClick={onBack} className="h-10 w-full rounded-lg text-[14px] font-semibold">
+              <ArrowLeft aria-hidden className="size-4" />
               Back to {STEPS[step - 1]?.label}
             </Button>
           ) : null}
@@ -105,19 +105,19 @@ export function SummaryPanel({
     );
   }
   return (
-    <div className={cn("flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4", className)}>
-      <h2 className="text-lg font-semibold">This repair</h2>
+    <div className={cn("flex flex-col gap-3 rounded-xl border border-border bg-surface p-4", className)}>
+      <h2 className="text-[16px] font-semibold">This repair</h2>
       <dl className="divide-y divide-border">
         {rows.map((row) => (
-          <div key={row.label} className="flex min-h-12 items-center gap-3 py-1">
-            <dt className="w-20 shrink-0 text-sm text-muted-foreground">{row.label}</dt>
-            <dd className="min-w-0 flex-1 break-words text-body font-semibold leading-snug">
+          <div key={row.label} className="flex min-h-11 items-center gap-3 py-1">
+            <dt className="w-20 shrink-0 text-[13px] text-muted-foreground">{row.label}</dt>
+            <dd className="min-w-0 flex-1 break-words text-[14px] font-semibold leading-snug">
               {row.value || <span className="font-normal text-muted-foreground">{row.empty}</span>}
             </dd>
             <Button
               type="button"
               variant="ghost"
-              className="h-12 shrink-0 px-3 text-body"
+              className="h-9 shrink-0 px-3 text-[14px]"
               aria-label={`Change ${row.label.toLowerCase()}`}
               onClick={() => onChange(row.step)}
             >
@@ -128,18 +128,18 @@ export function SummaryPanel({
       </dl>
       {showActions ? <div className="flex flex-col gap-2">
         {reason ? (
-          <p id="ci-reason" role="status" className="text-body font-medium text-muted-foreground">{reason}</p>
+          <p id="ci-reason" role="status" className="text-[14px] font-medium text-muted-foreground">{reason}</p>
         ) : null}
         <Button
           type="submit"
           disabled={pending}
           aria-disabled={reason ? true : undefined}
           aria-describedby={reason ? "ci-reason" : undefined}
-          className={cn("h-14 w-full text-base", reason && "opacity-60")}
+          className={cn("h-12 w-full text-[15px] font-semibold", reason && "opacity-60")}
         >
           {pending ? "Checking in…" : "Check in repair"}
         </Button>
-        <Button asChild variant="ghost" className="h-12 text-body">
+        <Button asChild variant="ghost" className="h-10 text-[14px]">
           <Link href="/counter">Cancel</Link>
         </Button>
       </div> : null}
@@ -181,19 +181,19 @@ export function MobileBar({
     >
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="text-xs font-semibold text-muted-foreground">Step {step + 1} of {LAST_STEP + 1}</span>
-        <span className={cn("text-body font-semibold", message ? "line-clamp-2 leading-snug text-destructive" : "truncate")}>{message ?? line}</span>
+        <span className={cn("text-[14px] font-semibold", message ? "line-clamp-2 leading-snug text-destructive" : "truncate")}>{message ?? line}</span>
       </div>
       {last ? (
         <Button
           type="submit"
           disabled={pending}
           aria-disabled={reason ? true : undefined}
-          className={cn("h-14 shrink-0 px-5 text-base", reason && "opacity-60")}
+          className={cn("h-12 shrink-0 px-5 text-[15px] font-semibold", reason && "opacity-60")}
         >
           {pending ? "Checking in…" : "Check in repair"}
         </Button>
       ) : (
-        <Button type="button" onClick={onNext} className="h-14 shrink-0 px-8 text-base">Next</Button>
+        <Button type="button" onClick={onNext} className="h-12 shrink-0 px-7 text-[15px] font-semibold">Next</Button>
       )}
     </div>
   );

@@ -279,12 +279,12 @@ describe("the Who step", () => {
 });
 
 describe("the strip and the stepper", () => {
-  it("makes every part of the strip a 56px-plus tap that names its step", () => {
+  it("makes every part of the strip a 44px-plus tap that names its step", () => {
     const html = renderToStaticMarkup(
       createElement(SummaryStrip, { parts: flow.summaryParts(existing, pickers, now), onStep: noop }),
     );
     expect(html.match(/<button/g)).toHaveLength(3);
-    expect(html).toContain("min-h-14");
+    expect(html).toContain("min-h-11");
     expect(html).toContain('aria-label="Who: Daniel Brooks. Change"');
   });
 

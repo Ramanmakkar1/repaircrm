@@ -15,8 +15,8 @@ import { MakeInvoiceButton } from "./ticket-actions";
 type InvoiceProps = React.ComponentProps<typeof MakeInvoiceButton>;
 
 /**
- * The six things people do to a repair at the counter, as tiles: a picture-sized
- * icon in a soft square and one plain word, 48px or more in every direction.
+ * The six things people do to a repair at the counter: small tiles (an icon in
+ * a soft square above one plain word) on a phone, 40px icon-and-word rows from `sm`.
  *
  * Client component on purpose: `PartOrderDialog` and `MakeInvoiceButton` slot
  * their trigger `<button>` onto Radix's `<DialogTrigger asChild>`. Building
@@ -33,8 +33,8 @@ type InvoiceProps = React.ComponentProps<typeof MakeInvoiceButton>;
  *   Print        the work order
  *
  * A plain grid, so all six are on screen at once and nothing scrolls sideways:
- * three columns (two rows) on a phone and in the side panel, one row of six on
- * a tablet held upright.
+ * three columns (two rows) on a phone and a tablet held upright, two columns
+ * (three rows) in the side column from `lg`.
  */
 export function JobQuickActions({
   ticketId,
@@ -65,7 +65,7 @@ export function JobQuickActions({
 
   return (
     <section aria-label="Quick actions" className="lg:order-2">
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2 lg:grid-cols-2">
         <PartOrderDialog
           ticketId={ticketId}
           products={products}

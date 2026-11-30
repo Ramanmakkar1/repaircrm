@@ -129,7 +129,6 @@ export function ContactsCard({
       <CardContent className="p-0">
         {contacts.length === 0 ? (
           <EmptyState
-            className="px-5 py-10"
             icon={UserRound}
             title="No extra contacts"
             hint="Add the office manager, a spouse, whoever else the shop actually rings."

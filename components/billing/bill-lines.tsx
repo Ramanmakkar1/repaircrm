@@ -14,6 +14,7 @@ import {
 
 import { formatCents } from "@/lib/money";
 import { cn } from "@/components/ui/cn";
+import { ICONS } from "@/components/ui/icons";
 import { formatDateTime } from "./format";
 import { lineRow, type ActivityItem, type ActivityKind } from "./bill-display";
 
@@ -43,7 +44,7 @@ export function Section({
   return (
     <section className={cn("flex flex-col gap-3", className)}>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h2 className="text-lg font-semibold tracking-tight text-foreground">{title}</h2>
+        <h2 className="text-[16px] font-semibold tracking-tight text-foreground">{title}</h2>
         {action}
       </div>
       {children}
@@ -76,10 +77,10 @@ export function LineList({ lines, struck = false }: { lines: ReadonlyArray<BillL
         return (
           <li
             key={line.id}
-            className="flex items-start justify-between gap-4 rounded-2xl border border-border bg-surface p-4"
+            className="flex items-start justify-between gap-4 rounded-xl border border-border bg-surface px-4 py-3.5"
           >
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <p className={cn("break-words text-lg font-semibold leading-snug text-foreground", struck && "text-faint-foreground")}>
+              <p className={cn("break-words text-[15px] font-semibold leading-snug text-foreground", struck && "text-faint-foreground")}>
                 {row.description}
               </p>
               {row.serial ? (
@@ -95,7 +96,7 @@ export function LineList({ lines, struck = false }: { lines: ReadonlyArray<BillL
             </div>
             <p
               className={cn(
-                "rf-num shrink-0 text-xl font-semibold leading-snug tabular-nums text-foreground",
+                "rf-num shrink-0 text-[15px] font-semibold leading-snug tabular-nums text-foreground",
                 struck && "text-faint-foreground line-through",
               )}
             >
@@ -128,7 +129,7 @@ export interface TotalRow {
  */
 export function TotalsBlock({ rows, className }: { rows: ReadonlyArray<TotalRow>; className?: string }) {
   return (
-    <dl className={cn("ml-auto flex w-full max-w-md flex-col gap-2.5 rounded-2xl border border-border bg-surface p-4", className)}>
+    <dl className={cn("ml-auto flex w-full max-w-md flex-col gap-2.5 rounded-xl border border-border bg-surface p-4", className)}>
       {rows.map((row) => (
         <div
           key={`${row.label}|${row.value}`}
@@ -137,13 +138,13 @@ export function TotalsBlock({ rows, className }: { rows: ReadonlyArray<TotalRow>
             row.divider && "border-t border-border pt-3",
           )}
         >
-          <dt className={cn("text-base", row.size === "large" ? "font-semibold text-foreground" : "text-muted-foreground")}>
+          <dt className={cn("text-[14px]", row.size === "large" ? "font-semibold text-foreground" : "text-muted-foreground")}>
             {row.label}
           </dt>
           <dd
             className={cn(
-              "rf-num text-right font-semibold tabular-nums",
-              row.size === "large" ? "text-display leading-none tracking-tight" : "text-lg",
+              "rf-num text-right tabular-nums",
+              row.size === "large" ? "text-[22px] font-bold leading-none tracking-tight" : "text-[14px] font-semibold",
               row.tone === "alert" && "text-status-overdue-fg",
               row.tone === "good" && "text-status-resolved-fg",
               row.tone === "muted" && "text-muted-foreground",
@@ -170,6 +171,8 @@ export interface MoneyRowData {
   detail: string;
   /** The Stripe id or approval code, as a copyable node. */
   reference?: React.ReactNode;
+  /** CASH, CARD, CHECK, CREDIT or OTHER: picks the row's icon (a refund always shows its own). */
+  method?: string;
   /** A sentence under the row (a refund's reason). */
   note?: string | null;
   /** A status word beside the title (a refund waiting on Stripe). */
@@ -196,23 +199,25 @@ export function MoneyRows({
 }) {
   if (rows.length === 0) {
     return empty ? (
-      <p className="rounded-2xl border border-dashed border-border-strong p-4 text-base text-muted-foreground">{empty}</p>
+      <p className="rounded-xl border border-dashed border-border-strong px-4 py-3.5 text-[14px] leading-snug text-muted-foreground [text-wrap:pretty]">
+        {empty}
+      </p>
     ) : null;
   }
   return (
     <div className="flex flex-col gap-2">
       <ul className="flex flex-col gap-2">
         {rows.map((row) => (
-          <li key={row.id} className="flex items-start gap-3 rounded-2xl border border-border bg-surface p-4">
+          <li key={row.id} className="flex items-start gap-3 rounded-xl border border-border bg-surface px-4 py-3.5">
             <span
               aria-hidden
-              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-hover text-foreground"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-hover text-foreground"
             >
-              {row.kind === "refund" ? <Undo2 className="size-5" /> : <CreditCard className="size-5" />}
+              <MoneyRowIcon kind={row.kind} method={row.method} />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <p className="break-words text-lg font-semibold leading-snug text-foreground">{row.title}</p>
+                <p className="break-words text-[15px] font-semibold leading-snug text-foreground">{row.title}</p>
                 {row.badge}
               </div>
               <p className="text-sm text-muted-foreground">{row.detail}</p>
@@ -221,7 +226,7 @@ export function MoneyRows({
             </div>
             <p
               className={cn(
-                "rf-num shrink-0 text-xl font-semibold leading-snug tabular-nums",
+                "rf-num shrink-0 text-[15px] font-semibold leading-snug tabular-nums",
                 row.kind === "refund" ? "text-destructive" : "text-status-resolved-fg",
                 row.failed && "line-through opacity-60",
               )}
@@ -235,6 +240,19 @@ export function MoneyRows({
       {footer}
     </div>
   );
+}
+
+/** The method's own glyph, the same set the take-payment dialog's method tiles use. */
+const METHOD_ICON: Record<string, React.ComponentType<{ className?: string }>> = {
+  CASH: ICONS.cash,
+  CARD: ICONS.payment,
+  CHECK: ICONS.payout,
+  CREDIT: ICONS.credit,
+};
+
+function MoneyRowIcon({ kind, method }: { kind: MoneyRowData["kind"]; method?: string }) {
+  const Icon = kind === "refund" ? Undo2 : (method && METHOD_ICON[method]) || CreditCard;
+  return <Icon className="size-[18px]" />;
 }
 
 /* --------------------------------------------------------------- activity --- */
@@ -262,19 +280,19 @@ export function ActivityList({
   zone?: string | null;
 }) {
   if (items.length === 0) {
-    return empty ? <p className="text-base text-muted-foreground">{empty}</p> : null;
+    return empty ? <p className="text-[14px] text-muted-foreground">{empty}</p> : null;
   }
   return (
     <ul className="flex flex-col gap-2">
       {items.map((item) => {
         const Icon = ACTIVITY_ICON[item.kind];
         return (
-          <li key={item.key} className="flex items-start gap-3 rounded-2xl border border-border bg-surface p-4">
-            <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-hover text-foreground">
-              <Icon className="size-5" />
+          <li key={item.key} className="flex items-start gap-3 rounded-xl border border-border bg-surface px-4 py-3.5">
+            <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-hover text-foreground">
+              <Icon className="size-[18px]" />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <p className="break-words text-base font-semibold leading-snug text-foreground">{item.title}</p>
+              <p className="break-words text-[15px] font-semibold leading-snug text-foreground">{item.title}</p>
               {item.detail ? <p className="break-words text-sm leading-snug text-muted-foreground">{item.detail}</p> : null}
               <p className="text-sm text-muted-foreground">
                 {formatDateTime(item.at, zone)}
@@ -289,7 +307,7 @@ export function ActivityList({
               </p>
             </div>
             {item.amount ? (
-              <p className="rf-num shrink-0 text-lg font-semibold tabular-nums text-foreground">{item.amount}</p>
+              <p className="rf-num shrink-0 text-[15px] font-semibold tabular-nums text-foreground">{item.amount}</p>
             ) : null}
           </li>
         );
@@ -308,11 +326,11 @@ export interface Fact {
 /** Label/value pairs in one calm box, not boxes inside boxes. */
 export function FactList({ facts, className }: { facts: ReadonlyArray<Fact>; className?: string }) {
   return (
-    <dl className={cn("grid gap-x-6 gap-y-4 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2", className)}>
+    <dl className={cn("grid gap-x-6 gap-y-4 rounded-xl border border-border bg-surface p-4 sm:grid-cols-2", className)}>
       {facts.map((fact) => (
-        <div key={fact.label} className="flex min-w-0 flex-col gap-1">
-          <dt className="text-caption font-medium uppercase tracking-[0.04em] text-faint-foreground">{fact.label}</dt>
-          <dd className="min-w-0 break-words text-base font-medium text-foreground">{fact.value}</dd>
+        <div key={fact.label} className="flex min-w-0 flex-col gap-0.5">
+          <dt className="text-[12.5px] font-medium text-muted-foreground">{fact.label}</dt>
+          <dd className="min-w-0 break-words text-[14px] font-medium text-foreground">{fact.value}</dd>
         </div>
       ))}
     </dl>
@@ -333,11 +351,11 @@ export function EmptyLines({
 }) {
   const Icon = icon === "invoice" ? Receipt : FileText;
   return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border-strong px-6 py-10 text-center">
-      <Icon aria-hidden className="size-8 text-faint-foreground" />
+    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border-strong px-6 py-8 text-center">
+      <Icon aria-hidden className="size-7 text-faint-foreground" />
       <div className="flex max-w-sm flex-col gap-1">
-        <p className="text-lg font-semibold text-foreground">{title}</p>
-        <p className="text-base leading-snug text-muted-foreground">{hint}</p>
+        <p className="text-[15px] font-semibold text-foreground">{title}</p>
+        <p className="text-[14px] leading-snug text-muted-foreground">{hint}</p>
       </div>
       {action}
     </div>

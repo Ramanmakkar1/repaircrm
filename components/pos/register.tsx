@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AlertCircle, Banknote, CreditCard, PackageCheck, Package, Plus, Smartphone } from "lucide-react";
+import { AlertCircle, Banknote, CreditCard, PackageCheck, Package, Plus, Smartphone, Split } from "lucide-react";
 
 import { PhoneScanDialog } from "@/components/scan/phone-scan-dialog";
 import { ScanButton } from "@/components/scan/scan-button";
@@ -18,9 +18,7 @@ import {
   posTerminalIntentAction,
 } from "@/app/(app)/pos/actions";
 import { toastWithUndo } from "@/components/ui/undo-toast";
-import { useRouter } from "next/navigation";
 import { CustomItemDialog } from "./custom-item-dialog";
-import { DrawerOpenDialog } from "./drawer-open-dialog";
 import { PayBar } from "./pay-bar";
 import { PaymentWork } from "./payment-screen";
 import { PickupList } from "./pickup-list";
@@ -69,7 +67,6 @@ export function Register({
   tickets,
   pickups = [],
   initialTicketId = null,
-  drawerOpen = true,
   canCreateCustomer = false,
   taxRateBps,
   cardReader,
@@ -82,8 +79,6 @@ export function Register({
   pickups?: PosPickup[];
   /** A repair to put on the bill as the till opens (from "Take payment at the till"). */
   initialTicketId?: string | null;
-  /** Whether this branch's cash drawer is open: cash taken while it is closed is never counted in a drawer. */
-  drawerOpen?: boolean;
   /** Front desk and owner: allow creating a new customer from the till picker. */
   canCreateCustomer?: boolean;
   taxRateBps: number;
@@ -607,6 +602,12 @@ export function Register({
     : undefined;
 
   const tendersRef = React.useRef<HTMLDivElement>(null);
+  const tillRef = React.useRef<HTMLElement>(null);
+  // Opening the payment screen (or the paid screen, or going back) starts at its top: on a phone
+  // the shell's scroller would otherwise keep the product grid's scroll and open on the Take button.
+  React.useEffect(() => {
+    tillRef.current?.closest("main")?.scrollTo({ top: 0 });
+  }, [paying, sale]);
   /** Pay, Cash and Card all open the payment screen; Cash and Card arrive with that way already picked. */
   const startTender = (method: TenderMethod) => {
     if (lines.length === 0) return;
@@ -658,52 +659,32 @@ export function Register({
     ) : null;
 
   /*
-    The camera scan button beside the product search: these shops often have no
-    laser gun, so the phone or tablet camera is the scanner. `continuous`
-    because a counter sale is a pile of items, not one.
+    The camera scan button, inside the product search box at its right edge:
+    these shops often have no laser gun, so the phone or tablet camera is the
+    scanner. `continuous` because a counter sale is a pile of items, not one.
   */
   const scanButton = (
     <ScanButton
       continuous
-      showLabel
-      variant="outline"
-      size="lg"
-      className="h-12 shrink-0 gap-2 rounded-xl px-4"
-      labelClassName="hidden xl:inline"
-      label="Scan"
+      variant="ghost"
+      className="h-11 w-11 shrink-0 rounded-none border-l border-border text-muted-foreground hover:text-foreground pointer-coarse:h-12 pointer-coarse:w-12"
+      label="Scan with the camera"
       title="Scan into the sale"
       description="Every code adds a line. Keep scanning until the pile is done."
       onScan={async (hit) => (await handleScan(hit.value)).message}
     />
   );
 
-  const customTile = (
-    <CustomItemDialog
-      onAdd={addCustom}
-      trigger={
-        <button
-          type="button"
-          className="flex min-h-[11rem] flex-col items-center justify-center gap-2.5 rounded-xl border-2 border-dashed border-border-strong px-3 text-center text-muted-foreground transition-colors hover:border-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <span className="flex size-12 items-center justify-center rounded-xl border border-border bg-surface text-foreground">
-            <Plus className="size-6" aria-hidden />
-          </span>
-          <span className="text-[15.5px] font-extrabold text-foreground">Custom item</span>
-          <span className="text-label font-medium">Type a name and a price</span>
-        </button>
-      }
-    />
-  );
-
+  /* One quiet row: what to sell on the left, the two extras (a custom line, a phone as the scanner) on the right. */
   const tabs = (
-    <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
-      <div role="tablist" aria-label="What to sell" className="inline-flex gap-1 rounded-xl border border-border bg-surface p-1">
+    <div className="flex shrink-0 items-center justify-between gap-2">
+      <div role="tablist" aria-label="What to sell" className="flex min-w-0 items-center gap-1">
         {(
           [
-            ["products", "Products", Package, null],
-            ["pickup", "Ready for pickup", PackageCheck, pickups.length],
+            ["products", "Products", "Products", Package, null],
+            ["pickup", "Ready for pickup", "Pickups", PackageCheck, pickups.length],
           ] as const
-        ).map(([key, label, Icon, count]) => {
+        ).map(([key, label, short, Icon, count]) => {
           const on = view === key;
           return (
             <button
@@ -713,15 +694,20 @@ export function Register({
               aria-selected={on}
               onClick={() => setView(key)}
               className={cn(
-                "flex h-11 items-center gap-2 rounded-lg px-4 text-[15px] font-extrabold transition-colors",
+                "flex h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-[14px] font-medium transition-colors pointer-coarse:h-11 sm:px-3.5",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                on ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+                on ? "bg-foreground text-background" : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
               )}
             >
-              <Icon className="size-5" aria-hidden />
-              {label}
+              <Icon className="size-[18px]" aria-hidden />
+              {short === label ? label : (
+                <>
+                  <span className="xl:hidden">{short}</span>
+                  <span className="hidden xl:inline">{label}</span>
+                </>
+              )}
               {count ? (
-                <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-status-ready-bg px-1.5 text-caption font-extrabold tabular-nums text-status-ready-fg">
+                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-status-ready-bg px-1.5 text-[12px] font-bold tabular-nums text-status-ready-fg">
                   {count}
                 </span>
               ) : null}
@@ -729,11 +715,27 @@ export function Register({
           );
         })}
       </div>
-      <Button variant="outline" onClick={() => setPhonePairing(true)} className="h-11 rounded-xl">
-        <Smartphone aria-hidden />
-        <span className="hidden 2xl:inline">Use my phone as a scanner</span>
-        <span className="2xl:hidden">Phone scanner</span>
-      </Button>
+      <div className="flex shrink-0 items-center gap-1">
+        {view === "pickup" ? (
+          <TicketPickerDialog compact quiet tickets={tickets} attachedTicketId={ticketId} onPick={addTicket} disabled={pending} />
+        ) : null}
+        {view === "products" ? (
+          <CustomItemDialog
+            onAdd={addCustom}
+            trigger={
+              <Button variant="ghost" className="h-10 rounded-lg px-3 text-[14px] font-medium pointer-coarse:min-w-12" title="Add an item that isn't in Stock: type a name and a price">
+                <Plus aria-hidden />
+                <span className="sr-only sm:not-sr-only xl:hidden">Custom</span>
+                <span className="hidden xl:inline">Custom item</span>
+              </Button>
+            }
+          />
+        ) : null}
+        <Button variant="ghost" onClick={() => setPhonePairing(true)} className="hidden h-10 rounded-lg px-3 text-[14px] font-medium text-muted-foreground sm:inline-flex" title="Use my phone as a scanner">
+          <Smartphone aria-hidden />
+          <span className="sr-only xl:not-sr-only">Phone scanner</span>
+        </Button>
+      </div>
     </div>
   );
 
@@ -779,7 +781,6 @@ export function Register({
         onBack={backToSale}
         pending={pending}
       >
-        {!drawerOpen && (payMethod === "CASH" || payMethod === "SPLIT") ? <DrawerClosedNote /> : null}
         <TenderForm
           key={payMethod}
           method={payMethod}
@@ -833,7 +834,6 @@ export function Register({
             layout="till"
             scanSlot={scanButton}
             inCart={inCart}
-            leadingTile={customTile}
           />
         ) : (
           <PickupList
@@ -844,22 +844,7 @@ export function Register({
               addTicket(ticket);
             }}
             disabled={pending}
-          >
-            <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-border-strong px-4 py-3">
-              <span className="text-[14.5px] font-semibold text-muted-foreground">
-                Billing a repair that isn&apos;t marked ready, or adding a case to this sale?
-              </span>
-              <div className="flex flex-wrap gap-2">
-                <div className="w-48">
-                  <TicketPickerDialog compact tickets={tickets} attachedTicketId={ticketId} onPick={addTicket} disabled={pending} />
-                </div>
-                <Button variant="outline" className="h-12 rounded-xl" onClick={() => setView("products")}>
-                  <Package aria-hidden />
-                  Products
-                </Button>
-              </div>
-            </div>
-          </PickupList>
+          />
         )}
       </>
     );
@@ -886,24 +871,36 @@ export function Register({
         disabled={pending}
         emptyHint={view === "pickup" ? "Add a ready repair, or tap a product." : "Tap a product or scan a barcode."}
         footer={
-          <div ref={tendersRef} className="flex flex-col gap-2.5">
+          <div ref={tendersRef} className="flex flex-col gap-2">
             <Button
               onClick={() => startTender("CASH")}
               disabled={lines.length === 0 || pending}
-              className="h-[68px] w-full justify-between rounded-2xl px-6 text-[20px] font-extrabold disabled:opacity-100 disabled:bg-surface-hover disabled:text-faint-foreground"
+              className="h-14 w-full justify-between rounded-xl px-5 text-[17px] font-bold disabled:opacity-100 disabled:bg-surface-hover disabled:text-faint-foreground"
             >
               <span>Pay</span>
               <span className="tabular-nums">{formatCents(dueCents)}</span>
             </Button>
-            <div className="grid grid-cols-2 gap-2.5">
-              <Button variant="outline" onClick={() => startTender("CASH")} disabled={lines.length === 0 || pending} className="h-12 rounded-xl text-[16px] font-extrabold">
-                <Banknote aria-hidden className="size-5" />
-                Cash
-              </Button>
-              <Button variant="outline" onClick={() => startTender("CARD")} disabled={lines.length === 0 || pending} className="h-12 rounded-xl text-[16px] font-extrabold">
-                <CreditCard aria-hidden className="size-5" />
-                Card
-              </Button>
+            {/* Straight to one way of paying. Cash + card is the split. */}
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  ["CASH", "Cash", Banknote],
+                  ["CARD", "Card", CreditCard],
+                  ["SPLIT", "Split", Split],
+                ] as const
+              ).map(([method, label, Icon]) => (
+                <Button
+                  key={method}
+                  variant="outline"
+                  onClick={() => startTender(method)}
+                  disabled={lines.length === 0 || pending}
+                  title={method === "SPLIT" ? "Part cash, part card" : undefined}
+                  className="h-11 gap-1.5 rounded-lg px-2 text-[14px] font-medium pointer-coarse:h-12"
+                >
+                  <Icon aria-hidden className="size-[18px]" />
+                  {label}
+                </Button>
+              ))}
             </div>
           </div>
         }
@@ -914,11 +911,11 @@ export function Register({
   return (
     <div
       className={cn(
-        "grid w-full grid-cols-1 md:h-full md:grid-cols-[minmax(0,1fr)_minmax(0,360px)] md:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,420px)]",
+        "grid w-full grid-cols-1 md:h-full md:grid-cols-[minmax(0,1fr)_minmax(0,340px)] md:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] xl:grid-cols-[minmax(0,1fr)_minmax(0,384px)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,410px)]",
         paying && !sale && "max-md:pb-28",
       )}
     >
-      <section aria-label={sale ? "Paid" : paying ? "Take payment" : "Sell"} className="flex min-w-0 flex-col gap-3 p-3 sm:p-4 md:min-h-0 md:p-5">
+      <section ref={tillRef} aria-label={sale ? "Paid" : paying ? "Take payment" : "POS"} className="flex min-w-0 flex-col gap-3.5 p-3 sm:p-4 md:min-h-0 md:p-5">
         {work}
       </section>
 
@@ -964,33 +961,6 @@ export function Register({
           if (pickingSerial) addSerialUnit(pickingSerial, serial);
         }}
         onClose={() => setPickingSerial(null)}
-      />
-    </div>
-  );
-}
-
-/**
- * Cash with the drawer closed: the sale still goes through, but that cash is in
- * no drawer's count at the end of the day. Said once, with the fix beside it.
- */
-function DrawerClosedNote() {
-  const router = useRouter();
-  const [open, setOpen] = React.useState(false);
-  return (
-    <div role="status" className="flex shrink-0 flex-col gap-2 rounded-xl border border-status-in-progress/40 bg-status-in-progress-bg px-3.5 py-3 text-status-in-progress-fg">
-      <p className="text-[14px] font-bold leading-snug">
-        The cash drawer is closed. Open it first so this cash is counted at the end of the day.
-      </p>
-      <Button type="button" variant="outline" className="h-11 self-start rounded-xl bg-surface" onClick={() => setOpen(true)}>
-        Open drawer
-      </Button>
-      <DrawerOpenDialog
-        open={open}
-        onOpenChange={setOpen}
-        onOpened={() => {
-          setOpen(false);
-          router.refresh();
-        }}
       />
     </div>
   );

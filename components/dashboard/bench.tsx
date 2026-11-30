@@ -21,10 +21,10 @@ export function BenchSection({ bench }: { bench: ShopOverview["bench"] }) {
     <section aria-labelledby="bench-title">
       <div className="mb-2 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <h2 id="bench-title" className="text-xl font-semibold leading-tight tracking-tight">
+          <h2 id="bench-title" className="text-base font-semibold leading-tight">
             Repairs on the bench
           </h2>
-          <p className="mt-0.5 text-body text-muted-foreground" data-testid="bench-sentence">
+          <p className="mt-0.5 text-[13px] text-muted-foreground" data-testid="bench-sentence">
             <span className="font-semibold text-foreground">{bench.sentence}</span>
             {bench.finish ? <> Average time to finish: {bench.finish.words} (last 30 days).</> : null}
           </p>
@@ -37,7 +37,7 @@ export function BenchSection({ bench }: { bench: ShopOverview["bench"] }) {
         </div>
       </div>
 
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:[grid-template-columns:repeat(auto-fit,minmax(10rem,1fr))]">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:[grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))]">
         {bench.tiles.map((tile) => (
           <li key={tile.status}>
             <BenchTile tile={tile} />
@@ -55,7 +55,7 @@ export function BenchTile({ tile }: { tile: PipelineTile }) {
     <Link
       href={tile.href}
       className={cn(
-        "group flex h-full min-h-28 flex-col justify-between gap-2 rounded-2xl border border-border bg-surface p-3",
+        "group flex h-full min-h-[5.5rem] flex-col justify-start gap-2 rounded-xl border border-border bg-surface px-3.5 py-3",
         "transition-[border-color,transform] duration-150 hover:border-ring active:scale-[0.98]",
         "motion-reduce:transition-none motion-reduce:active:scale-100",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -63,24 +63,26 @@ export function BenchTile({ tile }: { tile: PipelineTile }) {
     >
       {/* No aria-label: the tile's name is its own content ("4 In Progress 2 overdue"), so the printed words are the spoken words.
           The bare spaces between the parts keep that name readable and are ignored by the flex layout. */}
-      <span className="flex items-start justify-between gap-2">
-        <span className={cn("rf-num text-4xl font-semibold leading-none tracking-tight", empty && "text-faint-foreground")}>{tile.count}</span>{" "}
+      {/* A fixed-height top row (the 32px pictures or the bare count) and the label straight under it, so
+          every tile's status sits on the same line; the overdue chip, when there is one, hangs below. */}
+      <span className="flex min-h-8 items-start justify-between gap-2">
+        <span className={cn("rf-num text-[26px] font-semibold leading-none tracking-tight", empty && "text-faint-foreground")}>{tile.count}</span>{" "}
         {tile.devices.length > 0 ? (
-          <span aria-hidden className="flex -space-x-2.5">
+          <span aria-hidden className="flex -space-x-2">
             {tile.devices.map((device, index) => (
-              <DeviceThumb key={index} device={device} className="size-9 rounded-lg ring-2 ring-surface" />
+              <DeviceThumb key={index} device={device} className="size-8 rounded-lg ring-2 ring-surface" />
             ))}
           </span>
         ) : null}
       </span>
       <span className="flex flex-col items-start gap-1">
-        <span className="flex items-center gap-2 text-sm font-semibold leading-tight">
-          <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", tone.dot)} />
+        <span className="flex items-center gap-2 text-[13px] font-semibold leading-tight">
+          <span aria-hidden className={cn("size-2 shrink-0 rounded-full", tone.dot)} />
           {tile.status}
         </span>{" "}
         {tile.overdue > 0 ? (
-          <span className="inline-flex items-center gap-1 rounded-lg bg-status-overdue-bg px-2 py-1 text-label font-semibold leading-none text-status-overdue-fg">
-            <Clock className="size-3.5" aria-hidden />
+          <span className="inline-flex items-center gap-1 rounded-md bg-status-overdue-bg px-1.5 py-[3px] text-[12px] font-semibold leading-none text-status-overdue-fg">
+            <Clock className="size-3" aria-hidden />
             {tile.overdue} overdue
           </span>
         ) : null}

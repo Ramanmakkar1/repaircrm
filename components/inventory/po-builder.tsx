@@ -57,7 +57,7 @@ import {
 const SHOWN = 120;
 
 const STEP_BUTTON =
-  "flex size-12 shrink-0 items-center justify-center rounded-xl border border-border-strong bg-surface text-foreground transition-colors hover:bg-surface-hover disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
+  "flex size-10 shrink-0 items-center justify-center rounded-lg border border-border-strong bg-surface pointer-coarse:size-12 text-foreground transition-colors hover:bg-surface-hover disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
 
 /**
  * The Easy-mode "New order" screen, built like New repair and New invoice:
@@ -198,10 +198,10 @@ export function PoBuilder({
 
             <section aria-labelledby="po-step-heading" className="flex flex-col gap-5">
               <div>
-                <h2 id="po-step-heading" ref={headingRef} tabIndex={-1} className="text-2xl font-semibold tracking-tight outline-none">
+                <h2 id="po-step-heading" ref={headingRef} tabIndex={-1} className="text-lg font-semibold tracking-tight outline-none">
                   {PO_STEPS[step].title}
                 </h2>
-                <p className="text-base text-muted-foreground">{PO_STEPS[step].hint}</p>
+                <p className="text-[14px] text-muted-foreground">{PO_STEPS[step].hint}</p>
               </div>
 
               {stepIssues.length > 0 ? (
@@ -257,7 +257,7 @@ export function PoBuilder({
 
               {step < PO_LAST_STEP ? (
                 <div className="hidden lg:block">
-                  <Button type="button" onClick={goNext} className="h-14 px-8 text-base">
+                  <Button type="button" onClick={goNext} className="h-11 px-6 text-[15px] pointer-coarse:h-12">
                     Next: {PO_STEPS[step + 1].label}
                   </Button>
                 </div>
@@ -266,7 +266,7 @@ export function PoBuilder({
           </div>
 
           <aside aria-label="This order" className="hidden lg:sticky lg:top-2 lg:block">
-            <OrderPanel {...panelProps} idPrefix="aside" showActions className="lg:max-h-[calc(100dvh-7rem)]" />
+            <OrderPanel {...panelProps} idPrefix="aside" showActions placeIsNext={step === PO_LAST_STEP} className="lg:max-h-[calc(100dvh-7rem)]" />
           </aside>
         </div>
 
@@ -296,15 +296,15 @@ export function PoBuilder({
           </button>
           {step === PO_LAST_STEP ? (
             <div className="flex shrink-0 gap-2">
-              <Button type="submit" name="intent" value="draft" variant="outline" disabled={pending} className="h-14 px-3 text-body">
+              <Button type="submit" name="intent" value="draft" variant="outline" disabled={pending} className="h-11 px-3 text-[14px] pointer-coarse:h-12">
                 Save draft
               </Button>
-              <Button type="submit" name="intent" value="place" disabled={pending} className="h-14 px-4 text-base">
+              <Button type="submit" name="intent" value="place" disabled={pending} className="h-11 px-4 text-[15px] pointer-coarse:h-12">
                 {pending ? "Saving…" : "Place order"}
               </Button>
             </div>
           ) : (
-            <Button type="button" onClick={goNext} className="h-14 shrink-0 px-8 text-base">
+            <Button type="button" onClick={goNext} className="h-11 shrink-0 px-6 text-[15px] pointer-coarse:h-12 pointer-coarse:px-8">
               Next
             </Button>
           )}
@@ -340,7 +340,7 @@ export function PoBuilder({
           </DialogHeader>
           <OrderPanel {...panelProps} idPrefix="sheet" showActions={false} className="border-0 p-0" onChangeSupplier={() => { setSheetOpen(false); goTo(0); }} />
           <DialogFooter>
-            <Button type="button" className="h-12 w-full px-8 text-base sm:w-auto" onClick={() => setSheetOpen(false)}>
+            <Button type="button" className="h-10 w-full px-6 text-[14px] sm:w-auto pointer-coarse:h-12" onClick={() => setSheetOpen(false)}>
               Done
             </Button>
           </DialogFooter>
@@ -371,7 +371,7 @@ function Stepper({ step, draft, vendor, onStep }: { step: number; draft: PoDraft
                 onClick={() => onStep(index)}
                 aria-current={current ? "step" : undefined}
                 className={cn(
-                  "flex h-full min-h-14 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-center transition-colors sm:flex-row sm:justify-start sm:gap-2 sm:px-3 sm:text-left",
+                  "flex h-full min-h-10 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 text-center transition-colors pointer-coarse:min-h-12 sm:flex-row sm:justify-start sm:gap-2 sm:px-3 sm:py-1.5 sm:text-left",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   current ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-foreground hover:border-ring",
                 )}
@@ -379,19 +379,19 @@ function Stepper({ step, draft, vendor, onStep }: { step: number; draft: PoDraft
                 <span
                   aria-hidden
                   className={cn(
-                    "flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
+                    "flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold",
                     current ? "bg-accent-foreground text-accent" : done[index] ? "bg-accent-soft text-accent-soft-foreground" : "bg-surface-hover text-muted-foreground",
                   )}
                 >
-                  {done[index] && !current ? <Check className="size-4" strokeWidth={3} /> : index + 1}
+                  {done[index] && !current ? <Check className="size-3.5" strokeWidth={3} /> : index + 1}
                 </span>
-                <span className="flex min-w-0 max-w-full flex-col">
-                  <span className="truncate text-label font-semibold leading-tight sm:text-body">
+                <span className="flex min-w-0 max-w-full flex-col sm:flex-row sm:items-baseline sm:gap-1.5">
+                  <span className="truncate text-label font-semibold leading-tight sm:shrink-0 sm:text-[14px]">
                     {item.label}
                     {done[index] && !current ? <span className="sr-only"> (done)</span> : null}
                   </span>
                   {text[index] ? (
-                    <span className={cn("hidden truncate text-label leading-tight sm:block", current ? "text-accent-foreground/80" : "text-muted-foreground")}>
+                    <span className={cn("hidden min-w-0 truncate text-label leading-tight sm:block", current ? "text-accent-foreground/80" : "text-muted-foreground")}>
                       {text[index]}
                     </span>
                   ) : null}
@@ -418,7 +418,7 @@ function SupplierStep({
   onChoose: (id: string) => void;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {vendors.map((vendor) => {
         const selected = vendor.id === chosen;
         const mine = products.filter((product) => product.vendorId === vendor.id);
@@ -431,17 +431,19 @@ function SupplierStep({
             aria-pressed={selected}
             onClick={() => onChoose(vendor.id)}
             className={cn(
-              "relative flex min-h-36 flex-col items-center justify-center gap-2 rounded-2xl border bg-surface p-4 text-center transition-[border-color,transform] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100",
+              "relative flex min-h-[4.5rem] items-center gap-3 rounded-xl border bg-surface p-3 text-left transition-[border-color,transform] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              selected ? "border-accent ring-1 ring-accent" : "border-border hover:border-ring",
+              selected ? "border-accent pr-10 ring-1 ring-accent" : "border-border hover:border-ring",
             )}
           >
-            <InitialsVisual name={vendor.name} className="size-14 text-lg sm:size-16 sm:text-xl" />
-            <span className="text-base font-semibold leading-tight [overflow-wrap:anywhere]">{vendor.name}</span>
-            <span className="text-label leading-snug text-muted-foreground">{detail}</span>
+            <InitialsVisual name={vendor.name} className="size-10 shrink-0 text-[13px]" />
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="text-[15px] font-semibold leading-tight [overflow-wrap:anywhere]">{vendor.name}</span>
+              <span className="text-label leading-snug text-muted-foreground">{detail}</span>
+            </span>
             {selected ? (
-              <span aria-hidden className="absolute right-2 top-2 flex size-7 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-sm">
-                <Check className="size-4" strokeWidth={3} />
+              <span aria-hidden className="absolute right-3 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                <Check className="size-3.5" strokeWidth={3} />
               </span>
             ) : null}
           </button>
@@ -449,11 +451,15 @@ function SupplierStep({
       })}
       <Link
         href="/inventory/vendors"
-        className="flex min-h-36 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border-strong bg-surface p-4 text-center text-muted-foreground transition-colors hover:border-ring hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-h-[4.5rem] items-center gap-3 rounded-xl border border-dashed border-border-strong bg-surface p-3 text-left text-muted-foreground transition-colors hover:border-ring hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <Store aria-hidden className="size-8" strokeWidth={1.6} />
-        <span className="text-base font-semibold">Add a supplier</span>
-        <span className="text-label">Opens your supplier list</span>
+        <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-hover">
+          <Store className="size-[18px]" strokeWidth={1.8} />
+        </span>
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-[15px] font-semibold leading-tight">Add a supplier</span>
+          <span className="text-label">Opens your supplier list</span>
+        </span>
       </Link>
     </div>
   );
@@ -489,7 +495,7 @@ function ItemsStep({
   return (
     <div className="flex flex-col gap-4">
       <div className="relative">
-        <ACTIONS.search aria-hidden className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-faint-foreground" />
+        <ACTIONS.search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-faint-foreground" />
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -500,7 +506,7 @@ function ItemsStep({
           enterKeyHint="search"
           aria-label="Search products"
           placeholder="Search name or code…"
-          className="h-14 w-full rounded-xl border border-border-strong bg-surface pl-12 pr-4 text-base font-medium text-foreground outline-none transition-colors placeholder:font-normal placeholder:text-muted-foreground focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-ring/30"
+          className="h-11 w-full rounded-lg border border-border-strong bg-surface pl-10 pr-4 text-[14px] font-medium pointer-coarse:h-12 text-foreground outline-none transition-colors placeholder:font-normal placeholder:text-muted-foreground focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-ring/30"
         />
       </div>
 
@@ -513,7 +519,7 @@ function ItemsStep({
         <ScopeButton active={scope === "all" || Boolean(needle) || mine.length === 0} onClick={() => setScope("all")}>
           Everything ({products.length})
         </ScopeButton>
-        <Button type="button" variant="outline" className="h-12 px-4 text-body" onClick={onOneOff}>
+        <Button type="button" variant="outline" className="h-10 px-3.5 text-[14px] pointer-coarse:h-12" onClick={onOneOff}>
           <Plus aria-hidden />
           Something not in the list
         </Button>
@@ -527,16 +533,16 @@ function ItemsStep({
             disabled={lowLeft === 0}
             aria-label={lowLeft > 0 ? `Running low: add all ${lowLeft} at their usual amounts` : "Every running-low item is on the order"}
             className={cn(
-              "flex min-h-12 flex-col overflow-hidden rounded-2xl border bg-surface text-left transition-[border-color,transform] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100",
+              "flex min-h-12 flex-col overflow-hidden rounded-xl border bg-surface text-left transition-[border-color,transform] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:active:scale-100",
               lowLeft === 0 ? "border-accent ring-1 ring-accent" : "border-border-strong hover:border-ring",
             )}
           >
             <span className="flex aspect-[3/2] w-full items-center justify-center bg-surface-hover">
-              {lowLeft === 0 ? <Check aria-hidden className="size-10" strokeWidth={2.5} /> : <TriangleAlert aria-hidden className="size-10" strokeWidth={1.6} />}
+              {lowLeft === 0 ? <Check aria-hidden className="size-8" strokeWidth={2.5} /> : <TriangleAlert aria-hidden className="size-8" strokeWidth={1.6} />}
             </span>
             <span className="flex flex-1 flex-col gap-1 p-3">
-              <span className="text-base font-semibold leading-tight">Running low ({low.length})</span>
+              <span className="text-[14px] font-semibold leading-tight">Running low ({low.length})</span>
               <span className="text-label leading-snug text-muted-foreground">
                 {lowLeft === 0 ? "All added" : `Adds ${lowLeft === low.length ? "all of them" : `the other ${lowLeft}`} at the usual amounts`}
               </span>
@@ -556,9 +562,9 @@ function ItemsStep({
       </div>
 
       {visible.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface px-6 py-10 text-center">
+        <div className="flex flex-col items-center gap-2 rounded-xl border border-border bg-surface px-6 py-8 text-center">
           <PackageSearch aria-hidden className="size-8 text-faint-foreground" />
-          <p className="text-base font-semibold">{products.length === 0 ? "No products yet" : "Nothing here matches"}</p>
+          <p className="text-[15px] font-semibold">{products.length === 0 ? "No products yet" : "Nothing here matches"}</p>
           <p className="text-sm text-muted-foreground">Use “Something not in the list” to order it anyway.</p>
         </div>
       ) : null}
@@ -574,7 +580,7 @@ function ScopeButton({ active, onClick, children }: { active: boolean; onClick: 
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "inline-flex min-h-12 items-center rounded-xl border px-4 text-body font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "inline-flex h-10 items-center rounded-lg border px-3.5 text-[14px] font-semibold transition-colors pointer-coarse:h-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         active ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-muted-foreground hover:border-ring hover:text-foreground",
       )}
     >
@@ -602,7 +608,7 @@ function ProductTile({
   const added = quantity > 0;
   const firstTap = firstTapQuantity(product);
   return (
-    <div className={cn("flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-surface", added ? "border-accent ring-1 ring-accent" : "border-border")}>
+    <div className={cn("flex min-w-0 flex-col overflow-hidden rounded-xl border bg-surface", added ? "border-accent ring-1 ring-accent" : "border-border")}>
       <button
         type="button"
         onClick={onAdd}
@@ -638,17 +644,17 @@ function ProductTile({
         {added ? (
           <div className="flex items-center justify-between gap-1">
             <button type="button" className={STEP_BUTTON} aria-label={`One fewer ${product.name}`} onClick={() => onSet(quantity - 1)}>
-              <Minus className="size-5" aria-hidden />
+              <Minus className="size-4" aria-hidden />
             </button>
-            <span className="rf-num min-w-8 text-center text-xl font-semibold tabular-nums" aria-live="polite">
+            <span className="rf-num min-w-8 text-center text-[16px] font-semibold tabular-nums" aria-live="polite">
               {quantity}
             </span>
             <button type="button" className={STEP_BUTTON} aria-label={`One more ${product.name}`} onClick={() => onSet(quantity + 1)}>
-              <Plus className="size-5" aria-hidden />
+              <Plus className="size-4" aria-hidden />
             </button>
           </div>
         ) : (
-          <Button type="button" variant="outline" className="h-12 w-full text-base" onClick={onAdd} tabIndex={-1} aria-hidden>
+          <Button type="button" variant="outline" className="h-10 w-full text-[14px] pointer-coarse:h-12" onClick={onAdd} tabIndex={-1} aria-hidden>
             <Plus aria-hidden />
             {firstTap > 1 ? `Add ${firstTap}` : "Add"}
           </Button>
@@ -676,15 +682,15 @@ function CheckStep({
       <div className="lg:hidden">{phonePanel}</div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="po-expected" className="text-base font-semibold">
+        <Label htmlFor="po-expected" className="text-[14px] font-semibold">
           When will it arrive? <span className="font-normal text-muted-foreground">(if they said)</span>
         </Label>
-        <Input id="po-expected" type="date" value={draft.expectedAt} onChange={(event) => onDate(event.target.value)} className="h-12 max-w-xs text-base" />
+        <Input id="po-expected" type="date" value={draft.expectedAt} onChange={(event) => onDate(event.target.value)} className="h-10 max-w-xs text-[14px] pointer-coarse:h-12" />
       </div>
 
       {noteOpen ? (
         <div className="flex flex-col gap-2">
-          <Label htmlFor="po-notes" className="text-base font-semibold">
+          <Label htmlFor="po-notes" className="text-[14px] font-semibold">
             Note to the supplier
           </Label>
           <Textarea
@@ -694,11 +700,11 @@ function CheckStep({
             value={draft.notes}
             onChange={(event) => onNotes(event.target.value)}
             placeholder="Ship to the shop. Call before delivery."
-            className="text-base"
+            className="text-[14px]"
           />
         </div>
       ) : (
-        <Button type="button" variant="outline" className="h-12 self-start px-4 text-body" onClick={() => setNoteOpen(true)}>
+        <Button type="button" variant="outline" className="h-10 self-start px-3.5 text-[14px] pointer-coarse:h-12" onClick={() => setNoteOpen(true)}>
           <Pencil aria-hidden />
           Add a note for the supplier
         </Button>
@@ -724,6 +730,7 @@ function OrderPanel({
   totals,
   pending,
   showActions,
+  placeIsNext = true,
   idPrefix,
   className,
   onChangeSupplier,
@@ -738,6 +745,8 @@ function OrderPanel({
   totals: ReturnType<typeof draftTotals>;
   pending: boolean;
   showActions: boolean;
+  /** Place order is the filled button only on the Check step; before that Next is, so Place order steps back to outline. */
+  placeIsNext?: boolean;
   idPrefix: string;
   className?: string;
   onChangeSupplier: () => void;
@@ -752,10 +761,10 @@ function OrderPanel({
   const shippingBad = shippingOpen && parseMoneyText(shippingText) === null;
 
   return (
-    <div className={cn("flex min-h-0 flex-col gap-3 rounded-2xl border border-border bg-surface p-4", className)}>
-      <div className="flex min-h-12 shrink-0 items-center gap-3">
+    <div className={cn("flex min-h-0 flex-col gap-3 rounded-xl border border-border bg-surface p-4", className)}>
+      <div className="flex min-h-10 shrink-0 items-center gap-3">
         <div className="flex min-w-0 flex-1 flex-col">
-          <h2 className="flex items-center gap-2 text-lg font-semibold leading-tight">
+          <h2 className="flex items-center gap-2 text-[15px] font-semibold leading-tight">
             This order
             {count > 0 ? (
               <span className="rounded-md bg-accent-soft px-2 py-0.5 text-label font-semibold tabular-nums text-accent-soft-foreground">
@@ -763,7 +772,7 @@ function OrderPanel({
               </span>
             ) : null}
           </h2>
-          <p className="truncate text-body leading-snug text-muted-foreground">
+          <p className="truncate text-label leading-snug text-muted-foreground">
             {vendor ? (
               <>
                 From <span className="font-semibold text-foreground">{vendor.name}</span>
@@ -773,7 +782,7 @@ function OrderPanel({
             )}
           </p>
         </div>
-        <Button type="button" variant="outline" className="h-12 shrink-0 px-4 text-body" onClick={onChangeSupplier}>
+        <Button type="button" variant="outline" className="h-9 shrink-0 px-3 text-label pointer-coarse:h-12 pointer-coarse:px-4" onClick={onChangeSupplier}>
           {vendor ? "Change" : "Choose"}
         </Button>
       </div>
@@ -781,7 +790,7 @@ function OrderPanel({
       <div className="flex min-h-[5.5rem] flex-1 flex-col overflow-y-auto border-t border-border">
         {draft.lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-1 px-4 py-6 text-center">
-            <p className="text-[16px] font-semibold">Nothing here yet</p>
+            <p className="text-[15px] font-semibold">Nothing here yet</p>
             <p className="text-[14px] leading-snug text-muted-foreground">Tap a picture to add it.</p>
           </div>
         ) : (
@@ -802,18 +811,18 @@ function OrderPanel({
                     />
                   ) : (
                     <span aria-hidden className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-md bg-surface-hover text-muted-foreground">
-                      <Tag className="size-5" />
+                      <Tag className="size-4" />
                     </span>
                   )}
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex items-start justify-between gap-3">
-                      <span className="line-clamp-2 min-w-0 flex-1 text-body font-semibold leading-snug [overflow-wrap:anywhere]">{line.description}</span>
-                      <span className="shrink-0 text-body font-bold tabular-nums">{formatCents(line.quantity * line.unitCostCents)}</span>
+                      <span className="line-clamp-2 min-w-0 flex-1 text-[14px] font-semibold leading-snug [overflow-wrap:anywhere]">{line.description}</span>
+                      <span className="shrink-0 text-[14px] font-bold tabular-nums">{formatCents(line.quantity * line.unitCostCents)}</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => onCost(line.key)}
-                      className="flex min-h-10 items-center gap-1.5 self-start text-[14px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex min-h-8 items-center gap-1.5 self-start text-label text-muted-foreground underline-offset-4 pointer-coarse:min-h-10 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       aria-label={`Change what ${line.description} costs (${formatCents(line.unitCostCents)} each)`}
                     >
                       <span className="tabular-nums">{formatCents(line.unitCostCents)} each</span>
@@ -821,20 +830,20 @@ function OrderPanel({
                     </button>
                     <div className="flex items-center gap-1">
                       <button type="button" className={STEP_BUTTON} aria-label={`Fewer ${line.description}`} onClick={() => onQuantity(line.key, line.quantity - 1)}>
-                        <Minus className="size-5" aria-hidden />
+                        <Minus className="size-4" aria-hidden />
                       </button>
-                      <span className="w-10 text-center text-lead font-bold tabular-nums">{line.quantity}</span>
+                      <span className="w-9 text-center text-[15px] font-semibold tabular-nums">{line.quantity}</span>
                       <button type="button" className={STEP_BUTTON} aria-label={`More ${line.description}`} onClick={() => onQuantity(line.key, line.quantity + 1)}>
-                        <Plus className="size-5" aria-hidden />
+                        <Plus className="size-4" aria-hidden />
                       </button>
                       <span className="min-w-0 flex-1" />
                       <button
                         type="button"
                         onClick={() => onRemove(line)}
                         aria-label={`Take ${line.description} off the order`}
-                        className="flex size-12 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                        className="flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-destructive pointer-coarse:size-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                       >
-                        <Trash2 className="size-5" aria-hidden />
+                        <Trash2 className="size-4" aria-hidden />
                       </button>
                     </div>
                   </div>
@@ -848,11 +857,11 @@ function OrderPanel({
       <div className="flex shrink-0 flex-col gap-2 border-t border-border pt-3">
         {shippingOpen ? (
           <div className="flex items-center justify-between gap-3">
-            <Label htmlFor={`${idPrefix}-shipping`} className="text-body">
+            <Label htmlFor={`${idPrefix}-shipping`} className="text-[14px]">
               Shipping
             </Label>
             <div className="relative w-36">
-              <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-base text-muted-foreground">
+              <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[14px] text-muted-foreground">
                 $
               </span>
               <Input
@@ -870,7 +879,7 @@ function OrderPanel({
                   if (cents !== null) setShippingText(cents > 0 ? moneyText(cents) : "");
                 }}
                 placeholder="0.00"
-                className="h-12 pl-7 text-right text-base tabular-nums"
+                className="h-10 pl-7 text-right text-[14px] tabular-nums pointer-coarse:h-12"
               />
             </div>
           </div>
@@ -878,7 +887,7 @@ function OrderPanel({
           <button
             type="button"
             onClick={() => setShippingOpen(true)}
-            className="flex min-h-12 items-center gap-1.5 self-start text-body font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-9 items-center gap-1.5 self-start text-[14px] font-semibold text-muted-foreground underline pointer-coarse:min-h-12 underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Plus className="size-4" aria-hidden />
             Add shipping
@@ -887,22 +896,22 @@ function OrderPanel({
         {shippingBad ? <p className="text-[14px] font-medium text-destructive">Type the shipping like 12.50.</p> : null}
 
         <div className="flex items-baseline justify-between gap-3">
-          <span className="text-body text-muted-foreground">
+          <span className="text-label text-muted-foreground">
             Parts {formatCents(totals.subtotalCents)}
             {totals.shippingCents > 0 ? ` · shipping ${formatCents(totals.shippingCents)}` : ""}
           </span>
         </div>
         <div className="flex items-baseline justify-between gap-3">
-          <span className="text-base font-semibold">Total</span>
-          <span className="rf-num text-display font-bold leading-none tabular-nums tracking-tight">{formatCents(totals.totalCents)}</span>
+          <span className="text-[15px] font-semibold">Total</span>
+          <span className="rf-num text-[22px] font-bold leading-none tabular-nums tracking-tight">{formatCents(totals.totalCents)}</span>
         </div>
 
         {showActions ? (
           <div className="flex flex-col gap-2 pt-1">
-            <Button type="submit" name="intent" value="place" disabled={pending} className="h-14 w-full text-base">
+            <Button type="submit" name="intent" value="place" variant={placeIsNext ? "default" : "outline"} disabled={pending} className="h-11 w-full text-[15px] pointer-coarse:h-12">
               {pending ? "Saving…" : "Place order"}
             </Button>
-            <Button type="submit" name="intent" value="draft" variant="outline" disabled={pending} className="h-12 w-full text-base">
+            <Button type="submit" name="intent" value="draft" variant={placeIsNext ? "outline" : "ghost"} disabled={pending} className="h-10 w-full text-[14px] pointer-coarse:h-12">
               Save as draft
             </Button>
             <p className="text-center text-label text-muted-foreground">Place order marks it as sent to the supplier. A draft waits for you.</p>
@@ -969,20 +978,20 @@ function OneOffBody({ onAdd, onCancel }: { onAdd: (item: { description: string; 
         <Label htmlFor="po-oneoff-name" className="text-body">
           What is it?
         </Label>
-        <Input id="po-oneoff-name" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Galaxy S22 back glass" className="h-12 text-base" autoFocus maxLength={300} />
+        <Input id="po-oneoff-name" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Galaxy S22 back glass" className="h-10 text-[14px] pointer-coarse:h-12" autoFocus maxLength={300} />
       </div>
       <div className="flex flex-wrap items-end gap-4">
         <div className="flex flex-col gap-2">
           <span className="text-body font-medium">How many?</span>
           <div className="flex items-center gap-2">
             <button type="button" className={STEP_BUTTON} aria-label="One fewer" disabled={quantity <= 1} onClick={() => setQuantity((q) => Math.max(1, q - 1))}>
-              <Minus className="size-5" aria-hidden />
+              <Minus className="size-4" aria-hidden />
             </button>
-            <span className="w-10 text-center text-xl font-semibold tabular-nums" aria-live="polite">
+            <span className="w-9 text-center text-[16px] font-semibold tabular-nums" aria-live="polite">
               {quantity}
             </span>
             <button type="button" className={STEP_BUTTON} aria-label="One more" onClick={() => setQuantity((q) => Math.min(100_000, q + 1))}>
-              <Plus className="size-5" aria-hidden />
+              <Plus className="size-4" aria-hidden />
             </button>
           </div>
         </div>
@@ -991,18 +1000,18 @@ function OneOffBody({ onAdd, onCancel }: { onAdd: (item: { description: string; 
             Cost each
           </Label>
           <div className="relative w-36">
-            <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-base text-muted-foreground">
+            <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[14px] text-muted-foreground">
               $
             </span>
-            <Input id="po-oneoff-cost" inputMode="decimal" value={cost} onChange={(event) => setCost(event.target.value)} placeholder="0.00" className="h-12 pl-7 text-right text-base tabular-nums" />
+            <Input id="po-oneoff-cost" inputMode="decimal" value={cost} onChange={(event) => setCost(event.target.value)} placeholder="0.00" className="h-10 pl-7 text-right text-[14px] tabular-nums pointer-coarse:h-12" />
           </div>
         </div>
       </div>
       <DialogFooter className="flex-col-reverse gap-2 sm:flex-row">
-        <Button type="button" variant="ghost" className="h-12 px-5 text-base" onClick={onCancel}>
+        <Button type="button" variant="ghost" className="h-10 px-4 text-[14px] pointer-coarse:h-12" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="button" className="h-12 px-6 text-base" onClick={submit}>
+        <Button type="button" className="h-10 px-4 text-[14px] pointer-coarse:h-12" onClick={submit}>
           Add to order
         </Button>
       </DialogFooter>
@@ -1039,7 +1048,7 @@ function CostBody({ line, onCancel, onSave }: { line: PoLine; onCancel: () => vo
         <DialogDescription className="text-body">{line.description}: the price the supplier charges for one.</DialogDescription>
       </DialogHeader>
       <div className="relative w-44">
-        <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-muted-foreground">
+        <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[15px] text-muted-foreground">
           $
         </span>
         <Input
@@ -1049,15 +1058,15 @@ function CostBody({ line, onCancel, onSave }: { line: PoLine; onCancel: () => vo
           autoFocus
           onChange={(event) => setText(event.target.value)}
           aria-invalid={cents === null || undefined}
-          className="h-14 pl-7 text-right text-xl tabular-nums"
+          className="h-11 pl-7 text-right text-lead tabular-nums pointer-coarse:h-12"
         />
       </div>
       {cents === null ? <p className="text-body font-medium text-destructive">Type it like 12.50.</p> : null}
       <DialogFooter className="flex-col-reverse gap-2 sm:flex-row">
-        <Button type="button" variant="ghost" className="h-12 px-5 text-base" onClick={onCancel}>
+        <Button type="button" variant="ghost" className="h-10 px-4 text-[14px] pointer-coarse:h-12" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="button" className="h-12 px-6 text-base" disabled={cents === null} onClick={save}>
+        <Button type="button" className="h-10 px-4 text-[14px] pointer-coarse:h-12" disabled={cents === null} onClick={save}>
           Save
         </Button>
       </DialogFooter>

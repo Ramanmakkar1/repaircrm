@@ -108,7 +108,7 @@ describe("Easy-mode check-in, first paint", () => {
     const button = last.match(/<button[^>]*type="submit"[^>]*>/)?.[0] ?? "";
     expect(button).toContain('aria-disabled="true"');
     expect(button).toContain('aria-describedby="ci-reason"');
-    expect(button).toContain("h-[68px]");
+    expect(button).toContain("h-12"); // the one 48px finishing button
     expect(text(last)).toContain("Check in repair");
     expect(text(last)).toContain("Back to Problem");
     expect(text(last)).not.toContain("Next:");
@@ -167,8 +167,8 @@ describe("Easy-mode check-in, opened for a customer", () => {
     expect(text(html)).toContain("Daniel’s Desktop");
     expect(text(html)).toContain("Different device");
     expect(text(html)).toContain("No device");
-    expect(html).toContain("lucide-laptop");
-    expect(html).toContain("lucide-monitor");
+    expect(html).toContain("laptop.webp");
+    expect(html).toContain("desktop-computer.webp");
     // The kinds are one tap further: they are not asked until "Different device".
     expect(text(html)).not.toContain("Game console");
   });
@@ -183,7 +183,7 @@ describe("1 Customer", () => {
     expect(text(html)).toContain("New customer");
     expect(text(html)).toContain("Or tap a customer");
     expect(text(html)).toContain("Daniel Brooks");
-    expect(html).toContain("min-h-[4.5rem]");
+    expect(html).toContain("min-h-15");
   });
 
   it("shows a chosen customer with a Change button", () => {
@@ -218,8 +218,7 @@ describe("2 Device", () => {
   it("shows the first six kinds, then Other, then a More devices box (the standard list has more than eight)", () => {
     const html = render(DeviceStep, withDifferent(withCustomer));
     for (const label of ["Phone", "Tablet", "Laptop", "Computer", "Game console", "TV", "Other"]) expect(text(html)).toContain(label);
-    for (const icon of ["smartphone", "tablet", "laptop", "monitor", "gamepad-2", "tv"]) expect(html).toContain(`lucide-${icon}`);
-    expect(html).not.toContain(".webp");
+    for (const photo of ["phone", "tablet", "laptop", "desktop-computer", "game-console", "television"]) expect(html).toContain(`${photo}.webp`);
     expect(text(html)).toContain("More devices");
     expect(text(html)).toContain("No device");
     expect(text(html)).toContain("Add it later");
@@ -275,18 +274,17 @@ describe("3 Problem", () => {
 
   it("shows a box for each problem, the device's own first, then the shop's, then Other", () => {
     const html = render(ProblemStep, state);
-    const labels = [...html.matchAll(/aria-pressed="(?:true|false)"[^>]*>.*?<span class="text-body[^>]*>([^<]+)</g)].map((match) => match[1]);
+    const labels = [...html.matchAll(/aria-pressed="(?:true|false)"[^>]*>.*?<span class="text-\[14px\][^>]*>([^<]+)</g)].map((match) => match[1]);
     expect(labels).toEqual(["Screen Repair", "Battery Replacement", "Charging Port Repair", "Water Damage", "Software / Virus", "Diagnostic", "Hardware", "Other"]);
   });
 
-  it("shows every problem as a picture icon", () => {
+  it("shows every problem as a photo", () => {
     const html = render(ProblemStep, state);
-    expect(html).toContain("lucide-monitor-smartphone"); // screen
-    expect(html).toContain("lucide-battery-charging");
-    expect(html).toContain("lucide-plug-zap"); // charging port
-    expect(html).toContain("lucide-wrench");
-    expect(html).toContain("lucide-toolbox"); // Other
-    expect(html).not.toContain(".webp");
+    expect(html).toContain("display-assembly.webp");
+    expect(html).toContain("phone-battery.webp");
+    expect(html).toContain("charging-port.webp");
+    expect(html).toContain("repair-tools.webp");
+    expect(html).toContain("toolbox.webp"); // Other
   });
 
   it("marks the problem chosen, and keeps the title and notes one toggle away", () => {
@@ -427,12 +425,15 @@ describe("theme and touch rules for the new files", () => {
     for (const name of files) expect(read(name), name).not.toMatch(/\bborder-[lr]-(?:[2-9]|\[)/);
   });
 
-  it("keeps every tile and button above 48px", () => {
+  // Desktop sizes with a mouse (40px controls, 48px for the one finishing button); a touch
+  // screen gets its 48px floor from globals.css, and the shared chips and toggles say so too.
+  it("keeps every tile and button a comfortable target", () => {
     const tiles = read("tiles.tsx");
-    expect(tiles).toMatch(/min-h-36/); // picture tiles
-    expect(tiles).toMatch(/min-h-14/); // text tiles
-    expect(tiles).toMatch(/min-h-12/); // chips and toggles
-    expect(read("summary.tsx")).toMatch(/h-14/); // the big button
-    expect(read("step-customer.tsx")).toMatch(/min-h-\[4\.5rem\]/);
+    expect(tiles).toMatch(/min-h-36/); // picture tiles on a phone
+    expect(tiles).toMatch(/sm:min-h-\[68px\]/); // picture rows from a tablet up
+    expect(tiles).toMatch(/min-h-11/); // text tiles
+    expect(tiles).toMatch(/min-h-10[^"]*pointer-coarse:min-h-12/); // chips and toggles
+    expect(read("summary.tsx")).toMatch(/h-12/); // the big button
+    expect(read("step-customer.tsx")).toMatch(/min-h-15/);
   });
 });

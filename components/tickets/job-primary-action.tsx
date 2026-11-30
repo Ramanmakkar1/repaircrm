@@ -23,9 +23,11 @@ import { MakeInvoiceButton } from "./ticket-actions";
 
 type InvoiceProps = React.ComponentProps<typeof MakeInvoiceButton>;
 
-const BIG = "h-14 w-full px-6 text-lg [&_svg]:size-6";
-const NEXT = "h-12 w-full px-5 text-base [&_svg]:size-5";
-const INLINE = "h-12 px-6 text-base [&_svg]:size-5";
+// The screen's one finishing action is 48px at most; the quieter one and the inline pair are the 40px control size.
+// A touch screen's Easy workspace lifts every button to its 48px floor (globals.css).
+const BIG = "h-12 w-full px-5 text-[15px] [&_svg]:size-[18px]";
+const NEXT = "h-10 w-full px-4 text-[14px] [&_svg]:size-4";
+const INLINE = "h-10 px-4 text-[14px] [&_svg]:size-4";
 
 /**
  * The one big button of the repair screen, chosen by where the repair is, and at
@@ -115,7 +117,7 @@ export function JobPrimaryAction({
     <div className={cn("flex flex-col gap-2 print:hidden", !actions.secondary && "max-sm:hidden")}>
       <div className="flex flex-col gap-2 max-sm:hidden">
         <ActionButton kind={actions.primary} primary {...buttonProps} />
-        {primary.hint ? <p className="px-1 text-center text-sm text-muted-foreground">{primary.hint}</p> : null}
+        {primary.hint ? <p className="px-1 text-center text-label text-muted-foreground">{primary.hint}</p> : null}
       </div>
       {actions.secondary ? <ActionButton kind={actions.secondary} {...buttonProps} /> : null}
     </div>
@@ -133,7 +135,7 @@ function ActionButton({
 }: {
   kind: JobActionKind;
   primary?: boolean;
-  /** The Full header's size: 48px tall, as wide as its words. */
+  /** The Full header's size: 40px tall, as wide as its words. */
   compact?: boolean;
   invoice: JobInvoice | null;
   invoiceProps: Omit<InvoiceProps, "trigger" | "label" | "triggerNode">;
@@ -143,20 +145,22 @@ function ActionButton({
   const { ticketId, busy, changeStatus, openStatus, openReady, openHandover } = useJobActions();
   const size = compact ? INLINE : primary ? BIG : NEXT;
   const variant = primary ? "default" : "outline";
+  // Marks the screen's one big button, so the repair side panel can put focus on it when it opens.
+  const mark = primary ? { "data-primary-action": "" } : {};
   const copy = jobActionCopy(kind, { invoiceNumber: invoice?.number ?? null, inProgress: inProgress ?? undefined, dueCents });
 
   switch (kind) {
     case "start":
     case "resume":
       return (
-        <Button type="button" variant={variant} className={size} disabled={busy || !inProgress} onClick={() => inProgress && changeStatus(inProgress)}>
+        <Button {...mark} type="button" variant={variant} className={size} disabled={busy || !inProgress} onClick={() => inProgress && changeStatus(inProgress)}>
           <Play aria-hidden />
           {copy.label}
         </Button>
       );
     case "ready":
       return (
-        <Button type="button" variant={variant} className={size} disabled={busy} onClick={openReady}>
+        <Button {...mark} type="button" variant={variant} className={size} disabled={busy} onClick={openReady}>
           <BellRing aria-hidden />
           {copy.label}
         </Button>
@@ -164,7 +168,7 @@ function ActionButton({
     case "charge":
       // The charges live on the Money tab (Easy); in Full they are on the page, under #charges.
       return (
-        <Button asChild variant={variant} className={size}>
+        <Button {...mark} asChild variant={variant} className={size}>
           <Link href={`${jobTabHref(ticketId, "money")}#charges`}>
             <ACTIONS.add aria-hidden />
             {copy.label}
@@ -174,7 +178,7 @@ function ActionButton({
     case "handover":
     case "handover-anyway":
       return (
-        <Button type="button" variant={variant} className={size} disabled={busy} onClick={openHandover}>
+        <Button {...mark} type="button" variant={variant} className={size} disabled={busy} onClick={openHandover}>
           <ACTIONS.receive aria-hidden />
           {copy.label}
         </Button>
@@ -182,7 +186,7 @@ function ActionButton({
     case "payment":
     case "view-invoice":
       return invoice ? (
-        <Button asChild variant={variant} className={size}>
+        <Button {...mark} asChild variant={variant} className={size}>
           {/* ?from=repair: the invoice opens with Take payment as its one primary. */}
           <Link href={kind === "payment" ? `/invoices/${invoice.id}?from=repair` : `/invoices/${invoice.id}`}>
             {kind === "payment" ? <ACTIONS.pay aria-hidden /> : <ICONS.invoice aria-hidden />}
@@ -192,7 +196,7 @@ function ActionButton({
       ) : null;
     case "till":
       return (
-        <Button asChild variant={variant} className={size}>
+        <Button {...mark} asChild variant={variant} className={size}>
           <Link href={`/pos?ticket=${encodeURIComponent(ticketId)}`}>
             <ACTIONS.pay aria-hidden />
             {copy.label}
@@ -209,7 +213,7 @@ function ActionButton({
       );
     case "reopen":
       return (
-        <Button type="button" variant={variant} className={size} disabled={busy || !inProgress} onClick={() => inProgress && openStatus(inProgress)}>
+        <Button {...mark} type="button" variant={variant} className={size} disabled={busy || !inProgress} onClick={() => inProgress && openStatus(inProgress)}>
           <ACTIONS.refresh aria-hidden />
           {copy.label}
         </Button>

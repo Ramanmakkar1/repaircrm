@@ -31,7 +31,7 @@ describe("SummaryStrip on a phone", () => {
     expect(html).toMatch(/<dl[^>]*\bgrid-cols-3\b/);
     // Three across on a phone, two by two on a portrait tablet, four from lg up, the credit pair wider because of its button.
     expect(html).toContain("sm:grid-cols-2");
-    expect(html).toContain("lg:grid-cols-[1fr_1fr_1.6fr_1.15fr]");
+    expect(html).toContain("lg:grid-cols-[1fr_1fr_1.2fr_1fr]");
     expect(pairTag(html, "Store credit")).toContain("max-sm:order-last");
     expect(pairTag(html, "Store credit")).toContain("max-sm:col-span-3");
     for (const label of ["Open repairs", "Unpaid", "Last repair"]) {
@@ -63,11 +63,11 @@ describe("SummaryStrip on a phone", () => {
     expect(html).not.toMatch(/<dd[^>]*><dd/);
   });
 
-  it("shrinks the figures on a phone and restores them from a tablet up", () => {
+  it("shrinks the figures on a phone and sets them a step up from a tablet", () => {
     const html = strip(addCredit);
-    expect(html).toMatch(/text-body font-semibold[^"]*sm:text-xl/);
-    expect(html).toMatch(/text-xs text-muted-foreground sm:text-sm/);
-    expect(html).toMatch(/<dl[^>]*\bp-3\b[^>]*\bsm:p-5\b/);
+    expect(html).toMatch(/text-body font-semibold[^"]*sm:text-\[17px\]/);
+    expect(html).toMatch(/text-xs text-muted-foreground sm:text-\[13px\]/);
+    expect(html).toMatch(/<dl[^>]*\bp-3\b[^>]*\bsm:px-5\b[^>]*\bsm:py-4\b/);
   });
 
   it("is still just words and tokens: no hex colours, no side stripes", () => {
@@ -110,28 +110,29 @@ describe("CustomerHeader on a phone", () => {
     }),
   );
 
-  it("is a tighter panel on a phone and the roomy one from a tablet up", () => {
-    expect(header).toMatch(/<section[^>]*\bp-3\b[^>]*\bsm:p-6\b/);
-    expect(header).toMatch(/<section[^>]*\bgap-4\b[^>]*\bsm:gap-5\b/);
+  it("is a compact panel on a phone and a little roomier from a tablet up", () => {
+    expect(header).toMatch(/<section[^>]*\bp-4\b[^>]*\bsm:p-5\b/);
+    expect(header).toMatch(/<section[^>]*\bgap-4\b/);
   });
 
-  it("keeps the email a 48px tap target while taking only a line of height on a phone", () => {
+  it("keeps the email a touch control (48px on a touch screen) while taking only a line of height on a phone", () => {
     const link = header.match(/<a[^>]*href="mailto:elena@example.com"[^>]*>/)?.[0] ?? "";
-    expect(link).toContain("min-h-12");
     expect(link).toContain("data-touch-control");
     expect(link).toContain("max-sm:-my-3");
   });
 
   it("keeps who they are and the phone number side by side only from lg, so a portrait tablet never squeezes the name to a letter a line", () => {
     expect(header).toContain("lg:flex-row");
-    expect(header).not.toContain("sm:flex-row");
+    // (The quick actions below do become a row from sm; the who-and-phone block does not.)
+    const top = header.slice(0, header.indexOf("New repair"));
+    expect(top).not.toContain("sm:flex-row");
     // The number and Text still share a row of their own under the name until then.
     expect(header).toMatch(/<a[^>]*tel:5125550111[^>]*\bflex-1\b[^>]*\blg:flex-none\b/);
     expect(header).toMatch(/lg:shrink-0 lg:flex-nowrap/);
   });
 
-  it("still has the very large call button and the four tiles", () => {
-    expect(header).toMatch(/<a[^>]*tel:5125550111[^>]*min-h-16/);
+  it("still has the call button and the four quick actions", () => {
+    expect(header).toMatch(/<a[^>]*tel:5125550111[^>]*\bh-10\b/);
     expect(header).toContain("New invoice");
     expect(header).toContain("Book appointment");
   });

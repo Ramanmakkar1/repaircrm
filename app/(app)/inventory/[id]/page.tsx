@@ -19,6 +19,7 @@ import { ReorderPointEditor } from "@/components/inventory/reorder-point-editor"
 import { SerialsCard, type SerialRow } from "@/components/inventory/serials-card";
 import { StockBadge } from "@/components/inventory/stock-badge";
 import { ProductPhotoEditor } from "@/components/inventory/product-photo-editor";
+import { ProductImage } from "@/components/inventory/product-image";
 import { PRODUCT_IMAGE_SELECT } from "@/lib/inventory/product-images";
 import { StatusPill } from "@/components/ui/badge";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
@@ -181,6 +182,7 @@ export default async function ProductPage({
   const meta = STOCK_META[status];
   const margin = showCost ? marginPct(product.priceCents ?? 0, product.costCents ?? null) : null;
   const soldQty = sales.reduce((sum, line) => sum + line.quantity, 0);
+  const photoUrl = product.attachments[0] ? `/files/${product.attachments[0].id}` : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -199,7 +201,17 @@ export default async function ProductPage({
         )}
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex flex-col gap-2.5">
+          <div className="flex min-w-0 items-center gap-4">
+            <ProductImage
+              productId={product.id}
+              name={product.name}
+              category={product.category}
+              catalogImage={product.catalogImage}
+              imageUrl={photoUrl}
+              className="size-14 shrink-0 border sm:size-16"
+              sizes="64px"
+            />
+            <div className="flex min-w-0 flex-col gap-2">
             <h1 className="text-title font-bold leading-tight tracking-tight text-foreground">
               {product.name}
             </h1>
@@ -219,19 +231,20 @@ export default async function ProductPage({
               ) : null}
               {!product.taxable ? <Chip>Non-taxable</Chip> : null}
             </div>
+            </div>
           </div>
 
           <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:justify-end">
             {/* Labels print the price and the edit form holds price and cost: money pages. */}
             {showMoney ? (
               <>
-                <Button variant="outline" asChild className={easy ? "h-12 px-5 text-base" : undefined}>
+                <Button variant="outline" asChild>
                   <Link href={`/print/labels/${product.id}`}>
                     <ACTIONS.print />
                     {easy ? "Shelf labels" : "Print labels"}
                   </Link>
                 </Button>
-                <Button variant="outline" asChild className={easy ? "h-12 px-5 text-base" : undefined}>
+                <Button variant="outline" asChild>
                   <Link href={`/inventory/${product.id}/edit`}>
                     <ACTIONS.edit />
                     Edit
@@ -243,23 +256,21 @@ export default async function ProductPage({
         </div>
       </div>
 
-      <Card>
-        <CardHeader><CardTitle>Product photo</CardTitle></CardHeader>
-        <CardContent><ProductPhotoEditor productId={product.id} name={product.name} category={product.category} catalogImage={product.catalogImage} imageUrl={product.attachments[0] ? `/files/${product.attachments[0].id}` : null} pictureHref={`/inventory/${product.id}/edit`} /></CardContent>
-      </Card>
-
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+      {/* Key facts first: Details on the left, Stock then the photo box on the
+          right (on a phone: Stock, Details, photo). The photo box sits under
+          Stock in the 1fr row, so it never pulls the two apart. */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 lg:grid-rows-[auto_1fr]">
         {/* ------------------------------------------------------ stock --- */}
-        <Card className="lg:order-2">
+        <Card className="lg:col-start-3 lg:row-start-1">
           <CardHeader>
             <CardTitle>Stock</CardTitle>
             <CardDescription>What&rsquo;s on the shelf right now.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-5">
-            <div className="flex flex-col items-center gap-2 py-2">
+            <div className="flex flex-col items-center gap-1.5 py-1">
               <span
                 className={cn(
-                  "text-[64px] font-bold leading-none tabular-nums tracking-tight",
+                  "text-[28px] font-bold leading-none tabular-nums tracking-tight",
                   meta.text,
                 )}
               >
@@ -277,7 +288,7 @@ export default async function ProductPage({
               serialized={product.serialized}
               serials={inStockSerials}
               trigger={
-                <Button variant="soft" size="lg" className={cn("w-full", easy && "h-12 text-base")}>
+                <Button variant="soft" size="lg" className="w-full">
                   <ICONS.stockMove />
                   {easy ? "Change stock" : "Adjust stock"}
                 </Button>
@@ -294,7 +305,7 @@ export default async function ProductPage({
         </Card>
 
         {/* ------------------------------------------------------- info --- */}
-        <Card className="lg:order-1 lg:col-span-2">
+        <Card className="lg:col-span-2 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <CardHeader>
             <CardTitle>Details</CardTitle>
           </CardHeader>
@@ -342,13 +353,29 @@ export default async function ProductPage({
             ) : null}
           </CardContent>
         </Card>
+
+        {/* ------------------------------------------------------ photo --- */}
+        <Card className="lg:col-start-3 lg:row-start-2 lg:self-start">
+          <CardHeader><CardTitle>Product photo</CardTitle></CardHeader>
+          <CardContent>
+            <ProductPhotoEditor
+              compact
+              productId={product.id}
+              name={product.name}
+              category={product.category}
+              catalogImage={product.catalogImage}
+              imageUrl={photoUrl}
+              pictureHref={`/inventory/${product.id}/edit`}
+            />
+          </CardContent>
+        </Card>
       </div>
 
       {product.serialized ? (
         <SerialsCard productId={product.id} serials={serialRows} />
       ) : null}
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 2xl:grid-cols-2">
         {/* ------------------------------------------------ adjustments --- */}
         <Card>
           <CardHeader>
@@ -518,13 +545,11 @@ function ReasonCell({ reason }: { reason: string }) {
           // written before the vocabulary existed — it is the whole cell.
           className={cn(
             // A max width rather than `min-w-0`: a table cell is sized by its
-            // content, so only a hard cap stops one long note from widening
-            // the column without limit. The four columns together are still
-            // wider than this half-width card, so the table scrolls inside its
-            // own container — the cap keeps that scroll short rather than
-            // unbounded.
-            "truncate text-label",
-            kind ? "max-w-[12rem] text-muted-foreground" : "max-w-[14rem] text-foreground",
+            // content, so only a cap stops one long note from widening the
+            // column without limit. The note wraps to two lines instead of
+            // being cut mid-word at the card edge.
+            "line-clamp-2 min-w-[10rem] whitespace-normal text-label",
+            kind ? "max-w-[28rem] text-muted-foreground" : "max-w-[32rem] text-foreground",
           )}
           title={note}
         >
@@ -553,8 +578,9 @@ function Stat({
       </span>
       <span
         className={cn(
-          "truncate font-bold text-foreground tabular-nums",
-          big ? "text-[22px] leading-tight" : "text-body",
+          "font-bold text-foreground tabular-nums",
+          // A long supplier or part number gets a second line at tablet width rather than an ellipsis.
+          big ? "truncate text-[22px] leading-tight" : "line-clamp-2 text-body [overflow-wrap:anywhere]",
           mono && "font-mono text-[14px]",
         )}
       >

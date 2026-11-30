@@ -41,15 +41,15 @@ export function MessageMenu({ options }: { options: MessageOption[] }) {
           const Icon = OPTION_ICON[option.key];
           const body = (
             <>
-              <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+              <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               <span className="flex min-w-0 flex-col">
                 <span>{option.label}</span>
-                {option.detail ? <span className="truncate text-sm font-normal text-muted-foreground">{option.detail}</span> : null}
+                {option.detail ? <span className="truncate text-[12.5px] font-normal text-muted-foreground">{option.detail}</span> : null}
               </span>
             </>
           );
           return (
-            <DropdownMenuItem key={option.key} asChild className="min-h-12 text-base">
+            <DropdownMenuItem key={option.key} asChild className="min-h-9 text-[14px] pointer-coarse:min-h-12 py-1.5">
               {/* sms: and mailto: hand off to the device, so they are plain links; the rest stay in the app. */}
               {option.key === "text" || option.key === "email" ? (
                 <a href={option.href}>{body}</a>

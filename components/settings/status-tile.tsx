@@ -37,21 +37,21 @@ export function StatusTile({
   return (
     <section
       aria-label={title}
-      className={cn("flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-start sm:gap-4", className)}
+      className={cn("flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-surface p-4 sm:flex-row sm:items-start", className)}
     >
       {photo ? (
-        <ArtIcon art={photo} className="size-16 rounded-2xl [&>svg]:size-8" />
+        <ArtIcon art={photo} size="lg" />
       ) : Icon ? (
-        <span aria-hidden className="flex size-20 shrink-0 items-center justify-center rounded-xl bg-surface-hover text-foreground">
-          <Icon className="size-8" strokeWidth={1.6} />
+        <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-hover text-foreground">
+          <Icon className="size-5" strokeWidth={2} />
         </span>
       ) : null}
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-lg font-semibold leading-tight text-foreground">{title}</h3>
-          <StatusPill tone={tone} label={state} className="text-label" />
+          <h3 className="text-[15px] font-semibold leading-tight text-foreground">{title}</h3>
+          <StatusPill tone={tone} label={state} />
         </div>
-        <div className="text-body leading-snug text-muted-foreground">{detail}</div>
+        <div className="text-[14px] leading-snug text-muted-foreground">{detail}</div>
         {children ? <div className="mt-1 flex flex-wrap items-center gap-2">{children}</div> : null}
       </div>
     </section>

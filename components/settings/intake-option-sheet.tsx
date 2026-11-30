@@ -65,7 +65,7 @@ export function IntakeOptionSheet({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent onCloseAutoFocus={onCloseAutoFocus} className="flex max-h-[min(92dvh,52rem)] flex-col gap-0 p-0 sm:max-w-2xl max-sm:h-[92dvh]">
         <DialogHeader className="px-5 pb-3 pt-5">
-          <DialogTitle className="text-lg">{title}</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="text-[14px]">
             {isDevice
               ? "Type what it is. Your staff will see this box on step 2 of a new repair."
@@ -168,7 +168,7 @@ export function SheetBody({
             placeholder={isDevice ? "Printer" : "Charging port"}
             aria-invalid={shownIssue ? true : undefined}
             aria-describedby={shownIssue ? errorId : undefined}
-            className="h-14 text-lg"
+            className="h-10 text-[15px]"
           />
           {shownIssue ? (
             <p id={errorId} role="alert" className="text-[14px] font-medium text-destructive">{shownIssue}</p>
@@ -180,14 +180,16 @@ export function SheetBody({
         </div>
 
         <section aria-label="Picture" className="flex flex-col gap-3">
-          <h3 className="text-base font-semibold">Picture</h3>
-          <div className="grid gap-4 sm:grid-cols-[11rem_minmax(0,1fr)]">
-            <div className="mx-auto w-44 sm:w-full">
-              <div className="overflow-hidden rounded-2xl border border-border bg-surface">
-                <TileFace photo={photo} icon={Icon} />
-                <Caption title={typed || (isDevice ? "Device name" : "Problem name")} />
+          <h3 className="text-[15px] font-semibold">Picture</h3>
+          <div className="grid gap-4">
+            {/* The box exactly as New repair draws it: on a phone the picture above the name, from a
+                tablet up the 68px row with the 56px photo (TileFace compact, the check-in's own). */}
+            <div className="mx-auto flex w-44 flex-col sm:mx-0 sm:w-full sm:max-w-sm">
+              <div className="overflow-hidden rounded-xl border border-border bg-surface sm:flex sm:min-h-[68px] sm:items-center sm:gap-3 sm:p-1.5 sm:pr-3">
+                <TileFace photo={photo} icon={Icon} compact />
+                <Caption title={typed || (isDevice ? "Device name" : "Problem name")} className="sm:min-w-0 sm:flex-1 sm:p-0" />
               </div>
-              <p className="mt-1.5 text-center text-label text-muted-foreground">What staff will see</p>
+              <p className="order-last mt-1.5 text-center text-label text-muted-foreground sm:order-first sm:mb-1.5 sm:mt-0 sm:text-left">What staff will see</p>
             </div>
 
             <div className="flex min-w-0 flex-col gap-2">
@@ -198,7 +200,7 @@ export function SheetBody({
                     ? "Tap a picture to use it."
                     : `We have no picture for “${typed}” yet. Choose another picture below, or leave it without one.`}
               </p>
-              <div role="group" aria-label="Suggested pictures" className="grid grid-cols-3 gap-2 sm:grid-cols-3 md:grid-cols-4">
+              <div role="group" aria-label="Suggested pictures" className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                 {suggestions.slice(0, 4).map((suggestion, index) => (
                   <PictureChoice
                     key={suggestion.key}
@@ -222,7 +224,7 @@ export function SheetBody({
             aria-expanded={pickerOpen}
             aria-controls={`${kind}-sheet-chooser`}
             onClick={() => setPickerOpen((value) => !value)}
-            className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 text-left text-body font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-10 w-full items-center justify-between gap-3 rounded-lg border border-border bg-surface px-3.5 text-left text-[14px] font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-12"
           >
             <span>Choose another picture</span>
             <ChevronDown aria-hidden className={cn("size-4 text-muted-foreground transition-transform motion-reduce:transition-none", pickerOpen && "rotate-180")} />
@@ -236,7 +238,7 @@ export function SheetBody({
 
         {onRemove ? (
           <div className="flex flex-col gap-1.5 border-t border-border pt-4">
-            <Button type="button" variant="outline" className="h-12 self-start text-destructive" onClick={onRemove}>
+            <Button type="button" variant="outline" className="self-start text-destructive" onClick={onRemove}>
               <Trash2 aria-hidden /> Remove this device
             </Button>
             <p className="text-label text-muted-foreground">Repairs already checked in keep this device. You can undo for a few seconds.</p>
@@ -246,9 +248,9 @@ export function SheetBody({
 
       <div className="flex items-center justify-end gap-2.5 border-t border-border bg-surface px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <DialogClose asChild>
-          <Button type="button" variant="outline" className="h-12 px-5 text-base">Cancel</Button>
+          <Button type="button" variant="outline">Cancel</Button>
         </DialogClose>
-        <Button type="submit" className="h-12 px-6 text-base">
+        <Button type="submit" className="px-5">
           {mode === "add" ? (isDevice ? "Add device" : "Add problem") : "Save"}
         </Button>
       </div>

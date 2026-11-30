@@ -92,6 +92,8 @@ export function DepositCard({
       <CardHeader
         icon={HandCoins}
         title="Deposit"
+        // min-h-13: the same 52px band as the cards with a 32px header button.
+        className="min-h-13"
         action={
           held > 0 ? (
             <StatusPill
@@ -194,8 +196,9 @@ function DepositLine({
         {deposit.reference ? ` · ${deposit.reference}` : ""}
       </p>
 
-      <div className="flex flex-wrap items-center gap-1">
-        <Button variant="ghost" size="sm" asChild className="h-7 px-2 text-xs">
+      {/* -ml-3: the first ghost button's icon lines up with the words above it. */}
+      <div className="-ml-3 flex flex-wrap items-center gap-1">
+        <Button variant="ghost" size="sm" asChild>
           <Link href={`/print/deposits/${deposit.id}`} target="_blank">
             <ICONS.print className="size-3.5" />
             Receipt
@@ -204,7 +207,6 @@ function DepositLine({
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 px-2 text-xs"
           disabled={busy}
           onClick={emailReceipt}
         >
@@ -222,7 +224,7 @@ function DepositLine({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 px-2 text-xs text-faint-foreground hover:text-destructive"
+                className="text-faint-foreground hover:text-destructive"
               >
                 <ICONS.refund className="size-3.5" />
                 Refund
@@ -316,7 +318,8 @@ export function TakeDepositDialog({
     >
       <DialogTrigger asChild>
         {trigger ?? (
-          <Button type="button" size="sm" variant="outline" className="w-full">
+          // A real 40px button as wide as its words (a full-width 32px bar read as a strip, not a button).
+          <Button type="button" variant="outline" className="w-full sm:w-fit">
             <HandCoins className="size-4" />
             Take deposit
           </Button>

@@ -77,7 +77,7 @@ export function ApiKeysTab({
         tone={activeKeys === 0 ? "neutral" : "success"}
         detail="Only needed when your web developer connects another program (a website form, a booking tool) to your shop. If nobody has asked you for a key, you can leave this alone."
       >
-        <Button onClick={() => setCreating(true)} className="h-12 px-5 text-base">
+        <Button onClick={() => setCreating(true)} className="px-4">
           <AddIcon aria-hidden /> Make a key
         </Button>
       </StatusTile>

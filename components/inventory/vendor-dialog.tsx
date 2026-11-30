@@ -123,7 +123,7 @@ export function VendorDialog({
               onChange={(event) => set("name", event.target.value)}
               placeholder="Mobile Sentrix"
               aria-invalid={Boolean(errors.name)}
-              className="h-12 text-base"
+              className="h-10 text-[14px] pointer-coarse:h-12"
             />
           </Field>
 
@@ -137,7 +137,7 @@ export function VendorDialog({
                 onChange={(event) => set("email", event.target.value)}
                 placeholder="orders@supplier.com"
                 aria-invalid={Boolean(errors.email)}
-                className="h-12 text-base"
+                className="h-10 text-[14px] pointer-coarse:h-12"
               />
             </Field>
 
@@ -149,7 +149,7 @@ export function VendorDialog({
                 onChange={(event) => set("phone", event.target.value)}
                 placeholder="(555) 010-2233"
                 inputMode="tel"
-                className="h-12 text-base"
+                className="h-10 text-[14px] pointer-coarse:h-12"
               />
             </Field>
 
@@ -160,7 +160,7 @@ export function VendorDialog({
                 value={values.website}
                 onChange={(event) => set("website", event.target.value)}
                 placeholder="supplier.com"
-                className="h-12 text-base"
+                className="h-10 text-[14px] pointer-coarse:h-12"
               />
             </Field>
 
@@ -172,7 +172,7 @@ export function VendorDialog({
               <Input
                 id="vendor-account"
                 name="accountNumber"
-                className="h-12 font-mono text-base"
+                className="h-10 font-mono text-[14px] pointer-coarse:h-12"
                 value={values.accountNumber}
                 onChange={(event) => set("accountNumber", event.target.value)}
                 placeholder="RF-40122"
@@ -203,10 +203,10 @@ export function VendorDialog({
           </Field>
 
           <DialogFooter className="flex-col-reverse gap-2 sm:flex-row">
-            <Button type="button" variant="ghost" className="h-12 px-5 text-base" onClick={() => setOpen(false)}>
+            <Button type="button" variant="ghost" className="h-10 px-4 text-[14px] pointer-coarse:h-12" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <SubmitButton pendingLabel="Saving…" className="h-12 px-6 text-base">
+            <SubmitButton pendingLabel="Saving…" className="h-10 px-4 text-[14px] pointer-coarse:h-12">
               {isEdit ? `Save ${noun}` : `Add ${noun}`}
             </SubmitButton>
           </DialogFooter>

@@ -44,7 +44,7 @@ export function FilterTabs({
   return (
     <RevealActiveTab>
     <div
-      className={cn("flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className)}
+      className={cn("flex items-center gap-1 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className)}
       role="navigation"
       aria-label={ariaLabel}
       // Fades the edge that has more tabs behind it (globals.css).
@@ -67,19 +67,19 @@ export function FilterTabs({
           data-touch-control
           aria-current={tab.active ? "page" : undefined}
           className={cn(
-            "inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-4 text-body font-semibold transition-colors",
+            "inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-[14px] font-medium transition-colors",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             tab.active
-              ? "border-accent bg-accent text-accent-foreground"
-              : "border-border bg-surface text-muted-foreground hover:border-ring hover:text-foreground",
+              ? "bg-foreground text-background"
+              : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
           )}
         >
           {tab.label}
           {typeof tab.count === "number" ? (
             <span
               className={cn(
-                "rf-num min-w-6 rounded-full px-1.5 py-0.5 text-center text-label font-semibold tabular-nums",
-                tab.active ? "bg-accent-foreground/15 text-accent-foreground" : "bg-surface-hover text-muted-foreground",
+                "rf-num min-w-5 rounded-full px-1.5 py-px text-center text-[12px] font-semibold tabular-nums",
+                tab.active ? "bg-background/20 text-background" : "bg-surface-hover text-muted-foreground",
               )}
             >
               {tab.count}

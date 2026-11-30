@@ -45,13 +45,13 @@ function EasySettingsSkeleton() {
       <HeaderSkeleton />
 
       {/* The hub: same headings, same grid and the same tile height as SettingsHub. */}
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-5">
         {groups.map((group) => (
-          <div key={group.label} className="flex flex-col gap-3">
-            <Skeleton className="h-6 w-28" />
+          <div key={group.label} className="flex flex-col gap-2.5">
+            <Skeleton className="h-5 w-24" />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {group.items.map((panel) => (
-                <Skeleton key={panel.value} data-hub-tile-skeleton="" className="h-24 rounded-2xl" />
+                <Skeleton key={panel.value} data-hub-tile-skeleton="" className="h-16 rounded-xl" />
               ))}
             </div>
           </div>

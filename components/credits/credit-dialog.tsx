@@ -101,10 +101,10 @@ export function CreditDialog({
       }}
     >
       <DialogTrigger asChild>
-        {/* `sm`: this sits in the customer header's action row. */}
+        {/* `sm`: this sits beside the amount in the customer's summary strip. */}
         <Button variant="outline" size="sm">
           <ICONS.credit />
-          Add Credit
+          Add credit
         </Button>
       </DialogTrigger>
 
@@ -116,17 +116,18 @@ export function CreditDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col items-center gap-1 rounded-lg bg-surface-hover px-4 py-5">
-          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <div className="flex flex-col items-center gap-1.5 rounded-lg bg-surface-hover px-4 py-4">
+          <span className="text-[13px] text-muted-foreground">
             Current balance
           </span>
-          <span className="text-[34px] font-bold leading-none tabular-nums tracking-tight text-foreground">
+          <span className="text-[28px] font-bold leading-none tabular-nums tracking-tight text-foreground">
             {formatCents(balanceCents)}
           </span>
         </div>
 
         <form onSubmit={submit} className="flex flex-col gap-4">
-          <div className="grid grid-cols-2 gap-2">
+          {/* A neutral two-way switch, like the tabs elsewhere: the blue submit button below stays the only filled one. */}
+          <div role="group" aria-label="Add or remove" className="grid grid-cols-2 gap-1 rounded-lg bg-surface-hover p-1">
             {(["add", "remove"] as const).map((option) => {
               const active = direction === option;
               return (
@@ -136,11 +137,11 @@ export function CreditDialog({
                   onClick={() => setDirection(option)}
                   aria-pressed={active}
                   className={cn(
-                    "inline-flex h-10 items-center justify-center gap-1.5 rounded-full border text-label font-semibold transition-colors",
+                    "inline-flex h-9 items-center justify-center gap-1.5 rounded-md text-[14px] font-medium transition-colors",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                     active
-                      ? "border-transparent bg-accent text-accent-foreground shadow-sm"
-                      : "border-border-strong bg-surface text-muted-foreground hover:bg-surface-hover hover:text-foreground",
+                      ? "bg-surface font-semibold text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {option === "add" ? (
@@ -220,7 +221,7 @@ function CreditHistory({ history, timeZone }: { history: CreditHistoryItem[]; ti
 
   return (
     <section className="flex flex-col gap-2.5 border-t border-border pt-4">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <h3 className="text-[13px] font-medium text-muted-foreground">
         Recent adjustments
       </h3>
       <ul className="flex max-h-52 flex-col gap-3 overflow-y-auto pr-1">

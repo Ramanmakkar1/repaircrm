@@ -75,6 +75,8 @@ export function TimerCard({
       <CardHeader
         icon={Timer}
         title="Time"
+        // min-h-13: the same 52px band as the cards with a 32px header button.
+        className="min-h-13"
         action={
           <span className="text-xs font-medium tabular-nums text-muted-foreground">
             {formatDuration(completedSeconds)} logged
@@ -105,10 +107,10 @@ export function TimerCard({
           </form>
         ) : (
           <form action={startTimerAction.bind(null, ticketId)}>
+            {/* A real 40px button as wide as its words (a full-width 32px bar read as a strip, not a button). */}
             <SubmitButton
-              size="sm"
               variant="outline"
-              className="w-full"
+              className="w-full sm:w-fit"
               pendingLabel="Starting…"
             >
               <Play className="size-4" />

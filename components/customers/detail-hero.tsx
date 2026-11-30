@@ -9,18 +9,20 @@ export type HeroFact = {
   value: React.ReactNode;
   /** `alert` is red money owed; `good` is credit on file. The words still carry the meaning. */
   tone?: "alert" | "good";
-  /** A small control that belongs to this fact (for example "Add Credit"). */
+  /** A small control that belongs to this fact (for example "Add credit"). */
   action?: React.ReactNode;
 };
 
 /**
- * The top of a person's page in Easy mode: a big name, their phone as a large
- * tap-to-call link, ONE big black action out front (`primary`) and everything
- * else behind it (`menu`), then a few facts as plain label/value pairs.
+ * The top of a person's page in Easy mode (an enquiry), built like the customer
+ * header (`CustomerHeader`) so the two sibling pages read the same: who they are
+ * on the left (picture, name, the status in words and the email), their phone
+ * as a 40px tap-to-call button on the right, then ONE row of actions under a
+ * thin rule (`primary` first, `menu` beside it), then a few facts as plain
+ * label/value pairs.
  *
- * One panel, no cards inside it, no coloured edge: the whole header is a single
- * surface, like the Home boxes. The shell already provides Back and Home above
- * it, so there is no breadcrumb here.
+ * One panel, no cards inside it, no coloured edge. The shell already provides
+ * Back and Home above it, so there is no breadcrumb here.
  */
 export function DetailHero({
   visual,
@@ -41,11 +43,11 @@ export function DetailHero({
   subtitle?: string | null;
   /** A StatusPill. Always carries its word. */
   status?: React.ReactNode;
-  /** Shown big, and dialled on tap. Nothing renders without one. */
+  /** Dialled on tap. Nothing renders without one. */
   phone?: string | null;
-  /** Anything else worth one tap under the phone (an email link). */
+  /** Anything else worth one tap beside the status (an email link). */
   contact?: React.ReactNode;
-  /** The single black button. */
+  /** The single filled button (or the row of actions it leads). */
   primary?: React.ReactNode;
   /** A "More" menu, beside the primary action. */
   menu?: React.ReactNode;
@@ -53,40 +55,54 @@ export function DetailHero({
   className?: string;
 }) {
   return (
-    <section className={cn("flex flex-col gap-5 rounded-2xl border border-border bg-surface p-4 sm:p-6", className)}>
-      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-        <div className="flex min-w-0 items-start gap-4">
+    <section className={cn("flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 sm:p-5", className)}>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+        <div className="flex min-w-0 items-center gap-4">
           {visual ? <span className="shrink-0">{visual}</span> : null}
-          <div className="flex min-w-0 flex-col items-start gap-2">
-            <h1 className="min-w-0 text-balance break-words text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{title}</h1>
-            {subtitle ? <p className="text-base text-muted-foreground">{subtitle}</p> : null}
-            {status}
-            {phone ? (
-              <a
-                href={telHref(phone)}
-                data-touch-control
-                aria-label={`Call ${phone}`}
-                className="rf-num mt-1 inline-flex min-h-14 max-w-full items-center gap-3 rounded-xl bg-accent-soft px-5 text-xl font-semibold text-accent-soft-foreground transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <Phone className="size-6 shrink-0" aria-hidden />
-                <span className="truncate">{phone}</span>
-              </a>
+          <div className="flex min-w-0 flex-col items-start gap-1">
+            {/* 22px, 24px from sm: the same name size as the customer header. */}
+            <h1 className="min-w-0 text-balance break-words text-[22px] font-semibold leading-tight tracking-tight sm:text-2xl">{title}</h1>
+            {subtitle ? <p className="break-words text-[14px] leading-snug text-muted-foreground">{subtitle}</p> : null}
+            {status || contact ? (
+              <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-3 gap-y-1">
+                {status}
+                {contact}
+              </div>
             ) : null}
-            {contact}
           </div>
         </div>
 
-        {primary || menu ? <div className="flex shrink-0 items-center gap-3 [&>*:first-child]:flex-1 md:[&>*:first-child]:flex-none">{primary}{menu}</div> : null}
+        {phone ? (
+          <div className="flex lg:shrink-0">
+            <a
+              href={telHref(phone)}
+              data-touch-control
+              aria-label={`Call ${phone}`}
+              className="rf-num inline-flex h-10 max-w-full flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-accent-soft px-3.5 text-[15px] font-semibold text-accent-soft-foreground transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:flex-none"
+            >
+              <Phone className="size-4 shrink-0" aria-hidden />
+              <span className="truncate">{phone}</span>
+            </a>
+          </div>
+        ) : null}
       </div>
 
+      {primary || menu ? (
+        // One row of ordinary buttons under a thin rule, like the customer header's; on a phone the first fills the row.
+        <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4 max-sm:[&>*:first-child]:flex-1">
+          {primary}
+          {menu}
+        </div>
+      ) : null}
+
       {facts.length > 0 ? (
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border pt-5 sm:grid-cols-3 lg:grid-cols-5">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t border-border pt-4 sm:grid-cols-3 lg:grid-cols-5">
           {facts.map((fact) => (
             <div key={fact.label} className="flex min-w-0 flex-col gap-0.5">
-              <dt className="text-sm text-muted-foreground">{fact.label}</dt>
+              <dt className="text-[13px] text-muted-foreground">{fact.label}</dt>
               <dd
                 className={cn(
-                  "rf-num min-w-0 text-lg font-semibold leading-snug",
+                  "rf-num min-w-0 text-[17px] font-semibold leading-snug",
                   fact.tone === "alert" && "text-status-overdue-fg",
                   fact.tone === "good" && "text-status-resolved-fg",
                 )}

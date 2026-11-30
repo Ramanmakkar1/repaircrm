@@ -97,7 +97,7 @@ describe("pickup card buttons, for a screen reader", () => {
 describe("the money block", () => {
   it("prints its detail line in plain foreground text, not the state colour (4.3:1 on the green tint)", () => {
     const out = html(React.createElement(PickupCard, { card: card(), now }));
-    expect(out).toMatch(/<p class="break-words text-sm leading-snug text-foreground">Invoice #1001 · \$302\.07 paid<\/p>/);
+    expect(out).toMatch(/<p class="break-words text-label leading-snug text-foreground">Invoice #1001 · \$302\.07 paid<\/p>/);
     // The label keeps the state's colour from the box, in words.
     expect(out).toContain("Paid in full");
   });

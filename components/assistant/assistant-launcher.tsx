@@ -72,19 +72,18 @@ type Starter = {
   say: string;
   /** Runs on tap. False = needs a name first, so it only fills the box. */
   run: boolean;
-  tone: string;
   money?: boolean;
 };
 
 const STARTERS: Starter[] = [
-  { icon: Wrench, title: "Ready for pickup", say: "What's ready for pickup?", run: true, tone: "text-status-ready-fg bg-status-ready-bg" },
-  { icon: Clock, title: "Running late", say: "Which repairs are late?", run: true, tone: "text-status-overdue-fg bg-status-overdue-bg" },
-  { icon: PackageSearch, title: "Low on stock", say: "What's running low?", run: true, tone: "text-status-waiting-fg bg-status-waiting-bg" },
-  { icon: TrendingUp, title: "Today's numbers", say: "How did we do today?", run: true, tone: "text-status-resolved-fg bg-status-resolved-bg", money: true },
-  { icon: CalendarDays, title: "Who's booked in", say: "Who's coming in today?", run: true, tone: "text-status-new-fg bg-status-new-bg" },
-  { icon: UserSearch, title: "Find a customer", say: "Find customer ", run: false, tone: "text-status-in-progress-fg bg-status-in-progress-bg" },
-  { icon: Wrench, title: "Check in a device", say: "Check in a device for ", run: false, tone: "text-status-new-fg bg-status-new-bg" },
-  { icon: PackagePlus, title: "Add stock", say: "Add 10 ", run: false, tone: "text-status-waiting-fg bg-status-waiting-bg" },
+  { icon: Wrench, title: "Ready for pickup", say: "What's ready for pickup?", run: true },
+  { icon: Clock, title: "Running late", say: "Which repairs are late?", run: true },
+  { icon: PackageSearch, title: "Low on stock", say: "What's running low?", run: true },
+  { icon: TrendingUp, title: "Today's numbers", say: "How did we do today?", run: true, money: true },
+  { icon: CalendarDays, title: "Who's booked in", say: "Who's coming in today?", run: true },
+  { icon: UserSearch, title: "Find a customer", say: "Find customer ", run: false },
+  { icon: Wrench, title: "Check in a device", say: "Check in a device for ", run: false },
+  { icon: PackagePlus, title: "Add stock", say: "Add 10 ", run: false },
 ];
 
 
@@ -340,7 +339,7 @@ export function AssistantLauncher({
                     }}
                     className="group flex min-h-[4.75rem] items-center gap-3 rounded-xl border border-border bg-surface p-3 text-left transition-colors hover:border-border-strong hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
                   >
-                    <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg", starter.tone)}>
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-foreground">
                       <starter.icon className="size-5" aria-hidden />
                     </span>
                     <span className="min-w-0">
@@ -387,7 +386,7 @@ export function AssistantLauncher({
             {suggestions.length > 0 && !pending && dictation.state === "idle" ? (
               <div aria-label="Suggested requests" className="mb-3 grid gap-1">
                 {suggestions.map((suggestion, index) => <button key={`${suggestion.command}-${index}`} type="button"
-                  className="flex min-h-12 items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex min-h-10 items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-hover pointer-coarse:min-h-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={() => { setInput(suggestion.command); setHint("Ready to send — you can edit this first."); inputRef.current?.focus(); }}>
                   <span className="truncate font-medium">{suggestion.label}</span><span className="shrink-0 text-xs text-muted-foreground">{suggestion.detail}</span>
                 </button>)}
@@ -415,8 +414,8 @@ export function AssistantLauncher({
                 onChange={(event) => setInput(event.target.value)}
                 placeholder={continuation ? "Your answer…" : "Ask or tell me anything about the shop…"}
                 disabled={pending || !enabled || listening || transcribing}
-                // 16px: anything smaller makes iOS zoom the whole page on focus.
-                className="h-13 min-w-0 flex-1 rounded-full border border-border-strong bg-background px-5 text-[16px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-60"
+                // 16px on a touch screen: anything smaller makes iOS zoom the whole page on focus.
+                className="h-11 min-w-0 flex-1 rounded-full border border-border-strong bg-background px-4 text-[15px] text-foreground pointer-coarse:h-13 pointer-coarse:px-5 pointer-coarse:text-[16px] outline-none placeholder:text-muted-foreground focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-60"
               />
               <button
                 ref={voiceButtonRef}
@@ -427,7 +426,7 @@ export function AssistantLauncher({
                 title={!dictation.supported ? "Voice isn't available in this browser. You can type instead." : "Tap and talk"}
                 onClick={listening ? dictation.stop : dictation.start}
                 className={cn(
-                  "flex size-13 shrink-0 items-center justify-center rounded-full transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-40",
+                  "flex size-11 shrink-0 items-center justify-center rounded-full transition-transform pointer-coarse:size-13 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-40",
                   listening ? "rf-assistant-listening bg-destructive text-destructive-foreground" : "rf-assistant-talk hover:brightness-110",
                 )}
               >
@@ -443,7 +442,7 @@ export function AssistantLauncher({
                 type="submit"
                 size="icon"
                 aria-label="Send"
-                className="size-13 shrink-0 rounded-full"
+                className="size-11 shrink-0 rounded-full pointer-coarse:size-13"
                 disabled={!enabled || pending || dictation.state !== "idle" || input.trim() === ""}
               >
                 <ArrowUp className="size-5" aria-hidden />
@@ -453,7 +452,7 @@ export function AssistantLauncher({
               <p role="status">{status}</p>
             </div>
             {dictation.browserSupported ? <details className="mt-1">
-            <summary className="flex min-h-12 cursor-pointer items-center text-xs font-medium text-muted-foreground">Voice settings</summary>
+            <summary className="flex min-h-10 cursor-pointer items-center text-xs font-medium text-muted-foreground pointer-coarse:min-h-12">Voice settings</summary>
             {cloud ? <label className="mb-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">Voice engine
               <select aria-label="Voice engine" value={voiceMode} disabled={listening || transcribing || pending} onChange={event => { dictation.cancel(); setVoiceMode(event.target.value as "live" | "cloud"); }} className="rounded border border-border bg-background px-2 py-1 text-foreground">
                 <option value="live">Live words · browser</option><option value="cloud">Cloud · transcribe after recording</option>

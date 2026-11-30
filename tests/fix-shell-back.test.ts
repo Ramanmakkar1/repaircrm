@@ -63,7 +63,7 @@ describe("Back says where it goes, in the shop's words", () => {
     ["/inventory/purchase-orders/p1", "Purchase order"],
     ["/leads", "Enquiries"],
     ["/leads/l1", "Enquiry"],
-    ["/pos", "Sell"],
+    ["/pos", "POS"],
     ["/dashboard", "Shop overview"],
     ["/counter/invoices", "Invoices"],
     ["/counter/products", "Stock"],

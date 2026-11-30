@@ -123,43 +123,50 @@ export function WorkflowTab({
         onProblemTypesChange={setTypes}
       />
 
-      <ChipListCard
-        icon={ICONS.checklist}
-        title="Repair steps"
-        description="The steps a repair goes through, in order. Staff move a repair along them, and customers see where theirs is."
-        items={statuses}
-        onChange={(next) => {
-          setStatuses(next);
-          touched();
-        }}
-        placeholder="Waiting for approval"
-        addLabel="Add a step"
-        pinned={RESOLVED_STATUS}
-        pinnedHint={`"${RESOLVED_STATUS}" is always the last step and can't be removed: every "still open" count is worked out from it.`}
-        removeHint="Taking a step away does not move any repair: repairs already at that step keep it until someone moves them on."
-      />
+      {/*
+        The one Save belongs to the repair steps and the times only (the boxes above save as they
+        change, the checklists below in their own sheet), so it is pinned while these two cards are
+        on screen and rests under them, never over the other editors.
+      */}
+      <div className="flex flex-col gap-5">
+        <ChipListCard
+          icon={ICONS.checklist}
+          title="Repair steps"
+          description="The steps a repair goes through, in order. Staff move a repair along them, and customers see where theirs is."
+          items={statuses}
+          onChange={(next) => {
+            setStatuses(next);
+            touched();
+          }}
+          placeholder="Waiting for approval"
+          addLabel="Add a step"
+          pinned={RESOLVED_STATUS}
+          pinnedHint={`"${RESOLVED_STATUS}" is always the last step and can't be removed: every "still open" count is worked out from it.`}
+          removeHint="Taking a step away does not move any repair: repairs already at that step keep it until someone moves them on."
+        />
 
-      <SlaCard
-        values={slaValues}
-        onChange={(next) => {
-          setSlaValues(next);
-          touched();
-        }}
-      />
+        <SlaCard
+          values={slaValues}
+          onChange={(next) => {
+            setSlaValues(next);
+            touched();
+          }}
+        />
+
+        <SaveBar
+          state={state}
+          onSave={save}
+          onDiscard={() => {
+            setStatuses(savedStatuses);
+            setSlaValues(savedSla);
+            setProblem(null);
+          }}
+          message={invalid ? `Hours must be a whole number from ${MIN_SLA_HOURS} to ${MAX_SLA_HOURS}.` : problem}
+          label="Save steps and times"
+        />
+      </div>
 
       <ChecklistsCard templates={checklists} problemTypes={types} />
-
-      <SaveBar
-        state={state}
-        onSave={save}
-        onDiscard={() => {
-          setStatuses(savedStatuses);
-          setSlaValues(savedSla);
-          setProblem(null);
-        }}
-        message={invalid ? `Hours must be a whole number from ${MIN_SLA_HOURS} to ${MAX_SLA_HOURS}.` : problem}
-        label="Save steps and times"
-      />
     </div>
   );
 }
@@ -215,17 +222,17 @@ function ChipListCard({
               <li
                 key={item}
                 className={cn(
-                  "flex min-h-14 items-center gap-3 rounded-xl border px-3 py-1.5",
+                  "flex min-h-12 items-center gap-3 rounded-lg border px-3 py-1",
                   locked ? "border-accent-soft-foreground/30 bg-accent-soft" : "border-border bg-surface",
                 )}
               >
                 <span
                   aria-hidden
-                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-hover text-[14px] font-semibold text-muted-foreground"
+                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-hover text-[13px] font-semibold text-muted-foreground"
                 >
                   {index + 1}
                 </span>
-                <span className={cn("min-w-0 flex-1 text-body font-semibold [overflow-wrap:anywhere]", locked && "text-accent-soft-foreground")}>
+                <span className={cn("min-w-0 flex-1 text-[14px] font-semibold [overflow-wrap:anywhere]", locked && "text-accent-soft-foreground")}>
                   {item}
                 </span>
                 {locked ? (
@@ -238,7 +245,7 @@ function ChipListCard({
                     variant="outline"
                     aria-label={`Remove ${item}`}
                     onClick={() => onChange(items.filter((i) => i !== item))}
-                    className="h-12 shrink-0 px-3.5 text-[14px]"
+                    className="h-10 shrink-0 px-3 text-[14px] pointer-coarse:h-12"
                   >
                     <X aria-hidden className="size-4" /> Remove
                   </Button>
@@ -266,10 +273,10 @@ function ChipListCard({
             placeholder={placeholder}
             maxLength={60}
             enterKeyHint="done"
-            className="h-12 w-full text-base sm:max-w-xs"
+            className="h-10 w-full sm:max-w-xs pointer-coarse:h-12"
             aria-label={`${addLabel}: name`}
           />
-          <Button type="button" variant="outline" className="h-12 px-4" onClick={add} disabled={!draft.trim()}>
+          <Button type="button" variant="outline" className="h-10 px-4 pointer-coarse:h-12" onClick={add} disabled={!draft.trim()}>
             <AddIcon aria-hidden /> {addLabel}
           </Button>
         </div>

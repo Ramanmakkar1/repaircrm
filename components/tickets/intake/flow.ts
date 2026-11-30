@@ -253,8 +253,8 @@ export type ProblemVisual = { kind: "photo"; src: string } | { kind: "icon"; ico
  */
 export function problemVisual(label: string): ProblemVisual {
   const text = label.toLowerCase();
-  // Each default is a picture name from components/ui/art.tsx, drawn as an icon.
-  const photo = (name: string): ProblemVisual => ({ kind: "photo", src: name.split("/").pop() as string });
+  // Each default is a real photo of the part or problem (public/images/<folder>/<name>.webp).
+  const photo = (name: string): ProblemVisual => ({ kind: "photo", src: `/images/${name}.webp` });
   if (isOtherProblem(label)) return photo("home/toolbox");
   if (/hdmi/.test(text)) return photo("products/hdmi-port");
   if (/charg/.test(text)) return photo("products/charging-port");

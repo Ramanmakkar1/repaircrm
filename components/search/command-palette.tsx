@@ -17,7 +17,7 @@ import type { ScanResult } from "@/lib/scan/types";
 import { OPEN_SEARCH } from "./open-search-button";
 import { arrangeResults, TYPE_LABEL, type SearchGroup, type SearchItem, type SearchResponse } from "./types";
 import { LIST_FOR, localMatches, PLACES, startTiles, type Row } from "./places";
-import { ArtIcon, artKeyFromSrc } from "@/components/ui/art";
+import { ArtIcon, artKeyFromSrc, isHomeArt, pictureSrc } from "@/components/ui/art";
 
 /* -------------------------------------------------------------------------- */
 /* What the sheet offers before anything is typed                              */
@@ -295,11 +295,11 @@ export function CommandPalette({
 
           {/* ---------------------------------------------------- the field */}
           <div className="flex shrink-0 items-center gap-2 border-b border-border bg-surface px-3 pb-3 pt-[max(.75rem,env(safe-area-inset-top))] sm:rounded-t-2xl sm:px-4 sm:pt-3">
-            <label className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-xl border border-border-strong bg-background px-4 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30">
+            <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg border border-border-strong bg-background px-3.5 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30">
               {loading ? (
-                <Loader2 aria-hidden className="size-6 shrink-0 animate-spin text-muted-foreground" />
+                <Loader2 aria-hidden className="size-[18px] shrink-0 animate-spin text-muted-foreground" />
               ) : (
-                <SearchIcon aria-hidden className="size-6 shrink-0 text-muted-foreground" />
+                <SearchIcon aria-hidden className="size-[18px] shrink-0 text-muted-foreground" />
               )}
               <input
                 {...SEARCH_INPUT_PROPS}
@@ -316,16 +316,16 @@ export function CommandPalette({
                 aria-expanded
                 aria-controls="rf-command-list"
                 aria-activedescendant={active >= 0 && rows[active] ? `rf-cmd-${active}` : undefined}
-                className="h-12 min-w-0 flex-1 bg-transparent text-lead text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+                className="h-10 min-w-0 flex-1 bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
               />
               {query ? (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="Clear what you typed"
-                  className="flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="-mr-1.5 flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <X aria-hidden className="size-5" />
+                  <X aria-hidden className="size-4" />
                 </button>
               ) : null}
             </label>
@@ -333,7 +333,7 @@ export function CommandPalette({
             <ScanButton
               variant="outline"
               size="icon"
-              className="size-14 rounded-xl"
+              className="size-11 rounded-lg"
               label="Scan a barcode"
               title="Scan to open a record"
               description="A serial, a shelf label, or a printed work order."
@@ -350,9 +350,9 @@ export function CommandPalette({
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="flex min-h-14 shrink-0 items-center gap-1.5 rounded-xl px-3 text-body font-semibold text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-3 text-[14px] font-semibold text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <X aria-hidden className="size-5" />
+              <X aria-hidden className="size-[18px]" />
               <span className="hidden min-[400px]:inline">Close</span>
               <span className="sr-only min-[400px]:hidden">Close search</span>
             </button>
@@ -371,8 +371,8 @@ export function CommandPalette({
             ) : (
               sections.map((section) => (
                 <section key={section.key} aria-label={section.label} className="mb-4 last:mb-0">
-                  <h3 className="px-1 pb-2 text-[14px] font-semibold text-muted-foreground">{section.label}</h3>
-                  <div className={section.tiles ? "grid grid-cols-2 gap-2.5 sm:grid-cols-4" : "flex flex-col gap-2"}>
+                  <h3 className="px-1 pb-2 text-[13px] font-semibold text-muted-foreground">{section.label}</h3>
+                  <div className={section.tiles ? "grid grid-cols-2 gap-2" : "flex flex-col gap-1.5"}>
                     {section.rows.map((row) => {
                       cursor += 1;
                       const index = cursor;
@@ -397,7 +397,7 @@ export function CommandPalette({
                     <button
                       type="button"
                       onClick={() => go({ href: section.more!.href })}
-                      className="mt-1.5 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl text-body font-semibold text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="mt-1.5 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg text-[14px] font-semibold text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {section.more.label}
                       <ArrowRight aria-hidden className="size-4" />
@@ -440,22 +440,22 @@ function StartTile({ row, active, ...props }: OptionProps & { row: Row; active: 
       type="button"
       {...props}
       className={cn(
-        "group flex min-h-32 flex-col gap-3 rounded-2xl border bg-surface p-4 text-left transition-[border-color,box-shadow] duration-200 hover:shadow-md motion-reduce:transition-none",
+        "group flex min-h-16 flex-col gap-2 rounded-xl border bg-surface p-3 text-left transition-[border-color,box-shadow] duration-200 hover:shadow-sm motion-reduce:transition-none sm:flex-row sm:items-center sm:gap-3 sm:px-3.5",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         active ? "border-ring" : "border-border hover:border-border-strong",
       )}
     >
-      <span className="relative w-fit">
-        <ArtIcon art={row.picture} size="xl" />
+      <span className="relative w-fit shrink-0">
+        <ArtIcon art={row.picture} size="lg" />
         {row.add ? (
-          <span className="absolute -bottom-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full border-2 border-surface bg-accent text-accent-foreground">
-            <Plus aria-hidden className="size-3.5" strokeWidth={2.75} />
+          <span className="absolute -bottom-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full border-2 border-surface bg-accent text-accent-foreground">
+            <Plus aria-hidden className="size-3" strokeWidth={2.75} />
           </span>
         ) : null}
       </span>
-      <span className="mt-auto flex flex-col gap-0.5">
-        <span className="text-lead font-semibold leading-tight text-foreground">{row.title}</span>
-        {row.subtitle ? <span className="text-label leading-snug text-muted-foreground">{row.subtitle}</span> : null}
+      <span className="mt-auto flex min-w-0 flex-col gap-0.5 sm:mt-0">
+        <span className="text-[15px] font-semibold leading-tight text-foreground">{row.title}</span>
+        {row.subtitle ? <span className="text-[13px] leading-snug text-muted-foreground">{row.subtitle}</span> : null}
       </span>
     </button>
   );
@@ -468,30 +468,31 @@ function ResultRow({ row, active, ...props }: OptionProps & { row: Row; active: 
       type="button"
       {...props}
       className={cn(
-        "flex min-h-[4.5rem] w-full items-center gap-3.5 rounded-2xl border bg-surface p-2.5 pr-3 text-left transition-colors sm:gap-4",
+        "flex min-h-16 w-full items-center gap-3 rounded-xl border bg-surface p-2 pr-3 text-left transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         active ? "border-ring bg-surface-hover" : "border-border hover:border-ring",
       )}
     >
       <ResultPicture row={row} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-lead font-semibold leading-tight text-foreground">{row.title}</span>
-        {row.subtitle ? <span className="truncate text-[14px] leading-snug text-muted-foreground">{row.subtitle}</span> : null}
+        <span className="truncate text-[15px] font-semibold leading-tight text-foreground">{row.title}</span>
+        {row.subtitle ? <span className="truncate text-[13px] leading-snug text-muted-foreground">{row.subtitle}</span> : null}
       </span>
       <span className="flex shrink-0 flex-col items-end gap-1">
-        {row.price ? <span className="text-[16px] font-semibold tabular-nums text-foreground">{row.price}</span> : null}
+        {row.price ? <span className="text-[15px] font-semibold tabular-nums text-foreground">{row.price}</span> : null}
         {row.badge ? <StatusPill size="sm" dot={false} tone="neutral" label={row.badge} /> : null}
       </span>
-      <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+      <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
     </button>
   );
 }
 
 function ResultPicture({ row }: { row: Row }) {
-  const box = "relative flex size-14 shrink-0 items-center justify-center overflow-hidden";
+  const box = "relative flex size-11 shrink-0 items-center justify-center overflow-hidden";
+  const photo = "relative flex size-12 shrink-0 items-center justify-center overflow-hidden";
   if (row.initials) {
     return (
-      <span aria-hidden className={cn(box, "rounded-full bg-accent-soft text-lead font-semibold text-foreground")}>
+      <span aria-hidden className={cn(box, "rounded-full bg-accent-soft text-[14px] font-semibold text-foreground")}>
         {row.initials}
       </span>
     );
@@ -499,23 +500,23 @@ function ResultPicture({ row }: { row: Row }) {
   if (row.picture?.startsWith("/files/")) {
     // A shop's own photo needs the signed-in session, so it cannot use the image optimiser.
     // eslint-disable-next-line @next/next/no-img-element
-    return <span className={cn(box, "rf-photo-frame rounded-xl border border-border")}><img src={row.picture} alt="" loading="lazy" className="size-full object-cover" /></span>;
+    return <span className={cn(photo, "rf-photo-frame rounded-lg border border-border")}><img src={row.picture} alt="" loading="lazy" className="size-full object-cover" /></span>;
   }
-  if (row.picture && artKeyFromSrc(row.picture)) {
-    // A device family or a decorative picture: an icon, the same in both themes.
-    return <ArtIcon art={row.picture} size="xl" className="size-14 rounded-xl [&>svg]:size-7" />;
+  if (row.picture && (isHomeArt(row.picture) || !pictureSrc(row.picture)) && artKeyFromSrc(row.picture)) {
+    // A decorative Home picture: an icon, the same in both themes. Devices and parts stay photos.
+    return <ArtIcon art={row.picture} size="lg" className="size-11 rounded-lg [&>svg]:size-5" />;
   }
   if (row.picture) {
     return (
-      <span className={cn(box, "rf-photo-frame rounded-xl border border-border")}>
-        <Image src={row.picture} alt="" fill sizes="56px" className="object-contain p-1.5" />
+      <span className={cn(photo, "rf-photo-frame rounded-lg border border-border")}>
+        <Image src={pictureSrc(row.picture) ?? row.picture} alt="" fill sizes="48px" className="object-contain p-1" />
       </span>
     );
   }
   const Icon = row.icon ?? ICONS.search;
   return (
-    <span aria-hidden className={cn(box, "rounded-xl bg-surface-hover text-foreground")}>
-      <Icon className="size-6" strokeWidth={1.75} />
+    <span aria-hidden className={cn(box, "rounded-lg bg-surface-hover text-foreground")}>
+      <Icon className="size-5" strokeWidth={1.75} />
     </span>
   );
 }
@@ -524,8 +525,8 @@ function ResultPicture({ row }: { row: Row }) {
 function Places({ showMoney, onGo }: { showMoney: boolean; onGo: (href: string) => void }) {
   return (
     <section aria-label="Go to" className="mt-4">
-      <h3 className="px-1 pb-2 text-[14px] font-semibold text-muted-foreground">Go to</h3>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <h3 className="px-1 pb-2 text-[13px] font-semibold text-muted-foreground">Go to</h3>
+      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
         {PLACES.filter((place) => (showMoney || !place.money) && !place.id.startsWith("go-new") && place.id !== "go-home").map((place) => {
           const Icon = place.icon ?? ICONS.search;
           return (
@@ -533,10 +534,10 @@ function Places({ showMoney, onGo }: { showMoney: boolean; onGo: (href: string) 
               key={place.id}
               type="button"
               onClick={() => onGo(place.href)}
-              className="flex min-h-12 items-center gap-2.5 rounded-xl border border-border bg-surface px-3 text-left text-body font-semibold text-foreground transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-10 items-center gap-2 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-left text-[14px] font-medium text-foreground transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-2.5 sm:px-3"
             >
-              <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
-              <span className="truncate">{place.title}</span>
+              <Icon aria-hidden className="size-[18px] shrink-0 text-muted-foreground" />
+              <span className="line-clamp-2 min-w-0 leading-tight">{place.title}</span>
             </button>
           );
         })}

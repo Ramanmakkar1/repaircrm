@@ -2,7 +2,6 @@ import Image from "next/image";
 import { Package, Settings2, Wrench } from "lucide-react";
 
 import { cn } from "@/components/ui/cn";
-import { ART, artKeyFromSrc } from "@/components/ui/art";
 import { InitialsVisual } from "@/components/ui/record-card";
 import { deviceImageSource, productImageSource } from "@/lib/inventory/product-images";
 import type { DeviceRef, NeedsYouVisual } from "@/lib/dashboard/logic";
@@ -13,8 +12,8 @@ import type { DeviceRef, NeedsYouVisual } from "@/lib/dashboard/logic";
  * component that swaps pictures on error) is more than a thumbnail needs.
  *
  * Every picture is decorative (the words next to it say what it is). A device
- * family is an icon (the same in Light and Dark); a product's real photo sits
- * on the light photo frame (globals.css, `.rf-photo-frame`).
+ * family's photo and a product's photo both sit on the light photo frame
+ * (globals.css, `.rf-photo-frame`), the same in Light and Dark.
  */
 
 const FRAME = "rf-photo-frame relative block shrink-0 overflow-hidden rounded-xl border border-border";
@@ -22,11 +21,16 @@ const FRAME = "rf-photo-frame relative block shrink-0 overflow-hidden rounded-xl
 /** The picture of a device family (phone, laptop, console...), never an exact model. */
 export function DeviceThumb({ device, className }: { device: DeviceRef | null; className?: string }) {
   const source = device ? deviceImageSource([device.type, device.make, device.model].filter(Boolean).join(" ")) : null;
-  const art = artKeyFromSrc(source?.src);
-  const Icon = art ? ART[art] : Wrench;
+  if (!source) {
+    return (
+      <span aria-hidden className={cn("flex shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-foreground", className ?? "size-14")}>
+        <Wrench className="size-1/2" strokeWidth={1.7} />
+      </span>
+    );
+  }
   return (
-    <span aria-hidden className={cn("flex shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-foreground", className ?? "size-14")}>
-      <Icon className="size-1/2" strokeWidth={1.7} />
+    <span aria-hidden className={cn(FRAME, className ?? "size-14")}>
+      <Image src={source.src} alt="" fill sizes="64px" className="object-contain p-1" />
     </span>
   );
 }
@@ -62,11 +66,14 @@ export function ProductThumb({
   );
 }
 
-/** The picture on a "needs you" row: a device, a product, or a person's initials. */
-export function RowVisual({ visual }: { visual: NeedsYouVisual }) {
-  if (visual.kind === "device") return <DeviceThumb device={visual.device} />;
+/**
+ * The picture on a "needs you" row: a device, a product, or a person's initials.
+ * 56px unless `className` sets another size (the overview's compact rows use 44px).
+ */
+export function RowVisual({ visual, className }: { visual: NeedsYouVisual; className?: string }) {
+  if (visual.kind === "device") return <DeviceThumb device={visual.device} className={className} />;
   if (visual.kind === "product") {
-    return <ProductThumb name={visual.name} category={visual.category} catalogImage={visual.catalogImage} imageUrl={visual.imageUrl} />;
+    return <ProductThumb name={visual.name} category={visual.category} catalogImage={visual.catalogImage} imageUrl={visual.imageUrl} className={className} />;
   }
-  return <InitialsVisual name={visual.name} className="size-14 text-lg text-foreground sm:size-14 sm:text-lg" />;
+  return <InitialsVisual name={visual.name} className={className ? cn("text-[15px] text-foreground", className) : "size-14 text-lg text-foreground sm:size-14 sm:text-lg"} />;
 }

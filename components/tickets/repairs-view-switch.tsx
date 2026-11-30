@@ -6,8 +6,8 @@ import type { RepairsView } from "./tickets-href";
 
 /**
  * Board or List, as two links (the URL is the state, so either view can be
- * bookmarked and Back flips it back). Calm: the chosen one is tinted, not
- * black, so the header keeps New repair as its one primary.
+ * bookmarked and Back flips it back). The chosen one is filled dark like every
+ * chosen tab in the app; blue stays New repair's alone.
  */
 export function RepairsViewSwitch({
   view,
@@ -18,7 +18,7 @@ export function RepairsViewSwitch({
   view: RepairsView;
   boardHref: string;
   listHref: string;
-  /** Easy mode: 48px targets. */
+  /** Easy mode: 40px overall with a mouse (a touch screen's Easy workspace lifts each half to 48px). */
   easy?: boolean;
 }) {
   const options = [
@@ -39,8 +39,9 @@ export function RepairsViewSwitch({
             className={cn(
               // A phone gives it the whole row, each half one thumb wide.
               "inline-flex items-center justify-center gap-1.5 rounded-md font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:flex-1",
-              easy ? "h-12 px-4 text-body [&_svg]:size-5" : "h-9 px-3 text-label pointer-coarse:min-h-11 [&_svg]:size-4",
-              active ? "bg-accent-soft text-accent-soft-foreground" : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
+              easy ? "h-8.5 px-3.5 text-[14px] [&_svg]:size-4" : "h-9 px-3 text-label pointer-coarse:min-h-11 [&_svg]:size-4",
+              // Chosen = filled dark, the app's one segmented "selected" look (the tabs, the till's tabs).
+              active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
             )}
           >
             <Icon aria-hidden />

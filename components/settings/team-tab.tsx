@@ -81,7 +81,7 @@ export function TeamTab({
   return (
     <div className="flex flex-col gap-5">
       <div className={cn("flex", simple ? "justify-start" : "justify-end")}>
-        <Button onClick={() => setInviting(true)} className={simple ? "h-12 px-5 text-base" : undefined}>
+        <Button onClick={() => setInviting(true)} className={simple ? "pointer-coarse:h-12" : undefined}>
           <AddIcon aria-hidden /> {simple ? "Add someone" : "Add team member"}
         </Button>
       </div>
@@ -303,7 +303,7 @@ function DeactivateDialog({ member, controls }: { member: TeamMember; controls: 
         <DialogFooter>
           <Button
             variant="ghost"
-            className="h-12"
+            className="pointer-coarse:h-12"
             disabled={busy}
             onClick={() => setDeactivating(false)}
           >
@@ -311,7 +311,7 @@ function DeactivateDialog({ member, controls }: { member: TeamMember; controls: 
           </Button>
           <Button
             variant="destructive"
-            className="h-12"
+            className="pointer-coarse:h-12"
             disabled={busy}
             onClick={() => changeActive(false)}
           >
@@ -349,27 +349,27 @@ function PersonCard({
 }) {
   const word = signInWord(member, member.active);
   return (
-    <li className="flex min-h-28 items-center gap-4 rounded-2xl border border-border bg-surface p-4">
-      <InitialsVisual name={member.name} className={cn("size-16 text-xl sm:size-16 sm:text-xl", !member.active && "opacity-60")} />
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+    <li className="flex min-h-[72px] items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3">
+      <InitialsVisual name={member.name} className={cn("size-10 shrink-0 text-[13px]", !member.active && "opacity-60")} />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="truncate text-lg font-semibold leading-tight text-foreground">{member.name}</span>
+          <span className="truncate text-[15px] font-semibold leading-tight text-foreground">{member.name}</span>
           {isSelf ? (
-            <span className="rounded-full bg-accent-soft px-2 py-0.5 text-caption font-bold uppercase tracking-wide text-accent-soft-foreground">
+            <span className="rounded-full bg-accent-soft px-2 py-0.5 text-caption font-semibold text-accent-soft-foreground">
               You
             </span>
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <Badge variant="outline" className="text-label">{ROLE_LABEL[member.role] ?? member.role}</Badge>
-          <StatusPill tone={word.tone} label={word.label} className="text-label" />
-          {member.twoFactorOn ? <StatusPill tone="success" dot={false} label="Two-step on" className="text-label" /> : null}
+          <Badge variant="outline">{ROLE_LABEL[member.role] ?? member.role}</Badge>
+          <StatusPill tone={word.tone} label={word.label} />
+          {member.twoFactorOn ? <StatusPill tone="success" dot={false} label="Two-step on" /> : null}
         </div>
       </div>
       <Button
         type="button"
         variant="outline"
-        className="h-12 shrink-0 px-4 text-body"
+        className="shrink-0 pointer-coarse:h-12"
         onClick={onManage}
         aria-label={`Manage ${member.name}`}
       >
@@ -456,7 +456,7 @@ function ManageSheet({
             {isSelf ? (
               <p className="text-body font-semibold">Can sign in</p>
             ) : (
-              <label className="flex min-h-12 items-center justify-between gap-4">
+              <label className="flex min-h-10 items-center justify-between gap-4">
                 <span className="text-body text-muted-foreground">
                   Switch them off when they leave. Their name stays on their work.
                 </span>
@@ -474,7 +474,7 @@ function ManageSheet({
             {!member.lastLoginAt && !isSelf ? (
               <Button
                 variant="outline"
-                className="h-12 self-start"
+                className="self-start pointer-coarse:h-12"
                 disabled={busy || !active}
                 onClick={controls.resendInvite}
               >
@@ -486,7 +486,7 @@ function ManageSheet({
               <div className="flex flex-col gap-1">
                 <Button
                   variant="outline"
-                  className="h-12 self-start"
+                  className="self-start pointer-coarse:h-12"
                   disabled={busy}
                   onClick={controls.resetTotp}
                 >
@@ -499,7 +499,7 @@ function ManageSheet({
           </section>
 
           <DialogFooter>
-            <Button className="h-12 px-6 text-base" onClick={onClose}>
+            <Button className="pointer-coarse:h-12" onClick={onClose}>
               Done
             </Button>
           </DialogFooter>
@@ -766,7 +766,7 @@ function InviteDialog({
             <Button
               type="button"
               variant="ghost"
-              className="h-12"
+              className="pointer-coarse:h-12"
               disabled={busy}
               onClick={() => {
                 reset();
@@ -775,7 +775,7 @@ function InviteDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" className="h-12" disabled={busy}>
+            <Button type="submit" className="pointer-coarse:h-12" disabled={busy}>
               {busy ? <Loader2 className="animate-spin" /> : <SendIcon aria-hidden />}
               {busy ? "Sending…" : "Send invite"}
             </Button>
@@ -833,7 +833,7 @@ function InviteLinkBody({ url, onClose }: { url: string; onClose: () => void }) 
       <DialogFooter>
         <Button
           variant="outline"
-          className="h-12"
+          className="pointer-coarse:h-12"
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(url);
@@ -845,7 +845,7 @@ function InviteLinkBody({ url, onClose }: { url: string; onClose: () => void }) 
         >
           <CopyIcon aria-hidden /> {copied ? "Copied" : "Copy link"}
         </Button>
-        <Button className="h-12" onClick={onClose}>Done</Button>
+        <Button className="pointer-coarse:h-12" onClick={onClose}>Done</Button>
       </DialogFooter>
     </>
   );

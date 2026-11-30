@@ -201,8 +201,8 @@ describe("ProductForm: Easy mode (add)", () => {
     expect(markup).not.toContain("from your scan");
   });
 
-  it("uses big boxes (56px) for the three that matter and starts on the name", () => {
-    expect(markup).toContain("h-14");
+  it("uses 40px boxes (56px on a touch screen) for the three that matter and starts on the name", () => {
+    expect(markup).toContain("h-10 pointer-coarse:min-h-14");
     expect(markup).toMatch(/<input[^>]*id="name"[^>]*/);
   });
 });

@@ -32,8 +32,8 @@ const buttonVariants = cva(
       size: {
         default: "h-10 px-4 text-[14px] pointer-coarse:min-h-11 [&_svg]:size-4",
         sm: "h-8 px-3 text-label pointer-coarse:min-h-10 [&_svg]:size-[15px]",
-        lg: "h-11 px-5 text-body pointer-coarse:min-h-11 [&_svg]:size-[18px]",
-        xl: "h-12 px-6 text-body pointer-coarse:min-h-12 [&_svg]:size-5",
+        lg: "h-10 px-4 text-[14px] pointer-coarse:h-11 pointer-coarse:px-5 pointer-coarse:text-body [&_svg]:size-4 pointer-coarse:[&_svg]:size-[18px]",
+        xl: "h-10 px-4 text-[14px] pointer-coarse:h-12 pointer-coarse:px-6 pointer-coarse:text-body [&_svg]:size-4 pointer-coarse:[&_svg]:size-5",
         icon: "h-10 w-10 shrink-0 pointer-coarse:min-h-11 pointer-coarse:min-w-11 [&_svg]:size-[18px]",
       },
     },

@@ -4,7 +4,6 @@ import {
   CircleCheckBig,
   CircleDollarSign,
   Clock,
-  FileSpreadsheet,
   HandCoins,
   Timer,
   TrendingUp,
@@ -272,16 +271,13 @@ export default async function ReportsPage({
         ) : undefined
       }
     >
-      <div className="flex flex-col gap-1">
-        <span className="rf-num text-display font-semibold leading-none tracking-[-0.02em] text-foreground">
-          {formatCents(money.netRevenueCents)}
-        </span>
-        <span className="text-[14px] text-muted-foreground">
-          {`${formatCents(money.revenueCents)} from ${money.paymentCount} payment${
-            money.paymentCount === 1 ? "" : "s"
-          }, less ${formatCents(money.refundCents)} refunded · ${period.rangeLabel}`}
-        </span>
-      </div>
+      {/* The net figure is the "Money in after refunds" tile above; here only
+          how it was made, so the same number is not read twice. */}
+      <p className="rf-num text-[13px] leading-snug text-muted-foreground">
+        {`${formatCents(money.revenueCents)} from ${money.paymentCount} payment${
+          money.paymentCount === 1 ? "" : "s"
+        }, less ${formatCents(money.refundCents)} refunded · ${period.rangeLabel}`}
+      </p>
       <ColumnChart
         caption={`Money in by ${grainWord}`}
         series={[{ key: "revenue", label: "Taken", className: "bg-accent" }]}
@@ -325,7 +321,7 @@ export default async function ReportsPage({
       action={
         canExport ? (
           <CardLink href={`/api/exports/invoices.csv${range}`} download>
-            <FileSpreadsheet className="size-4" />
+            <ACTIONS.download className="size-4" />
             Export CSV
           </CardLink>
         ) : undefined
@@ -580,7 +576,7 @@ export default async function ReportsPage({
         canExport ? (
           // The header's one action is about this report: the period's payments,
           // the same figures as Money in. The customer list lives at the foot.
-          <Button variant="outline" asChild className={simple ? "h-12 px-5 text-base" : undefined}>
+          <Button variant="outline" asChild>
             <a href={`/api/exports/payments.csv${range}`}>
               <ACTIONS.download />
               Export payments
@@ -596,10 +592,11 @@ export default async function ReportsPage({
     const primaryKpis = kpis.filter((kpi) => kpi.primary);
     const otherKpis = kpis.filter((kpi) => !kpi.primary);
     return (
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
         {header}
 
-        <div className="flex flex-col gap-3">
+        {/* The period on one row: the quick ranges, then your own dates as a small panel. */}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <PeriodPills active={period.key} location={location?.id} />
           <DateRangeForm period={period} location={location?.id} simple />
         </div>
@@ -638,22 +635,24 @@ export default async function ReportsPage({
 
         {/* Easy ends here. Everything else on this page is one tap away, so
             nothing is lost, but it does not crowd the numbers above. */}
-        <details className="group rounded-2xl border border-border bg-surface">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-            <span className="flex flex-col">
-              <span className="text-base font-semibold text-foreground">That&rsquo;s the main numbers</span>
-              <span className="text-[14px] text-muted-foreground">
+        {/* A plain wrapper: the summary is the card, and the extra cards open
+            under it in the same grid as the ones above, not boxed inside it. */}
+        <details className="group/more">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl border border-border bg-surface px-4 py-3.5 transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+            <span className="flex flex-col gap-0.5">
+              <span className="text-[14.5px] font-semibold text-foreground">That&rsquo;s the main numbers</span>
+              <span className="text-[13px] text-muted-foreground">
                 {money
                   ? "More detail: invoices, repairs in and out, time to fix, best sellers and who fixed what."
                   : "More detail: who fixed what."}
               </span>
             </span>
-            <span className="flex shrink-0 items-center gap-1.5 rounded-xl border border-border-strong px-4 py-2.5 text-body font-semibold">
-              <span className="group-open:hidden">Show more</span>
-              <span className="hidden group-open:inline">Show less</span>
+            <span className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-border px-3.5 text-[14px] font-medium">
+              <span className="group-open/more:hidden">Show more</span>
+              <span className="hidden group-open/more:inline">Show less</span>
             </span>
           </summary>
-          <div className="grid items-start gap-5 border-t border-border p-4 sm:p-5 lg:grid-cols-2">
+          <div className="mt-5 grid items-start gap-5 lg:grid-cols-2">
             {money ? (
               <>
                 {invoicesCard}

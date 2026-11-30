@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { MoreToggle, TILE, tone } from "@/components/tickets/intake/tiles";
+import { MoreToggle } from "@/components/tickets/intake/tiles";
 import { LEAD_SOURCES } from "./lead-meta";
 import { EMPTY_LEAD_STATE, type LeadFormState } from "./lead-state";
 
@@ -153,9 +153,9 @@ export const SOURCE_TILES: { value: (typeof LEAD_SOURCES)[number]; label: string
 ];
 
 /**
- * Easy mode's new enquiry: one screen, the way a phone call goes. Name and
- * number first (big boxes), how they got in touch as five tiles, what they
- * need, and ONE big "Save enquiry" button (pinned to the bottom on a phone).
+ * Easy mode's new enquiry: one screen and one card, the way a phone call goes.
+ * Name and number first, how they got in touch as five choices, what they
+ * need, and ONE "Save enquiry" button (pinned to the bottom on a phone).
  * Email waits behind "Add an email". Same fields, same action, same redirect.
  */
 function EasyLeadForm() {
@@ -171,94 +171,102 @@ function EasyLeadForm() {
   const emailShown = withEmail || Boolean(values.email) || Boolean(errors.email);
 
   return (
-    <form action={formAction} className="flex flex-col gap-6 pb-24 sm:pb-0">
+    <form action={formAction} className="flex flex-col gap-5 pb-24 sm:pb-0">
       {state?.error ? (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive"
+          className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-[14px] font-medium text-destructive"
         >
-          <AlertCircle className="mt-0.5 size-5 shrink-0" aria-hidden />
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>{state.error}</span>
         </div>
       ) : null}
 
-      <section className="grid gap-4 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 sm:p-6">
-        <Field label="Their name" htmlFor="name" required error={errors.name}>
-          <Input
-            id="name"
-            name="name"
-            value={values.name}
-            onChange={(event) => set("name", event.target.value)}
-            maxLength={120}
-            placeholder="Dana Whitfield"
-            autoComplete="off"
-            aria-invalid={Boolean(errors.name)}
-            className="h-14 text-lg"
-          />
-        </Field>
-        <Field label="Phone number" htmlFor="phone" error={errors.phone}>
-          <Input
-            id="phone"
-            name="phone"
-            type="tel"
-            inputMode="tel"
-            value={values.phone}
-            onChange={(event) => set("phone", event.target.value)}
-            maxLength={40}
-            placeholder="(512) 555-0110"
-            autoComplete="off"
-            className="h-14 text-lg"
-          />
-        </Field>
-        <div className="sm:col-span-2">
-          {emailShown ? (
-            <Field label="Email (optional)" htmlFor="email" error={errors.email}>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                inputMode="email"
-                value={values.email}
-                onChange={(event) => set("email", event.target.value)}
-                maxLength={160}
-                placeholder="name@example.com"
-                autoComplete="off"
-                aria-invalid={Boolean(errors.email)}
-                className="h-14 text-lg"
-              />
-            </Field>
-          ) : (
-            <MoreToggle open={false} onToggle={() => setWithEmail(true)}>
-              Add an email
-            </MoreToggle>
-          )}
-        </div>
-      </section>
+      {/* One card for the whole enquiry: who, how they got in touch, what they need. */}
+      <div className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-4 sm:p-5">
+        <section className="grid gap-4 sm:grid-cols-2">
+          <Field label="Their name" htmlFor="name" required error={errors.name}>
+            <Input
+              id="name"
+              name="name"
+              value={values.name}
+              onChange={(event) => set("name", event.target.value)}
+              maxLength={120}
+              placeholder="Dana Whitfield"
+              autoComplete="off"
+              aria-invalid={Boolean(errors.name)}
+              className="h-11 text-[15px] pointer-coarse:h-14 pointer-coarse:text-lg"
+            />
+          </Field>
+          <Field label="Phone number" htmlFor="phone" error={errors.phone}>
+            <Input
+              id="phone"
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              value={values.phone}
+              onChange={(event) => set("phone", event.target.value)}
+              maxLength={40}
+              placeholder="(512) 555-0110"
+              autoComplete="off"
+              className="h-11 text-[15px] pointer-coarse:h-14 pointer-coarse:text-lg"
+            />
+          </Field>
+          <div className="sm:col-span-2">
+            {emailShown ? (
+              <Field label="Email (optional)" htmlFor="email" error={errors.email}>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  inputMode="email"
+                  value={values.email}
+                  onChange={(event) => set("email", event.target.value)}
+                  maxLength={160}
+                  placeholder="name@example.com"
+                  autoComplete="off"
+                  aria-invalid={Boolean(errors.email)}
+                  className="h-11 text-[15px] pointer-coarse:h-14 pointer-coarse:text-lg"
+                />
+              </Field>
+            ) : (
+              <MoreToggle open={false} onToggle={() => setWithEmail(true)}>
+                Add an email
+              </MoreToggle>
+            )}
+          </div>
+        </section>
 
-      <section aria-labelledby="lead-source-title" className="flex flex-col gap-3">
-        <h2 id="lead-source-title" className="text-lg font-semibold">How did they get in touch?</h2>
-        <input type="hidden" name="source" value={values.source} />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          {SOURCE_TILES.map((tile) => {
-            const selected = values.source === tile.value;
-            const Icon = tile.icon;
-            return (
-              <button
-                key={tile.value}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => set("source", tile.value)}
-                className={cn(TILE, tone(selected), "min-h-24 items-center justify-center gap-2 p-3 text-center", selected && "bg-accent-soft")}
-              >
-                <Icon aria-hidden className="size-7" strokeWidth={1.6} />
-                <span className="text-body font-semibold leading-tight">{tile.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+        <section aria-labelledby="lead-source-title" className="flex flex-col gap-2">
+          <h2 id="lead-source-title" className="text-sm font-semibold leading-none">How did they get in touch?</h2>
+          <input type="hidden" name="source" value={values.source} />
+          {/* Five 40px choices in a row (48px under a finger), the same look as the customer form's "Add more" toggles. */}
+          <div className="flex flex-wrap gap-2">
+            {SOURCE_TILES.map((tile) => {
+              const selected = values.source === tile.value;
+              const Icon = tile.icon;
+              return (
+                <button
+                  key={tile.value}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => set("source", tile.value)}
+                  className={cn(
+                    "inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-[14px] font-medium shadow-xs transition-colors duration-150 pointer-coarse:h-12",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    selected
+                      ? "border-accent bg-accent-soft font-semibold text-accent-soft-foreground ring-1 ring-accent"
+                      : "border-border-strong bg-surface text-foreground hover:bg-surface-hover",
+                  )}
+                >
+                  <Icon aria-hidden className={cn("size-4 shrink-0", !selected && "text-muted-foreground")} strokeWidth={2} />
+                  {tile.label}
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
-      <section className="flex flex-col gap-2">
         <Field label="What do they need?" htmlFor="message" error={errors.message}>
           <Textarea
             id="message"
@@ -268,17 +276,17 @@ function EasyLeadForm() {
             onChange={(event) => set("message", event.target.value)}
             maxLength={5000}
             placeholder="Cracked screen on an iPhone 14 Pro, wants a price first."
-            className="text-lg"
+            className="text-[15px] pointer-coarse:text-lg"
           />
         </Field>
-      </section>
+      </div>
 
       {/* One big button: pinned to the bottom of a phone, at the end of the form on a tablet. */}
       <div className="fixed inset-x-0 bottom-[var(--rf-tabbar)] z-30 border-t border-border bg-surface p-3 sm:static sm:z-auto sm:flex sm:items-center sm:justify-end sm:gap-3 sm:border-0 sm:bg-transparent sm:p-0">
-        <Button variant="ghost" asChild className="hidden h-14 px-6 text-base sm:inline-flex">
+        <Button variant="ghost" asChild className="hidden h-11 px-5 pointer-coarse:h-14 pointer-coarse:text-base sm:inline-flex">
           <Link href="/leads">Cancel</Link>
         </Button>
-        <SubmitButton pendingLabel="Saving…" className="h-14 w-full text-base sm:w-auto sm:min-w-56">
+        <SubmitButton pendingLabel="Saving…" className="h-11 w-full pointer-coarse:h-14 pointer-coarse:text-base sm:w-auto sm:min-w-44">
           <ACTIONS.save />
           Save enquiry
         </SubmitButton>

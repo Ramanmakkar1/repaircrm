@@ -153,8 +153,8 @@ export default async function ScheduleDetailPage({
     return (
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
         {schedule.lastChargeError ? (
-          <p role="alert" className="flex items-start gap-2.5 rounded-2xl bg-destructive-soft px-4 py-3 text-base font-medium leading-relaxed text-destructive">
-            <TriangleAlert aria-hidden className="mt-1 size-5 shrink-0" />
+          <p role="alert" className="flex items-start gap-2.5 rounded-xl bg-destructive-soft px-4 py-3 text-[14px] font-medium leading-relaxed text-destructive">
+            <TriangleAlert aria-hidden className="mt-0.5 size-[18px] shrink-0" />
             <span>
               The last card charge did not go through: {schedule.lastChargeError} The
               invoice was still made. This message goes once a charge works.
@@ -169,14 +169,14 @@ export default async function ScheduleDetailPage({
             status={<StatusPill tone={state.tone} label={state.label} />}
             customer={{ name, href: `/customers/${schedule.customer.id}`, phone }}
             hero={
-              <div className="flex flex-col gap-1.5 rounded-2xl border border-border bg-surface-hover p-4">
+              <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-surface-hover p-4">
                 <p className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="rf-num text-[40px] font-bold leading-none tracking-tight text-foreground">
+                  <span className="rf-num text-[28px] font-bold leading-none tracking-tight text-foreground">
                     {formatCents(totals.totalCents)}
                   </span>
-                  <span className="text-lg font-semibold text-muted-foreground">{FREQUENCY_CADENCE[frequency]}</span>
+                  <span className="text-[15px] font-medium text-muted-foreground">{FREQUENCY_CADENCE[frequency]}</span>
                 </p>
-                <p className={cn("text-base font-semibold leading-snug", due ? "text-status-overdue-fg" : "text-foreground")}>
+                <p className={cn("text-[14px] font-semibold leading-snug", due ? "text-status-overdue-fg" : "text-foreground")}>
                   {!schedule.active ? "Paused: no bills are being made" : due ? `Next bill was due ${nextDay}` : `Next bill ${nextDay}`}
                 </p>
                 <p className="text-body text-muted-foreground">
@@ -188,7 +188,7 @@ export default async function ScheduleDetailPage({
             primary={
               schedule.lines.length > 0 ? (
                 <div className={BIG_BUTTON_SLOT}>
-                  <RunNowButton scheduleId={schedule.id} label="Bill now" confirm={whatHappens} className="h-14 w-full text-lg" />
+                  <RunNowButton scheduleId={schedule.id} label="Bill now" confirm={whatHappens} className="h-12 w-full text-[15px] pointer-coarse:h-14" />
                 </div>
               ) : null
             }
@@ -204,7 +204,7 @@ export default async function ScheduleDetailPage({
                   title="Nothing on it yet"
                   hint="Add what to bill each time. No bills are made until there is something on it."
                   action={
-                    <Button asChild className="h-12 px-6 text-base">
+                    <Button asChild className="pointer-coarse:h-12">
                       <Link href={`/invoices/recurring/${schedule.id}/edit`}>
                         <ACTIONS.add /> Add items
                       </Link>
@@ -219,7 +219,7 @@ export default async function ScheduleDetailPage({
 
             <Section title="Bills made so far">
               {schedule.invoices.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-border-strong px-5 py-6 text-base text-muted-foreground">
+                <p className="rounded-xl border border-dashed border-border-strong px-4 py-3.5 text-[14px] text-muted-foreground">
                   None yet. The first one is made on {nextDay}.
                 </p>
               ) : (
@@ -251,14 +251,14 @@ export default async function ScheduleDetailPage({
 
             {role === "OWNER" ? (
               <Section title="Remove it">
-                <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
-                  <p className="text-base leading-snug text-muted-foreground">
+                <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4">
+                  <p className="text-[14px] leading-snug text-muted-foreground">
                     {canDelete
                       ? "Deleting removes this recurring invoice for good. No invoice is touched."
                       : `It has made ${invoicesSoFarWords(generatedCount).toLowerCase()}, so it can't be deleted: pause it instead and the history stays.`}
                   </p>
                   {canDelete ? (
-                    <div className="w-fit [&_[data-slot=button]]:h-12 [&_[data-slot=button]]:px-5 [&_[data-slot=button]]:text-base">
+                    <div className="w-fit pointer-coarse:[&_[data-slot=button]]:h-12">
                       <ConfirmActionDialog
                         action={deleteScheduleAction}
                         fields={{ id: schedule.id }}

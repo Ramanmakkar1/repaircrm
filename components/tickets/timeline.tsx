@@ -8,6 +8,7 @@ import { ICONS } from "@/components/ui/icons";
 import { cn } from "@/components/ui/cn";
 import { formatInZone } from "@/lib/shop-time";
 import { relativeShort } from "./ticket-meta";
+import { EMPTY_IN_CARD } from "./job-tile";
 import { nameInitials } from "@/lib/initials";
 
 /** The full date and time under the short "3h" (hover / long press), on the shop's own clock. */
@@ -161,10 +162,10 @@ function EasyTimeline({
 }) {
   return (
     <section aria-label="History" className="flex flex-col gap-3">
-      <h2 className="px-1 text-lg font-semibold tracking-tight text-foreground">History</h2>
+      <h2 className="text-[15px] font-semibold tracking-tight text-foreground">History</h2>
       {entries.length === 0 ? (
         <EmptyState
-          className="px-2 py-10"
+          className={EMPTY_IN_CARD}
           icon={ICONS.message}
           title="Nothing logged yet"
           hint="Every status change, note and message to the customer lands here, newest first."
@@ -175,15 +176,15 @@ function EasyTimeline({
             <li
               key={entry.id}
               className={cn(
-                "rounded-2xl border p-4",
+                "rounded-xl border px-4 py-3",
                 entry.isPublic ? "border-border bg-surface" : "border-status-in-progress-bg bg-status-in-progress-bg/60",
               )}
             >
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <Avatar className="size-8">
-                  <AvatarFallback className="text-xs">{initials(entry.authorName ?? "System")}</AvatarFallback>
+                <Avatar className="size-7">
+                  <AvatarFallback className="text-[11px]">{initials(entry.authorName ?? "System")}</AvatarFallback>
                 </Avatar>
-                <span className="text-body font-semibold text-foreground">{entry.authorName ?? "System"}</span>
+                <span className="text-[14px] font-semibold text-foreground">{entry.authorName ?? "System"}</span>
 
                 {entry.updateType ? (
                   <Badge variant="default" className="text-label">
@@ -209,9 +210,9 @@ function EasyTimeline({
                 </span>
               </div>
 
-              {entry.subject ? <p className="mt-2 text-body font-semibold text-foreground">{entry.subject}</p> : null}
+              {entry.subject ? <p className="mt-2 text-[14px] font-semibold text-foreground">{entry.subject}</p> : null}
 
-              <p className="mt-1 whitespace-pre-wrap text-body leading-relaxed text-foreground">{entry.body}</p>
+              <p className="mt-1 whitespace-pre-wrap text-[14px] leading-relaxed text-foreground">{entry.body}</p>
             </li>
           ))}
         </ol>

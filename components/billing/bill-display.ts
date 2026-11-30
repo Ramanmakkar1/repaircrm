@@ -298,12 +298,16 @@ export function estimateTiles(input: { primary: EstimatePrimary; status: string 
 }
 
 /**
- * How the tiles share their rows. Four tiles are a 2 x 2 square (three then
- * one would leave a lone full-width tile); any other number flows three to a
- * row and the last row stretches to fill, so there is never a hole.
+ * How the tiles share their rows: always two to a row in an even grid, so every
+ * tile in a row has the same width and height. An odd tile out at the end (the
+ * fifth, or the third) spans the whole last row instead of leaving a hole.
+ *
+ * `count` is kept for callers; the odd-last rule is CSS on the real children,
+ * because one tile key ("send") can draw two buttons.
  */
 export function tilesLayoutClass(count: number): string {
-  return count === 4 ? "grid grid-cols-2 gap-2" : "flex flex-wrap gap-2";
+  void count;
+  return "grid grid-cols-2 gap-2 [&>*:last-child:nth-child(odd)]:col-span-2";
 }
 
 /* ------------------------------------------------------------- line rows ---- */

@@ -317,7 +317,7 @@ export function jobActionCopy(
     case "invoice":
       return { label: "Make invoice", hint: "Then take payment on the invoice." };
     case "till":
-      return { label: "Take payment at the till", hint: "Opens Sell with this repair on the bill, deposit already off." };
+      return { label: "Take payment at the till", hint: "Opens the POS with this repair on the bill, deposit already off." };
     case "charge":
       return { label: "Add a charge", hint: "Nothing is billed on this repair yet." };
     case "handover":
@@ -334,8 +334,11 @@ export function jobActionCopy(
 function readyHint(who: string, reach: ReadyReach | undefined): string {
   if (!reach) return `Tells ${who} by text or email.`;
   if (reach.kind === "message") return `Tells ${who} by ${reach.channel === "text" ? "text" : "email"}.`;
-  return reach.phone ? `${capitalise(READY_CALL_REASON[reach.reason])}. Call them on ${reach.phone}.` : `${capitalise(READY_CALL_REASON[reach.reason])}.`;
+  return reach.phone ? `${capitalise(READY_CALL_REASON[reach.reason])}. Call them on ${unbreakable(reach.phone)}.` : `${capitalise(READY_CALL_REASON[reach.reason])}.`;
 }
+
+/** A phone number never splits across lines: non-breaking spaces and hyphens. */
+const unbreakable = (phone: string) => phone.replace(/ /g, " ").replace(/-/g, "‑");
 
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 

@@ -52,7 +52,7 @@ function RepairRow({
       subtitle={lines.subtitle ?? undefined}
       meta={
         <>
-          <StatusPill tone={STATUS_TONE[normalizeStatus(repair.status)]} label={repair.status} className="py-1 text-label" />
+          <StatusPill tone={STATUS_TONE[normalizeStatus(repair.status)]} label={repair.status} className="py-0.5 text-[12px]" />
           {chips.due ? (
             <MetaChip icon={Clock} tone={chips.due.alert ? "alert" : "neutral"}>
               {chips.due.label}
@@ -73,10 +73,10 @@ function RepairRow({
 function Group({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
   return (
     <section aria-label={title} className="flex flex-col gap-3">
-      <h2 className="flex items-center gap-2 text-lg font-semibold">
+      <h2 className="flex items-center gap-2 text-[15px] font-semibold">
         {title}
         {typeof count === "number" ? (
-          <span className="rf-num min-w-6 rounded-full bg-surface-hover px-1.5 py-0.5 text-center text-label font-semibold tabular-nums text-muted-foreground">
+          <span className="rf-num min-w-5 rounded-full bg-surface-hover px-1.5 py-px text-center text-[12px] font-semibold tabular-nums text-muted-foreground">
             {count}
           </span>
         ) : null}
@@ -113,17 +113,17 @@ export function CustomerRepairs({
 }) {
   if (total === 0) {
     return (
-      <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border-strong px-6 py-12 text-center">
-        <ICONS.ticket className="size-10 text-faint-foreground" strokeWidth={1.4} aria-hidden />
+      <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border-strong px-6 py-10 text-center">
+        <ICONS.ticket className="size-8 text-faint-foreground" strokeWidth={1.4} aria-hidden />
         <div className="flex max-w-sm flex-col gap-1">
-          <p className="text-lg font-semibold">No repairs yet</p>
-          <p className="text-base text-muted-foreground">
+          <p className="text-[15px] font-semibold">No repairs yet</p>
+          <p className="text-[14px] text-muted-foreground">
             {firstName ? `Start the first repair for ${firstName}.` : "Start the first repair for this customer."}
           </p>
         </div>
-        <Button size="lg" className="h-14 px-8 text-base" asChild>
+        <Button asChild>
           <Link href={`/tickets/new?customerId=${customerId}`}>
-            <ICONS.ticket className="size-5" aria-hidden />
+            <ICONS.ticket className="size-4" aria-hidden />
             New repair
           </Link>
         </Button>
@@ -146,7 +146,7 @@ export function CustomerRepairs({
           </RecordGrid>
         </Group>
       ) : (
-        <p className="text-base text-muted-foreground">Nothing on the bench right now.</p>
+        <p className="text-[14px] text-muted-foreground">Nothing on the bench right now.</p>
       )}
 
       {earlier.length > 0 ? (
@@ -162,7 +162,7 @@ export function CustomerRepairs({
       ) : null}
 
       {total > shown ? (
-        <Button variant="outline" size="lg" className="h-14 w-full text-base sm:w-auto sm:self-start" asChild>
+        <Button variant="outline" className="w-full sm:w-auto sm:self-start" asChild>
           <Link href={`/tickets?customerId=${customerId}&status=all`}>See all {total} repairs</Link>
         </Button>
       ) : null}

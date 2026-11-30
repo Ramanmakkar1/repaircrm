@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { saveIntakeOptionsAction } from "@/app/(app)/settings/actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { ICONS } from "@/components/ui/icons";
 import { cn } from "@/components/ui/cn";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toastWithUndo } from "@/components/ui/undo-toast";
@@ -282,30 +283,34 @@ export function IntakeOptionsEditor({
   const problemsFull = lists.problems.length >= MAX_PROBLEMS;
 
   return (
-    <section aria-labelledby="intake-options-title" className="flex flex-col gap-5">
+    <section aria-labelledby="intake-options-title" className="flex flex-col gap-4">
+      {/* The save status sits beside the heading: an empty line under the intro was dead space. */}
       <div className="flex flex-col gap-1">
-        <h3 id="intake-options-title" className="text-lg font-semibold tracking-tight">Your devices and your problems</h3>
-        <p className="text-body text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <h3 id="intake-options-title" className="text-base font-semibold tracking-tight">Your devices and your problems</h3>
+          <p role="status" aria-live="polite" className="flex items-center gap-1.5 text-[13px] font-medium">
+            {status.state === "saving" ? (
+              <span className="inline-flex items-center gap-1.5 text-muted-foreground"><Loader2 aria-hidden className="size-4 animate-spin motion-reduce:animate-none" /> Saving…</span>
+            ) : status.state === "saved" ? (
+              <span className="inline-flex items-center gap-1.5 text-muted-foreground"><Check aria-hidden className="size-4" strokeWidth={3} /> All changes saved</span>
+            ) : status.state === "error" ? (
+              <span className="text-[14px] text-destructive">That was not saved, so the list is back to how it was. {status.message}</span>
+            ) : null}
+          </p>
+        </div>
+        <p className="text-[14px] text-muted-foreground">
           These are the boxes your staff tap when they check a repair in. Change them here and the New repair screen changes too.
           Your changes save as you make them.
-        </p>
-        <p role="status" aria-live="polite" className="flex min-h-6 items-center gap-1.5 text-[14px] font-medium">
-          {status.state === "saving" ? (
-            <span className="inline-flex items-center gap-1.5 text-muted-foreground"><Loader2 aria-hidden className="size-4 animate-spin motion-reduce:animate-none" /> Saving…</span>
-          ) : status.state === "saved" ? (
-            <span className="inline-flex items-center gap-1.5 text-muted-foreground"><Check aria-hidden className="size-4" strokeWidth={3} /> All changes saved</span>
-          ) : status.state === "error" ? (
-            <span className="text-destructive">That was not saved, so the list is back to how it was. {status.message}</span>
-          ) : null}
         </p>
       </div>
 
       <Card>
         <CardHeader
+          icon={ICONS.device}
           title="Devices you repair"
           description="Step 2 of a new repair: “What are we fixing?”"
           action={
-            <Button type="button" variant="outline" className="h-12" onClick={(event) => {
+            <Button type="button" variant="outline" onClick={(event) => {
                 rememberOpener(event.currentTarget);
                 setResetting("devices");
               }}>
@@ -314,7 +319,7 @@ export function IntakeOptionsEditor({
           }
         />
         <CardContent className="flex flex-col gap-3">
-          <ul role="list" aria-label="Devices you repair" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <ul role="list" aria-label="Devices you repair" className="grid grid-cols-2 gap-3 sm:grid-cols-1 sm:gap-2 lg:grid-cols-2">
             {lists.kinds.map((kind) => {
               const picture = kindPicture(kind);
               const other = isOtherKind(kind);
@@ -323,7 +328,7 @@ export function IntakeOptionsEditor({
                   {other ? (
                     <>
                       <TileButton icon={Pencil} label={`Edit ${kind.label}`} onClick={(event) => openSheet({ kind: "device", mode: "edit", id: kind.id }, event.currentTarget)}>Edit</TileButton>
-                      <p className="flex min-h-12 items-center px-1 text-label text-muted-foreground">Always last</p>
+                      <p className="flex min-h-9 items-center px-1 text-[12.5px] text-muted-foreground pointer-coarse:min-h-11 sm:pr-2">Always last</p>
                     </>
                   ) : (
                     <>
@@ -354,10 +359,11 @@ export function IntakeOptionsEditor({
 
       <Card>
         <CardHeader
+          icon={ICONS.ticket}
           title="Problems you fix"
           description="Step 3 of a new repair: “What's wrong?”"
           action={
-            <Button type="button" variant="outline" className="h-12" onClick={(event) => {
+            <Button type="button" variant="outline" onClick={(event) => {
                 rememberOpener(event.currentTarget);
                 setResetting("problems");
               }}>
@@ -366,7 +372,7 @@ export function IntakeOptionsEditor({
           }
         />
         <CardContent className="flex flex-col gap-3">
-          <ul role="list" aria-label="Problems you fix" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <ul role="list" aria-label="Problems you fix" className="grid grid-cols-2 gap-3 sm:grid-cols-1 sm:gap-2 lg:grid-cols-2">
             {lists.problems.map((name) => {
               const visual = problemVisualFor(name, lists.pictures);
               const only = lists.problems.length <= 1;
@@ -411,7 +417,7 @@ export function IntakeOptionsEditor({
       <Dialog open={resetting !== null} onOpenChange={(open) => (open ? undefined : setResetting(null))}>
         <DialogContent className="sm:max-w-md" onCloseAutoFocus={restoreFocus}>
           <DialogHeader>
-            <DialogTitle className="text-lg">{resetting === "devices" ? "Reset the devices?" : "Reset the problems?"}</DialogTitle>
+            <DialogTitle>{resetting === "devices" ? "Reset the devices?" : "Reset the problems?"}</DialogTitle>
             <DialogDescription className="text-[14px]">
               {resetting === "devices"
                 ? "Devices you added go away, hidden ones come back and the order goes back to the standard one. Repairs already checked in keep their device."
@@ -423,9 +429,9 @@ export function IntakeOptionsEditor({
           </DialogHeader>
           <DialogFooter className="flex-wrap">
             <DialogClose asChild>
-              <Button type="button" variant="outline" className="h-12 px-5 text-base">Keep my list</Button>
+              <Button type="button" variant="outline">Keep my list</Button>
             </DialogClose>
-            <Button type="button" variant="destructive" className="h-12 px-5 text-base" onClick={() => resetting && void reset(resetting)}>
+            <Button type="button" variant="destructive" onClick={() => resetting && void reset(resetting)}>
               Reset to the standard list
             </Button>
           </DialogFooter>
@@ -436,8 +442,10 @@ export function IntakeOptionsEditor({
 }
 
 /**
- * One box, drawn like the check-in's tile (picture on its white canvas, name under it) with its
- * buttons below. Hidden boxes are dimmed AND say so in words.
+ * One box, drawn like the check-in's box (the same TileFace and Caption): from a tablet up the
+ * 68px row staff see on New repair, the 56px photo on the left, the name beside it and the buttons
+ * at the right end; a phone keeps the picture-above-name box with its buttons below. Hidden boxes
+ * are dimmed AND say so in words.
  */
 function OptionTile({
   optionId,
@@ -456,22 +464,24 @@ function OptionTile({
   children: React.ReactNode;
 }) {
   return (
-    <li data-option-id={optionId} className="@container flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface">
-      <div className="relative">
-        <div className={cn(hidden && "opacity-40")}>
-          <TileFace photo={photo} icon={icon} />
-        </div>
-        {hidden ? (
-          <span className="absolute left-2 top-2 rounded-full border border-border-strong bg-surface px-2.5 py-1 text-label font-semibold">Hidden</span>
-        ) : null}
+    <li
+      data-option-id={optionId}
+      className="@container flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-surface sm:min-h-[68px] sm:flex-row sm:items-center sm:gap-3 sm:p-1.5 sm:pr-2"
+    >
+      <div className={cn("sm:shrink-0", hidden && "opacity-40")}>
+        <TileFace photo={photo} icon={icon} compact />
       </div>
-      <Caption title={title} />
-      <div className="mt-auto grid grid-cols-2 gap-1.5 p-2 pt-0">{children}</div>
+      <Caption title={title} detail={hidden ? "Hidden from staff" : undefined} className="sm:min-w-0 sm:flex-1 sm:p-0" />
+      <div className="mt-auto grid grid-cols-2 gap-1.5 p-2 pt-0 sm:mt-0 sm:flex sm:shrink-0 sm:items-center sm:gap-0.5 sm:p-0">{children}</div>
     </li>
   );
 }
 
-/** A 48px button on a tile. The word shows when the tile is wide enough; the full name is always its accessible name. */
+/**
+ * A button on a box: from a tablet up a quiet 36px icon button in the row (44px under a finger);
+ * on a phone's stacked box a full-width outline button whose word shows when the box is wide
+ * enough. The full name is always its accessible name and its tooltip.
+ */
 function TileButton({
   icon: Icon,
   label,
@@ -483,14 +493,24 @@ function TileButton({
   children: React.ReactNode;
 } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children">) {
   return (
-    <Button type="button" variant="outline" aria-label={label} title={label} className="h-12 w-full gap-1.5 px-2 text-[14px]" {...props}>
+    <Button
+      type="button"
+      variant="outline"
+      aria-label={label}
+      title={label}
+      className={cn(
+        "h-9 w-full gap-1.5 px-2 text-[14px] pointer-coarse:h-11",
+        "sm:size-9 sm:border-transparent sm:px-0 sm:text-muted-foreground sm:shadow-none sm:hover:text-foreground pointer-coarse:sm:size-11",
+      )}
+      {...props}
+    >
       <Icon aria-hidden />
-      <span className="hidden @min-[11rem]:inline">{children}</span>
+      <span className="hidden @min-[11rem]:max-sm:inline">{children}</span>
     </Button>
   );
 }
 
-/** The last box of a grid: opens the sheet that adds one. */
+/** The last box of a grid: opens the sheet that adds one. A row like the others from a tablet up. */
 function AddTile({ kind, label, detail, disabled, onClick }: { kind: "device" | "problem"; label: string; detail?: string; disabled?: boolean; onClick: (event: React.MouseEvent<HTMLButtonElement>) => void }) {
   return (
     <li className="flex min-w-0">
@@ -499,13 +519,22 @@ function AddTile({ kind, label, detail, disabled, onClick }: { kind: "device" | 
         data-add-tile={kind}
         disabled={disabled}
         onClick={onClick}
-        className="flex min-h-44 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border-strong bg-surface p-3 text-center text-base font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
+        className={cn(
+          "flex min-h-44 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border-strong bg-surface p-3 text-center text-[14px] font-semibold transition-colors",
+          "hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
+          "sm:min-h-[68px] sm:flex-row sm:justify-start sm:gap-3 sm:p-1.5 sm:text-left",
+        )}
       >
-        <span aria-hidden className="flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground">
-          <Plus className="size-6" />
+        {/* In the 56px slot the photos use, so "Add a device" lines up with the names above it. */}
+        <span aria-hidden className="flex shrink-0 items-center justify-center sm:size-14">
+          <span className="flex size-10 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-foreground">
+            <Plus className="size-5" />
+          </span>
         </span>
-        <span>{label}</span>
-        {detail ? <span className="text-label font-normal text-muted-foreground">{detail}</span> : null}
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span>{label}</span>
+          {detail ? <span className="text-[12.5px] font-normal text-muted-foreground">{detail}</span> : null}
+        </span>
       </button>
     </li>
   );

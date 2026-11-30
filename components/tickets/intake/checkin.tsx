@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PAGE_TITLE_CLASS } from "@/components/ui/page-header";
 
 import { createTicketAction } from "@/app/(app)/tickets/actions";
 import { EMPTY_STATE } from "../action-state";
@@ -197,16 +198,19 @@ export function EasyCheckIn({
       onSubmit={onSubmit}
       onKeyDown={onKeyDown}
       onReset={(event) => event.preventDefault()}
-      className="grid w-full grid-cols-1 md:h-full md:grid-cols-[minmax(0,1fr)_minmax(0,360px)] md:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,420px)]"
+      // A tablet's "This repair" is 340px so the four steps keep their names; 400px from a laptop up.
+      className="grid w-full grid-cols-1 md:h-full md:grid-cols-[minmax(0,1fr)_minmax(0,340px)] md:grid-rows-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,400px)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,420px)]"
     >
       {Object.entries(values).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
 
-        <div ref={leftRef} className="flex min-w-0 flex-col gap-5 p-3 pb-32 sm:p-4 sm:pb-32 md:min-h-0 md:overflow-y-auto md:p-5 [&_[data-inline-next]]:hidden">
-          <div className="flex min-h-11 items-center justify-between gap-3">
-            <h1 className="text-[24px] font-extrabold tracking-tight">New repair</h1>
-            <Button asChild variant="outline" className="h-11 rounded-xl">
+        {/* md:relative: the scroller is the containing block of the hidden native <select>s and checkboxes that
+            Radix positions absolutely, so they are clipped here instead of stretching the whole page. */}
+        <div ref={leftRef} className="flex min-w-0 flex-col gap-4 p-3 pb-32 sm:p-4 sm:pb-32 md:relative md:min-h-0 md:overflow-y-auto md:px-6 md:py-5 [&_[data-inline-next]]:hidden">
+          <div className="flex min-h-10 items-center justify-between gap-3">
+            <h1 className={PAGE_TITLE_CLASS}>New repair</h1>
+            <Button asChild variant="outline" className="h-10 rounded-lg">
               <Link href="/counter">Cancel</Link>
             </Button>
           </div>
@@ -215,18 +219,18 @@ export function EasyCheckIn({
           </div>
 
           {server?.error ? (
-            <div role="alert" data-issues="" className="flex scroll-mt-28 scroll-mb-44 items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive">
+            <div role="alert" data-issues="" className="flex scroll-mt-28 scroll-mb-44 items-start gap-2.5 rounded-lg border border-destructive/40 bg-destructive-soft px-3.5 py-2.5 text-[14px] font-medium text-destructive">
               <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
               <span>{server.error}</span>
             </div>
           ) : null}
 
-          <section aria-labelledby="ci-heading" className="flex flex-col gap-5">
-            <div>
-              <h2 id="ci-heading" ref={headingRef} tabIndex={-1} className="text-[26px] font-extrabold tracking-tight outline-none">
+          <section aria-labelledby="ci-heading" className="flex flex-col gap-4">
+            <div className="flex flex-col gap-0.5">
+              <h2 id="ci-heading" ref={headingRef} tabIndex={-1} className="text-[20px] font-semibold tracking-tight outline-none">
                 {STEPS[step].title}
               </h2>
-              <p className="text-base text-muted-foreground">{STEPS[step].hint}</p>
+              <p className="text-[14px] text-muted-foreground">{STEPS[step].hint}</p>
             </div>
 
             {step === 0 ? <CustomerStep state={state} ctx={ctx} setState={setState} onChosen={() => goTo(1)} onNext={goNext} issues={issues} /> : null}

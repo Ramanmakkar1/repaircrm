@@ -125,7 +125,7 @@ export function ItemsStep({
 
       <div className="flex items-stretch gap-2">
         <div className="relative min-w-0 flex-1">
-          <ACTIONS.search aria-hidden className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-faint-foreground" />
+          <ACTIONS.search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-faint-foreground" />
           <input
             ref={inputRef}
             value={query}
@@ -145,7 +145,7 @@ export function ItemsStep({
             aria-label="Scan a barcode or search products"
             placeholder="Scan or search products…"
             className={cn(
-              "h-14 w-full rounded-xl border bg-surface pl-12 pr-4 text-base font-medium text-foreground outline-none transition-colors",
+              "h-11 w-full rounded-lg border bg-surface pl-10 pr-3.5 text-[15px] font-medium text-foreground shadow-xs outline-none transition-colors",
               "placeholder:font-normal placeholder:text-muted-foreground",
               "focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-ring/30",
               miss ? "border-destructive/60 ring-2 ring-destructive/20" : "border-border-strong",
@@ -157,7 +157,7 @@ export function ItemsStep({
           showLabel
           variant="outline"
           size="lg"
-          className="h-14 shrink-0 gap-2 rounded-xl px-4 sm:px-5"
+          className="h-11 shrink-0 gap-2 rounded-lg px-3.5"
           labelClassName="hidden sm:inline"
           label="Scan barcode"
           title="Scan to add an item"
@@ -174,17 +174,17 @@ export function ItemsStep({
           <button
             type="button"
             onClick={() => setShelf(null)}
-            className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-surface pl-2.5 pr-3.5 text-body font-semibold text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:w-full"
+            className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-border-strong bg-surface pl-2.5 pr-3.5 text-[14px] font-semibold text-foreground shadow-xs hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:w-full"
           >
-            <ChevronLeft className="size-5" aria-hidden /> All categories
+            <ChevronLeft className="size-4" aria-hidden /> All categories
           </button>
         ) : null}
-        <Button type="button" variant="outline" className="h-12 min-w-0 flex-1 px-3 text-body" onClick={onOneOff}>
+        <Button type="button" variant="outline" className="min-w-0 flex-1 px-3.5 sm:flex-none" onClick={onOneOff}>
           <Plus aria-hidden />
           One-off item
         </Button>
         {showRepair ? (
-          <Button type="button" variant="outline" className="h-12 min-w-0 flex-1 px-3 text-body" onClick={onRepair}>
+          <Button type="button" variant="outline" className="min-w-0 flex-1 px-3.5 sm:flex-none" onClick={onRepair}>
             <Link2 aria-hidden />
             <span className="truncate">{linked ? `Repair #${linked.number}` : "From repair"}</span>
           </Button>
@@ -199,18 +199,18 @@ export function ItemsStep({
       ) : null}
 
       {ctx.products.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface px-6 py-10 text-center">
-          <PackageSearch aria-hidden className="size-8 text-faint-foreground" />
-          <p className="text-base font-semibold">No products yet</p>
-          <p className="text-sm text-muted-foreground">Use One-off item for now, or add your products and they will show up here as pictures.</p>
-          <Button asChild variant="outline" className="h-12">
+        <div className="flex flex-col items-center gap-2.5 rounded-xl border border-border bg-surface px-5 py-8 text-center">
+          <PackageSearch aria-hidden className="size-7 text-faint-foreground" />
+          <p className="text-[15px] font-semibold">No products yet</p>
+          <p className="text-[13px] text-muted-foreground">Use One-off item for now, or add your products and they will show up here as pictures.</p>
+          <Button asChild variant="outline">
             <Link href="/inventory/new"><ACTIONS.add /> Add your first product</Link>
           </Button>
         </div>
       ) : showShelves ? (
-        <section aria-label="Categories" className="flex flex-col gap-3">
-          <h3 className="text-base font-semibold">Pick a shelf</h3>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+        <section aria-label="Categories" className="@container flex flex-col gap-2.5">
+          <h3 className="text-[15px] font-semibold">Pick a shelf</h3>
+          <div className="grid grid-cols-2 gap-2.5 @md:grid-cols-3 @xl:grid-cols-4 @2xl:grid-cols-5">
             {shelves.map((item) => (
               <ShelfBox
                 key={item.key}
@@ -224,25 +224,25 @@ export function ItemsStep({
           </div>
         </section>
       ) : visible.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface px-6 py-10 text-center">
-          <PackageSearch aria-hidden className="size-8 text-faint-foreground" />
-          <p className="text-base font-semibold">Nothing here matches</p>
-          <p className="text-sm text-muted-foreground">Try another word, or use One-off item for something that is not in the catalogue.</p>
-          <Button type="button" variant="outline" className="h-12" onClick={() => { setQuery(""); setShelf(null); setMiss(null); }}>Show everything</Button>
+        <div className="flex flex-col items-center gap-2.5 rounded-xl border border-border bg-surface px-5 py-8 text-center">
+          <PackageSearch aria-hidden className="size-7 text-faint-foreground" />
+          <p className="text-[15px] font-semibold">Nothing here matches</p>
+          <p className="text-[13px] text-muted-foreground">Try another word, or use One-off item for something that is not in the catalogue.</p>
+          <Button type="button" variant="outline" onClick={() => { setQuery(""); setShelf(null); setMiss(null); }}>Show everything</Button>
         </div>
       ) : (
-        <section aria-label={shelfLabel ?? "Search results"} className="flex flex-col gap-3">
-          <p aria-live="polite" className="text-label text-muted-foreground">
+        <section aria-label={shelfLabel ?? "Search results"} className="@container flex flex-col gap-2.5">
+          <p aria-live="polite" className="text-[13px] text-muted-foreground">
             {needle ? <span className="font-semibold text-foreground">Search · </span> : null}
             {showBack ? <span className="font-semibold text-foreground">{shelfLabel} · </span> : null}
             {visible.length} {visible.length === 1 ? "product" : "products"}
           </p>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2.5 @md:grid-cols-3 @xl:grid-cols-4 @2xl:grid-cols-5">
             {visible.slice(0, SHOWN).map((product) => (
               <ProductTile key={product.id} product={product} count={productQuantity(state, product.id)} bySerial={ctx.kind === "invoice"} onClick={() => add(product)} />
             ))}
           </div>
-          {visible.length > SHOWN ? <p className="text-sm text-muted-foreground">Showing the first {SHOWN}. Search to find the rest.</p> : null}
+          {visible.length > SHOWN ? <p className="text-[13px] text-muted-foreground">Showing the first {SHOWN}. Search to find the rest.</p> : null}
         </section>
       )}
 
@@ -251,26 +251,26 @@ export function ItemsStep({
   );
 }
 
-/** A shelf box on the first screen: big photo, plain name, how many items. Photos are shot on white, so the picture sits on a white canvas in every theme. */
+/** A shelf box on the first screen: photo, plain name, how many items. Photos are shot on white, so the picture sits on a white canvas in every theme. */
 export function ShelfBox({ label, detail, photo, onClick }: { label: string; detail: string; photo?: string | null; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-12 flex-col gap-1.5 rounded-2xl border border-border bg-surface p-1.5 text-left transition-[border-color,transform] hover:border-ring active:scale-[0.98] active:bg-surface-hover motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex min-h-12 flex-col gap-1.5 rounded-xl border border-border bg-surface p-1.5 text-left transition-colors hover:border-ring active:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className={cn("relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-xl", photo ? "rf-photo-frame" : "bg-surface-hover")}>
+      <span className={cn("relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-lg", photo ? "rf-photo-frame" : "bg-surface-hover")}>
         {photo ? (
           <Image src={photo} alt="" fill sizes="(max-width: 640px) 45vw, 160px" className="object-contain p-1.5" />
         ) : label === "All products" ? (
-          <LayoutGrid className="size-8 text-muted-foreground" aria-hidden />
+          <LayoutGrid className="size-6 text-muted-foreground" aria-hidden />
         ) : (
-          <Package className="size-8 text-muted-foreground" aria-hidden />
+          <Package className="size-6 text-muted-foreground" aria-hidden />
         )}
       </span>
-      <span className="px-1.5 pb-1">
-        <span className="line-clamp-2 block text-body font-semibold leading-[1.15]">{label}</span>
-        <span className="block text-label leading-snug text-muted-foreground">{detail}</span>
+      <span className="px-1 pb-0.5">
+        <span className="line-clamp-2 block text-[13.5px] font-semibold leading-[1.2]">{label}</span>
+        <span className="block text-[12px] leading-snug text-muted-foreground">{detail}</span>
       </span>
     </button>
   );
@@ -290,8 +290,8 @@ export function ProductTile({ product, count, onClick, bySerial = false }: { pro
       aria-label={added ? `Add another ${product.name} (${count} on this bill)` : `Add ${product.name}`}
       title={product.sku ? `${product.name} · ${product.sku}` : product.name}
       className={cn(
-        "group flex min-h-12 min-w-0 flex-col overflow-hidden rounded-2xl border bg-surface text-left",
-        "transition-[border-color,transform] active:scale-[0.98] active:bg-surface-hover motion-reduce:transition-none motion-reduce:active:scale-100",
+        "group flex min-h-12 min-w-0 flex-col overflow-hidden rounded-xl border bg-surface text-left",
+        "transition-colors active:bg-surface-hover",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         added ? "border-accent ring-1 ring-accent" : "border-border hover:border-ring",
       )}
@@ -307,19 +307,19 @@ export function ProductTile({ product, count, onClick, bySerial = false }: { pro
           sizes="(max-width: 639px) 44vw, (max-width: 1023px) 30vw, 160px"
         />
         {added ? (
-          <span className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-label font-semibold tabular-nums text-accent-foreground shadow-sm">
+          <span className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[12px] font-semibold tabular-nums text-accent-foreground shadow-sm">
             <Check aria-hidden className="size-3.5" strokeWidth={3} />
             {count} added
           </span>
         ) : null}
-        <span aria-hidden className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-full border border-border-strong bg-accent text-accent-foreground shadow-sm">
-          <ACTIONS.add className="size-4" />
+        <span aria-hidden className="absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full border border-border-strong bg-accent text-accent-foreground shadow-sm">
+          <ACTIONS.add className="size-3.5" />
         </span>
       </span>
-      <span className="flex flex-1 flex-col gap-1 p-2.5">
-        <span className="line-clamp-2 min-h-[2.5rem] text-[14px] font-semibold leading-5 text-foreground">{product.name}</span>
+      <span className="flex flex-1 flex-col gap-1 p-2">
+        <span className="line-clamp-2 min-h-[2.25rem] text-[13px] font-semibold leading-[18px] text-foreground">{product.name}</span>
         <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <span className="text-base font-bold tabular-nums tracking-tight text-foreground">{formatCents(product.priceCents)}</span>
+          <span className="text-[14px] font-bold tabular-nums tracking-tight text-foreground">{formatCents(product.priceCents)}</span>
           {bySerial && product.serialized ? (
             <span className="inline-flex items-center gap-1 text-caption font-semibold text-muted-foreground"><Tag aria-hidden className="size-3" />By serial</span>
           ) : null}

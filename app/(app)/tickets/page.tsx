@@ -65,6 +65,7 @@ import { loadRepairPanel } from "@/components/tickets/repair-panel-data";
 import { RepairPanel } from "@/components/tickets/repair-panel";
 import { RepairSheet } from "@/components/tickets/repair-sheet";
 import { RepairsViewSwitch } from "@/components/tickets/repairs-view-switch";
+import { StatusViewMenu } from "@/components/tickets/status-view-menu";
 import { parseRepairsView, ticketsHref } from "@/components/tickets/tickets-href";
 
 export const metadata: Metadata = { title: "Repairs · Repairs helper" };
@@ -283,7 +284,7 @@ export default async function TicketsPage({
               <Link
                 href={searchAllHref}
                 data-touch-control
-                className="inline-flex min-h-12 items-center font-semibold text-accent-soft-foreground hover:underline"
+                className="inline-flex min-h-10 items-center font-semibold text-accent-soft-foreground hover:underline"
               >
                 Search all repairs for &ldquo;{q}&rdquo;
               </Link>
@@ -292,7 +293,7 @@ export default async function TicketsPage({
         </div>
 
         {boardEmpty ? (
-          <Card className="rounded-2xl shadow-none">
+          <Card className="rounded-xl shadow-none">
             {boardEmpty.action === "new" ? (
               <EmptyState
                 icon={ICONS.ticket}
@@ -327,7 +328,7 @@ export default async function TicketsPage({
         )}
 
         {panel ? (
-          <RepairSheet key={panel.id} closeHref={boardHref} title={panel.title} subtitle={panel.subtitle}>
+          <RepairSheet key={panel.id} closeHref={boardHref} title={panel.title} subtitle={panel.subtitle} photo={panel.photo}>
             <RepairPanel panel={panel} easy={simple} />
           </RepairSheet>
         ) : null}
@@ -448,7 +449,7 @@ export default async function TicketsPage({
       <Link
         href={searchAllHref}
         data-touch-control
-        className="inline-flex min-h-12 items-center font-semibold text-accent-soft-foreground hover:underline"
+        className="inline-flex min-h-10 items-center font-semibold text-accent-soft-foreground hover:underline"
       >
         Search all repairs for &ldquo;{q}&rdquo;
       </Link>
@@ -531,37 +532,55 @@ export default async function TicketsPage({
 
     // The view tabs are drawn once and shared by the ordinary Easy list and the
     // pickup counter below, so the two can never offer different tabs.
+    //
+    // The working views (Open jobs, Ready for pickup, Needs reply, Overdue, All)
+    // are tabs; the shop's other statuses sit behind one Status pill after them,
+    // so the row fits a laptop instead of hiding its last tabs and Save view
+    // behind the fade. Status and Save view stay put while a phone scrolls the tabs.
+    const workingViews = easyViews.filter((view) => !view.id.startsWith("status:"));
+    const statusViews = easyViews.filter((view) => view.id.startsWith("status:"));
     const easyTabs = (
-      <RevealActiveTab>
-        <FilterTabs
-          aria-label="Repair views"
-          tabs={[
-            ...easyViews.map((view) => ({
-              label: view.label,
-              href: filterHref(viewPatch(view, due)),
-              active: viewIsActive(view, { status, due }),
-              count: viewCount(view, counts),
-            })),
-            ...savedViews.map((view) => ({
-              label: view.name,
-              href: savedViewHref("/tickets", view.query),
-              active: view.query === currentQuery,
-            })),
-          ]}
-          trailing={
-            <SavedViewsControl
-              path="/tickets"
-              views={savedViews}
-              builtIn={easyViews.map((view) => ({
+      <div className="flex items-start gap-1">
+        <RevealActiveTab>
+          <FilterTabs
+            aria-label="Repair views"
+            className="min-w-0"
+            tabs={[
+              ...workingViews.map((view) => ({
                 label: view.label,
-                query: normalizeViewQuery(
-                  new URLSearchParams({ status: view.status, ...(view.due ? { due: view.due } : {}) }).toString(),
-                ),
-              }))}
-            />
-          }
+                href: filterHref(viewPatch(view, due)),
+                active: viewIsActive(view, { status, due }),
+                count: viewCount(view, counts),
+              })),
+              ...savedViews.map((view) => ({
+                label: view.name,
+                href: savedViewHref("/tickets", view.query),
+                active: view.query === currentQuery,
+              })),
+            ]}
+          />
+        </RevealActiveTab>
+        <StatusViewMenu
+          options={statusViews.map((view) => ({
+            label: view.label,
+            href: filterHref(viewPatch(view, due)),
+            active: viewIsActive(view, { status, due }),
+            count: viewCount(view, counts),
+          }))}
         />
-      </RevealActiveTab>
+        <div className="ml-1 flex h-10 shrink-0 items-center">
+          <SavedViewsControl
+            path="/tickets"
+            views={savedViews}
+            builtIn={easyViews.map((view) => ({
+              label: view.label,
+              query: normalizeViewQuery(
+                new URLSearchParams({ status: view.status, ...(view.due ? { due: view.due } : {}) }).toString(),
+              ),
+            }))}
+          />
+        </div>
+      </div>
     );
 
     // Ready for pickup is the moment a customer collects a device: a pickup
@@ -576,6 +595,7 @@ export default async function TicketsPage({
           total={total}
           q={q}
           tabs={easyTabs}
+          actions={viewActions("list")}
           searchFields={pickupSearchFields(filters)}
           clearHref={filterHref({ q: "" })}
           repairsHref={clearHref}
@@ -616,7 +636,7 @@ export default async function TicketsPage({
         </div>
 
         {tickets.length === 0 ? (
-          <Card className="rounded-2xl shadow-none">
+          <Card className="rounded-xl shadow-none">
             <RepairListEmpty empty={empty} href={emptyHref} big />
           </Card>
         ) : (

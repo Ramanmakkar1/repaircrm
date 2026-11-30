@@ -158,7 +158,7 @@ describe("AppointmentCards", () => {
 describe("CalendarNav", () => {
   const props = { title: "Sep 28 – Oct 4, 2026", prevHref: "/p", todayHref: "/t", nextHref: "/n" };
 
-  it("Easy mode: three big buttons with words on them", () => {
+  it("Easy mode: three 40px buttons with words on them", () => {
     const html = renderToStaticMarkup(React.createElement(CalendarNav, { ...props, simple: true }));
     expect(html).toContain("Previous");
     expect(html).toContain("Today");
@@ -166,7 +166,7 @@ describe("CalendarNav", () => {
     expect(html).toContain('href="/p"');
     expect(html).toContain('href="/t"');
     expect(html).toContain('href="/n"');
-    expect(html).toContain("h-12");
+    expect(html).toContain("h-10 flex-1");
     expect(html).toContain("Sep 28 – Oct 4, 2026");
   });
 

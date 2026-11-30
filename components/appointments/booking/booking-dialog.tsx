@@ -59,7 +59,7 @@ import { useKeyboardBox } from "./viewport";
  * globals.css, which are plain (unlayered) CSS and would otherwise win.
  */
 export const SHEET = cn(
-  "flex w-[calc(100%-2rem)] max-w-2xl flex-col gap-0 overflow-hidden p-0 sm:h-[min(92dvh,46rem)]",
+  "flex w-[calc(100%-2rem)] max-w-2xl flex-col gap-0 overflow-hidden p-0 sm:h-[min(90dvh,42rem)]",
   "max-sm:h-[var(--bk-h,100dvh)] max-sm:w-full max-sm:top-[var(--bk-top,0px)]! max-sm:bottom-auto! max-sm:max-h-none! max-sm:overflow-hidden! max-sm:rounded-none! max-sm:pb-0!",
 );
 
@@ -105,7 +105,7 @@ export function BookingDialog({
         className={SHEET}
       >
         <DialogHeader className="shrink-0 gap-0.5 px-4 pb-3 pr-16 pt-4 sm:px-6 sm:pt-5">
-          <DialogTitle className="text-xl">{isEdit ? "Edit appointment" : "Book appointment"}</DialogTitle>
+          <DialogTitle className="text-[17px]">{isEdit ? "Edit appointment" : "Book appointment"}</DialogTitle>
           <DialogDescription className="sr-only">
             {isEdit
               ? "Move it, reassign it, or write down what changed."
@@ -361,11 +361,11 @@ export function BookingFlow({
               id="bk-heading"
               ref={headingRef}
               tabIndex={-1}
-              className="text-2xl font-semibold tracking-tight outline-none"
+              className="text-[18px] font-semibold tracking-tight outline-none"
             >
               {STEPS[step].title}
             </h2>
-            {hint ? <p className="text-base text-muted-foreground">{hint}</p> : null}
+            {hint ? <p className="text-[14px] text-muted-foreground">{hint}</p> : null}
           </div>
 
           {step === 0 ? (
@@ -404,7 +404,7 @@ export function BookingFlow({
         {error ? (
           <p
             role="alert"
-            className="mb-3 rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive"
+            className="mb-3 rounded-lg border border-destructive/40 bg-destructive-soft px-3.5 py-2.5 text-[14px] font-medium text-destructive"
           >
             {error}
           </p>
@@ -413,19 +413,19 @@ export function BookingFlow({
         {conflict ? (
           <div
             role="alert"
-            className="mb-3 flex max-h-[40dvh] flex-col gap-1.5 overflow-y-auto rounded-xl border border-status-in-progress/40 bg-status-in-progress-bg px-4 py-3"
+            className="mb-3 flex max-h-[40dvh] flex-col gap-1.5 overflow-y-auto rounded-lg border border-status-in-progress/40 bg-status-in-progress-bg px-3.5 py-2.5"
           >
-            <span className="flex items-center gap-2 text-base font-bold text-status-in-progress-fg">
+            <span className="flex items-center gap-2 text-[14px] font-bold text-status-in-progress-fg">
               <AlertTriangle aria-hidden className="size-4 shrink-0" />
               {conflict.techName} is already booked
             </span>
-            <span className="text-body leading-snug text-status-in-progress-fg">
+            <span className="text-[14px] leading-snug text-status-in-progress-fg">
               <strong className="font-semibold">{conflict.title}</strong>
               {conflict.customerName ? ` · ${conflict.customerName}` : ""}
               <br />
               {conflict.when}
             </span>
-            <span className="text-sm text-status-in-progress-fg/80">
+            <span className="text-[13px] text-status-in-progress-fg/80">
               Book it anyway if that&rsquo;s intentional, or change the time or the tech.
             </span>
           </div>
@@ -438,7 +438,7 @@ export function BookingFlow({
         />
 
         {step === LAST_STEP && blocked && reason ? (
-          <p id="bk-reason" role="status" className="mb-2 text-body font-medium text-muted-foreground">
+          <p id="bk-reason" role="status" className="mb-2 text-[14px] font-medium text-muted-foreground">
             {reason}
           </p>
         ) : null}
@@ -449,7 +449,7 @@ export function BookingFlow({
             variant="ghost"
             disabled={busy}
             onClick={() => (step === 0 ? onCancel() : goTo(step - 1))}
-            className="h-14 shrink-0 px-5 text-base"
+            className="h-10 shrink-0 px-4 text-[14px]"
           >
             {step === 0 ? "Cancel" : "Back"}
           </Button>
@@ -459,7 +459,7 @@ export function BookingFlow({
             aria-disabled={blocked ? true : undefined}
             aria-describedby={blocked && step === LAST_STEP && reason ? "bk-reason" : undefined}
             onClick={primary.mode === "save" ? undefined : runPrimary}
-            className={cn("h-14 min-w-0 flex-1 text-base", blocked && "opacity-60")}
+            className={cn("h-12 min-w-0 flex-1 text-[15px] font-semibold", blocked && "opacity-60")}
           >
             {primary.mode === "save" ? <CalendarPlus /> : primary.mode === "overlap" ? <Check /> : null}
             {busy ? (isEdit ? "Saving…" : "Booking…") : primary.label}

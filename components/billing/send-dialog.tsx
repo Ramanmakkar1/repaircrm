@@ -79,8 +79,8 @@ export function SendDocumentDialog({
    * Easy mode's detail header: `primary` is the one big black button, `secondary`
    * is the same split button as an outline beside it. `default` is unchanged.
    *
-   * On the POS-style bill screen: `big` is the 56px full-width black split
-   * button, and `tiles` is two quick tiles, "Send again" and "Message", that
+   * On the POS-style bill screen: `big` is the 48px (56px on a touch screen)
+   * full-width split button, and `tiles` is two quick tiles, "Send again" and "Message", that
    * open this same dialog (the message one on the text channel). The dialog,
    * the preview and the send are the same for every appearance.
    */
@@ -234,9 +234,9 @@ export function SendDocumentDialog({
             variant={variant}
             className={cn(
               "rounded-r-none",
-              big && "h-12 px-6 text-base",
+              big && "h-10 px-4 text-[14px] pointer-coarse:h-12",
               appearance === "primary" && "max-sm:flex-1",
-              hero && "h-14 flex-1 px-6 text-lg [&_svg]:size-5",
+              hero && "h-12 flex-1 px-5 text-[15px] pointer-coarse:h-14 [&_svg]:size-[18px]",
             )}
             onClick={() =>
               openWith({ email: !emailBlocked, sms: Boolean(emailBlocked) })
@@ -254,8 +254,8 @@ export function SendDocumentDialog({
                 className={cn(
                   "rounded-l-none px-2",
                   appearance === "secondary" ? "-ml-px" : "border-l border-accent-foreground/25",
-                  big && "h-12 px-3",
-                  hero && "h-14 px-4",
+                  big && "h-10 px-3 pointer-coarse:h-12",
+                  hero && "h-12 px-3.5 pointer-coarse:h-14",
                 )}
                 aria-label="More send options"
               >
@@ -264,7 +264,9 @@ export function SendDocumentDialog({
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className={cn(big && "[&_[role=menuitem]]:min-h-12 [&_[role=menuitem]]:text-base")}
+              className={cn(
+                big && "min-w-56 pointer-coarse:[&_[role=menuitem]]:min-h-12 pointer-coarse:[&_[role=menuitem]]:text-base",
+              )}
             >
               <DropdownMenuLabel>Send {doc.label}</DropdownMenuLabel>
               <DropdownMenuSeparator />

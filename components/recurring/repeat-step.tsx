@@ -68,12 +68,12 @@ export function RepeatStep({
     <div className="flex flex-col gap-4">
       <IssueLines messages={issues.map((issue) => issue.message)} />
 
-      <p role="status" className="rounded-2xl border border-border bg-surface-hover px-4 py-4 text-lg font-semibold leading-snug text-foreground">
+      <p role="status" className="rounded-lg border border-border bg-surface-hover px-4 py-3 text-[14px] font-semibold leading-snug text-foreground">
         {repeatSentence(state, ctx)}
       </p>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-base font-semibold">How often?</legend>
+        <legend className="mb-2 text-[14px] pointer-coarse:text-base font-semibold">How often?</legend>
         <div role="radiogroup" aria-label="How often" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {FREQUENCIES.map((value) => {
             const tile = FREQUENCY_TILES[value];
@@ -87,8 +87,8 @@ export function RepeatStep({
                 aria-checked={checked}
                 onClick={() => onRepeat({ frequency: value })}
                 className={cn(
-                  "flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-3 text-center text-body font-semibold transition-colors",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-6",
+                  "flex min-h-10 pointer-coarse:min-h-12 items-center justify-center gap-2 rounded-lg border px-2 py-2 text-center text-[14px] font-semibold transition-colors",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0",
                   checked
                     ? "border-accent bg-accent text-accent-foreground"
                     : "border-border-strong bg-surface text-foreground hover:bg-surface-hover",
@@ -103,19 +103,19 @@ export function RepeatStep({
       </fieldset>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${id}-date`} className="text-base font-semibold">{copy.dateLabel}</Label>
+        <Label htmlFor={`${id}-date`} className="text-[14px] pointer-coarse:text-base font-semibold">{copy.dateLabel}</Label>
         <Input
           id={`${id}-date`}
           type="date"
           value={state.date}
           onChange={(event) => onDate(event.target.value)}
-          className="h-14 text-lg"
+          className="h-10 pointer-coarse:h-12 text-[14px]"
         />
-        <p className="text-[14px] text-muted-foreground">{copy.dateHint}</p>
+        <p className="text-[13px] text-muted-foreground">{copy.dateHint}</p>
       </div>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-base font-semibold">How long do they have to pay?</legend>
+        <legend className="mb-2 text-[14px] pointer-coarse:text-base font-semibold">How long do they have to pay?</legend>
         <div role="radiogroup" aria-label="How long to pay" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {PAY_WITHIN.map((days) => {
             const checked = repeat.dueInDays === days;
@@ -127,7 +127,7 @@ export function RepeatStep({
                 aria-checked={checked}
                 onClick={() => onRepeat({ dueInDays: days })}
                 className={cn(
-                  "min-h-12 rounded-xl border px-2 text-body font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "min-h-10 pointer-coarse:min-h-12 rounded-lg border px-2 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   checked
                     ? "border-accent bg-accent text-accent-foreground"
                     : "border-border-strong bg-surface text-foreground hover:bg-surface-hover",
@@ -139,14 +139,14 @@ export function RepeatStep({
           })}
         </div>
         {!PAY_WITHIN.includes(repeat.dueInDays as (typeof PAY_WITHIN)[number]) ? (
-          <p className="text-[14px] text-muted-foreground">Now: {payWithinLabel(repeat.dueInDays)}.</p>
+          <p className="text-[13px] text-muted-foreground">Now: {payWithinLabel(repeat.dueInDays)}.</p>
         ) : null}
       </fieldset>
 
       <div className="lg:hidden">{phonePanel}</div>
 
-      <section aria-label="Do it for me" className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4 sm:p-5">
-        <h3 className="text-base font-semibold">Do it for me</h3>
+      <section aria-label="Do it for me" className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
+        <h3 className="text-[14px] pointer-coarse:text-base font-semibold">Do it for me</h3>
         <ToggleTile
           checked={repeat.autoSend}
           onChange={(next) => onRepeat({ autoSend: next })}
@@ -175,19 +175,19 @@ export function RepeatStep({
       </section>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${id}-name`} className="text-base font-semibold">Name in your list (optional)</Label>
+        <Label htmlFor={`${id}-name`} className="text-[14px] pointer-coarse:text-base font-semibold">Name in your list (optional)</Label>
         <Input
           id={`${id}-name`}
           value={repeat.name}
           onChange={(event) => onRepeat({ name: event.target.value })}
           maxLength={120}
           placeholder={repeatName({ ...state, repeat: { ...repeat, name: "" } }, ctx)}
-          className="h-12 text-base"
+          className="h-10 pointer-coarse:h-12 text-[14px] pointer-coarse:text-base"
         />
-        <p className="text-[14px] text-muted-foreground">Only you see this. The customer sees the items.</p>
+        <p className="text-[13px] text-muted-foreground">Only you see this. The customer sees the items.</p>
       </div>
 
-      <p className="px-1 text-body text-muted-foreground">{copy.saveNote}</p>
+      <p className="px-1 text-[13px] text-muted-foreground">{copy.saveNote}</p>
     </div>
   );
 }
@@ -214,19 +214,19 @@ function ToggleTile({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        "flex min-h-16 w-full items-center gap-4 rounded-xl border px-4 py-3 text-left transition-colors",
+        "flex min-h-12 pointer-coarse:min-h-14 w-full items-center gap-4 rounded-lg border px-4 py-2.5 text-left transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
         checked ? "border-accent bg-accent-soft" : "border-border bg-surface hover:bg-surface-hover",
       )}
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-base font-semibold text-foreground">{title}</span>
-        <span className="text-[14px] leading-snug text-muted-foreground">{detail}</span>
+        <span className="text-[14px] pointer-coarse:text-base font-semibold text-foreground">{title}</span>
+        <span className="text-[13px] leading-snug text-muted-foreground">{detail}</span>
       </span>
       <span
         aria-hidden
         className={cn(
-          "flex h-9 min-w-16 shrink-0 items-center justify-center gap-1 rounded-full px-3 text-[14px] font-bold",
+          "flex h-8 min-w-14 shrink-0 items-center justify-center gap-1 rounded-full px-3 text-[13px] font-semibold",
           checked ? "bg-accent text-accent-foreground" : "bg-surface-hover text-muted-foreground",
         )}
       >

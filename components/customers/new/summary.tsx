@@ -32,38 +32,40 @@ export function SummaryPanel({
   cancelHref: string;
 }) {
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4">
-      <h2 className="text-lg font-semibold">This customer</h2>
-      <div className="flex items-center gap-4">
-        <InitialsVisual name={name} className="size-20 text-3xl" />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="line-clamp-2 break-words text-xl font-semibold leading-tight">
+    <div className="flex flex-col gap-3.5 rounded-xl border border-border bg-surface p-4">
+      <h2 className="text-[15px] font-semibold">This customer</h2>
+      <div className="flex items-center gap-3">
+        <InitialsVisual name={name} className="size-12 text-[17px]" />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="line-clamp-2 break-words text-[16px] font-semibold leading-tight">
             {name || <span className="font-normal text-muted-foreground">No name yet</span>}
           </span>
-          {mobile.trim() ? <span className="truncate text-body text-muted-foreground">{mobile.trim()}</span> : null}
+          {mobile.trim() ? <span className="truncate text-[13px] text-muted-foreground">{mobile.trim()}</span> : null}
         </div>
       </div>
+      {/* Label over value, not beside it: in a 288px panel a side label left ~146px, which cut the email and the
+          address (the facts this panel exists to confirm) to "p.adeyemi@exampl…". */}
       <dl className="divide-y divide-border border-t border-border">
         {rows.map((row) => (
-          <div key={row.label} className="flex min-h-11 items-center gap-3 py-1">
-            <dt className="w-24 shrink-0 text-sm text-muted-foreground">{row.label}</dt>
-            <dd className="min-w-0 flex-1 truncate text-body font-semibold leading-snug">
+          <div key={row.label} className="flex flex-col gap-0.5 py-2">
+            <dt className="text-[12.5px] text-muted-foreground">{row.label}</dt>
+            <dd className="line-clamp-2 min-w-0 break-words text-[14px] font-semibold leading-snug [overflow-wrap:anywhere]">
               {row.value || <span className="font-normal text-muted-foreground">Not added</span>}
             </dd>
           </div>
         ))}
       </dl>
       <div className="flex flex-col gap-2">
-        {hint ? <p id="cf-reason" role="status" className="text-body font-medium text-muted-foreground">{hint}</p> : null}
+        {hint ? <p id="cf-reason" role="status" className="text-[13px] font-medium text-muted-foreground">{hint}</p> : null}
         <SubmitButton
           pendingLabel="Saving…"
           aria-describedby={hint ? "cf-reason" : undefined}
           aria-disabled={hint ? true : undefined}
-          className={cn("h-14 w-full text-base", hint && "opacity-60")}
+          className={cn("h-11 w-full text-[15px] pointer-coarse:h-12", hint && "opacity-60")}
         >
           {saveLabel}
         </SubmitButton>
-        <Button asChild variant="ghost" className="h-12 text-body">
+        <Button asChild variant="ghost">
           <Link href={cancelHref}>Cancel</Link>
         </Button>
       </div>
@@ -95,14 +97,14 @@ export function MobileBar({
       // of bottom padding, so the last of the page is never hidden behind it.
       className="rf-sticky-bar flex items-center gap-3 sm:pr-24 lg:hidden print:hidden"
     >
-      <InitialsVisual name={name} className="size-12 text-lg sm:size-14 sm:text-xl" />
+      <InitialsVisual name={name} className="size-10 text-[15px] sm:size-11" />
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-body font-semibold">
+        <span className="truncate text-[14px] font-semibold">
           {name || <span className="font-normal text-muted-foreground">New customer</span>}
         </span>
-        {hint || mobile.trim() ? <span className="truncate text-label text-muted-foreground">{hint ?? mobile.trim()}</span> : null}
+        {hint || mobile.trim() ? <span className="truncate text-[12.5px] text-muted-foreground">{hint ?? mobile.trim()}</span> : null}
       </div>
-      <SubmitButton pendingLabel="Saving…" aria-disabled={hint ? true : undefined} className={cn("h-14 shrink-0 px-6 text-base", hint && "opacity-60")}>
+      <SubmitButton pendingLabel="Saving…" aria-disabled={hint ? true : undefined} className={cn("h-11 shrink-0 px-5 text-[15px] pointer-coarse:h-12", hint && "opacity-60")}>
         {saveLabel}
       </SubmitButton>
     </div>

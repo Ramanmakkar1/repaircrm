@@ -78,7 +78,7 @@ export function TaxRatesCard({ rates }: { rates: TaxRateOption[] }) {
             <Button
               type="button"
               variant="outline"
-              className="h-12 px-4"
+              className="pointer-coarse:h-12"
               onClick={() => setCreating(true)}
             >
               <AddIcon aria-hidden /> Add a rate
@@ -149,7 +149,7 @@ export function TaxRatesCard({ rates }: { rates: TaxRateOption[] }) {
                     <Button
                       type="button"
                       variant="outline"
-                      className="h-12 px-4"
+                      className="h-9 px-3 text-[13px] pointer-coarse:h-11"
                       aria-label={`Edit ${rate.name}`}
                       onClick={() => setEditing(rate)}
                     >
@@ -158,7 +158,7 @@ export function TaxRatesCard({ rates }: { rates: TaxRateOption[] }) {
                     <Button
                       type="button"
                       variant="outline"
-                      className="h-12 px-4 text-destructive hover:bg-destructive-soft hover:text-destructive"
+                      className="h-9 px-3 text-[13px] text-destructive hover:bg-destructive-soft hover:text-destructive pointer-coarse:h-11"
                       aria-label={`Delete ${rate.name}`}
                       onClick={() => setRemoving(rate)}
                     >
@@ -205,12 +205,12 @@ export function TaxRatesCard({ rates }: { rates: TaxRateOption[] }) {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="ghost" className="h-12" disabled={busy} onClick={() => setRemoving(null)}>
+            <Button variant="ghost" className="pointer-coarse:h-12" disabled={busy} onClick={() => setRemoving(null)}>
               Keep it
             </Button>
             <Button
               variant="destructive"
-              className="h-12"
+              className="pointer-coarse:h-12"
               disabled={busy}
               onClick={() => removing && remove(removing)}
             >
@@ -350,10 +350,10 @@ function TaxRateDialog({
           </label>
 
           <DialogFooter>
-            <Button type="button" variant="ghost" className="h-12" disabled={busy} onClick={onClose}>
+            <Button type="button" variant="ghost" className="pointer-coarse:h-12" disabled={busy} onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" className="h-12" disabled={busy}>
+            <Button type="submit" className="pointer-coarse:h-12" disabled={busy}>
               {busy ? (
                 <Loader2 className="animate-spin" />
               ) : rate ? (

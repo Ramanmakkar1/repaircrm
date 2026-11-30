@@ -11,19 +11,20 @@ import { JOB_TABS, jobTabCount, jobTabHref, type JobTab, type JobTabCounts } fro
  * The frame of the Easy-mode repair screen.
  *
  *   phone                      tablet (lg and up)
- *   ┌────────────────┐         ┌──────────────────────────────┬───────────┐
- *   │ header         │         │ header                        │           │
- *   │ status row     │         ├──────────────────────────────┤ big button│
- *   │ side: quick,   │         │ status row                    │ at a glance│
- *   │   at a glance  │         │ [Work][Updates][Photos]...    │ quick tiles│
- *   │ tabs + section │         │ the section                   │           │
- *   │ ▔▔ pinned ▔▔▔▔ │         └──────────────────────────────┴───────────┘
- *   └────────────────┘
+ *   ┌────────────────┐         ┌──────────────────────────────────────────┐
+ *   │ header         │         │ header                                    │
+ *   │ status row     │         │ status row (the full width)               │
+ *   │ side: quick,   │         ├──────────────────────────────┬───────────┤
+ *   │   at a glance  │         │ [Work][Updates][Photos]...    │ big button│
+ *   │ tabs + section │         │ the section                   │ at a glance│
+ *   │ ▔▔ pinned ▔▔▔▔ │         │                               │ quick tiles│
+ *   └────────────────┘         └──────────────────────────────┴───────────┘
  *
  * One column on a phone, in reading order (who and what, where it stands, the
  * facts and quick actions, then the section), with the big button pinned above
- * the tab bar. From `lg` the section sits on the left and the big button, the
- * facts and the quick actions on the right.
+ * the tab bar. From `lg` the status row spans the page under the header (so
+ * each step has room for its name on one line), then the section sits on the
+ * left and the big button, the facts and the quick actions on the right.
  */
 export function JobScreen({
   header,
@@ -43,14 +44,16 @@ export function JobScreen({
   pinned?: React.ReactNode;
 }) {
   return (
-    // The DOM is in reading order (and so is the tab key); from `lg` the grid puts the side panel to the right,
-    // spanning the status row and the section.
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_auto_1fr] lg:gap-x-6">
-      <div className="lg:col-span-2">{header}</div>
-      <div className="min-w-0 lg:col-start-1 lg:row-start-2">{steps}</div>
+    // The DOM is in reading order (and so is the tab key); from `lg` the status row spans both columns and the
+    // grid puts the side panel to the right of the section. 21rem: two quick-action tiles to a row, each wide
+    // enough for "Message customer" on one line.
+    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_auto_1fr] lg:gap-x-6">
+      {/* The hand-off card (just checked in) and the header stack with a gap, never touching. */}
+      <div className="flex flex-col gap-3 lg:col-span-2">{header}</div>
+      <div className="min-w-0 lg:col-span-2 lg:row-start-2">{steps}</div>
       <aside
         aria-label="Next step and facts"
-        className="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:self-start"
+        className="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-3 lg:self-start"
       >
         {side}
       </aside>
@@ -101,20 +104,21 @@ export type JobDetailRow = { label: string; value: React.ReactNode };
 /** Label / value lines in one bordered box, for the Customer & device section. */
 export function JobDetailList({ rows, className }: { rows: JobDetailRow[]; className?: string }) {
   return (
-    <dl className={cn("flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface", className)}>
+    <dl className={cn("flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface", className)}>
       {rows.map((row) => (
-        <div key={row.label} className="flex min-h-14 flex-col justify-center gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-          <dt className="shrink-0 text-sm text-muted-foreground">{row.label}</dt>
-          <dd className="min-w-0 break-words text-base text-foreground sm:text-right">{row.value}</dd>
+        <div key={row.label} className="flex min-h-11 flex-col justify-center gap-0.5 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+          <dt className="shrink-0 text-label text-muted-foreground">{row.label}</dt>
+          <dd className="min-w-0 break-words text-[14px] text-foreground sm:text-right">{row.value}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
-/** A heading for a block inside a section: big enough to scan, not a card title. */
+/** A heading for a block inside a section: a section heading, a step above a card title. */
 export function JobBlockTitle({ children }: { children: React.ReactNode }) {
-  return <h2 className="px-1 text-lg font-semibold tracking-tight text-foreground">{children}</h2>;
+  // No inset: the heading starts on the same left edge as the cards and buttons under it.
+  return <h2 className="text-[15px] font-semibold tracking-tight text-foreground">{children}</h2>;
 }
 
 export type JobMoneyLink = { id: string; number: number; status: string };
@@ -142,11 +146,14 @@ export function JobMoneyLinks({
             <Link
               href={`/invoices/${invoice.id}`}
               data-touch-control
-              className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2.5 transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="flex items-center gap-2 text-base font-semibold">
-                <ICONS.invoice aria-hidden className="size-5 text-muted-foreground" />
-                Invoice <span className="rf-num">#{invoice.number}</span>
+              {/* The words are one flex child, so the gap sits only between the icon and the text. */}
+              <span className="flex items-center gap-2 text-[14px] font-semibold">
+                <ICONS.invoice aria-hidden className="size-[18px] text-muted-foreground" />
+                <span>
+                  Invoice <span className="rf-num">#{invoice.number}</span>
+                </span>
               </span>
               <InvoiceStatusBadge status={invoice.status} size="md" />
             </Link>
@@ -157,11 +164,13 @@ export function JobMoneyLinks({
             <Link
               href={`/estimates/${estimate.id}`}
               data-touch-control
-              className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2.5 transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="flex items-center gap-2 text-base font-semibold">
-                <ICONS.estimate aria-hidden className="size-5 text-muted-foreground" />
-                Estimate <span className="rf-num">#{estimate.number}</span>
+              <span className="flex items-center gap-2 text-[14px] font-semibold">
+                <ICONS.estimate aria-hidden className="size-[18px] text-muted-foreground" />
+                <span>
+                  Estimate <span className="rf-num">#{estimate.number}</span>
+                </span>
               </span>
               <EstimateStatusBadge status={estimate.status} size="md" />
             </Link>
@@ -173,7 +182,7 @@ export function JobMoneyLinks({
 }
 
 /**
- * What is on the bill so far, as one big link to the Money section. The charges
+ * What is on the bill so far, as one link to the Money section. The charges
  * themselves live there; this is the glance a tech wants at the bench ("did I
  * put the part on?") without the table.
  *
@@ -201,19 +210,20 @@ export function JobBillLink({
     <Link
       href={href}
       data-touch-control
-      className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2.5 transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="flex min-w-0 items-center gap-3">
-        <ICONS.invoice aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+        <ICONS.invoice aria-hidden className="size-[18px] shrink-0 text-muted-foreground" />
         <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-base font-semibold">
+          <span className="text-[15px] font-semibold">
             {lines > 0 ? `On the bill: ${lines} ${lines === 1 ? "charge" : "charges"}` : "Nothing on the bill yet"}
           </span>
-          {unbilledTime ? <span className="text-sm text-muted-foreground">{unbilledTime}</span> : null}
-          <span className="text-sm text-accent-soft-foreground">{lines > 0 ? "See Money" : "Add a charge"}</span>
+          {unbilledTime ? <span className="text-label text-muted-foreground">{unbilledTime}</span> : null}
+          {/* Nothing billed yet: on a wide screen the rail beside it already has the Add a charge button, so the cue shows only where the rail is out of view. */}
+          <span className={cn("text-label text-accent-soft-foreground", lines > 0 ? "" : "lg:hidden")}>{lines > 0 ? "See Money" : "Add a charge"}</span>
         </span>
       </span>
-      {total ? <span className="rf-num shrink-0 text-lg font-semibold">{total}</span> : null}
+      {total ? <span className="rf-num shrink-0 text-[15px] font-semibold">{total}</span> : null}
     </Link>
   );
 }

@@ -12,7 +12,7 @@ import {
 } from "@/app/(app)/tickets/checklist-actions";
 import { Button } from "@/components/ui/button";
 import { StatusPill } from "@/components/ui/badge";
-import { ICONS } from "@/components/ui/icons";
+import { ACTIONS, ICONS } from "@/components/ui/icons";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -167,15 +167,33 @@ export function ChecklistCard({
       <CardHeader
         icon={ICONS.checklist}
         title="Checklist"
+        // min-h-13: the same 52px band as the cards with a 32px header button.
+        className="min-h-13"
         action={
           rows.length > 0 ? (
-            <StatusPill
-              size="sm"
-              dot={false}
-              tone={complete ? "success" : "neutral"}
-              label={progressLabel(progress)}
-              className="tabular-nums"
-            />
+            // The count, then the one thing the card itself can do: take the list off (with an undo).
+            <div className="flex items-center gap-1.5">
+              <StatusPill
+                size="sm"
+                dot={false}
+                tone={complete ? "success" : "neutral"}
+                label={progressLabel(progress)}
+                className="tabular-nums"
+              />
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Remove checklist"
+                title="Remove checklist"
+                className="size-8 text-faint-foreground hover:text-destructive [&_svg]:size-4"
+                onClick={remove}
+                /* Held while a tick is still flying, so the snapshot the undo
+                   restores is the same list the operator was looking at. */
+                disabled={busy || ticking}
+              >
+                <ACTIONS.delete aria-hidden />
+              </Button>
+            </div>
           ) : null
         }
       />
@@ -203,7 +221,8 @@ export function ChecklistCard({
                   ))}
                 </SelectContent>
               </Select>
-              <Button size="sm" onClick={attach} disabled={busy || !picked}>
+              {/* A form row: the 40px button, the same height as the select beside it. */}
+              <Button onClick={attach} disabled={busy || !picked}>
                 <ICONS.checklist className="size-4" />
                 Add checklist
               </Button>
@@ -239,19 +258,6 @@ export function ChecklistCard({
                 </li>
               ))}
             </ul>
-
-            <div className="flex items-center justify-end gap-2 border-t border-border pt-3">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={remove}
-                /* Held while a tick is still flying, so the snapshot the undo
-                   restores is the same list the operator was looking at. */
-                disabled={busy || ticking}
-              >
-                Remove
-              </Button>
-            </div>
           </>
         )}
       </CardContent>

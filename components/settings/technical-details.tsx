@@ -26,8 +26,8 @@ export function TechnicalDetails({
   className?: string;
 }) {
   return (
-    <details data-technical-details="" className={cn("group rounded-2xl border border-border bg-surface", className)}>
-      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+    <details data-technical-details="" className={cn("group rounded-xl border border-border bg-surface", className)}>
+      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-xl px-4 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-hover text-muted-foreground">
           <Wrench className="size-4" />
         </span>

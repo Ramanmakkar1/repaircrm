@@ -225,7 +225,7 @@ export function JobActionsProvider({
           }}
         >
           <DialogHeader>
-            <DialogTitle data-sheet-title tabIndex={-1} className="text-xl outline-none">
+            <DialogTitle data-sheet-title tabIndex={-1} className="text-lg outline-none">
               Move to {target}?
             </DialogTitle>
             <DialogDescription className="text-sm">
@@ -239,7 +239,7 @@ export function JobActionsProvider({
               hint={`Marks it ${readyStatus} and sends the shop's pickup message to ${customerName}${reach?.kind === "message" ? ` by ${reach.channel} to ${reach.to}` : " by text or email"}.`}
               action={
                 // Outline: the sheet's own button below is the one primary.
-                <Button type="button" variant="outline" className="h-12 w-full text-base sm:w-auto" disabled={busy} onClick={notify}>
+                <Button type="button" variant="outline" className="w-full sm:w-auto" disabled={busy} onClick={notify}>
                   <BellRing aria-hidden />
                   Mark ready and {sendWord} {customerName}
                 </Button>
@@ -251,7 +251,7 @@ export function JobActionsProvider({
               title="Did the customer collect it?"
               hint="Marks it picked up and closes the repair."
               action={
-                <Button type="button" variant="outline" className="h-12 w-full text-base sm:w-auto" disabled={busy} onClick={() => setSheet("handover")}>
+                <Button type="button" variant="outline" className="w-full sm:w-auto" disabled={busy} onClick={() => setSheet("handover")}>
                   <ACTIONS.receive aria-hidden />
                   Hand over to customer
                 </Button>
@@ -278,14 +278,14 @@ export function JobActionsProvider({
           {callInstead ? (
             <>
               <DialogHeader>
-                <DialogTitle className="text-xl">Mark it ready and call {customerName}?</DialogTitle>
+                <DialogTitle className="text-lg">Mark it ready and call {customerName}?</DialogTitle>
                 <DialogDescription className="text-sm">
                   No message will be sent: {READY_CALL_REASON[callInstead.reason]}.
                   {callInstead.phone ? " Give them a call to say it is ready." : " There is no number to call either; add one on the customer."}
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter className="flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center">
-                <Button type="button" variant="outline" className="h-12 text-base" onClick={() => {
+                <Button type="button" variant="outline" onClick={() => {
                     setTarget(readyStatus);
                     setSheet("status");
                   }}>
@@ -294,7 +294,7 @@ export function JobActionsProvider({
                 {callInstead.phone ? (
                   <MarkReadyCallButton phone={callInstead.phone} busy={busy} onMarkReady={markReadyAndCall} />
                 ) : (
-                  <Button type="button" className="h-12 text-base" disabled={busy} onClick={() => markReadyAndCall()}>
+                  <Button type="button" disabled={busy} onClick={() => markReadyAndCall()}>
                     Mark ready
                   </Button>
                 )}
@@ -303,20 +303,20 @@ export function JobActionsProvider({
           ) : (
             <>
               <DialogHeader>
-                <DialogTitle className="text-xl">Tell {customerName} it is ready?</DialogTitle>
+                <DialogTitle className="text-lg">Tell {customerName} it is ready?</DialogTitle>
                 <DialogDescription className="text-sm">
                   This marks the repair {readyStatus} and sends the shop&rsquo;s pickup message
                   {reach?.kind === "message" ? ` by ${reach.channel} to ${reach.to}.` : " by text or email."}
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter className="flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center">
-                <Button type="button" variant="outline" className="h-12 text-base" onClick={() => {
+                <Button type="button" variant="outline" onClick={() => {
                     setTarget(readyStatus);
                     setSheet("status");
                   }}>
                   Just change the status
                 </Button>
-                <Button type="button" className="h-12 text-base" disabled={busy} onClick={notify}>
+                <Button type="button" disabled={busy} onClick={notify}>
                   <BellRing aria-hidden />
                   Mark ready and {sendWord} {customerName}
                 </Button>
@@ -330,7 +330,7 @@ export function JobActionsProvider({
       <Dialog open={sheet === "handover"} onOpenChange={(open) => !open && close()}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-xl">
+            <DialogTitle className="text-lg">
               {handoverWarning ? "Hand it over before it is paid?" : "Hand this repair over?"}
             </DialogTitle>
             <DialogDescription className="text-sm">
@@ -339,19 +339,19 @@ export function JobActionsProvider({
             </DialogDescription>
           </DialogHeader>
           {handoverWarning ? (
-            <p role="alert" className="flex items-start gap-2.5 rounded-xl bg-destructive-soft px-4 py-3 text-base font-medium text-destructive">
-              <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
+            <p role="alert" className="flex items-start gap-2.5 rounded-lg bg-destructive-soft px-4 py-3 text-[14px] font-medium text-destructive">
+              <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
               <span>{handoverWarning}</span>
             </p>
           ) : null}
           <DialogFooter className="flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center">
-            <Button type="button" variant="outline" className="h-12 text-base" onClick={close}>
+            <Button type="button" variant="outline" onClick={close}>
               Not yet
             </Button>
             <Button
               type="button"
               variant={handoverWarning ? "destructive" : "default"}
-              className="h-12 text-base"
+             
               disabled={busy}
               onClick={handOver}
             >
@@ -370,8 +370,8 @@ function ShortcutBlock({ title, hint, action }: { title: string; hint: string; a
   return (
     <div className={cn("flex flex-col gap-3 rounded-xl bg-accent-soft p-4")}>
       <div className="flex flex-col gap-1">
-        <p className="text-base font-semibold text-foreground">{title}</p>
-        <p className="text-sm text-muted-foreground">{hint}</p>
+        <p className="text-[15px] font-semibold text-foreground">{title}</p>
+        <p className="text-label text-muted-foreground">{hint}</p>
       </div>
       {action}
     </div>
@@ -399,7 +399,7 @@ function MarkReadyCallButton({
 
   if (dials) {
     return (
-      <Button asChild className="h-12 text-base">
+      <Button asChild>
         <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} onClick={() => onMarkReady()} aria-disabled={busy || undefined}>
           <Phone aria-hidden />
           Mark ready · Call {phone}
@@ -411,7 +411,7 @@ function MarkReadyCallButton({
   return (
     <Button
       type="button"
-      className="h-12 text-base"
+     
       disabled={busy}
       onClick={() => {
         // The copy starts inside the click itself: Safari (and Firefox on a slow

@@ -52,50 +52,50 @@ export function PurchaseOrderHeader({
         <Link
           href={back.href}
           data-touch-control
-          className="inline-flex min-h-12 w-fit items-center gap-2 rounded-xl pr-3 text-base font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex min-h-10 w-fit items-center gap-2 rounded-lg pr-3 text-[14px] font-semibold pointer-coarse:min-h-12 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <ArrowLeft aria-hidden className="size-5 shrink-0" />
+          <ArrowLeft aria-hidden className="size-4 shrink-0" />
           {back.label}
         </Link>
       ) : null}
 
-      <section className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-4 sm:p-6">
+      <section className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
           <div className="flex min-w-0 items-start gap-4">
             <IconVisual icon={Package} className="hidden sm:flex" />
-            <div className="flex min-w-0 flex-col gap-2">
-              <h1 className="text-balance text-display font-semibold leading-tight tracking-tight">{title}</h1>
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <h1 className="text-balance text-title font-semibold leading-tight tracking-tight">{title}</h1>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-0">
                 {status}
-                {supplier ? <div className="text-base text-muted-foreground">{supplier}</div> : null}
+                {supplier ? <div className="text-[14px] text-muted-foreground">{supplier}</div> : null}
               </div>
               {progress ? (
-                <p className={cn("text-lg leading-snug", progress.late ? "font-semibold text-destructive" : "text-foreground")}>
+                <p className={cn("text-[14px] leading-snug", progress.late ? "font-semibold text-destructive" : "text-foreground")}>
                   {progress.text}
                 </p>
               ) : null}
               {subtitle || id ? (
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  {subtitle ? <p className="text-base text-muted-foreground">{subtitle}</p> : null}
+                  {subtitle ? <p className="text-[14px] text-muted-foreground">{subtitle}</p> : null}
                   {id}
                 </div>
               ) : null}
             </div>
           </div>
           <div className="flex flex-col sm:items-end">
-            <span className="rf-num text-display font-semibold leading-tight tabular-nums">{total}</span>
-            <span className="text-sm text-muted-foreground">order total</span>
+            <span className="rf-num text-title font-semibold leading-tight tabular-nums">{total}</span>
+            <span className="text-[13px] text-muted-foreground">order total</span>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">{actions}</div>
 
         {facts.length > 0 ? (
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t border-border pt-5 sm:grid-cols-3 xl:grid-cols-6">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t border-border pt-4 sm:grid-cols-3 xl:grid-cols-6">
             {facts.map((fact) => (
               <div key={fact.label} className="flex min-w-0 flex-col gap-1">
-                <dt className="text-sm text-muted-foreground">{fact.label}</dt>
-                <dd className="min-w-0 break-words text-base font-medium text-foreground">{fact.value}</dd>
+                <dt className="text-[13px] text-muted-foreground">{fact.label}</dt>
+                <dd className="min-w-0 break-words text-[14px] font-medium text-foreground">{fact.value}</dd>
               </div>
             ))}
           </dl>

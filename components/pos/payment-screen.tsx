@@ -90,8 +90,8 @@ export function CashPad({
 
   return (
     <div className="flex flex-1 flex-col gap-3">
-      <label className="flex h-[72px] shrink-0 items-center justify-between gap-3 rounded-xl border-2 border-accent bg-surface px-4">
-        <span className="text-caption font-extrabold uppercase tracking-wider text-faint-foreground">
+      <label className="flex h-14 shrink-0 items-center justify-between gap-3 rounded-xl border-2 border-accent bg-surface px-4 pointer-coarse:h-16">
+        <span className="text-[13px] font-semibold text-muted-foreground">
           {isSplit ? "Cash part" : "Cash received"}
         </span>
         <input
@@ -101,7 +101,7 @@ export function CashPad({
           inputMode="decimal"
           aria-label={isSplit ? "Cash part" : "Cash received"}
           autoComplete="off"
-          className="w-40 min-w-0 bg-transparent text-right text-[34px] font-extrabold tabular-nums tracking-tight text-foreground outline-none"
+          className="w-40 min-w-0 bg-transparent text-right !text-[26px] font-bold tabular-nums tracking-tight text-foreground outline-none"
         />
       </label>
 
@@ -123,18 +123,18 @@ export function CashPad({
         ))}
       </div>
 
-      <div className="grid min-h-[232px] flex-1 grid-cols-3 gap-2 [grid-auto-rows:minmax(52px,1fr)]">
+      <div className="grid shrink-0 grid-cols-3 gap-2 [grid-auto-rows:48px] pointer-coarse:[grid-auto-rows:56px]">
         {["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0"].map((key) => (
           <PadKey key={key} label={key} onClick={() => press(key)} />
         ))}
-        <PadKey label={<Delete className="size-7" aria-hidden />} aria="Delete the last digit" onClick={() => press("back")} />
+        <PadKey label={<Delete className="size-6" aria-hidden />} aria="Delete the last digit" onClick={() => press("back")} />
       </div>
 
       {isSplit ? (
         <div
           role="status"
           className={cn(
-            "flex min-h-16 shrink-0 items-center justify-between gap-3 rounded-xl px-4 py-2.5",
+            "flex min-h-14 shrink-0 items-center justify-between gap-3 rounded-xl px-4 py-2.5",
             splitInvalidZero || splitInvalidFull
               ? "bg-destructive-soft text-destructive"
               : "border border-accent/25 bg-accent-soft text-accent-soft-foreground",
@@ -142,8 +142,8 @@ export function CashPad({
         >
           {splitInvalidZero ? (
             <>
-              <span className="text-[15px] font-extrabold leading-tight">Enter the cash part</span>
-              <span className="text-[26px] font-extrabold tabular-nums tracking-tight">{formatCents(dueCents)}</span>
+              <span className="text-[15px] font-bold leading-tight">Enter the cash part</span>
+              <span className="text-[24px] font-bold tabular-nums tracking-tight">{formatCents(dueCents)}</span>
             </>
           ) : splitInvalidFull ? (
             <span className="text-[14.5px] font-bold leading-snug">
@@ -152,10 +152,10 @@ export function CashPad({
           ) : (
             <>
               <span className="flex min-w-0 flex-col">
-                <span className="text-[15px] font-extrabold leading-tight">Key into card machine</span>
+                <span className="text-[15px] font-bold leading-tight">Key into card machine</span>
                 <span className="text-caption font-semibold opacity-90">Take {formatCents(cashPartCents)} cash, then run card</span>
               </span>
-              <span className="shrink-0 text-[30px] font-extrabold tabular-nums tracking-tight" data-testid="split-card-due">
+              <span className="shrink-0 text-[26px] font-bold tabular-nums tracking-tight" data-testid="split-card-due">
                 {formatCents(cardPartCents)}
               </span>
             </>
@@ -165,12 +165,12 @@ export function CashPad({
         <div
           role="status"
           className={cn(
-            "flex h-16 shrink-0 items-center justify-between gap-4 rounded-xl px-4",
+            "flex h-14 shrink-0 items-center justify-between gap-4 rounded-xl px-4",
             short ? "bg-destructive-soft text-destructive" : "bg-status-resolved-bg text-status-resolved-fg",
           )}
         >
-          <span className="text-[16px] font-extrabold">{short ? "Still owing" : "Change due"}</span>
-          <span className="text-[30px] font-extrabold tabular-nums tracking-tight">{formatCents(Math.abs(changeCents))}</span>
+          <span className="text-[15px] font-bold">{short ? "Still owing" : "Change due"}</span>
+          <span className="text-[26px] font-bold tabular-nums tracking-tight">{formatCents(Math.abs(changeCents))}</span>
         </div>
       )}
     </div>
@@ -184,9 +184,9 @@ function QuickNote({ label, pressed, onClick }: { label: string; pressed: boolea
       onClick={onClick}
       aria-pressed={pressed}
       className={cn(
-        "h-12 rounded-xl border text-[16px] font-extrabold tabular-nums transition-colors",
+        "h-10 rounded-lg border text-[14px] font-semibold tabular-nums transition-colors pointer-coarse:h-12",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-        pressed ? "border-foreground bg-foreground text-background" : "border-border-strong bg-surface text-foreground hover:bg-surface-hover",
+        pressed ? "border-foreground bg-foreground text-background" : "border-border bg-surface text-foreground hover:border-border-strong hover:bg-surface-hover",
       )}
     >
       {label}
@@ -200,7 +200,7 @@ function PadKey({ label, aria, onClick }: { label: React.ReactNode; aria?: strin
       type="button"
       onClick={onClick}
       aria-label={aria}
-      className="flex items-center justify-center rounded-xl border border-border bg-surface-hover text-[26px] font-extrabold tabular-nums text-foreground transition-colors hover:bg-border/60 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+      className="flex items-center justify-center rounded-lg border border-border bg-surface text-[20px] font-semibold tabular-nums text-foreground transition-colors hover:bg-surface-hover active:translate-y-px active:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
     >
       {label}
     </button>
@@ -256,27 +256,28 @@ export function PaymentWork({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <div className="flex h-11 shrink-0 items-center justify-between gap-3">
-        <h1 className="text-[24px] font-extrabold tracking-tight">Take payment</h1>
-        <Button variant="outline" onClick={onBack} disabled={pending} className="h-11 rounded-xl">
+      <div className="flex h-10 shrink-0 items-center justify-between gap-3">
+        <h1 className="text-[20px] font-bold tracking-tight">Take payment</h1>
+        <Button variant="ghost" onClick={onBack} disabled={pending} className="h-10 rounded-lg px-3 text-[14px] font-semibold">
           <ArrowLeft aria-hidden />
           Back to sale
         </Button>
       </div>
 
-      <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:overflow-visible">
-        <div className="flex min-h-0 flex-col gap-4">
-          <section className="flex flex-col justify-center gap-1 rounded-2xl border border-border bg-surface p-5 xl:flex-1">
-            <span className="text-caption font-extrabold uppercase tracking-wider text-faint-foreground">To pay</span>
-            <span className="text-[56px] font-extrabold leading-[1.05] tabular-nums tracking-tight text-foreground xl:text-[80px]" data-testid="pay-due">
+      <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:overflow-visible">
+        <div className="flex flex-col gap-4 xl:min-h-0">
+          {/* On a counter tablet (md to xl) the bill beside it already shows the total, so this card steps aside and the keypad fits on screen. */}
+          <section className="flex shrink-0 flex-col gap-0.5 rounded-xl border border-border bg-surface px-5 py-4 md:max-xl:hidden">
+            <span className="text-[13px] font-semibold text-muted-foreground">To pay</span>
+            <span className="text-[28px] font-bold leading-tight tabular-nums tracking-tight text-foreground" data-testid="pay-due">
               {formatCents(dueCents)}
             </span>
-            <span className="text-[15px] font-semibold text-muted-foreground">{summary}</span>
+            <span className="text-[14px] font-medium text-muted-foreground">{summary}</span>
           </section>
 
-          <section aria-label="How are they paying?" className="flex shrink-0 flex-col gap-3 rounded-2xl border border-border bg-surface p-5">
-            <span className="text-caption font-extrabold uppercase tracking-wider text-faint-foreground">How are they paying?</span>
-            <div role="radiogroup" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <section aria-label="How are they paying?" className="flex shrink-0 flex-col gap-3 rounded-xl border border-border bg-surface p-4">
+            <span className="px-1 text-[13px] font-semibold text-muted-foreground">How are they paying?</span>
+            <div role="radiogroup" className="grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-2">
               {methods.map((tile) => {
                 const Icon = tile.icon;
                 const on = method === tile.method;
@@ -289,17 +290,19 @@ export function PaymentWork({
                     disabled={tile.disabled || pending}
                     onClick={() => onMethod(tile.method)}
                     className={cn(
-                      "flex min-h-[88px] flex-col justify-center gap-1.5 rounded-xl border px-3.5 text-left transition-colors",
+                      "flex min-h-12 items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors xl:min-h-16",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       on
-                        ? "border-2 border-accent bg-accent-soft px-[13px] text-accent-soft-foreground"
-                        : "border-border-strong bg-surface text-foreground hover:bg-surface-hover",
+                        ? "border-accent bg-accent-soft text-accent-soft-foreground ring-1 ring-accent"
+                        : "border-border bg-surface text-foreground hover:border-border-strong hover:bg-surface-hover",
                       "disabled:cursor-not-allowed disabled:border-dashed disabled:bg-surface-hover/60 disabled:text-faint-foreground",
                     )}
                   >
-                    <Icon className="size-6" aria-hidden />
-                    <span className="text-[15.5px] font-extrabold leading-tight">{tile.label}</span>
-                    <span className={cn("text-caption font-semibold leading-tight", on ? "" : "text-faint-foreground")}>{tile.hint}</span>
+                    <Icon className="size-5 shrink-0" aria-hidden />
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <span className="text-[14.5px] font-semibold leading-tight">{tile.label}</span>
+                      <span className={cn("text-[12px] font-medium leading-tight max-xl:hidden", on ? "" : "text-faint-foreground")}>{tile.hint}</span>
+                    </span>
                   </button>
                 );
               })}
@@ -307,7 +310,7 @@ export function PaymentWork({
           </section>
         </div>
 
-        <section aria-label="Payment details" className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5 xl:min-h-0 xl:overflow-y-auto">
+        <section aria-label="Payment details" className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4 xl:min-h-0 xl:self-start xl:overflow-y-auto">
           {children}
         </section>
       </div>

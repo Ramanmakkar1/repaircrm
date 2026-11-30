@@ -61,13 +61,13 @@ export function SlaCard({
         description="A new repair without a due date gets one this far ahead, and is marked late after that. Counted around the clock, nights and weekends included."
       />
 
-      <CardContent className="flex flex-col gap-5">
+      <CardContent className="flex flex-col gap-4">
         {PRIORITIES.map((priority) => {
           const current = Number.parseInt(values[priority] ?? "", 10);
           const id = `sla-${priority}`;
           return (
-            <div key={priority} className="flex flex-col gap-2">
-              <span id={`${id}-label`} className="text-body font-semibold">
+            <div key={priority} className="flex flex-col gap-1.5">
+              <span id={`${id}-label`} className="text-[14px] font-semibold">
                 {PRIORITY_META[priority].label} priority
               </span>
               <div className="flex flex-wrap items-center gap-2">
@@ -82,7 +82,7 @@ export function SlaCard({
                         aria-checked={chosen}
                         onClick={() => onChange({ ...values, [priority]: String(choice.hours) })}
                         className={cn(
-                          "inline-flex min-h-12 items-center gap-1.5 rounded-xl border px-3.5 text-body font-semibold transition-colors",
+                          "inline-flex h-10 items-center gap-1.5 rounded-lg border px-3 text-[14px] font-medium transition-colors pointer-coarse:h-12",
                           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           chosen ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-foreground hover:border-ring",
                         )}
@@ -93,7 +93,7 @@ export function SlaCard({
                     );
                   })}
                 </div>
-                <label htmlFor={id} className="flex items-center gap-2 text-body text-muted-foreground">
+                <label htmlFor={id} className="flex items-center gap-2 text-[14px] text-muted-foreground">
                   or
                   <Input
                     id={id}
@@ -103,7 +103,7 @@ export function SlaCard({
                     step={1}
                     inputMode="numeric"
                     aria-label={`${PRIORITY_META[priority].label} priority, in hours`}
-                    className="h-12 w-24 text-right text-base tabular-nums"
+                    className="h-10 w-24 text-right tabular-nums pointer-coarse:h-12"
                     value={values[priority] ?? ""}
                     onChange={(event) => onChange({ ...values, [priority]: event.target.value })}
                   />

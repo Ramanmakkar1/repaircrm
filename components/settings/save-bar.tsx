@@ -67,18 +67,22 @@ export function SaveBar({
       aria-label="Save"
       data-save-bar=""
       className={cn(
-        "sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 sm:bottom-4 print:hidden",
+        // The scroller (.rf-main) keeps bottom padding (7rem on a phone, the dock space + 1.5rem
+        // from sm up, app/globals.css) and a sticky inset is measured inside that padding: cancel
+        // it, so the bar rests 12px above the tab bar / the window edge instead of floating over
+        // the form with content showing under it.
+        "sticky bottom-[calc(0.75rem-7rem)] z-20 sm:bottom-[calc(0.75rem-var(--rf-dock-space)-1.5rem)] print:hidden",
         className,
       )}
     >
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-border-strong bg-surface p-3 shadow-lg">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border-strong bg-surface p-2.5 shadow-lg">
         <Button
           type={form ? "submit" : "button"}
           form={form}
           onClick={onSave}
           disabled={busy || state === "invalid"}
           aria-disabled={state === "clean" ? true : undefined}
-          className="h-12 shrink-0 px-6 text-base"
+          className="h-11 shrink-0 px-5 text-[15px] font-semibold pointer-coarse:h-12"
         >
           {busy ? <Loader2 aria-hidden className="animate-spin motion-reduce:animate-none" /> : <Check aria-hidden />}
           {busy ? "Saving…" : label}
@@ -87,7 +91,7 @@ export function SaveBar({
           role="status"
           aria-live="polite"
           className={cn(
-            "min-w-0 flex-1 text-body font-medium leading-snug sm:flex-none",
+            "min-w-0 flex-1 text-[14px] font-medium leading-snug sm:flex-none",
             tone === "problem" ? "text-destructive" : tone === "dirty" ? "text-foreground" : "text-muted-foreground",
           )}
         >
@@ -100,7 +104,7 @@ export function SaveBar({
           )}
         </p>
         {state === "dirty" && onDiscard ? (
-          <Button type="button" variant="ghost" onClick={onDiscard} className="h-12 px-4 text-body">
+          <Button type="button" variant="ghost" onClick={onDiscard} className="pointer-coarse:h-12">
             Undo changes
           </Button>
         ) : null}

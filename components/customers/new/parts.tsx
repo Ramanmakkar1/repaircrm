@@ -14,10 +14,13 @@ import type { Section } from "@/lib/customers/form-sections";
  * the card an open section shows its fields in.
  */
 
-/** Inputs here are 56px tall on a phone, 64px from a tablet, with 20px text. `!` because Easy mode pins every input to 16px. */
-export const BIG_INPUT = "h-14 rounded-xl px-4 text-xl! sm:h-16";
-/** The optional sections' inputs: still big, a step quieter. */
-export const FIELD_INPUT = "h-14 rounded-xl text-lead!";
+/**
+ * The two main boxes: 44px with 15px text on a mouse. A finger gets 48px and 16px
+ * text from Easy mode's touch rules (globals.css, pointer: coarse).
+ */
+export const BIG_INPUT = "h-11 rounded-lg px-3.5 text-[15px]";
+/** The optional sections' inputs: the standard 40px field. */
+export const FIELD_INPUT = "h-10 rounded-lg text-[14px]";
 
 export const SECTION_TILES: {
   section: Section;
@@ -40,6 +43,7 @@ export function Field({
   error,
   hint,
   big = false,
+  hideLabel = false,
   className,
   children,
 }: {
@@ -47,19 +51,21 @@ export function Field({
   htmlFor: string;
   error?: string;
   hint?: string;
-  /** The two main boxes get a bigger label. */
+  /** The two main boxes (kept for callers; a semibold label, the rest medium). */
   big?: boolean;
+  /** For a card whose heading already names its one field ("Email"): the label stays for screen readers only. */
+  hideLabel?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
-      <Label htmlFor={htmlFor} className={big ? "text-lg" : "text-base"}>{label}</Label>
+    <div className={cn("flex flex-col gap-1.5", className)}>
+      <Label htmlFor={htmlFor} className={cn(big ? "text-[14px]" : "text-[14px] font-medium", hideLabel && "sr-only")}>{label}</Label>
       {children}
       {error ? (
-        <p className="text-body font-medium text-destructive">{error}</p>
+        <p className="text-[13px] font-medium text-destructive">{error}</p>
       ) : hint ? (
-        <p className="text-sm text-muted-foreground">{hint}</p>
+        <p className="text-[13px] text-muted-foreground">{hint}</p>
       ) : null}
     </div>
   );
@@ -67,9 +73,9 @@ export function Field({
 
 /**
  * One box that switches an optional section on or off. A real button with
- * aria-pressed; when on it is filled in AND says "Added" (a word and a tick, not
- * only a colour). On a phone it is a compact row of icon and name; from the
- * tablet width up the five sit in one row, icon above name.
+ * aria-pressed; when on it is tinted AND says "Added" (a word and a tick, not
+ * only a colour). A compact 40px button with its icon on the left: two to a row
+ * on a phone, all five in one row from the tablet width up.
  */
 export function SectionTile({
   icon: Icon,
@@ -90,32 +96,21 @@ export function SectionTile({
       aria-pressed={open}
       onClick={onToggle}
       className={cn(
-        "flex min-h-16 min-w-0 items-center gap-3 rounded-2xl border bg-surface p-2.5 text-left transition-[border-color,transform] duration-150",
-        "sm:min-h-28 sm:flex-col sm:justify-start sm:gap-2 sm:px-2 sm:py-3 sm:text-center",
-        "active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100",
+        "inline-flex h-10 min-w-0 items-center gap-2 rounded-lg border px-3 text-left text-[14px] font-medium shadow-xs transition-colors duration-150",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        open ? "border-accent ring-1 ring-accent" : "border-border hover:border-ring",
+        open ? "border-accent bg-accent-soft text-accent-soft-foreground" : "border-border-strong bg-surface text-foreground hover:bg-surface-hover",
         className,
       )}
     >
-      <span
-        aria-hidden
-        className={cn(
-          "flex size-10 shrink-0 items-center justify-center rounded-xl sm:size-11",
-          open ? "bg-accent text-accent-foreground" : "bg-surface-hover text-foreground",
-        )}
-      >
-        <Icon className="size-5 sm:size-6" strokeWidth={1.8} />
-      </span>
-      <span className="flex min-w-0 flex-col sm:items-center">
-        <span className="text-body font-semibold leading-tight sm:text-base">{title}</span>
-        {open ? (
-          <span className="inline-flex items-center gap-1 text-label font-semibold leading-snug">
-            <Check aria-hidden className="size-3.5" strokeWidth={3} />
-            Added
-          </span>
-        ) : null}
-      </span>
+      <Icon aria-hidden className={cn("size-4 shrink-0", !open && "text-muted-foreground")} strokeWidth={2} />
+      <span className="truncate">{title}</span>
+      {open ? (
+        <span className="ml-auto inline-flex shrink-0 items-center gap-0.5 pl-1 text-[12px] font-semibold leading-none">
+          <Check aria-hidden className="size-3.5" strokeWidth={3} />
+          {/* A phone keeps only the tick (the tint and the tick still say it), so "Add email" is not cut to "Add e…". */}
+          <span className="max-sm:sr-only">Added</span>
+        </span>
+      ) : null}
     </button>
   );
 }
@@ -132,10 +127,10 @@ export function SectionCard({
 }) {
   const id = React.useId();
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4 sm:p-5">
-      <h3 id={id} className="flex items-center gap-2.5 text-lg font-semibold">
-        <span aria-hidden className="flex size-9 items-center justify-center rounded-lg bg-surface-hover">
-          <Icon className="size-5" strokeWidth={1.8} />
+    <section aria-labelledby={id} className="flex flex-col gap-3.5 rounded-xl border border-border bg-surface p-4 sm:p-5">
+      <h3 id={id} className="flex items-center gap-2.5 text-[15px] font-semibold">
+        <span aria-hidden className="flex size-8 items-center justify-center rounded-lg bg-surface-hover">
+          <Icon className="size-4" strokeWidth={2} />
         </span>
         {heading}
       </h3>
@@ -163,23 +158,23 @@ export function TextUpdatesRow({
       ? "No texts. Tap to turn on."
       : "Turns on when you add a mobile number.";
   return (
-    <label htmlFor={id} className="flex min-h-16 cursor-pointer items-center gap-4 rounded-xl bg-surface-hover px-4 py-3">
-      <MessageSquareText aria-hidden className="size-6 shrink-0" strokeWidth={1.8} />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-base font-semibold">
+    <label htmlFor={id} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg bg-surface-hover px-3.5 py-2.5">
+      <MessageSquareText aria-hidden className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-[14px] font-semibold">
           Text updates:{" "}
           <span
             className={cn(
-              "ml-0.5 inline-block rounded-md px-2 py-0.5 text-body",
+              "ml-0.5 inline-block rounded px-1.5 py-px text-[12.5px]",
               on ? "bg-accent text-accent-foreground" : "border border-border-strong bg-surface text-foreground",
             )}
           >
             {on ? "On" : "Off"}
           </span>
         </span>
-        <span className="text-sm text-muted-foreground">{hint}</span>
+        <span className="text-[13px] text-muted-foreground">{hint}</span>
       </span>
-      <Switch id={id} checked={on} onCheckedChange={onChange} className="scale-125" />
+      <Switch id={id} checked={on} onCheckedChange={onChange} />
     </label>
   );
 }
@@ -197,9 +192,9 @@ export function InlineSwitch({
   onChange: (next: boolean) => void;
 }) {
   return (
-    <div className="flex min-h-14 items-center justify-between gap-4">
-      <Label htmlFor={name} className="text-base font-normal">{label}</Label>
-      <Switch id={name} name={name} checked={checked} onCheckedChange={onChange} className="scale-125" />
+    <div className="flex min-h-10 items-center justify-between gap-4">
+      <Label htmlFor={name} className="text-[14px] font-normal">{label}</Label>
+      <Switch id={name} name={name} checked={checked} onCheckedChange={onChange} />
     </div>
   );
 }

@@ -48,9 +48,9 @@ export function ScreenStyleSwitch({ simple }: { simple: boolean }) {
             value={style.value}
             disabled={pending}
             onSelect={(event) => event.preventDefault()}
-            className="min-h-14 items-center gap-3 rounded-md py-2 pl-9 pr-2.5"
+            className="min-h-12 items-center gap-3 rounded-md py-1.5 pl-9 pr-2.5 data-[state=checked]:bg-accent-soft"
           >
-            <style.icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+            <style.icon aria-hidden className="size-[18px] shrink-0 text-muted-foreground" />
             <span className="flex min-w-0 flex-col">
               <span className="text-body font-semibold leading-tight">{style.title}</span>
               <span className="text-label font-normal leading-snug text-muted-foreground">{style.line}</span>

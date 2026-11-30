@@ -50,8 +50,7 @@ export function DateRangeForm({
       <Button
         type="submit"
         variant={active ? "default" : "outline"}
-        size="lg"
-        className="h-12 rounded-xl px-5 text-base"
+        className="rounded-lg"
       >
         <ACTIONS.filter />
         Apply dates
@@ -62,30 +61,29 @@ export function DateRangeForm({
   if (!simple) return form;
 
   return (
-    <details
-      open={active}
-      className="group w-full rounded-2xl border border-border bg-surface sm:w-fit sm:open:w-full"
-    >
+    <details className="group relative w-full sm:w-fit">
       <summary
         className={cn(
-          "flex min-h-12 cursor-pointer list-none items-center justify-between gap-6 rounded-2xl px-4 text-body font-semibold",
+          "flex h-10 pointer-coarse:h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-lg border px-3.5 text-[14px] font-medium transition-colors",
+          active ? "border-foreground bg-foreground text-background" : "border-border bg-surface text-foreground hover:border-border-strong",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden",
         )}
       >
         <span>
           Pick your own dates
           {active ? (
-            <span className="ml-2 font-normal text-muted-foreground">
+            <span className="ml-2 font-normal opacity-80">
               {period.rangeLabel}
             </span>
           ) : null}
         </span>
         <ChevronDown
           aria-hidden
-          className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+          className="size-4 shrink-0 opacity-70 transition-transform group-open:rotate-180"
         />
       </summary>
-      <div className="border-t border-border p-4">{form}</div>
+      {/* A small panel under the button, not a second row that pushes the page down. */}
+      <div className="z-20 mt-2 rounded-xl border border-border bg-surface p-4 shadow-lg sm:absolute sm:right-0 sm:top-full sm:w-max">{form}</div>
     </details>
   );
 }
@@ -109,7 +107,7 @@ function Field({
         name={name}
         defaultValue={value}
         className={cn(
-          "h-12 rounded-xl border border-border-strong bg-surface px-3.5 text-body font-semibold text-foreground",
+          "h-10 rounded-lg border border-border-strong bg-surface px-3 text-[14px] font-medium text-foreground",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
         )}
       />

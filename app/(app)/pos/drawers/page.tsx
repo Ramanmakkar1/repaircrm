@@ -92,17 +92,17 @@ export default async function DrawersPage({
       {/* ------------------------------------------------- today's drawer -- */}
       <section
         aria-label="Today's drawer"
-        className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-center sm:p-5"
+        className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 sm:flex-row sm:items-center"
       >
         <IconVisual icon={Banknote} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p className="text-body font-semibold text-muted-foreground">Today&rsquo;s drawer</p>
+          <p className="text-[13px] font-medium text-muted-foreground">Today&rsquo;s drawer</p>
           {openSession ? (
             <>
-              <p className="text-2xl font-semibold leading-tight tracking-tight text-foreground">
+              <p className="text-lg font-semibold leading-tight tracking-tight text-foreground">
                 Open since {shopClockLabel(openSession.openedAt, zone)}
               </p>
-              <p className="text-base text-muted-foreground">
+              <p className="text-[14px] text-muted-foreground">
                 {openSummary?.ok
                   ? `${formatCents(openSummary.summary.expectedCents)} should be in it now · opened by ${openSession.openedBy.name}`
                   : `Opened by ${openSession.openedBy.name}`}
@@ -110,12 +110,12 @@ export default async function DrawersPage({
             </>
           ) : (
             <>
-              <p className="text-2xl font-semibold leading-tight tracking-tight text-foreground">Not open</p>
-              <p className="text-base text-muted-foreground">Open it at the register with the float that is in the till.</p>
+              <p className="text-lg font-semibold leading-tight tracking-tight text-foreground">Not open</p>
+              <p className="text-[14px] text-muted-foreground">Open it at the register with the float that is in the till.</p>
             </>
           )}
         </div>
-        <Button asChild className="h-14 w-full px-6 text-lg sm:w-auto">
+        <Button asChild className="h-10 w-full px-5 text-[14px] font-semibold pointer-coarse:h-12 sm:w-auto">
           <Link href="/pos">
             <ICONS.cash />
             {openSession ? "Count and close" : "Open the drawer"}
@@ -124,13 +124,13 @@ export default async function DrawersPage({
       </section>
 
       {sessions.length === 0 ? (
-        <div className="rounded-2xl border border-border bg-surface">
+        <div className="rounded-xl border border-border bg-surface">
           <EmptyState
             icon={ICONS.cash}
             title="No drawers yet"
             hint="Open the drawer at the register at the start of the day, and count it at the end. Each day shows here."
             action={
-              <Button asChild className="h-12 px-6 text-base">
+              <Button asChild className="h-10 px-5 text-[14px] pointer-coarse:h-12">
                 <Link href="/pos">Open today&rsquo;s drawer</Link>
               </Button>
             }
@@ -148,11 +148,11 @@ export default async function DrawersPage({
                 count: counts[option.value],
               }))}
             />
-            <p className="text-base text-muted-foreground">{drawerOffSentence(counts)}</p>
+            <p className="text-[14px] text-muted-foreground">{drawerOffSentence(counts)}</p>
           </div>
 
           {shown.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-border-strong px-5 py-6 text-base text-muted-foreground">
+            <p className="rounded-xl border border-dashed border-border-strong px-4 py-6 text-[14px] text-muted-foreground">
               No drawers in this view.
             </p>
           ) : (
@@ -164,13 +164,13 @@ export default async function DrawersPage({
                   <li
                     key={session.id}
                     className={cn(
-                      "flex h-full flex-col gap-3 rounded-2xl border bg-surface p-4",
+                      "flex h-full flex-col gap-3 rounded-xl border bg-surface p-4",
                       words.verdict === "short" ? "border-status-overdue/50" : "border-border",
                     )}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex min-w-0 flex-col gap-0.5">
-                        <p className="rf-num text-xl font-semibold leading-tight text-foreground">{words.title}</p>
+                        <p className="rf-num text-[17px] font-semibold leading-tight text-foreground">{words.title}</p>
                         <p className="text-body text-muted-foreground">{words.when}</p>
                       </div>
                       <StatusPill
@@ -191,7 +191,7 @@ export default async function DrawersPage({
                     </div>
 
                     {session.note ? (
-                      <p className="rounded-xl bg-surface-hover px-3.5 py-2.5 text-body leading-relaxed text-muted-foreground">
+                      <p className="rounded-lg bg-surface-hover px-3.5 py-2.5 text-[14px] leading-relaxed text-muted-foreground">
                         {session.note}
                       </p>
                     ) : null}
@@ -202,7 +202,7 @@ export default async function DrawersPage({
                         {session.closedBy ? ` → ${session.closedBy.name}` : ""}
                       </span>
                       {session.closedAt ? (
-                        <Button asChild variant="outline" className="h-12 px-4 text-body">
+                        <Button asChild variant="outline" className="h-10 px-4 text-[14px] pointer-coarse:h-12">
                           <Link href={`/print/drawers/${session.id}`} target="_blank">
                             <ACTIONS.print />
                             End-of-day report

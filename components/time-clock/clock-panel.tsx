@@ -15,10 +15,11 @@ import { ACTIONS } from "@/components/ui/icons";
 import { clockPanelCopy } from "./shift-meta";
 
 /**
- * The one control every member of staff uses on this page: a very large
- * button that says what pressing it will do. One button per state - Clock in
- * while you are clocked out, Clock out while you are running - and nothing
- * else competes with it.
+ * The one control every member of staff uses on this page: a clear button
+ * that says what pressing it will do (48px with a mouse, 56px under a finger),
+ * beside the state and today's figure. One button per state - Clock in while
+ * you are clocked out, Clock out while you are running - and nothing else
+ * competes with it.
  *
  * The ticker is the only client-side clock on the page. It starts from the
  * server's own `openSinceISO` and counts up from there, so the number on screen
@@ -97,31 +98,49 @@ export function ClockPanel({
     elapsedSeconds: running ? (elapsed ?? 0) : 0,
   });
 
+  // A shift left running from an earlier day: "Since 7:53 PM · 57h today" would be wrong twice, so the
+  // line under the clock names the day it started instead (the warning below says the rest).
+  const caption = running && forgotSince ? `Since ${forgotSince}` : copy.caption;
+
   return (
     <section
       aria-label="Your clock"
-      className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-5 sm:p-6"
+      className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4"
     >
-      <div className="flex flex-col gap-3">
-        <StatusPill
-          tone={running ? "active" : "neutral"}
-          label={copy.status}
-          className="px-2.5 py-1.5 text-[14px]"
-        />
-        <div className="flex flex-col gap-1.5">
-          <span className="rf-num font-mono text-5xl font-bold leading-none tabular-nums tracking-tight text-foreground sm:text-6xl">
-            {copy.figure}
-          </span>
-          <span className="text-base text-muted-foreground">{copy.caption}</span>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-col gap-2.5">
+          <StatusPill tone={running ? "active" : "neutral"} label={copy.status} />
+          <div className="flex flex-col gap-1">
+            <span className="rf-num text-[28px] font-semibold leading-none tabular-nums tracking-tight text-foreground">
+              {copy.figure}
+            </span>
+            <span className="text-[14px] text-muted-foreground">{caption}</span>
+          </div>
         </div>
+
+        <Button
+          size="lg"
+          disabled={busy}
+          onClick={toggle}
+          className="h-12 w-full rounded-lg px-6 text-[15px] font-semibold pointer-coarse:h-14 sm:w-auto sm:min-w-48 [&_svg]:size-[18px] pointer-coarse:[&_svg]:size-[18px]"
+        >
+          {busy ? (
+            <Loader2 className="animate-spin" />
+          ) : running ? (
+            <ACTIONS.clockOut />
+          ) : (
+            <ACTIONS.clockIn />
+          )}
+          {busy ? copy.busyAction : copy.action}
+        </Button>
       </div>
 
       {running && forgotSince ? (
         <p
           role="status"
-          className="flex items-start gap-2.5 rounded-xl border border-status-overdue/40 bg-status-overdue-bg px-4 py-3 text-body font-medium text-status-overdue-fg"
+          className="flex items-start gap-2.5 rounded-lg border border-status-overdue/40 bg-status-overdue-bg px-3.5 py-3 text-[14px] font-medium text-status-overdue-fg"
         >
-          <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden />
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
             Still clocked in since {forgotSince}. Forgot to clock out?{" "}
             {ownerFixes
@@ -130,22 +149,6 @@ export function ClockPanel({
           </span>
         </p>
       ) : null}
-
-      <Button
-        size="lg"
-        disabled={busy}
-        onClick={toggle}
-        className="h-20 w-full rounded-2xl text-2xl [&_svg]:size-7"
-      >
-        {busy ? (
-          <Loader2 className="animate-spin" />
-        ) : running ? (
-          <ACTIONS.clockOut />
-        ) : (
-          <ACTIONS.clockIn />
-        )}
-        {busy ? copy.busyAction : copy.action}
-      </Button>
     </section>
   );
 }

@@ -205,7 +205,7 @@ function LocationCard({
           <div className="flex flex-wrap items-center gap-2">
             <CardTitle className="truncate">{location.name}</CardTitle>
             {location.isDefault ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-0.5 text-[11.5px] font-bold uppercase tracking-wide text-accent-soft-foreground">
+              <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[12px] font-semibold text-accent-soft-foreground">
                 <Star className="size-3" />
                 Default
               </span>
@@ -242,19 +242,19 @@ function LocationCard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" className="h-12 px-4" onClick={onEdit} disabled={busy}>
+          <Button variant="outline" className="h-10 px-3.5 pointer-coarse:h-12" onClick={onEdit} disabled={busy}>
             <EditIcon aria-hidden /> Edit details
           </Button>
           <Button
             variant="outline"
-            className="h-12 px-4"
+            className="h-10 px-3.5 pointer-coarse:h-12"
             onClick={() => setStaffOpen(true)}
             disabled={busy || !location.active}
           >
             <AssignIcon aria-hidden /> Staff based here
           </Button>
           {!location.isDefault && location.active ? (
-            <Button variant="ghost" className="h-12 px-4" onClick={makeDefault} disabled={busy}>
+            <Button variant="ghost" className="h-10 px-3.5 pointer-coarse:h-12" onClick={makeDefault} disabled={busy}>
               Make default
             </Button>
           ) : null}

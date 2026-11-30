@@ -35,6 +35,7 @@ import {
 } from "./attachment-meta";
 import { PhotoCaptureDialog } from "./photo-capture-dialog";
 import { useTicketUpload } from "./use-ticket-upload";
+import { EMPTY_IN_CARD } from "./job-tile";
 
 export type AttachmentRow = {
   id: string;
@@ -104,13 +105,13 @@ export function AttachmentsCard({
   );
 
   if (easy) {
-    // No card: the repair screen's tab is the box. Adding comes first, in two big
-    // buttons; what is already attached follows as big pictures.
+    // No card: the repair screen's tab is the box. Adding comes first, in two
+    // buttons; what is already attached follows as pictures.
     return (
       <section
         aria-label="Photos and files"
         className={cn(
-          "flex flex-col gap-4 rounded-2xl",
+          "flex flex-col gap-3 rounded-xl",
           dragging && "ring-2 ring-accent ring-offset-4 ring-offset-background",
         )}
         onDragOver={(event) => {
@@ -124,8 +125,8 @@ export function AttachmentsCard({
         }}
         onDrop={onDrop}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-          <h2 className="text-lg font-semibold tracking-tight text-foreground">Photos &amp; files</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[15px] font-semibold tracking-tight text-foreground">Photos &amp; files</h2>
           {attachments.length > 0 ? <Chip>{attachments.length}</Chip> : null}
         </div>
 
@@ -134,7 +135,7 @@ export function AttachmentsCard({
           <Button
             type="button"
             variant="outline"
-            className="h-14 flex-1 px-5 text-base [&_svg]:size-5"
+            className="h-12 flex-1 px-4 text-[14px] sm:h-10 sm:flex-none [&_svg]:size-4"
             disabled={uploading}
             onClick={() => inputRef.current?.click()}
           >
@@ -142,13 +143,13 @@ export function AttachmentsCard({
             {uploading ? "Uploading…" : "Add files"}
           </Button>
         </div>
-        <p className="px-1 text-sm text-muted-foreground">
+        <p className="text-label text-muted-foreground">
           {dragging ? "Drop to attach." : "Images, PDFs, text or log files and zips, up to 10 MB each."}
         </p>
         {fileInput}
 
         {attachments.length > 0 ? (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
             {attachments.map((attachment) => (
               <AttachmentTile
                 key={attachment.id}
@@ -160,7 +161,7 @@ export function AttachmentsCard({
           </ul>
         ) : (
           <EmptyState
-            className="rounded-2xl border border-dashed border-border-strong py-10"
+            className={cn(EMPTY_IN_CARD, "rounded-xl border border-dashed border-border-strong")}
             icon={ICONS.attachment}
             title="No photos or files yet"
             hint="Take a photo of the device as it arrived: it settles every 'that scratch was already there'."
@@ -269,6 +270,15 @@ function AttachmentTile({
 }) {
   const kind = fileKind(attachment.mimeType);
   const Icon = KIND_ICON[kind];
+  // A picture that will not load (a missing or failed upload) shows the same
+  // file-kind block as a PDF or a zip, never the browser's broken-image glyph.
+  const [failed, setFailed] = React.useState(false);
+  const imageRef = React.useRef<HTMLImageElement>(null);
+  // An error that fired before hydration never reached onError: check once on mount.
+  React.useEffect(() => {
+    const image = imageRef.current;
+    if (image && image.complete && image.naturalWidth === 0) setFailed(true);
+  }, []);
 
   return (
     <li className="group relative flex flex-col gap-1.5">
@@ -279,15 +289,18 @@ function AttachmentTile({
         title={attachment.fileName}
         className="block overflow-hidden rounded-md border border-border bg-surface-hover transition-colors hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       >
-        {kind === "image" ? (
+        {kind === "image" && !failed ? (
           // A plain <img>: these are session-gated uploads served by a route
           // handler, not build-time assets, so next/image's optimiser has
-          // nothing to add and could not fetch them anyway.
+          // nothing to add and could not fetch them anyway. No alt text: the
+          // file name is written under the tile and is the link's title.
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={`/files/${attachment.id}`}
-            alt={attachment.fileName}
+            ref={imageRef}
+            alt=""
             loading="lazy"
+            onError={() => setFailed(true)}
             className={cn("w-full object-cover", large ? "h-36" : "h-24")}
           />
         ) : (

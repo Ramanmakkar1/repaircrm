@@ -98,14 +98,14 @@ export function SerialsCard({
     });
 
   return (
-    <section id="units" aria-labelledby="units-heading" className="flex scroll-mt-24 flex-col gap-4 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+    <section id="units" aria-labelledby="units-heading" className="flex scroll-mt-24 flex-col gap-3 rounded-xl border border-border bg-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h2 id="units-heading" className="flex items-center gap-2 text-xl font-semibold">
-            <ICONS.serial className="size-5 text-muted-foreground" aria-hidden />
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h2 id="units-heading" className="flex items-center gap-2 text-[15px] font-semibold">
+            <ICONS.serial className="size-4 text-muted-foreground" aria-hidden />
             Units by serial number
           </h2>
-          <p className="text-base text-muted-foreground">
+          <p className="text-[13px] text-muted-foreground">
             {serials.length === 0
               ? "Each unit of this product is kept by its own serial number."
               : `${inStock} of ${serials.length} ${serials.length === 1 ? "unit is" : "units are"} in stock.`}
@@ -116,7 +116,7 @@ export function SerialsCard({
 
       {serials.length > 0 ? (
         <div className="relative">
-          <ScanBarcode aria-hidden className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-faint-foreground" />
+          <ScanBarcode aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint-foreground" />
           <Input
             value={find}
             onChange={(event) => setFind(event.target.value)}
@@ -129,17 +129,17 @@ export function SerialsCard({
             spellCheck={false}
             aria-label="Find a serial number"
             placeholder="Find a serial: type or scan it"
-            className="h-14 rounded-xl pl-12 font-mono text-base"
+            className="h-10 rounded-lg pl-10 font-mono text-[14px] placeholder:font-sans pointer-coarse:h-12"
           />
         </div>
       ) : null}
 
       {serials.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border-strong px-4 py-6 text-center text-base text-muted-foreground">
+        <p className="rounded-xl border border-dashed border-border-strong px-4 py-5 text-center text-[14px] text-muted-foreground">
           No units yet. Scan them in here, or book in an order that has them.
         </p>
       ) : shown.length === 0 ? (
-        <p className="rounded-xl border border-border px-4 py-6 text-center text-base text-muted-foreground">
+        <p className="rounded-xl border border-border px-4 py-5 text-center text-[14px] text-muted-foreground">
           No serial matches “{find.trim()}”.
         </p>
       ) : (
@@ -149,12 +149,12 @@ export function SerialsCard({
             const meta = SERIAL_STATUS_META[unit.status] ?? { label: unit.status, tone: "neutral" as const };
             const label = unit.status === "DEFECTIVE" ? "Faulty" : unit.status === "RETURNED" ? "Sent back" : meta.label;
             return (
-              <li key={unit.id} className="flex flex-col gap-3 rounded-2xl border border-border p-4">
+              <li key={unit.id} className="flex flex-col gap-2 rounded-xl border border-border p-3.5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <span className="min-w-0 font-mono text-lg font-semibold [overflow-wrap:anywhere]">{unit.serial}</span>
+                  <span className="min-w-0 font-mono text-[14px] font-semibold [overflow-wrap:anywhere]">{unit.serial}</span>
                   <StatusPill tone={meta.tone} label={label} />
                 </div>
-                <div className="flex flex-col gap-0.5 text-body text-muted-foreground">
+                <div className="flex flex-col gap-0.5 text-[13px] text-muted-foreground">
                   <span>In since {unit.receivedLabel}</span>
                   {unit.status === "SOLD" ? (
                     <span>
@@ -163,7 +163,7 @@ export function SerialsCard({
                       {unit.invoice ? (
                         <>
                           {" · "}
-                          <Link href={`/invoices/${unit.invoice.id}`} className="inline-flex min-h-12 items-center font-semibold text-foreground underline underline-offset-4">
+                          <Link href={`/invoices/${unit.invoice.id}`} className="font-semibold text-foreground underline underline-offset-4">
                             Invoice #{unit.invoice.number}
                           </Link>
                         </>
@@ -173,14 +173,14 @@ export function SerialsCard({
                   {unit.notes ? <span className="[overflow-wrap:anywhere]">{unit.notes}</span> : null}
                 </div>
                 {unit.status === "SOLD" ? null : (
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-2 pt-1">
                     {MOVES.filter((move) => move.status !== unit.status).map((move) => (
                       <Button
                         key={move.status}
                         type="button"
                         variant="outline"
                         disabled={busy}
-                        className="h-12 px-4 text-body"
+                        className="h-9 px-3 text-[13px] pointer-coarse:h-11"
                         onClick={() => setStatus(unit.id, move.status, move.done)}
                         aria-label={`${move.label}: ${unit.serial}`}
                       >
@@ -234,15 +234,15 @@ function AddSerialsDialog({ productId }: { productId: string }) {
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="outline" className="h-12 px-5 text-base [&_svg]:size-5">
+        <Button variant="outline" className="h-10 px-3.5 text-[14px] pointer-coarse:h-12">
           <ACTIONS.scan />
           Scan units in
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-xl">Scan units in</DialogTitle>
-          <DialogDescription className="text-body">
+          <DialogTitle className="text-lg">Scan units in</DialogTitle>
+          <DialogDescription className="text-[14px]">
             Scan each unit, one after another, or paste the list from the packing slip.
             Each one goes on the shelf as its own unit.
           </DialogDescription>
@@ -250,7 +250,7 @@ function AddSerialsDialog({ productId }: { productId: string }) {
 
         <form action={formAction} className="flex flex-col gap-4">
           {state.error ? (
-            <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive-soft px-4 py-3 text-body font-medium text-destructive">
+            <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive-soft px-3.5 py-2.5 text-[14px] font-medium text-destructive">
               {state.error}
             </p>
           ) : null}
@@ -263,14 +263,14 @@ function AddSerialsDialog({ productId }: { productId: string }) {
             value={pasted}
             onChange={setPasted}
             hint={
-              <p className="rf-num text-base font-semibold tabular-nums" aria-live="polite">
+              <p className="rf-num text-[14px] font-semibold tabular-nums" aria-live="polite">
                 {count === 0 ? "Nothing scanned yet" : `${count} ${count === 1 ? "unit" : "units"} scanned`}
               </p>
             }
           />
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="add-serials-note" className="text-body">
+            <Label htmlFor="add-serials-note" className="text-[14px]">
               Where did they come from? <span className="font-normal text-muted-foreground">(optional)</span>
             </Label>
             <Input
@@ -280,15 +280,15 @@ function AddSerialsDialog({ productId }: { productId: string }) {
               value={note}
               onChange={(event) => setNote(event.target.value)}
               placeholder="A trade-in, a supplier…"
-              className="h-12 text-base"
+              className="h-10 text-[14px] pointer-coarse:h-12"
             />
           </div>
 
           <DialogFooter className="flex-col-reverse gap-2 sm:flex-row">
-            <Button type="button" variant="ghost" className="h-12 px-5 text-base" onClick={() => setOpen(false)}>
+            <Button type="button" variant="ghost" className="px-4 pointer-coarse:h-12" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <SubmitButton disabled={count === 0} pendingLabel="Saving…" className="h-12 px-6 text-base">
+            <SubmitButton disabled={count === 0} pendingLabel="Saving…" className="h-10 px-5 text-[14px] pointer-coarse:h-12">
               {count === 0 ? "Add units" : `Add ${count} ${count === 1 ? "unit" : "units"}`}
             </SubmitButton>
           </DialogFooter>

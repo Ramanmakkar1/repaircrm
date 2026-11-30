@@ -42,7 +42,7 @@ export function LockedDocument({
 /** The calm note above the edit screen of a document the customer has already seen. */
 export function AlreadySentNotice({ customerName, noun }: { customerName: string; noun: "invoice" | "estimate" }) {
   return (
-    <p role="note" className="rounded-2xl border border-border bg-surface-hover px-4 py-3 text-base leading-snug text-foreground">
+    <p role="note" className="rounded-xl border border-border bg-surface-hover px-4 py-3 text-sm leading-snug text-foreground">
       <span className="font-semibold">Already sent to {customerName}.</span>{" "}
       <span className="text-muted-foreground">
         After you save, send the new copy from the {noun} so they have the right one.

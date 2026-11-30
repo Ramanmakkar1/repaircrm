@@ -78,6 +78,7 @@ import { ObjectHeader } from "@/components/ui/object-header";
 import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/table";
 import { cn } from "@/components/ui/cn";
 import { formatDate, formatDateTime, isOverdue } from "@/components/billing/format";
+import { overdueLabel } from "@/components/billing/record-format";
 import { PaymentDialog } from "@/components/billing/payment-dialog";
 import { HandOverNowButton } from "@/components/billing/hand-over-now";
 import { readCardMachine, resolveCardFlow } from "@/lib/payments/card-machine";
@@ -647,7 +648,7 @@ export default async function InvoiceDetailPage({
         // Paid with money taken: the big button is the counter slip (80mm);
         // the full letter invoice is the "Print invoice" tile beside it.
         return (
-          <Button asChild className="h-14 w-full px-6 text-lg [&_svg]:size-5">
+          <Button asChild className="h-12 w-full px-5 text-[15px] pointer-coarse:h-14 pointer-coarse:text-lg [&_svg]:size-[18px]">
             <Link href={receiptable ? receiptHref : printHref} target="_blank">
               <ACTIONS.print /> {primaryLabel}
             </Link>
@@ -658,6 +659,9 @@ export default async function InvoiceDetailPage({
     };
 
     const tileKeys = invoiceTiles({ primary, voided: isVoid, receiptable, canTakePayment });
+    // The summary's big button prints the counter receipt, so the Payments
+    // list does not offer the same button a second time.
+    const receiptOnBigButton = !handOverNow && primary === "print" && receiptable;
     const tiles = tileKeys.map((tile) => {
       switch (tile) {
         case "pay":
@@ -719,6 +723,7 @@ export default async function InvoiceDetailPage({
         payment.gateway,
       ),
       detail: `${formatDateTime(payment.createdAt, zone)}${payment.takenBy ? ` · taken by ${payment.takenBy.name}` : ""}`,
+      method: payment.method,
       reference:
         payment.reference || payment.stripePaymentIntentId ? (
           <PaymentReference
@@ -789,7 +794,7 @@ export default async function InvoiceDetailPage({
       }
       totalRows.push(
         settled
-          ? { label: "Balance", value: "Paid in full", size: "large", tone: "good", divider: true }
+          ? { label: "Balance", value: formatCents(Math.max(totals.balanceCents, 0)), tone: "good", divider: true }
           : {
               label: owedAfterRefund ? "Owing after refund" : "Balance due",
               value: formatCents(totals.balanceCents),
@@ -821,7 +826,7 @@ export default async function InvoiceDetailPage({
               hint="Add the parts, labour and products this invoice covers before you send it."
               action={
                 canEdit ? (
-                  <Button asChild className="h-12 px-6 text-base">
+                  <Button asChild className="pointer-coarse:h-12">
                     <Link href={`${basePath}/edit`}>
                       <ACTIONS.add /> Add line items
                     </Link>
@@ -838,7 +843,7 @@ export default async function InvoiceDetailPage({
 
         {owedAfterRefund ? (
           // Why a refunded bill says "owing": in words, with the way out.
-          <div role="note" className="flex flex-col gap-1 rounded-2xl border border-border bg-surface-hover p-4 text-base leading-snug">
+          <div role="note" className="flex flex-col gap-1 rounded-xl border border-border bg-surface-hover px-4 py-3.5 text-[14px] leading-snug">
             <p className="font-semibold text-foreground">
               {formatCents(totals.refundedCents)} was given back, so{" "}
               {formatCents(totals.balanceCents)} shows as owing again.
@@ -869,9 +874,9 @@ export default async function InvoiceDetailPage({
                 : "Nothing collected yet. Every payment taken against this invoice is listed here, with who took it and when."
             }
             footer={
-              hasPayments || canRefund ? (
-                <div className="flex flex-wrap gap-2 [&_[data-slot=button]]:h-12 [&_[data-slot=button]]:px-5 [&_[data-slot=button]]:text-base">
-                  {hasPayments ? (
+              (hasPayments && !receiptOnBigButton) || canRefund ? (
+                <div className="flex flex-wrap gap-2 [&_[data-slot=button]]:pointer-coarse:h-12">
+                  {hasPayments && !receiptOnBigButton ? (
                     <Button asChild variant="outline">
                       <Link href={receiptHref} target="_blank">
                         <ACTIONS.print /> Print receipt
@@ -913,7 +918,7 @@ export default async function InvoiceDetailPage({
 
         {invoice.notes ? (
           <Section title="Notes">
-            <p className="whitespace-pre-wrap rounded-2xl border border-border bg-surface p-4 text-base leading-relaxed text-muted-foreground">
+            <p className="whitespace-pre-wrap rounded-xl border border-border bg-surface px-4 py-3.5 text-[14px] leading-relaxed text-muted-foreground">
               {invoice.notes}
             </p>
           </Section>
@@ -930,15 +935,20 @@ export default async function InvoiceDetailPage({
             : ""
         }${cardExpired(savedCard, new Date(nowMs)) ? " (expired)" : ""}`
       : null;
-    // A whole 48px row to tap, and a tel: link of digits only ("(512) 555-0142"
-    // dials as tel:5125550142), the same rule as the Call button.
+    // A whole 48px row to tap on a touch screen (a plain line with a mouse), and
+    // a tel: link of digits only ("(512) 555-0142" dials as tel:5125550142), the
+    // same rule as the Call button.
     const ROW_LINK =
-      "flex min-h-12 items-center rounded-lg text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+      "flex min-h-7 w-fit max-w-full items-center rounded-lg text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-12";
     const telLink = (value: string) => (
       <a href={telHref(value)} data-touch-control className={cn(ROW_LINK, "rf-num")}>
         {value}
       </a>
     );
+
+    // "Due today" / "3 days overdue": calendar days, the words the hero and the
+    // invoice list use, so the tab never says overdue beside a "Due today".
+    const dueWords = isVoid ? null : overdueLabel(invoice.dueDate, totals.balanceCents, now);
 
     const customerPanel = (
       <>
@@ -976,7 +986,7 @@ export default async function InvoiceDetailPage({
             ]}
           />
           {credit > 0 ? (
-            <p className="rf-num rounded-2xl bg-accent-soft p-4 text-base font-medium text-accent-soft-foreground">
+            <p className="rf-num rounded-xl bg-accent-soft px-4 py-3 text-[14px] font-medium text-accent-soft-foreground">
               {customerName} holds {formatCents(credit)} in store credit.
             </p>
           ) : null}
@@ -989,9 +999,9 @@ export default async function InvoiceDetailPage({
               {
                 label: "Due",
                 value: (
-                  <span className={cn(overdue && "font-semibold text-status-overdue-fg")}>
+                  <span className={cn(dueWords && "font-semibold text-status-overdue-fg")}>
                     {invoice.dueDate ? formatDate(invoice.dueDate) : "On receipt"}
-                    {overdue ? " (overdue)" : ""}
+                    {dueWords === "Due today" ? " · Due today" : dueWords ? ` (${dueWords})` : ""}
                   </span>
                 ),
               },
@@ -1092,10 +1102,10 @@ export default async function InvoiceDetailPage({
           }
         >
           {isVoid ? (
-            <p className="text-base text-muted-foreground">A voided invoice has nothing to share.</p>
+            <p className="text-[14px] text-muted-foreground">A voided invoice has nothing to share.</p>
           ) : (
-            <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
-              <p className="text-base leading-snug text-muted-foreground">
+            <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4">
+              <p className="text-[14px] leading-snug text-muted-foreground">
                 The view link never expires and opens their page with no sign-in.
                 {canCopyPaymentLink
                   ? " The payment link is made fresh for the balance as it stands now."
@@ -1115,7 +1125,7 @@ export default async function InvoiceDetailPage({
         </Section>
 
         <Section title="Customer signature">
-          <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4">
             {invoice.signatureDataUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -1124,10 +1134,10 @@ export default async function InvoiceDetailPage({
                 className="h-28 w-full rounded-xl border border-border bg-white object-contain p-2"
               />
             ) : (
-              <p className="text-base text-muted-foreground">Not signed yet.</p>
+              <p className="text-[14px] text-muted-foreground">Not signed yet.</p>
             )}
             {!isVoid ? (
-              <div className="w-fit [&_[data-slot=button]]:h-12 [&_[data-slot=button]]:px-5 [&_[data-slot=button]]:text-base">
+              <div className="w-fit [&_[data-slot=button]]:pointer-coarse:h-12">
                 <SignatureDialog
                   action={saveInvoiceSignatureAction}
                   documentId={invoice.id}
@@ -1655,9 +1665,14 @@ function PaymentReference({
   if (!reference && !paymentIntentId) {
     return <span className="text-faint-foreground">—</span>;
   }
+  // A cash payment's reference is the till's own "Tendered $220.00": a sentence
+  // to read, not an id to copy.
+  const tendered = reference?.startsWith("Tendered") ?? false;
   return (
     <div className="flex flex-col items-start gap-0.5">
-      {reference ? (
+      {reference && tendered ? (
+        <span className="rf-num text-[13px] text-muted-foreground">{reference}</span>
+      ) : reference ? (
         <CopyableId value={reference} label="payment reference" />
       ) : null}
       {paymentIntentId && paymentIntentId !== reference ? (

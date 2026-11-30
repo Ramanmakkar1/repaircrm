@@ -34,7 +34,7 @@ export function Stepper({
                 onClick={() => onStep(index)}
                 aria-current={current ? "step" : undefined}
                 className={cn(
-                  "flex h-full min-h-14 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-center transition-colors sm:flex-row sm:justify-start sm:gap-2 sm:px-3 sm:text-left",
+                  "flex h-full min-h-10 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-1 text-center transition-colors sm:flex-row sm:py-0.5 sm:justify-start sm:gap-2 sm:px-2.5 sm:text-left",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   current
                     ? "border-accent bg-accent text-accent-foreground"
@@ -44,7 +44,7 @@ export function Stepper({
                 <span
                   aria-hidden
                   className={cn(
-                    "flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
+                    "flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold",
                     current
                       ? "bg-accent-foreground text-accent"
                       : status.done
@@ -52,15 +52,16 @@ export function Stepper({
                         : "bg-surface-hover text-muted-foreground",
                   )}
                 >
-                  {status.done && !current ? <Check className="size-4" strokeWidth={3} /> : index + 1}
+                  {status.done && !current ? <Check className="size-3.5" strokeWidth={3} /> : index + 1}
                 </span>
                 <span className="flex min-w-0 max-w-full flex-col">
-                  <span className="truncate text-label font-semibold leading-tight sm:text-body">
+                  <span className="truncate text-[13px] font-semibold leading-4 sm:text-[14px]">
                     {item.label}
                     {status.done && !current ? <span className="sr-only"> (done)</span> : null}
                   </span>
+                  {/* The choice made, under the name from a laptop up; on a tablet "This repair" already shows it and the names need the room. */}
                   {status.text ? (
-                    <span className={cn("hidden truncate text-label leading-tight sm:block", current ? "text-accent-foreground/80" : "text-muted-foreground")}>
+                    <span className={cn("hidden truncate text-[12px] leading-4 xl:block", current ? "text-accent-foreground/80" : "text-muted-foreground")}>
                       {status.text}
                     </span>
                   ) : null}

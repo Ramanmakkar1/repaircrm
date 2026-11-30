@@ -78,14 +78,15 @@ describe("ClockPanel", () => {
     );
   }
 
-  it("shows ONE very large button: Clock in while clocked out", () => {
+  it("shows ONE clear button (48px, 56px on a touch screen): Clock in while clocked out", () => {
     const html = panel();
     expect(html).toContain("Clock in");
     expect(html).not.toContain("Clock out");
     expect(html).toContain("Clocked out");
     expect((html.match(/<button/g) ?? []).length).toBe(1);
-    // 80px tall, comfortably over the 64px floor.
-    expect(html).toContain("h-20");
+    // 48px with a mouse, 56px under a finger: the screen's one finishing action, no taller.
+    expect(html).toContain("h-12");
+    expect(html).toContain("pointer-coarse:h-14");
   });
 
   it("flips to a single Clock out button while a shift is running", () => {
@@ -95,7 +96,7 @@ describe("ClockPanel", () => {
     expect(html).toContain("On the clock");
     expect(html).toContain("Since 9:14 AM");
     expect((html.match(/<button/g) ?? []).length).toBe(1);
-    expect(html).toContain("h-20");
+    expect(html).toContain("pointer-coarse:h-14");
   });
 });
 

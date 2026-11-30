@@ -25,15 +25,19 @@ import { LinkPending } from "@/components/ui/link-pending";
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const html = (node: ReturnType<typeof createElement>) => renderToStaticMarkup(node);
 
-describe("EmptyState: a picture, plain words, one big action", () => {
-  it("draws the picture as an icon, a lead-size title and the one primary button", () => {
+describe("EmptyState: a picture, plain words, one action", () => {
+  it("draws the picture as a 40px icon chip, a 15px card-size title and the one primary button", () => {
     const out = html(createElement(EmptyState, { photo: "pickup-bag", title: "Nothing ready for pickup", hint: "Repairs marked Ready show up here.", actionLabel: "See all repairs", actionHref: "/tickets" }));
     expect(out).toContain("lucide-shopping-bag");
     expect(out).not.toContain("<img");
-    expect(out).toContain("text-lead");
+    // IconChip "lg", not the old 64px square, and a card-title size line.
+    expect(out).toContain("size-10 rounded-lg");
+    expect(out).not.toContain("size-16");
+    expect(out).toContain("text-[15px] font-semibold");
     // An old picture path still resolves to the same icon.
     expect(html(createElement(EmptyState, { photo: "/images/home/pickup-bag.webp", title: "x" }))).toContain("lucide-shopping-bag");
-    expect(out).toMatch(/<a href="\/tickets"[^>]*min-h-12[^>]*>See all repairs<\/a>/);
+    // 40px with a mouse, 48px under a finger.
+    expect(out).toMatch(/<a href="\/tickets"[^>]*min-h-10[^>]*pointer-coarse:min-h-12[^>]*>See all repairs<\/a>/);
   });
 
   it("keeps older callers working: an icon and any action node", () => {
@@ -107,9 +111,10 @@ describe("phone tab bar", () => {
   });
 
   it("has the till's first three places and More: Sell first for the counter, no money place for a technician", () => {
-    expect(phoneTabs("OWNER").map((tab) => tab.label)).toEqual(["Sell", "Repairs", "Customers", "More"]);
-    expect(phoneTabs("FRONT_DESK").map((tab) => tab.label)).toEqual(["Sell", "Repairs", "Customers", "More"]);
-    expect(phoneTabs("FRONT_DESK", "computer_laptop").map((tab) => tab.label)).toEqual(["Bench", "Customers", "Quotes", "More"]);
+    expect(phoneTabs("OWNER").map((tab) => tab.label)).toEqual(["POS", "Repairs", "Customers", "More"]);
+    expect(phoneTabs("FRONT_DESK").map((tab) => tab.label)).toEqual(["POS", "Repairs", "Customers", "More"]);
+    // Every shop type sells at the counter by default, in its own words.
+    expect(phoneTabs("FRONT_DESK", "computer_laptop").map((tab) => tab.label)).toEqual(["POS", "Bench", "Customers", "More"]);
     expect(phoneTabs("TECH").map((tab) => tab.label)).toEqual(["Repairs", "Customers", "Booking", "More"]);
     expect(phoneTabs("TECH").map((tab) => tab.href)).toEqual(["/tickets", "/customers", "/appointments", "/counter/tools"]);
     expect(phoneTabs("TECH").some((tab) => ["/pos", "/invoices", "/estimates"].includes(tab.href))).toBe(false);
@@ -137,7 +142,7 @@ describe("controls row parts", () => {
     expect(html(createElement(LocationSwitcher, { locations, currentId: "all" }))).toContain("All shops");
     const main = html(createElement(LocationSwitcher, { locations, currentId: "a" }));
     expect(main).toContain('aria-label="Shop: Main. Change shop"');
-    expect(main).toContain("min-h-12");
+    expect(main).toContain("min-h-10");
   });
 
   it("says the role in words", () => {

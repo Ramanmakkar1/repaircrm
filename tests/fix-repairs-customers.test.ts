@@ -39,12 +39,13 @@ const warranties = [
 const links = (markup: string) => [...markup.matchAll(/<a\b([^>]*)>/g)].map((match) => match[1]);
 
 describe("Payments in Easy mode", () => {
-  it("is one big row per payment that opens its invoice, 56px tall, not a 20px '#1001' link", () => {
+  it("is one big row per payment that opens its invoice, 48px tall (56px under a finger), not a 20px '#1001' link", () => {
     const out = html(h(PaymentsCard, { payments, total: 1, easy: true, timeZone: EDMONTON }));
     const rows = links(out);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toContain('href="/invoices/inv_1"');
-    expect(rows[0]).toContain("min-h-14");
+    expect(rows[0]).toMatch(/\bmin-h-12\b/);
+    expect(rows[0]).toContain("pointer-coarse:min-h-14");
     expect(rows[0]).toContain("data-touch-control");
     expect(out).toMatch(/Invoice #(?:<!-- -->)?1001/);
     expect(out).toContain("$302.07");
@@ -65,7 +66,7 @@ describe("Warranties in Easy mode", () => {
     const out = html(h(WarrantiesCard, { warranties, easy: true, timeZone: EDMONTON }));
     const rows = links(out);
     expect(rows.map((row) => row.match(/href="([^"]+)"/)?.[1])).toEqual(["/invoices/inv_1", "/invoices/inv_2"]);
-    for (const row of rows) expect(row).toContain("min-h-14");
+    for (const row of rows) expect(row).toMatch(/\bmin-h-12\b[^"]*pointer-coarse:min-h-14/);
     expect(out).toContain("Active · Jan 2, 2027");
     expect(out).toContain("Expired · Apr 2, 2025");
     expect(out).toContain("Sold Oct 4, 2026");

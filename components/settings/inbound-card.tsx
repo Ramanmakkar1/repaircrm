@@ -157,10 +157,10 @@ export function InboundAddress({ config }: { config: InboundConfig }) {
           disabled={!config.canEdit || busy}
           onChange={(event) => setValue(event.target.value)}
           placeholder="replies@yourshop.com"
-          className="h-12 max-w-sm text-base"
+          className="h-10 max-w-sm text-[14px] pointer-coarse:h-12"
         />
         {config.canEdit ? (
-          <Button type="submit" variant="outline" className="h-12 px-5" disabled={busy}>
+          <Button type="submit" variant="outline" className="px-4 pointer-coarse:h-12" disabled={busy}>
             {busy ? <Loader2 className="animate-spin" /> : <SaveIcon aria-hidden />}
             {busy ? "Saving…" : "Save"}
           </Button>

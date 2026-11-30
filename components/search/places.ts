@@ -45,7 +45,7 @@ export const PLACES: Row[] = [
   { id: "go-estimates", title: "Estimates", href: "/estimates", icon: ICONS.estimate, money: true },
   { id: "go-new-invoice", title: "New invoice", href: "/invoices/new", icon: ICONS.invoice, money: true },
   { id: "go-new-estimate", title: "New estimate", href: "/estimates/new", icon: ICONS.estimate, money: true },
-  { id: "go-sell", title: "Sell", subtitle: "The register", href: "/pos", icon: ICONS.pos, money: true },
+  { id: "go-sell", title: "POS", subtitle: "The till", href: "/pos", icon: ICONS.pos, money: true },
   { id: "go-stock", title: "Stock", href: "/inventory", icon: ICONS.inventory },
   { id: "go-low", title: "Low stock", href: "/inventory?filter=low", icon: ICONS.product },
   { id: "go-suppliers", title: "Suppliers", href: "/inventory/vendors", icon: ICONS.vendor },

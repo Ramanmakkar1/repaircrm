@@ -204,11 +204,11 @@ describe("PickupCard: paid, but charges not billed yet", () => {
     expect(render(card({ money: pickupMoney([paidInvoice()]), unbilledCharges: 0 }))).toContain("bg-status-resolved-bg");
   });
 
-  it("keeps the kit rules: no side stripe, no hex colour, buttons 48px or taller", () => {
+  it("keeps the kit rules: no side stripe, no hex colour, buttons the 40px control or taller (48px on a touch screen)", () => {
     expect(out).not.toMatch(SIDE_STRIPE);
     expect(out).not.toMatch(/\[#[0-9a-fA-F]{3,8}\]/);
     for (const match of out.matchAll(/<(?:button|a)\b[^>]*data-slot="button"[^>]*class="([^"]*)"|<(?:button|a)\b[^>]*class="([^"]*)"[^>]*data-slot="button"/g)) {
-      expect(match[1] ?? match[2]).toMatch(/\bh-1[2-9]\b/);
+      expect(match[1] ?? match[2]).toMatch(/\bh-1[0-9]\b/);
     }
   });
 });

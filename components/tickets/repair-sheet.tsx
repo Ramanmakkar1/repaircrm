@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -19,6 +20,7 @@ export function RepairSheet({
   closeHref,
   title,
   subtitle,
+  photo = null,
   children,
 }: {
   /** This board's URL without `open`. */
@@ -27,6 +29,8 @@ export function RepairSheet({
   title: string;
   /** "#1008 · Owen Fitzgerald". */
   subtitle: string;
+  /** The device family's photo beside the title, as on the board card; null shows none. */
+  photo?: string | null;
   children: React.ReactNode;
 }) {
   const router = useRouter();
@@ -49,12 +53,35 @@ export function RepairSheet({
     [router, closeHref],
   );
 
+  // Opening focus goes to the panel's one primary action (the repair screen's big
+  // button), or to the title when it has none. Left to itself the dialog would
+  // focus the first BUTTON, skipping links, which lit up a secondary like
+  // "Hand over anyway" as if it were chosen while the real next step is a link.
+  const onOpenAutoFocus = React.useCallback((event: Event) => {
+    const panel = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+    if (!panel) return;
+    event.preventDefault();
+    const target =
+      panel.querySelector<HTMLElement>("[data-primary-action]:not([disabled])") ??
+      panel.querySelector<HTMLElement>("[data-repair-panel-title]");
+    target?.focus({ preventScroll: true });
+  }, []);
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent data-repair-panel>
-        <div className="flex flex-col gap-0.5 border-b border-border py-4 pl-5 pr-16 sm:py-5">
-          <SheetTitle className="truncate">{title}</SheetTitle>
-          <SheetDescription className="truncate">{subtitle}</SheetDescription>
+      <SheetContent data-repair-panel onOpenAutoFocus={onOpenAutoFocus}>
+        <div className="flex items-center gap-3 border-b border-border py-3.5 pl-5 pr-16">
+          {photo ? (
+            <span aria-hidden className="rf-photo-frame relative block size-11 shrink-0 overflow-hidden rounded-lg border border-border">
+              <Image src={photo} alt="" fill sizes="44px" className="object-contain p-1" />
+            </span>
+          ) : null}
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <SheetTitle data-repair-panel-title tabIndex={-1} className="truncate outline-none">
+              {title}
+            </SheetTitle>
+            <SheetDescription className="truncate">{subtitle}</SheetDescription>
+          </div>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
       </SheetContent>

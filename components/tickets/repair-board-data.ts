@@ -1,6 +1,5 @@
 import type { Prisma } from "@prisma/client";
 
-import { artKeyFromSrc, type ArtKey } from "@/components/ui/art";
 import { deviceImageSource } from "@/lib/inventory/product-images";
 import type { BoardCard } from "./repair-board";
 import { sortBoardCards } from "./repair-board-logic";
@@ -30,11 +29,10 @@ export const BOARD_CARD_SELECT = {
 
 export type BoardRow = Prisma.TicketGetPayload<{ select: typeof BOARD_CARD_SELECT }>;
 
-/** The device family's icon (phone, laptop, console...), never an exact model. */
-export function deviceArt(asset: { type: string; make: string | null; model: string | null } | null): ArtKey | null {
+/** The device family's photo (phone, laptop, console...), never an exact model. */
+export function devicePhoto(asset: { type: string; make: string | null; model: string | null } | null): string | null {
   if (!asset) return null;
-  const source = deviceImageSource([asset.type, asset.make, asset.model].filter(Boolean).join(" "));
-  return artKeyFromSrc(source?.src);
+  return deviceImageSource([asset.type, asset.make, asset.model].filter(Boolean).join(" "))?.src ?? null;
 }
 
 /** "Checked in 3d ago", "Checked in just now". */
@@ -54,7 +52,7 @@ export function toBoardCards(
     subject: row.subject,
     status: row.status,
     device: deviceName(row.asset),
-    art: deviceArt(row.asset),
+    photo: devicePhoto(row.asset) ?? deviceImageSource(row.subject)?.src ?? null,
     customer: customerLabel(row.customer),
     tech: row.assignedTo?.name ?? null,
     // Open work only, so never "resolved": a date in the past is late.

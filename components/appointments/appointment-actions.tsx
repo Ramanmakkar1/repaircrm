@@ -45,8 +45,8 @@ export function NewAppointmentButton({
   pickers: AppointmentPickers;
   defaults: AppointmentFormValues;
   /**
-   * Easy mode: the big, touch-sized button that says "Book appointment" (the same
-   * words as the Home tile), opening the four-field form.
+   * Easy mode: the button that says "Book appointment" (the same words as the
+   * Home tile), opening the step-by-step booking. 40px with a mouse, bigger on touch.
    */
   simple?: boolean;
 }) {
@@ -56,7 +56,6 @@ export function NewAppointmentButton({
     <>
       <Button
         size={simple ? "lg" : "default"}
-        className={simple ? "h-12 px-6 text-base [&_svg]:size-5" : undefined}
         onClick={() => setOpen(true)}
       >
         <CalendarPlus />
@@ -198,7 +197,7 @@ export function AppointmentRowActions({
           <Button
             variant="outline"
             disabled={busy}
-            className="h-12 flex-1 text-base"
+            className="h-9 flex-1 text-[14px]"
             onClick={() => move("DONE", "Marked done.")}
           >
             <ACTIONS.approve />
@@ -208,7 +207,7 @@ export function AppointmentRowActions({
           <Button
             variant="outline"
             disabled={busy}
-            className="h-12 flex-1 text-base"
+            className="h-9 flex-1 text-[14px]"
             onClick={() => move("SCHEDULED", "Back on the calendar.")}
           >
             <ACTIONS.reopen />
@@ -223,7 +222,7 @@ export function AppointmentRowActions({
               variant="outline"
               disabled={busy}
               aria-label="More for this appointment"
-              className="h-12 flex-1 text-base"
+              className="h-9 flex-1 text-[14px]"
             >
               <ACTIONS.more />
               More

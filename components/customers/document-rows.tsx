@@ -54,11 +54,11 @@ function Line({ line }: { line: CardLine }) {
  */
 function Money({ cents, money, struck, where }: { cents: number; money: MoneyLine; struck?: boolean; where: "column" | "row" }) {
   const total = (
-    <span className={cn("rf-num text-xl font-semibold leading-tight tabular-nums", struck ? "text-faint-foreground line-through" : "text-foreground")}>
+    <span className={cn("rf-num text-[17px] font-semibold leading-tight tabular-nums", struck ? "text-faint-foreground line-through" : "text-foreground")}>
       {formatCents(cents)}
     </span>
   );
-  const words = money.text ? <span className={cn("rf-num text-sm font-semibold leading-tight", MONEY_TONE[money.tone])}>{money.text}</span> : null;
+  const words = money.text ? <span className={cn("rf-num text-[13px] font-semibold leading-tight", MONEY_TONE[money.tone])}>{money.text}</span> : null;
 
   return where === "column" ? (
     <span className="hidden h-full min-w-20 flex-col items-end justify-center gap-0.5 text-right sm:flex">
@@ -79,6 +79,8 @@ const PHONE_NO_TRAILING = "max-sm:[&>span:last-child]:hidden";
 export function InvoiceRow({ invoice, now }: { invoice: CustomerInvoiceRow; now: number }) {
   const figures = invoiceRowFigures(invoice, now);
   const voided = invoice.status === "VOID";
+  // "Paid" (or "Voided") already sits under the amount in words, so the status chip would only say it a second time.
+  const chipRepeatsWords = (invoice.status === "PAID" && figures.money.tone === "paid") || voided;
 
   return (
     <RecordCard
@@ -89,7 +91,7 @@ export function InvoiceRow({ invoice, now }: { invoice: CustomerInvoiceRow; now:
       subtitle={<Line line={figures.line} />}
       meta={
         <>
-          <InvoiceStatusBadge status={invoice.status} size="md" />
+          {chipRepeatsWords ? null : <InvoiceStatusBadge status={invoice.status} size="md" />}
           {figures.overdue ? (
             <MetaChip tone="alert" icon={AlertCircle}>
               {figures.overdue}
@@ -134,10 +136,10 @@ export function EstimateRow({ estimate, now }: { estimate: CustomerEstimateRow; 
 function Group({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
   return (
     <section aria-label={title} className="flex flex-col gap-3">
-      <h2 className="flex items-center gap-2 text-lg font-semibold">
+      <h2 className="flex items-center gap-2 text-[15px] font-semibold">
         {title}
         {count ? (
-          <span className="rf-num min-w-6 rounded-full bg-surface-hover px-1.5 py-0.5 text-center text-label font-semibold tabular-nums text-muted-foreground">
+          <span className="rf-num min-w-5 rounded-full bg-surface-hover px-1.5 py-px text-center text-[12px] font-semibold tabular-nums text-muted-foreground">
             {count}
           </span>
         ) : null}
@@ -179,21 +181,21 @@ export function CustomerInvoices({
             ))}
           </RecordGrid>
           {invoiceTotal > invoices.length ? (
-            <Button variant="outline" size="lg" className="h-14 w-full text-base sm:w-auto sm:self-start" asChild>
+            <Button variant="outline" className="w-full sm:w-auto sm:self-start" asChild>
               <Link href={`/invoices?customerId=${customerId}`}>See all {invoiceTotal} invoices</Link>
             </Button>
           ) : null}
         </Group>
       ) : (
-        <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border-strong px-6 py-12 text-center">
-          <ICONS.invoice className="size-10 text-faint-foreground" strokeWidth={1.4} aria-hidden />
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border-strong px-6 py-10 text-center">
+          <ICONS.invoice className="size-8 text-faint-foreground" strokeWidth={1.4} aria-hidden />
           <div className="flex max-w-sm flex-col gap-1">
-            <p className="text-lg font-semibold">No invoices yet</p>
-            <p className="text-base text-muted-foreground">Bills for this customer will show here with what is still owed.</p>
+            <p className="text-[15px] font-semibold">No invoices yet</p>
+            <p className="text-[14px] text-muted-foreground">Bills for this customer will show here with what is still owed.</p>
           </div>
-          <Button size="lg" className="h-14 px-8 text-base" asChild>
+          <Button asChild>
             <Link href={`/invoices/new?customerId=${customerId}`}>
-              <ICONS.invoice className="size-5" aria-hidden />
+              <ICONS.invoice className="size-4" aria-hidden />
               New invoice
             </Link>
           </Button>
@@ -210,7 +212,7 @@ export function CustomerInvoices({
             ))}
           </RecordGrid>
           {estimateTotal > estimates.length ? (
-            <Button variant="outline" size="lg" className="h-14 w-full text-base sm:w-auto sm:self-start" asChild>
+            <Button variant="outline" className="w-full sm:w-auto sm:self-start" asChild>
               <Link href={`/estimates?customerId=${customerId}`}>See all {estimateTotal} estimates</Link>
             </Button>
           ) : null}

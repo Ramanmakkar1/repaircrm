@@ -243,7 +243,7 @@ export function RefundDialog({
           <div className="flex flex-col gap-2">
             <Label htmlFor="refund-amount">How much goes back?</Label>
             <div className="relative">
-              <span aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-bold text-muted-foreground">
+              <span aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[22px] font-bold text-muted-foreground">
                 $
               </span>
               <Input
@@ -252,7 +252,7 @@ export function RefundDialog({
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 inputMode="decimal"
-                className="h-14 pl-10 text-right text-2xl font-bold tabular-nums"
+                className="h-12 pl-10 text-right text-[22px] font-bold tabular-nums pointer-coarse:h-14"
                 autoFocus
               />
             </div>
@@ -262,11 +262,13 @@ export function RefundDialog({
                   label={`All of it · ${formatCents(fullCents)}`}
                   pressed={typedCents === fullCents}
                   onClick={() => setAmount((fullCents / 100).toFixed(2))}
+                  className="min-h-10 pointer-coarse:min-h-12"
                 />
                 <QuickAmount
                   label={`Half · ${formatCents(Math.round(fullCents / 2))}`}
                   pressed={typedCents === Math.round(fullCents / 2)}
                   onClick={() => setAmount((Math.round(fullCents / 2) / 100).toFixed(2))}
+                  className="min-h-10 pointer-coarse:min-h-12"
                 />
               </div>
             ) : null}
@@ -327,7 +329,7 @@ export function RefundDialog({
 
           {method !== "CARD" && payments.length > 1 ? (
             <details className="rounded-xl border border-border">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 text-body font-semibold [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-10 cursor-pointer list-none items-center px-4 text-[14px] font-semibold pointer-coarse:min-h-12 [&::-webkit-details-marker]:hidden">
                 Which payment was it? (optional)
               </summary>
               <div role="radiogroup" aria-label="Which payment was it" className="flex flex-col gap-2 border-t border-border p-3">
@@ -353,7 +355,7 @@ export function RefundDialog({
               onChange={(event) => setReason(event.target.value)}
               placeholder="Item returned, couldn't fix it…"
               maxLength={500}
-              className="h-12"
+              className="h-10 pointer-coarse:h-12"
             />
             <div className="flex flex-wrap gap-2">
               {REASONS.map((word) => (
@@ -362,7 +364,7 @@ export function RefundDialog({
                   label={word}
                   pressed={reason === word}
                   onClick={() => setReason(word)}
-                  className="px-3 font-semibold"
+                  className="min-h-9 px-3 font-semibold pointer-coarse:min-h-12"
                 />
               ))}
             </div>
@@ -398,13 +400,13 @@ export function RefundDialog({
           ) : null}
 
           <DialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:gap-2.5">
-            <Button type="button" variant="outline" className="h-12 w-full px-5 text-base sm:w-auto" onClick={() => setOpen(false)}>
+            <Button type="button" variant="outline" className="w-full sm:w-auto pointer-coarse:h-12" onClick={() => setOpen(false)}>
               Cancel
             </Button>
             <SubmitButton
               pendingLabel="Giving it back…"
               disabled={overCeiling || typedCents <= 0}
-              className="h-12 w-full px-5 text-base sm:w-auto"
+              className="h-11 w-full px-5 text-[15px] sm:w-auto pointer-coarse:h-12"
             >
               {refundToCard
                 ? `Refund ${formatCents(Math.max(typedCents, 0))} to the card`
@@ -418,8 +420,9 @@ export function RefundDialog({
 }
 
 /**
- * One choice in a short list (which payment, which route): a 48px row with
- * its words, the chosen one outlined and marked, never colour alone.
+ * One choice in a short list (which payment, which route): a 44px row with
+ * its words (48px on a touch screen), the chosen one outlined and marked,
+ * never colour alone.
  */
 function ChoiceRow({
   selected,
@@ -439,7 +442,7 @@ function ChoiceRow({
       aria-checked={selected}
       onClick={onSelect}
       className={cn(
-        "flex min-h-12 w-full items-center gap-3 rounded-xl border px-4 py-2.5 text-left transition-colors",
+        "flex min-h-11 w-full items-center gap-3 rounded-lg border px-3.5 py-2 text-left transition-colors pointer-coarse:min-h-12",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
         selected
           ? "border-accent bg-accent-soft text-accent-soft-foreground ring-1 ring-accent"

@@ -79,25 +79,25 @@ export function PaidWork({
         aria-live="polite"
         className="flex min-h-[16rem] flex-1 flex-col items-center justify-center gap-1 rounded-2xl border border-border bg-surface px-6 py-8 text-center"
       >
-        <span className="mb-3 flex size-[72px] items-center justify-center rounded-full bg-status-resolved-bg text-status-resolved-fg">
-          <Check className="size-10" strokeWidth={2.5} aria-hidden />
+        <span className="mb-3 flex size-16 items-center justify-center rounded-full bg-status-resolved-bg text-status-resolved-fg">
+          <Check className="size-8" strokeWidth={2.5} aria-hidden />
         </span>
         {cash ? (
           <>
-            <span className="text-[15px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">Change due</span>
-            <span className="text-[88px] font-extrabold leading-none tabular-nums tracking-tight text-status-resolved-fg xl:text-[120px]" data-testid="change-due">
+            <span className="text-[15px] font-semibold text-muted-foreground">Change due</span>
+            <span className="text-[64px] font-bold leading-none tabular-nums tracking-tight text-status-resolved-fg xl:text-[88px]" data-testid="change-due">
               {formatCents(sale.changeDueCents)}
             </span>
           </>
         ) : (
           <>
-            <span className="text-[15px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">Paid by {METHOD_LABELS[sale.method].toLowerCase()}</span>
-            <span className="text-[72px] font-extrabold leading-none tabular-nums tracking-tight text-status-resolved-fg xl:text-[96px]">
+            <span className="text-[15px] font-semibold text-muted-foreground">Paid by {METHOD_LABELS[sale.method].toLowerCase()}</span>
+            <span className="text-[56px] font-bold leading-none tabular-nums tracking-tight text-status-resolved-fg xl:text-[72px]">
               {formatCents(paidCents)}
             </span>
           </>
         )}
-        <p className="mt-3 text-[17px] font-bold text-muted-foreground">
+        <p className="mt-3 text-[15px] font-medium text-muted-foreground">
           {sale.method === "SPLIT" && sale.cashPartCents != null
             ? `Cash ${formatCents(sale.cashPartCents)} + card ${formatCents(paidCents - sale.cashPartCents)} · `
             : null}
@@ -110,7 +110,7 @@ export function PaidWork({
         </p>
       </section>
 
-      <span className="text-caption font-extrabold uppercase tracking-wider text-faint-foreground">Receipt</span>
+      <span className="text-[13px] font-semibold text-muted-foreground">Receipt</span>
       <div className="grid shrink-0 gap-3 sm:grid-cols-3">
         <ReceiptButton
           icon={Printer}
@@ -165,11 +165,11 @@ function ReceiptButton({
   );
   const body = (
     <>
-      <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-xl", on ? "bg-accent text-accent-foreground" : "bg-surface-hover text-foreground")}>
-        <Icon className="size-6" aria-hidden />
+      <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg", on ? "bg-accent text-accent-foreground" : "bg-surface-hover text-foreground")}>
+        <Icon className="size-5" aria-hidden />
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="text-[17px] font-extrabold text-foreground">{title}</span>
+        <span className="text-[15px] font-semibold text-foreground">{title}</span>
         <span className="truncate text-label font-medium text-muted-foreground">{hint}</span>
       </span>
     </>
@@ -217,17 +217,17 @@ export function PaidFooter({ sale, onNewSale }: { sale: TillSale; onNewSale: () 
         <div className="flex items-center gap-3 rounded-xl bg-status-ready-bg px-3.5 py-3 text-status-ready-fg">
           <Smartphone className="size-6 shrink-0" aria-hidden />
           <span className="flex min-w-0 flex-col">
-            <span className="text-[14.5px] font-extrabold leading-snug">
+            <span className="text-[14.5px] font-bold leading-snug">
               {sale.customerLabel ? `${sale.customerLabel} is collecting` : "Collecting"} {sale.ticketSubject ? `“${shortSubject(sale.ticketSubject)}”` : `repair #${sale.ticketNumber}`}
             </span>
             <span className="text-label font-semibold">Hand over closes repair #{sale.ticketNumber}.</span>
           </span>
         </div>
-        <Button onClick={handOver} disabled={pending} className="h-[68px] w-full rounded-2xl text-[19px] font-extrabold">
-          <HandHelping aria-hidden className="size-6" />
+        <Button onClick={handOver} disabled={pending} className="h-14 w-full rounded-xl text-[17px] font-bold">
+          <HandHelping aria-hidden className="size-5" />
           {pending ? "Handing over…" : "Hand over device"}
         </Button>
-        <Button variant="outline" onClick={onNewSale} disabled={pending} className="h-12 w-full rounded-xl text-[15px] font-bold">
+        <Button variant="outline" onClick={onNewSale} disabled={pending} className="h-12 w-full rounded-xl text-[14.5px] font-semibold">
           Not now, new sale
         </Button>
       </>
@@ -239,11 +239,11 @@ export function PaidFooter({ sale, onNewSale }: { sale: TillSale; onNewSale: () 
       {repair ? (
         <div className="flex items-center gap-3 rounded-xl bg-status-resolved-bg px-3.5 py-3 text-status-resolved-fg">
           <Check className="size-5 shrink-0" aria-hidden />
-          <span className="text-[14.5px] font-extrabold">Handed over. Repair #{sale.ticketNumber} is closed.</span>
+          <span className="text-[14.5px] font-bold">Handed over. Repair #{sale.ticketNumber} is closed.</span>
         </div>
       ) : null}
-      <Button onClick={onNewSale} className="h-[68px] w-full rounded-2xl text-[19px] font-extrabold" autoFocus>
-        <Plus aria-hidden className="size-6" />
+      <Button onClick={onNewSale} className="h-14 w-full rounded-xl text-[17px] font-bold" autoFocus>
+        <Plus aria-hidden className="size-5" />
         New sale
       </Button>
     </>

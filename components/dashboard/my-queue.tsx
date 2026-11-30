@@ -19,13 +19,13 @@ export function MyQueueSection({ queue, now }: { queue: MyQueue; now: number }) 
     <section aria-labelledby="mine-title">
       <SectionTitle id="mine-title" title="My repairs" hint={sentence} href={queue.href} linkLabel="All my repairs" />
       {queue.repairs.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-surface px-6 py-8 text-center sm:flex-row sm:text-left">
-          <ArtIcon art="repair-tools" size="2xl" />
+        <div className="flex flex-col items-center gap-4 rounded-xl border border-border bg-surface px-5 py-5 text-center sm:flex-row sm:text-left">
+          <ArtIcon art="repair-tools" size="lg" />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <p className="text-xl font-semibold">Nothing is waiting on you</p>
-            <p className="text-base text-muted-foreground">Repairs given to you will show up here, soonest due first.</p>
+            <p className="text-[15px] font-semibold">Nothing is waiting on you</p>
+            <p className="text-[14px] text-muted-foreground">Repairs given to you will show up here, soonest due first.</p>
           </div>
-          <Button asChild size="lg" className="h-12 min-w-40 text-base">
+          <Button asChild size="xl">
             <Link href="/tickets">
               <Plus aria-hidden />
               Find a repair

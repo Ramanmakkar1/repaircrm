@@ -133,7 +133,8 @@ export function TicketToolbar({
 
       <Dialog open={advancedOpen} onOpenChange={setAdvancedOpen}>
         <DialogTrigger asChild>
-          <Button variant="outline" className={simple ? "h-12 rounded-xl px-5 text-base" : undefined}>
+          {/* Easy: 44px, the same height as the search box beside it (searchField(true)). */}
+          <Button variant="outline" className={simple ? "h-11 px-3.5 pointer-coarse:h-12" : undefined}>
             <ACTIONS.filter />
             Filters
             {advancedCount > 0 ? (
@@ -158,7 +159,7 @@ export function TicketToolbar({
       {isFiltered ? (
         <Button
           variant="ghost"
-          className={simple ? "h-12 rounded-xl px-4 text-base" : undefined}
+          className={simple ? "h-11 px-3.5 pointer-coarse:h-12" : undefined}
           onClick={() =>
             startTransition(() =>
               // Clearing drops the filters, not the customer this list is

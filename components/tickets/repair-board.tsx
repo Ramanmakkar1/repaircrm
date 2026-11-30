@@ -8,7 +8,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
-import { ART, type ArtKey } from "@/components/ui/art";
+import Image from "next/image";
 import { nameInitials } from "@/lib/initials";
 import { postUpdateAction } from "@/app/(app)/tickets/actions";
 import { EMPTY_STATE } from "./action-state";
@@ -42,8 +42,8 @@ export type BoardCard = {
   status: string;
   /** "Apple iPhone 14", or null when no device is recorded. */
   device: string | null;
-  /** The device family's icon (components/ui/art.tsx), or null for the plain spanner. */
-  art: ArtKey | null;
+  /** The device family's photo (/images/...), or null for the plain spanner. */
+  photo: string | null;
   customer: string;
   tech: string | null;
   /** "Overdue 2d" (alert), "Due in 23h", "Due Oct 12"; null when no date is promised. */
@@ -70,7 +70,7 @@ export function RepairBoard({
   baseHref: string;
   /** The repair whose panel is open, drawn as selected. */
   openId?: string | null;
-  /** Easy mode: 48px buttons. */
+  /** Easy mode: the card's Start / Resume is the 40px control (48px on a touch screen). */
   easy?: boolean;
   /** More open repairs than the board loads: say so under the columns. */
   capped?: boolean;
@@ -110,9 +110,11 @@ export function RepairBoard({
       <div
         className={cn(
           // Narrow screens: the columns side by side, scrolled sideways one
-          // column at a time. Wide enough for four: a plain four-column grid.
-          "flex snap-x snap-mandatory scroll-px-1 gap-3 overflow-x-auto pb-2 [scrollbar-width:thin]",
-          "@min-[52rem]:grid @min-[52rem]:snap-none @min-[52rem]:grid-cols-4 @min-[52rem]:overflow-visible @min-[52rem]:pb-0",
+          // column at a time, each only as tall as its own cards (an empty one
+          // is a short, narrow lane, so the first busy one shows on a phone).
+          // Wide enough for four: a plain four-column grid of equal lanes.
+          "flex items-start snap-x snap-mandatory scroll-px-1 gap-3 overflow-x-auto pb-2 [scrollbar-width:thin]",
+          "@min-[52rem]:grid @min-[52rem]:items-stretch @min-[52rem]:snap-none @min-[52rem]:grid-cols-4 @min-[52rem]:overflow-visible @min-[52rem]:pb-0",
         )}
         role="region"
         aria-label="Repairs board"
@@ -124,7 +126,10 @@ export function RepairBoard({
               key={column.id}
               aria-labelledby={headingId}
               data-board-column={column.id}
-              className="flex w-[min(19rem,84vw)] shrink-0 snap-start flex-col gap-2 rounded-2xl bg-surface-hover p-2 @min-[52rem]:w-auto @min-[52rem]:min-w-0"
+              className={cn(
+                "flex shrink-0 snap-start flex-col gap-2 rounded-xl bg-surface-hover p-2 @min-[52rem]:w-auto @min-[52rem]:min-w-0",
+                column.cards.length === 0 ? "w-40" : "w-[min(19rem,84vw)]",
+              )}
             >
               {/* The count, once, beside the column's name: a grey number, not a badge. */}
               <h2 id={headingId} className="flex items-baseline justify-between gap-2 px-2 pb-0.5 pt-1.5 text-label font-semibold text-foreground">
@@ -179,7 +184,6 @@ function BoardCardItem({
   easy: boolean;
   onStep: (card: BoardCard, step: BoardStep) => void;
 }) {
-  const Icon = card.art ? ART[card.art] : Wrench;
   const title = card.device ?? card.subject;
   const problem = card.device ? card.subject.trim() : "";
   const note = boardStatusNote(card.status);
@@ -204,9 +208,15 @@ function BoardCardItem({
       >
         {/* The device beside its name; everything under it gets the card's full width, so a narrow column still reads. */}
         <span className="flex min-w-0 items-start gap-2.5">
-          <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-foreground">
-            <Icon className="size-[18px]" strokeWidth={1.8} />
-          </span>
+          {card.photo ? (
+            <span aria-hidden className="rf-photo-frame relative block size-10 shrink-0 overflow-hidden rounded-lg border border-border">
+              <Image src={card.photo} alt="" fill sizes="40px" className="object-contain p-1" />
+            </span>
+          ) : (
+            <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-foreground">
+              <Wrench className="size-5" strokeWidth={1.8} />
+            </span>
+          )}
           <span className="line-clamp-2 min-w-0 flex-1 break-words pt-1 text-body font-semibold leading-snug text-foreground">{title}</span>
         </span>
         {problem ? <span className="line-clamp-2 text-label text-muted-foreground">{problem}</span> : null}

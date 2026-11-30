@@ -133,7 +133,8 @@ describe("Last 7 days", () => {
 
   it("keeps seven readable days and one large link to Reports for the whole week", () => {
     expect(links(bars)).toEqual([today.weekHref]);
-    expect(bars).toContain("min-h-12");
+    // The week link is a 40px control on a mouse (48px for a finger, globals.css).
+    expect(bars).toContain("inline-flex min-h-10");
     expect(bars.match(/<li /g)).toHaveLength(7);
   });
 
@@ -239,9 +240,8 @@ describe("a pipeline tile", () => {
     expect(text(markup)).toContain("4");
     expect(text(markup)).toContain("In Progress");
     expect(text(markup)).toContain("2 overdue");
-    // The device families, as icons (the same in Light and Dark).
-    expect(markup.match(/bg-accent-soft text-accent-soft-foreground/g)).toHaveLength(3);
-    expect(markup).not.toContain("<img");
+    // The device families, as their photos on the light photo frame.
+    expect(markup.match(/<img /g)).toHaveLength(3);
   });
 
   it("has no late chip when nothing is late, and no pictures when there are no devices", () => {

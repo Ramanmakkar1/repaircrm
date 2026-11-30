@@ -34,11 +34,12 @@
  * Without the bump a browser would keep serving whatever the old worker cached.
  */
 
-const VERSION = "v4";
+const VERSION = "v5";
 const CACHE = `repairpilot-${VERSION}`;
 
 /** Fetched during install, alongside whatever the offline page itself needs. */
-const PRECACHE = ["/offline", "/icons/helper-192.png"];
+// The offline page's own logo (app/offline/page.tsx) too, or it shows as a broken image.
+const PRECACHE = ["/offline", "/icons/helper-192.png", "/icons/husky-192.png"];
 
 /**
  * Caching /offline's HTML is not enough.

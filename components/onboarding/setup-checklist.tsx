@@ -117,7 +117,7 @@ export async function SetupChecklist() {
         <div className="flex min-w-0 items-center gap-3.5">
           <IconChip icon={Rocket} />
           <div className="flex min-w-0 flex-col gap-0.5">
-            <h3 className="text-base font-bold tracking-tight text-foreground">
+            <h3 className="text-[15px] font-semibold tracking-tight text-foreground">
               Set up your shop
             </h3>
             <p className="text-label text-muted-foreground">
@@ -127,7 +127,7 @@ export async function SetupChecklist() {
           </div>
         </div>
         <div className="flex items-center gap-1.5">
-          <Button variant="outline" className="h-12 px-4" asChild>
+          <Button variant="outline" className="px-4" asChild>
             <Link href="/setup">
               Open the guide <ACTIONS.next />
             </Link>
@@ -138,7 +138,7 @@ export async function SetupChecklist() {
 
       <CardContent className="px-0 py-0">
         <details>
-        <summary className="flex min-h-12 cursor-pointer items-center px-5 text-body font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Show what&rsquo;s left</summary>
+        <summary className="flex min-h-11 cursor-pointer items-center px-5 text-[14px] font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Show what&rsquo;s left</summary>
         <ul className="divide-y divide-border">
           {rows.map((row) => (
             <li
@@ -176,7 +176,7 @@ export async function SetupChecklist() {
                 </div>
               </div>
               {!row.done ? (
-                <Button variant="outline" className="h-12 px-4" asChild>
+                <Button variant="outline" className="px-4" asChild>
                   <Link href={row.href}>
                     {row.cta} <ACTIONS.next />
                   </Link>

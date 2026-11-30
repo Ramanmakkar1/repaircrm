@@ -33,13 +33,13 @@ function Row({
   changeLabel?: string;
 }) {
   return (
-    <div className="flex min-h-12 items-center gap-3 py-1">
-      <dt className="w-24 shrink-0 text-sm text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 flex-1 break-words text-body font-semibold leading-snug">
+    <div className="flex min-h-11 items-center gap-3 py-1">
+      <dt className="w-24 shrink-0 text-[13px] text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 flex-1 break-words text-[14px] font-semibold leading-snug">
         {value || <span className="font-normal text-muted-foreground">{empty}</span>}
       </dd>
       {onChange ? (
-        <Button type="button" variant="ghost" className="h-12 shrink-0 px-3 text-body" aria-label={changeLabel} onClick={onChange}>
+        <Button type="button" variant="ghost" className="shrink-0 px-3" aria-label={changeLabel} onClick={onChange}>
           Change
         </Button>
       ) : null}
@@ -61,12 +61,12 @@ function ItemList({ state, label }: { state: BillState; label: string }) {
       {state.lines.map((line) => {
         const serial = line.serial.trim();
         return (
-          <li key={line.key} className="flex items-baseline gap-3 py-2 text-body">
+          <li key={line.key} className="flex items-baseline gap-3 py-2 text-[14px]">
             <span className="w-10 shrink-0 text-right tabular-nums text-muted-foreground">{line.quantity} ×</span>
             <span className="min-w-0 flex-1 leading-snug [overflow-wrap:anywhere]">
               <span className="font-semibold">{line.description}</span>
-              {serial ? <span className="ml-2 font-mono text-label font-semibold text-accent-soft-foreground">Serial {serial}</span> : null}
-              {line.taxable ? null : <span className="ml-2 text-label text-muted-foreground">No tax</span>}
+              {serial ? <span className="ml-2 font-mono text-[12.5px] font-semibold text-accent-soft-foreground">Serial {serial}</span> : null}
+              {line.taxable ? null : <span className="ml-2 text-[12.5px] text-muted-foreground">No tax</span>}
             </span>
             <span className="shrink-0 font-semibold tabular-nums">{formatCents(line.quantity * line.unitPriceCents)}</span>
           </li>
@@ -114,7 +114,7 @@ export function ReviewStep({
     <div className="flex flex-col gap-4">
       <IssueLines messages={issues.map((issue) => issue.message)} />
 
-      <section aria-label="Summary" className="rounded-2xl border border-border bg-surface px-4 py-2 sm:px-5">
+      <section aria-label="Summary" className="rounded-xl border border-border bg-surface px-4 py-1.5">
         <dl className="divide-y divide-border">
           <Row label="Customer" value={name} empty="Not chosen yet" onChange={() => onStep(0)} changeLabel="Change customer" />
           <Row
@@ -133,7 +133,7 @@ export function ReviewStep({
               count > 0 ? (
                 <>
                   {formatCents(totals.totalCents)}
-                  {totals.taxCents !== 0 ? <span className="ml-2 text-label font-normal text-muted-foreground">includes {formatCents(totals.taxCents)} tax</span> : null}
+                  {totals.taxCents !== 0 ? <span className="ml-2 text-[12.5px] font-normal text-muted-foreground">includes {formatCents(totals.taxCents)} tax</span> : null}
                 </>
               ) : (
                 ""
@@ -151,8 +151,8 @@ export function ReviewStep({
 
       <div className="lg:hidden">{phonePanel}</div>
 
-      <section aria-label="Optional details" className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 sm:p-5">
-        <h3 className="text-base font-semibold">Optional details</h3>
+      <section aria-label="Optional details" className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4">
+        <h3 className="text-[15px] font-semibold">Optional details</h3>
         <OptionFields
           idPrefix={`review-${id}`}
           dateLabel={copy.dateLabel}
@@ -164,7 +164,7 @@ export function ReviewStep({
         />
       </section>
 
-      <p className="px-1 text-body text-muted-foreground">{copy.saveNote}</p>
+      <p className="px-1 text-[13px] text-muted-foreground">{copy.saveNote}</p>
     </div>
   );
 }

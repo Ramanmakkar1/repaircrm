@@ -22,8 +22,8 @@ import { OptionFields } from "./options";
 
 /**
  * "This invoice" / "This estimate": what is being billed, live. The customer
- * (with a Change), every line with its big minus and plus, the tax, the total,
- * "More options" for the due date and notes, and the one big button. When the
+ * (with a Change), every line with its minus and plus, the tax, the total,
+ * "More options" for the due date and notes, and the one Save button. When the
  * button cannot be pressed yet it says why in plain words, and pressing it
  * anyway takes you to the step that is missing something.
  *
@@ -95,22 +95,22 @@ export function BillPanel({
   }, [more]);
 
   return (
-    <div className={cn("flex min-h-0 flex-col gap-3 rounded-2xl border border-border bg-surface p-4", className)}>
-      <div className="flex min-h-12 shrink-0 items-center gap-3">
+    <div className={cn("flex min-h-0 flex-col gap-3 rounded-xl border border-border bg-surface p-4", className)}>
+      <div className="flex min-h-10 shrink-0 items-center gap-3">
         <div className="flex min-w-0 flex-1 flex-col">
           {showHeading ? (
-            <h2 className="flex items-center gap-2 text-lg font-semibold leading-tight">
+            <h2 className="flex items-center gap-2 text-[15px] font-semibold leading-tight">
               {copy.panel}
               {count > 0 ? (
-                <span className="rounded-md bg-accent-soft px-2 py-0.5 text-label font-semibold tabular-nums text-accent-soft-foreground">{itemsLabel(count)}</span>
+                <span className="rounded-md bg-accent-soft px-1.5 py-px text-[12px] font-semibold tabular-nums text-accent-soft-foreground">{itemsLabel(count)}</span>
               ) : null}
             </h2>
           ) : null}
-          <p className="truncate text-body leading-snug text-muted-foreground">
+          <p className="truncate text-[13px] leading-snug text-muted-foreground">
             {name ? <>For <span className="font-semibold text-foreground">{name}</span></> : "No customer yet"}
           </p>
         </div>
-        <Button type="button" variant="outline" className="h-12 shrink-0 px-4 text-body" aria-label={name ? "Change customer" : "Choose a customer"} onClick={() => onStep(0)}>
+        <Button type="button" variant="outline" className="shrink-0 px-3.5" aria-label={name ? "Change customer" : "Choose a customer"} onClick={() => onStep(0)}>
           {name ? "Change" : "Choose"}
         </Button>
       </div>
@@ -119,8 +119,8 @@ export function BillPanel({
       <div data-bill-lines="" className="flex min-h-[5.5rem] flex-1 flex-col overflow-y-auto border-t border-border">
         {empty ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-1 px-4 py-6 text-center">
-            <p className="text-[16px] font-semibold text-foreground">Nothing here yet</p>
-            <p className="text-[14px] leading-snug text-muted-foreground">
+            <p className="text-[15px] font-semibold text-foreground">Nothing here yet</p>
+            <p className="text-[13px] leading-snug text-muted-foreground">
               {/* A brand-new shop has no pictures to tap yet. */}
               {ctx.products.length > 0 ? "Tap a picture to add it." : "Add a one-off item to start."}
             </p>
@@ -155,30 +155,28 @@ export function BillPanel({
         ) : null}
       </div>
 
-      <div className="flex shrink-0 flex-col gap-1 border-t border-border pt-2">
-        <div className={cn("flex items-center justify-between gap-3", showOptions ? "min-h-12" : "min-h-8")}>
-          {showOptions ? (
-            <button
-              type="button"
-              data-bill-more=""
-              aria-expanded={more}
-              onClick={() => setMore((open) => !open)}
-              className="flex h-12 shrink-0 items-center gap-2 rounded-xl border border-border bg-surface px-3.5 text-body font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              More options
-              <span aria-hidden className="text-lg leading-none text-muted-foreground">{more ? "−" : "+"}</span>
-            </button>
-          ) : (
-            <span />
-          )}
-          <dl className="flex items-baseline gap-3">
-            <dt className="text-[14px] text-muted-foreground">Subtotal</dt>
-            <dd className="text-body font-semibold tabular-nums">{formatCents(totals.subtotalCents)}</dd>
-          </dl>
-        </div>
-        <dl className="flex flex-col">
-          <div className="flex min-h-12 items-center justify-between gap-3">
-            <dt className="shrink-0 text-[14px] text-muted-foreground">
+      {/* "More options" is a quiet link under the lines, on its own; the totals
+          under the rule are one column of labels on the left, amounts on the right. */}
+      <div className="flex shrink-0 flex-col gap-1">
+        {showOptions ? (
+          <button
+            type="button"
+            data-bill-more=""
+            aria-expanded={more}
+            onClick={() => setMore((open) => !open)}
+            className="-ml-1.5 flex h-8 w-fit shrink-0 items-center gap-1.5 rounded-md px-1.5 text-[13.5px] font-medium text-accent-soft-foreground transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-10"
+          >
+            More options
+            <span aria-hidden className="text-[15px] leading-none">{more ? "−" : "+"}</span>
+          </button>
+        ) : null}
+        <dl className="flex flex-col border-t border-border pt-2">
+          <div className="flex min-h-8 items-center justify-between gap-3">
+            <dt className="text-[13px] text-muted-foreground">Subtotal</dt>
+            <dd className="text-[14px] font-semibold tabular-nums">{formatCents(totals.subtotalCents)}</dd>
+          </div>
+          <div className="flex min-h-10 items-center justify-between gap-3">
+            <dt className="shrink-0 text-[13px] text-muted-foreground">
               {ctx.taxRates.length > 0 ? <label htmlFor={`${idPrefix}-tax`}>Tax</label> : "Tax"}
             </dt>
             <dd className="flex min-w-0 flex-1 items-center justify-end gap-3">
@@ -187,7 +185,7 @@ export function BillPanel({
                   id={`${idPrefix}-tax`}
                   value={state.taxRateId ?? ""}
                   onChange={(event) => onTax(event.target.value === "" ? null : event.target.value)}
-                  className={cn(SELECT_CLASS, "w-auto min-w-0 flex-1 truncate px-2.5 text-[14px]")}
+                  className={cn(SELECT_CLASS, "h-10 w-auto min-w-0 flex-1 truncate rounded-lg px-2.5 text-[14px]")}
                 >
                   <option value="">No tax</option>
                   {choices.map((rate) => (
@@ -195,29 +193,29 @@ export function BillPanel({
                   ))}
                 </select>
               ) : (
-                <span className="text-[14px] text-muted-foreground">{taxName(state, ctx)}</span>
+                <span className="text-[13px] text-muted-foreground">{taxName(state, ctx)}</span>
               )}
-              <span className="shrink-0 text-body font-semibold tabular-nums">{formatCents(totals.taxCents)}</span>
+              <span className="shrink-0 text-[14px] font-semibold tabular-nums">{formatCents(totals.taxCents)}</span>
             </dd>
           </div>
           <div className="flex items-baseline justify-between gap-4 border-t border-border pt-2">
-            <dt className="text-[16px] font-bold">Total</dt>
-            <dd className="text-display font-bold leading-9 tabular-nums tracking-tight">{formatCents(totals.totalCents)}</dd>
+            <dt className="text-[15px] font-bold">Total</dt>
+            <dd className="text-[26px] font-bold leading-8 tabular-nums tracking-tight">{formatCents(totals.totalCents)}</dd>
           </div>
         </dl>
       </div>
 
       {showActions ? (
-        <div className="flex shrink-0 flex-col gap-2 lg:pr-12 xl:pr-0">
+        <div className="flex shrink-0 flex-col gap-2">
           {reason ? (
-            <p id={`${idPrefix}-reason`} role="status" className="text-body font-medium leading-snug text-muted-foreground">{reason}</p>
+            <p id={`${idPrefix}-reason`} role="status" className="text-[13px] font-medium leading-snug text-muted-foreground">{reason}</p>
           ) : null}
           <Button
             type="submit"
             disabled={pending}
             aria-disabled={reason ? true : undefined}
             aria-describedby={reason ? `${idPrefix}-reason` : undefined}
-            className={cn("h-14 w-full text-base", reason && "opacity-60")}
+            className={cn("h-11 w-full text-[15px] pointer-coarse:h-12", reason && "opacity-60")}
           >
             {pending ? copy.saving : copy.save}
           </Button>

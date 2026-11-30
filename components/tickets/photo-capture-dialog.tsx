@@ -193,7 +193,7 @@ export function PhotoCaptureDialog({
             type="button"
             variant={large ? "default" : "outline"}
             size={large ? "lg" : "sm"}
-            className={large ? "h-14 flex-1 px-5 text-base [&_svg]:size-5" : undefined}
+            className={large ? "h-12 flex-1 px-4 text-[14px] sm:h-10 sm:flex-none [&_svg]:size-4" : undefined}
             disabled={disabled}
           >
             <Camera className="size-4" />

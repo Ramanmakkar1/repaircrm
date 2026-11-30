@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ChevronLeft, LayoutGrid, Package, PackageSearch } from "lucide-react";
+import { ChevronDown, ChevronLeft, LayoutGrid, Package, PackageSearch, Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -72,7 +72,6 @@ export function ProductGrid({
   scanSlot,
   layout = "classic",
   inCart,
-  leadingTile,
 }: {
   products: PosProduct[];
   onAdd: (product: PosProduct) => void;
@@ -112,8 +111,6 @@ export function ProductGrid({
   layout?: "classic" | "terminal" | "till";
   /** Till only: how many of each product are on the bill, shown as a count on its tile. */
   inCart?: Readonly<Record<string, number>>;
-  /** Till only: a tile drawn before the products (the register's "Custom item"). */
-  leadingTile?: React.ReactNode;
 }) {
   const till = layout === "till";
   const terminal = layout === "terminal" || till;
@@ -232,33 +229,19 @@ export function ProductGrid({
   );
 
   if (till) {
-    const chip = (key: string, label: string) => (
-      <button
-        key={key}
-        type="button"
-        aria-pressed={category === key && !needle}
-        onClick={() => {
-          setCategory(key);
-          setQuery("");
-          setMiss(null);
-        }}
-        className={cn(
-          "flex h-11 shrink-0 items-center whitespace-nowrap rounded-xl border px-4 text-[14.5px] font-bold transition-colors",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          category === key && !needle
-            ? "border-accent bg-accent-soft text-accent-soft-foreground"
-            : "border-border bg-surface text-muted-foreground hover:border-border-strong hover:text-foreground",
-        )}
-      >
-        {label}
-      </button>
-    );
     return (
       <div className="flex min-w-0 flex-col gap-3 md:min-h-0 md:flex-1">
         <form onSubmit={onSubmit} className="shrink-0">
-          <div className="flex items-stretch gap-2">
-            <div className="relative min-w-0 flex-1">
-              <ACTIONS.search className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-faint-foreground" />
+          {/* One row like a shop till: the search box (with the camera scanner inside it) and the shelf picker. */}
+          <div className="flex flex-wrap items-stretch gap-2 sm:flex-nowrap">
+            <div
+              className={cn(
+                "flex h-11 min-w-0 flex-1 basis-full items-center overflow-hidden rounded-lg border bg-surface transition-colors pointer-coarse:h-12 sm:basis-auto",
+                "focus-within:border-accent focus-within:ring-2 focus-within:ring-ring/30",
+                miss ? "border-destructive/60 ring-2 ring-destructive/20" : "border-border hover:border-border-strong",
+              )}
+            >
+              <ACTIONS.search className="pointer-events-none ml-3.5 size-[18px] shrink-0 text-faint-foreground" />
               <input
                 ref={inputRef}
                 value={query}
@@ -271,16 +254,31 @@ export function ProductGrid({
                 spellCheck={false}
                 enterKeyHint="enter"
                 aria-label="Scan a barcode or search products"
-                placeholder="Scan a barcode or search products…"
-                className={cn(
-                  "h-12 w-full rounded-xl border bg-surface pl-11 pr-4 text-[15px] font-semibold text-foreground outline-none transition-colors",
-                  "placeholder:font-medium placeholder:text-faint-foreground",
-                  "focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-ring/30",
-                  miss ? "border-destructive/60 ring-2 ring-destructive/20" : "border-border",
-                )}
+                placeholder="Search or scan a barcode…"
+                className="h-full min-w-0 flex-1 bg-transparent px-3 text-[15px] font-medium text-foreground outline-none placeholder:font-normal placeholder:text-faint-foreground"
               />
+              {scanSlot}
             </div>
-            {scanSlot}
+            <label className="relative w-full shrink-0 sm:w-44 xl:w-52">
+              <span className="sr-only">Shelf</span>
+              <select
+                value={category ?? ALL}
+                onChange={(event) => {
+                  setCategory(event.target.value);
+                  setQuery("");
+                  setMiss(null);
+                }}
+                className="h-11 w-full appearance-none truncate rounded-lg border border-border bg-surface pl-3.5 pr-9 text-[14px] font-medium pointer-coarse:h-12 text-foreground outline-none transition-colors hover:border-border-strong focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-ring/30"
+              >
+                <option value={ALL}>All products</option>
+                {shelves.map((shelf) => (
+                  <option key={shelf.key} value={shelf.key}>
+                    {shelf.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            </label>
           </div>
           {miss ? (
             <p role="status" className="flex flex-wrap items-center gap-x-2 gap-y-1 pl-1 pt-2 text-label font-medium text-destructive">
@@ -296,11 +294,6 @@ export function ProductGrid({
           ) : null}
         </form>
 
-        <div role="group" aria-label="Shelves" className="-mx-1 flex shrink-0 gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
-          {chip(ALL, "All products")}
-          {shelves.map((shelf) => chip(shelf.key, shelf.label))}
-        </div>
-
         <div className="min-h-0 md:-m-1 md:flex-1 md:overflow-y-auto md:p-1">
           {needle ? (
             <p aria-live="polite" className="pb-2 text-label text-muted-foreground">
@@ -308,7 +301,6 @@ export function ProductGrid({
             </p>
           ) : null}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-            {needle ? null : leadingTile}
             {visible.map((product) => (
               <TillProductTile key={product.id} product={product} quantity={inCart?.[product.id] ?? 0} onClick={() => add(product)} />
             ))}
@@ -552,10 +544,11 @@ function ShelfBox({ label, detail, photo, onClick, compact = false }: { label: s
 }
 
 /**
- * A product on the till: its photo, name, price and stock, the whole tile one
- * button. A count in the corner says how many are already on the bill, and the
- * tile gets a blue edge, so a second tap reads as "one more", not a mistake.
- * Low and out of stock are words; the tile stays addable (see ProductTile).
+ * A product on the till: its photo, name, stock and price, the whole tile one
+ * button (the round plus only says "tap to add"). A count in the corner says
+ * how many are already on the bill, and the tile gets a blue edge, so a second
+ * tap reads as "one more", not a mistake. Low and out of stock are words in the
+ * stock pill; the tile stays addable (see ProductTile).
  */
 function TillProductTile({ product, quantity, onClick }: { product: PosProduct; quantity: number; onClick: () => void }) {
   const tracked = tracksStock(product);
@@ -568,25 +561,33 @@ function TillProductTile({ product, quantity, onClick }: { product: PosProduct; 
       aria-label={quantity > 0 ? `Add another ${product.name} (${quantity} on the bill)` : `Add ${product.name} to sale`}
       title={product.sku ? `${product.name} · ${product.sku}` : product.name}
       className={cn(
-        "relative flex min-h-12 min-w-0 flex-col rounded-xl border bg-surface p-2.5 text-left transition-[border-color,transform]",
+        "group relative flex min-h-12 min-w-0 flex-col rounded-xl border bg-surface p-2.5 text-left transition-[border-color,box-shadow,transform]",
         "active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        quantity > 0 ? "border-accent ring-1 ring-accent" : "border-border hover:border-border-strong",
+        quantity > 0 ? "border-accent ring-1 ring-accent" : "border-border hover:border-border-strong hover:shadow-sm",
       )}
     >
       {quantity > 0 ? (
-        <span aria-hidden className="absolute right-2 top-2 z-10 flex h-7 min-w-7 items-center justify-center rounded-full bg-accent px-2 text-[13px] font-extrabold tabular-nums text-accent-foreground">
+        <span aria-hidden className="absolute right-2 top-2 z-10 flex h-6 min-w-6 items-center justify-center rounded-full bg-accent px-1.5 text-[12px] font-bold tabular-nums text-accent-foreground">
           {quantity}
         </span>
       ) : null}
       <ProductImage productId={product.id} name={product.name} category={product.category} catalogImage={product.catalogImage} imageUrl={product.imageUrl} className="aspect-[16/10] w-full rounded-lg rf-photo-frame p-1.5" sizes="(max-width: 639px) 44vw, (max-width: 1279px) 22vw, 180px" />
-      <span className="mt-2 line-clamp-2 min-h-10 text-[14.5px] font-bold leading-5 text-foreground">{product.name}</span>
-      <span className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2">
-        <span className="text-[18px] font-extrabold tabular-nums tracking-tight text-foreground">{formatCents(product.priceCents)}</span>
-        {tracked ? (
-          <span className={cn("whitespace-nowrap text-caption font-bold tabular-nums", out ? "text-status-overdue-fg" : low ? "text-status-in-progress-fg" : "text-faint-foreground")}>
-            {out ? "Out of stock" : low ? `Low: ${product.stockQty} left` : `${product.stockQty} in stock`}
-          </span>
-        ) : null}
+      <span className="mt-2.5 line-clamp-2 min-h-10 px-0.5 text-[14px] font-semibold leading-5 text-foreground">{product.name}</span>
+      {tracked ? (
+        <span
+          className={cn(
+            "mx-0.5 mt-1.5 w-fit whitespace-nowrap rounded-md px-1.5 py-0.5 text-[12px] font-semibold tabular-nums",
+            out ? "bg-status-overdue-bg text-status-overdue-fg" : low ? "bg-status-in-progress-bg text-status-in-progress-fg" : "bg-status-resolved-bg text-status-resolved-fg",
+          )}
+        >
+          {out ? "Out of stock" : low ? `Low: ${product.stockQty} left` : `${product.stockQty} in stock`}
+        </span>
+      ) : null}
+      <span className="mt-auto flex items-center justify-between gap-2 px-0.5 pt-2">
+        <span className="text-[16px] font-bold tabular-nums tracking-tight text-foreground">{formatCents(product.priceCents)}</span>
+        <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border text-foreground transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-accent-foreground">
+          <Plus className="size-4" strokeWidth={2.25} />
+        </span>
       </span>
     </button>
   );

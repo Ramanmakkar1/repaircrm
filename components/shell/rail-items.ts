@@ -21,7 +21,7 @@ export type RailItem = {
   money?: boolean;
   ownerOnly?: boolean;
   children?: RailChild[];
-  /** Other areas that light this item ("/invoices" and "/estimates" light Sell). */
+  /** Other areas that light this item ("/invoices" and "/estimates" light POS). */
   also?: readonly string[];
 };
 function coreIcon(iconKey: CoreNavDef["iconKey"]): LucideIcon {
@@ -56,7 +56,7 @@ const SECONDARY_TOOLS: RailItem[] = [
   { label: "Shop overview", href: "/dashboard", icon: ICONS.dashboard },
   { label: "Appointments", href: "/appointments", icon: ICONS.appointment },
   { label: "Enquiries", href: "/leads", icon: ICONS.lead },
-  { label: "Sell", href: "/pos", icon: ICONS.pos, money: true },
+  { label: "POS", href: "/pos", icon: ICONS.pos, money: true },
   { label: "Invoices", href: "/invoices", icon: ICONS.invoice, money: true },
   { label: "Quotes", href: "/estimates", icon: ICONS.estimate, money: true },
   { label: "Recurring invoices", href: "/invoices/recurring", icon: RefreshCw, money: true },
@@ -100,7 +100,7 @@ export function tailoredRail(
 
   const core: RailItem[] = [];
   for (const item of preset.coreNav) {
-    // If POS is turned off for phone_tablet, swap the 4th core slot to Quotes (or Invoices if Quotes is also off).
+    // POS is on by default for every shop type; an owner who turns it off gets Quotes in its slot (or Invoices if Quotes is also off).
     if (
       item.href === "/pos" &&
       enabledModules &&
@@ -128,7 +128,7 @@ export function tailoredRail(
       continue;
     }
 
-    // If Quotes & Estimates is turned off on bench/console/TV presets, swap the 4th core slot to Invoices (or Sales if POS was enabled).
+    // A preset whose 4th slot is Quotes (none today): with Quotes off, swap it to POS if the till is on, otherwise Invoices.
     if (
       item.href === "/estimates" &&
       enabledModules &&
@@ -137,7 +137,7 @@ export function tailoredRail(
       if (role !== "TECH") {
         if (enabledModules.counter_pos === true) {
           core.push({
-            label: "Sell",
+            label: "POS",
             href: "/pos",
             icon: ICONS.pos,
             money: true,
@@ -221,7 +221,7 @@ export function tailoredRail(
  *
  * Built from `tailoredRail` (so a shop type's names, its switched-off modules
  * and the technician's money filter all still apply), then reshaped for a POS:
- * there is no separate Home, because the first place IS home (Sell, or Repairs
+ * there is no separate Home, because the first place IS home (POS, or Repairs
  * where nothing is sold at the counter); Reports always has a place; and "More"
  * is the way to every other tool.
  */

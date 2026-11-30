@@ -29,6 +29,9 @@ import { searchField } from "@/components/ui/search-field";
  * requirements that hook imposes, and keeps the page the single source of
  * truth for what the query actually filtered on.
  */
+/** Level with the 44px Easy search field (48px on touch); a square icon button on a phone. */
+const LARGE_BUTTON = "h-11 pointer-coarse:h-12 max-sm:w-11 max-sm:px-0 max-sm:pointer-coarse:w-12";
+
 export function BillingFilterBar({
   basePath,
   q,
@@ -45,7 +48,11 @@ export function BillingFilterBar({
   /** Same, for the customer filter the customer page links in with. */
   customerId?: string;
   placeholder: string;
-  /** Easy mode: a 48px field and big buttons, the same search the register uses. */
+  /**
+   * Easy mode: the large 44px field (48px on touch) with buttons the same
+   * height beside it, the same search the register uses. On a phone the
+   * buttons are icon-only so the placeholder has room.
+   */
   large?: boolean;
   /** The URL param the view travels in. Recurring billing calls it "view". */
   statusParam?: string;
@@ -89,18 +96,18 @@ export function BillingFilterBar({
         />
       </div>
 
-      <Button type="submit" variant="outline" className={large ? "h-12 rounded-xl px-5 text-base" : undefined}>
-        <ACTIONS.search /> Search
+      <Button type="submit" variant="outline" className={large ? LARGE_BUTTON : undefined}>
+        <ACTIONS.search /> <span className={large ? "max-sm:sr-only" : undefined}>Search</span>
       </Button>
 
       {q ? (
         <Button
           type="button"
           variant="ghost"
-          className={large ? "h-12 rounded-xl px-4 text-base" : undefined}
+          className={large ? LARGE_BUTTON : undefined}
           onClick={() => navigate("")}
         >
-          <ACTIONS.cancel /> Clear
+          <ACTIONS.cancel /> <span className={large ? "max-sm:sr-only" : undefined}>Clear</span>
         </Button>
       ) : null}
     </form>

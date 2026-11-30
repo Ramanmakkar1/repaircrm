@@ -125,8 +125,8 @@ export function DialogContent({
         <RememberOpener onOpen={focusBack.remember} />
         {children}
         {/* 48px everywhere: a finger on a counter tablet is the same size as one on a phone. */}
-        <DialogPrimitive.Close className="absolute right-2 top-2 flex size-12 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:right-3 sm:top-3">
-          <X aria-hidden className="size-5" />
+        <DialogPrimitive.Close className="absolute right-2.5 top-2.5 flex size-9 items-center justify-center rounded-full text-muted-foreground pointer-coarse:size-12 transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:right-3 sm:top-3">
+          <X aria-hidden className="size-[18px]" />
           <span className="sr-only">Close</span>
         </DialogPrimitive.Close>
       </DialogPrimitive.Content>

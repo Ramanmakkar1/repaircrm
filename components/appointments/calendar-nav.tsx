@@ -6,9 +6,9 @@ import { ACTIONS, ICONS } from "@/components/ui/icons";
 /**
  * Previous / Today / Next and the range they are moving through.
  *
- * Easy mode: three big buttons with words on them (a finger and a glove can
- * hit "Next" without aiming) and the range as a real heading beside them. Full
- * mode keeps the compact icon pair it always had.
+ * Easy mode: three 40px buttons with words on them (a touch screen gets 48px
+ * from globals.css) and the range as a real heading beside them. Full mode
+ * keeps the compact icon pair it always had.
  *
  * Every link keeps `scroll={false}`: paging through weeks must not throw the
  * page back to the top.
@@ -55,7 +55,7 @@ export function CalendarNav({
     );
   }
 
-  const big = "h-12 flex-1 px-5 text-base sm:flex-none [&_svg]:size-5";
+  const big = "h-10 flex-1 px-3.5 text-[14px] sm:flex-none [&_svg]:size-4";
 
   const buttons = (
       <div className="grid grid-cols-3 gap-2 sm:flex">
@@ -83,8 +83,8 @@ export function CalendarNav({
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <p className="flex items-center gap-2.5 text-xl font-semibold tracking-tight text-foreground">
-        <ICONS.appointment className="size-6 shrink-0 text-muted-foreground" aria-hidden />
+      <p className="flex items-center gap-2 text-[16px] font-semibold tracking-tight text-foreground">
+        <ICONS.appointment className="size-[18px] shrink-0 text-muted-foreground" aria-hidden />
         {title}
       </p>
       {buttons}

@@ -122,7 +122,7 @@ export function AutomationTab({ config }: { config: AutomationConfig }) {
         }
       >
         {config.canRun ? (
-          <Button onClick={runNow} disabled={running} className="h-12 px-5 text-base">
+          <Button onClick={runNow} disabled={running} className="px-4">
             {running ? (
               <Loader2 className="animate-spin" />
             ) : (
@@ -379,7 +379,7 @@ function Stat({
       >
         {value}
       </span>
-      <span className="text-caption font-medium uppercase tracking-wide text-muted-foreground">
+      <span className="text-[12.5px] font-medium text-muted-foreground">
         {label}
       </span>
     </div>

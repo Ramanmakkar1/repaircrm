@@ -129,7 +129,7 @@ export default async function EstimatesPage({
           : "Pick another tab, or see all your estimates."
       }
       action={
-        <Button variant="outline" asChild className={cn(easy && "px-6 text-base")}>
+        <Button variant="outline" asChild>
           <Link href={q ? hrefFor(status, "", customerId) : "/estimates"}>{q ? "Clear search" : "See all estimates"}</Link>
         </Button>
       }
@@ -147,7 +147,7 @@ export default async function EstimatesPage({
         }
         actions={
           // Steps back to an outline while the welcome below carries the one primary.
-          <Button asChild variant={welcome && total === 0 ? "outline" : "default"} className={cn(easy && "px-5 text-base")}>
+          <Button asChild variant={welcome && total === 0 ? "outline" : "default"}>
             <Link href="/estimates/new">
               <ACTIONS.add /> New estimate
             </Link>
@@ -198,7 +198,7 @@ export default async function EstimatesPage({
 
       {easy ? (
         estimates.length === 0 ? (
-          <div className="rounded-2xl border border-border bg-surface">{emptyState}</div>
+          <div className="rounded-xl border border-border bg-surface">{emptyState}</div>
         ) : (
           <>
             <DocumentGrid>

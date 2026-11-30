@@ -298,14 +298,14 @@ function PaymentsSummary({
         className="lg:col-span-3"
       >
         {canConnectStripe ? (
-          <Button asChild className="h-12 px-5 text-base">
+          <Button asChild className="pointer-coarse:h-12">
             <a href="/api/payments/stripe/connect">
               <ConnectIcon aria-hidden /> Connect with Stripe
             </a>
           </Button>
         ) : null}
         {canConnectSquare ? (
-          <Button asChild variant={canConnectStripe ? "outline" : "default"} className="h-12 px-5 text-base">
+          <Button asChild variant={canConnectStripe ? "outline" : "default"} className="pointer-coarse:h-12">
             <a href="/api/payments/square/connect">
               <ConnectIcon aria-hidden /> {config.square.hasError ? "Reconnect Square" : "Connect with Square"}
             </a>
@@ -486,7 +486,7 @@ function ProviderOption({
       detail = "Connect your Stripe account with a secure approval. No payment keys are copied into Repairs helper.";
     } else {
       status = "Not set up yet";
-      tone = "waiting";
+      tone = "neutral";
       detail = "Ask your installer to turn on Stripe card payments. Then connect it here in one step.";
     }
   } else if (provider.id === "square") {
@@ -546,7 +546,7 @@ function ProviderOption({
       detail = "Approve Square access and return here. Credentials stay on the Repairs helper server.";
     } else {
       status = "Not set up yet";
-      tone = "waiting";
+      tone = "neutral";
       detail = "Ask your installer to turn on Square card payments. Then connect it here in one step.";
     }
   } else if (!provider.availableNow) {
@@ -571,7 +571,7 @@ function ProviderOption({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <span className="truncate text-[14.5px] font-bold text-foreground">{provider.name}</span>
-            <StatusPill size="sm" dot={false} tone={tone} label={status} />
+            <StatusPill size="sm" tone={tone} label={status} />
           </div>
           <span className="shrink-0 text-[11.5px] font-semibold text-muted-foreground">
             {connectionModeLabel(provider.connectionMode)}
@@ -581,14 +581,14 @@ function ProviderOption({
       </div>
 
       {provider.id === "stripe" && !linked && connectionConfigured ? (
-        <Button asChild className="h-12 w-fit px-5">
+        <Button asChild className="w-fit pointer-coarse:h-12">
           <a href="/api/payments/stripe/connect">
             <ConnectIcon aria-hidden /> Connect with Stripe
           </a>
         </Button>
       ) : null}
       {canConnectSquare ? (
-        <Button asChild className="h-12 w-fit px-5">
+        <Button asChild className="w-fit pointer-coarse:h-12">
           <a href="/api/payments/square/connect">
             <ConnectIcon aria-hidden />
             {config.square.hasError ? "Reconnect Square" : "Connect with Square"}

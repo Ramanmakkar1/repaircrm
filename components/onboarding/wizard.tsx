@@ -81,7 +81,8 @@ export type WizardData = {
   sampleTicket: { id: string; number: number } | null;
 };
 
-const BIG = "h-14 px-6 text-base";
+// A step's one finishing action: 44px with a mouse, 48px under a finger (docs/ui-sizing.md).
+const BIG = "h-11 px-5 text-[15px] font-semibold pointer-coarse:h-12";
 
 export function OnboardingWizard({ data }: { data: WizardData }) {
   const router = useRouter();
@@ -145,7 +146,7 @@ export function OnboardingWizard({ data }: { data: WizardData }) {
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="text-body font-semibold text-foreground">{stepWords(step)}</p>
-          <Button asChild variant="ghost" className="h-12 px-3 text-body">
+          <Button asChild variant="ghost" className="px-3">
             <Link href="/counter">Leave setup for now</Link>
           </Button>
         </div>
@@ -164,14 +165,14 @@ export function OnboardingWizard({ data }: { data: WizardData }) {
 
       <StepRow current={step} completed={completed} skipped={skipped} onSelect={show} />
 
-      <section aria-labelledby="setup-step-title" className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-4 sm:p-6">
+      <section aria-labelledby="setup-step-title" className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-4 sm:p-5">
         <div className="flex items-center gap-4">
-          <ArtIcon art={STEPS[index].photo} size="2xl" className="sm:size-20 sm:[&>svg]:size-10" />
+          <ArtIcon art={STEPS[index].photo} size="lg" />
           <div className="min-w-0">
             <h2 id="setup-step-title" className="text-title font-semibold leading-tight tracking-tight">
               {STEPS[index].title}
             </h2>
-            <p className="text-base text-muted-foreground">{STEPS[index].blurb}</p>
+            <p className="text-[14px] text-muted-foreground">{STEPS[index].blurb}</p>
           </div>
         </div>
 
@@ -184,7 +185,7 @@ export function OnboardingWizard({ data }: { data: WizardData }) {
 
       {previous ? (
         <div>
-          <Button variant="ghost" className="h-12 px-3 text-body" onClick={() => show(previous)}>
+          <Button variant="ghost" className="px-3" onClick={() => show(previous)}>
             <ACTIONS.back aria-hidden /> Back to {STEPS[stepIndex(previous)].title.toLowerCase()}
           </Button>
         </div>
@@ -226,7 +227,7 @@ function StepRow({
                 onClick={() => onSelect(item.key)}
                 aria-current={active ? "step" : undefined}
                 className={cn(
-                  "flex h-full min-h-14 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-center transition-colors sm:flex-row sm:justify-start sm:gap-2 sm:px-3 sm:text-left",
+                  "flex h-full min-h-12 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-1.5 text-center transition-colors sm:flex-row sm:justify-start sm:gap-2 sm:px-3 sm:text-left",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-foreground hover:border-ring",
                 )}
@@ -279,7 +280,7 @@ function StepFooter({
   return (
     <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-border bg-surface px-4 pt-4 sm:static sm:mx-0 sm:px-0">
       {primary}
-      <Button variant="ghost" className="h-14 px-4 text-base" onClick={onSkip}>
+      <Button variant="ghost" className="h-11 px-4 pointer-coarse:h-12" onClick={onSkip}>
         {skipLabel}
       </Button>
     </div>
@@ -304,7 +305,7 @@ function Field({ label, htmlFor, children, hint }: { label: string; htmlFor: str
   );
 }
 
-const BOX = "h-12 text-base";
+const BOX = "h-10";
 
 // ---------------------------------------------------------------------------
 // 1 — Shop type + shop details + sales tax
@@ -513,7 +514,7 @@ function TeamStep({ data, onDone, onSkip }: StepProps) {
   if (invited.length > 0) {
     return (
       <>
-        <p className="text-base leading-relaxed text-foreground">
+        <p className="text-[14px] leading-relaxed text-foreground">
           Added. Each person gets an email with a link to set their own
           password, good for three days. Where a link shows below, emails are
           not set up yet: copy it and send it to them yourself.
@@ -525,7 +526,7 @@ function TeamStep({ data, onDone, onSkip }: StepProps) {
               className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface-hover px-4 py-3"
             >
               <span className="flex min-w-0 flex-col">
-                <span className="truncate text-base font-semibold text-foreground">
+                <span className="truncate text-[15px] font-semibold text-foreground">
                   {person.name}
                 </span>
                 <span className="truncate text-[14px] text-muted-foreground">
@@ -615,7 +616,7 @@ function TeamStep({ data, onDone, onSkip }: StepProps) {
             <Button
               type="button"
               variant="outline"
-              className="h-12 px-4"
+              className="px-4"
               aria-label={`Remove person ${index + 1}`}
               disabled={rows.length === 1}
               onClick={() =>
@@ -632,7 +633,7 @@ function TeamStep({ data, onDone, onSkip }: StepProps) {
         <Button
           type="button"
           variant="outline"
-          className="h-12 px-4"
+          className="px-4"
           disabled={rows.length >= 10}
           onClick={() =>
             setRows((current) => [...current, { name: "", email: "", role: "TECH" }])
@@ -736,12 +737,12 @@ function MethodTile({
   body: string;
 }) {
   return (
-    <li className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface">
+    <li className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface">
       <span className="px-4 pt-4">
-        <ArtIcon art={photo} size="xl" />
+        <ArtIcon art={photo} size="lg" />
       </span>
       <span className="flex flex-col gap-1.5 p-4 pt-3">
-        <span className="text-lg font-semibold leading-tight">{title}</span>
+        <span className="text-[15px] font-semibold leading-tight">{title}</span>
         <StatusPill tone={tone} label={state} className="text-label" />
         <span className="text-[14px] leading-snug text-muted-foreground">{body}</span>
       </span>
@@ -818,7 +819,7 @@ function ItemsStep({ data, onDone, onSkip }: StepProps) {
                 className={cn(BOX, "text-right tabular-nums")}
               />
             </Field>
-            <label className="flex min-h-12 items-center gap-2.5">
+            <label className="flex min-h-10 items-center gap-2.5">
               <Switch
                 checked={row.taxable}
                 onCheckedChange={(value) => update(index, { taxable: value })}
@@ -829,7 +830,7 @@ function ItemsStep({ data, onDone, onSkip }: StepProps) {
             <Button
               type="button"
               variant="outline"
-              className="h-12 px-4"
+              className="px-4"
               aria-label={`Remove item ${index + 1}`}
               disabled={rows.length === 1}
               onClick={() =>
@@ -846,7 +847,7 @@ function ItemsStep({ data, onDone, onSkip }: StepProps) {
         <Button
           type="button"
           variant="outline"
-          className="h-12 px-4"
+          className="px-4"
           disabled={rows.length >= 3}
           onClick={() =>
             setRows((current) => [...current, { name: "", price: "", taxable: true }])
@@ -854,7 +855,7 @@ function ItemsStep({ data, onDone, onSkip }: StepProps) {
         >
           <ACTIONS.add aria-hidden /> Add another
         </Button>
-        <Button type="button" variant="ghost" className="h-12 px-4" asChild>
+        <Button type="button" variant="ghost" className="px-4" asChild>
           <Link href="/inventory/new">Add one with stock and a barcode instead</Link>
         </Button>
       </div>
@@ -911,7 +912,7 @@ function ReadyStep({
               className="[&_button]:w-full [&_button]:justify-start"
             />
           ) : (
-            <Button asChild variant="outline" className="h-12 w-full">
+            <Button asChild variant="outline" className="w-full">
               <Link href="/settings?tab=connect">Switch my link on</Link>
             </Button>
           )}
@@ -923,13 +924,13 @@ function ReadyStep({
           body="One test page now, rather than with a customer waiting at the counter."
         >
           {data.sampleTicket ? (
-            <Button asChild variant="outline" className="h-12 w-full">
+            <Button asChild variant="outline" className="w-full">
               <a href={`/print/tickets/${data.sampleTicket.id}`} target="_blank" rel="noreferrer">
                 <Printer aria-hidden /> Print repair #{data.sampleTicket.number}
               </a>
             </Button>
           ) : (
-            <Button asChild variant="outline" className="h-12 w-full">
+            <Button asChild variant="outline" className="w-full">
               <Link href="/tickets/new">Check in a first repair</Link>
             </Button>
           )}
@@ -979,13 +980,13 @@ function ReadyTile({
   children?: React.ReactNode;
 }) {
   return (
-    <li className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface">
+    <li className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface">
       <span className="px-4 pt-4">
-        <ArtIcon art={photo} size="xl" />
+        <ArtIcon art={photo} size="lg" />
       </span>
       <span className="flex flex-1 flex-col gap-2 p-4 pt-3">
         <span className="flex flex-wrap items-center gap-2">
-          <span className="text-lg font-semibold leading-tight">{title}</span>
+          <span className="text-[15px] font-semibold leading-tight">{title}</span>
           {state ? <StatusPill tone={tone} label={state} className="text-label" /> : null}
         </span>
         <span className="text-[14px] leading-snug text-muted-foreground">{body}</span>

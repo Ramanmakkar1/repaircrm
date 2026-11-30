@@ -161,7 +161,7 @@ export function IntegrationsTab({ config }: { config: IntegrationsConfig }) {
             .filter((card) => !card.configured)
             .map((card) => (
               <div key={card.provider} className="flex flex-col gap-2">
-                <h3 className="text-base font-semibold">{card.label}</h3>
+                <h3 className="text-[15px] font-semibold">{card.label}</h3>
                 <NotConfigured
                   card={card}
                   missing={card.envVars.filter(
@@ -277,7 +277,7 @@ function ProviderCard({ card }: { card: IntegrationCard }) {
             Next step: ask your installer to connect {card.label}.
           </span>
         ) : card.status === "pending" ? (
-          <Button asChild className="h-12 px-5">
+          <Button asChild className="px-4">
             <Link href="/settings/integrations/xero-tenant">
               Choose your Xero books <NextIcon aria-hidden />
             </Link>
@@ -285,7 +285,7 @@ function ProviderCard({ card }: { card: IntegrationCard }) {
         ) : connected ? (
           <>
             <div className="flex flex-wrap items-center gap-2">
-              <Button className="h-12 px-5" onClick={sync} disabled={busy !== null}>
+              <Button className="px-4" onClick={sync} disabled={busy !== null}>
                 <SyncIcon
                   aria-hidden
                   className={busy === "sync" ? "animate-spin" : ""}
@@ -295,7 +295,7 @@ function ProviderCard({ card }: { card: IntegrationCard }) {
               <Button
                 asChild
                 variant="outline"
-                className="h-12 px-5"
+                className="px-4"
                 aria-label={`Reconnect ${card.label}`}
               >
                 <a href={`/api/integrations/${card.provider}/connect`}>
@@ -306,7 +306,7 @@ function ProviderCard({ card }: { card: IntegrationCard }) {
             {/* Reads as what it is: the one button here that takes something away. */}
             <Button
               variant="ghost"
-              className="h-12 text-destructive hover:bg-destructive-soft hover:text-destructive"
+              className="text-destructive hover:bg-destructive-soft hover:text-destructive"
               disabled={busy !== null}
               onClick={() => setConfirming(true)}
             >
@@ -314,7 +314,7 @@ function ProviderCard({ card }: { card: IntegrationCard }) {
             </Button>
           </>
         ) : (
-          <Button asChild className="h-12 px-5">
+          <Button asChild className="px-4">
             <a href={`/api/integrations/${card.provider}/connect`}>
               <ConnectIcon aria-hidden /> Connect {card.label}
             </a>

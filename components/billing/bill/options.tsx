@@ -29,14 +29,14 @@ export function OptionFields({
   onNotes: (value: string) => void;
 }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3.5">
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${idPrefix}-date`} className="text-body">{dateLabel}</Label>
-        <Input id={`${idPrefix}-date`} type="date" value={date} onChange={(event) => onDate(event.target.value)} className="h-12 text-base" />
-        <p className="text-label text-muted-foreground">{dateHint}</p>
+        <Label htmlFor={`${idPrefix}-date`} className="text-[14px]">{dateLabel}</Label>
+        <Input id={`${idPrefix}-date`} type="date" value={date} onChange={(event) => onDate(event.target.value)} className="h-10 rounded-lg text-[14px]" />
+        <p className="text-[12.5px] text-muted-foreground">{dateHint}</p>
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${idPrefix}-notes`} className="text-body">Notes</Label>
+        <Label htmlFor={`${idPrefix}-notes`} className="text-[14px]">Notes</Label>
         <Textarea
           id={`${idPrefix}-notes`}
           value={notes}
@@ -44,7 +44,7 @@ export function OptionFields({
           rows={3}
           maxLength={5000}
           placeholder="Shown to the customer on the printed copy."
-          className="text-base"
+          className="rounded-lg text-[14px]"
         />
       </div>
     </div>

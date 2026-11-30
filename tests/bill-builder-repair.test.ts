@@ -196,13 +196,13 @@ describe("a line of the panel", () => {
     for (const label of ["Fewer Tempered Glass Protector", "More Tempered Glass Protector", "Edit Tempered Glass Protector", "Remove Tempered Glass Protector"]) {
       expect(controls, label).toContain(`aria-label="${label}"`);
     }
-    // Every one stays a 48px target.
-    expect(controls.match(/size-12/g)).toHaveLength(4);
+    // Every one is a 36px button on a mouse; a finger gets 48px from the touch rules (globals.css).
+    expect(controls.match(/size-9/g)).toHaveLength(4);
   });
 
-  it("gives the picture no row of its own: it is 40px and sits beside the name and the buttons", () => {
+  it("gives the picture no row of its own: it is a framed 48px photo beside the name and the buttons", () => {
     const out = row(state.lines[0]);
-    expect(out).toContain("size-10");
+    expect(out).toContain("size-12 shrink-0 rounded-lg border");
     expect(out).not.toContain("size-12 shrink-0 rounded-md\""); // the old 48px picture row
     // The picture is the first thing in the line, the name, the price and the buttons share the column after it.
     const li = out.slice(out.indexOf("<li"));

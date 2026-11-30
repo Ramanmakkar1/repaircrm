@@ -59,7 +59,7 @@ describe("RepairCard", () => {
     expect(out).not.toMatch(/border-[lr]\b(?!-)/);
   });
 
-  it("uses the intake photo when there is one, else the device family as an icon", () => {
+  it("uses the intake photo when there is one, else the device-family picture", () => {
     const withPhoto = html(
       React.createElement(RepairCard, {
         repair: { ...repair, attachments: [{ id: "f_9", fileName: "receipt.png" }, { id: "f_10", fileName: "device-front.jpg" }] },
@@ -69,9 +69,8 @@ describe("RepairCard", () => {
     expect(withPhoto).toContain('src="/files/f_10"');
 
     const without = html(React.createElement(RepairCard, { repair, now }));
-    expect(without).toContain("lucide-laptop");
+    expect(without).toContain("/images/products/laptop.webp");
     expect(without).not.toContain("/files/");
-    expect(without).not.toContain("/images/");
   });
 
   it("falls back to an icon when no picture fits", () => {

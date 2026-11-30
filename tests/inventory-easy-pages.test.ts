@@ -349,7 +349,7 @@ describe("Purchase order page header", () => {
     seedOrder("ORDERED");
     const html = await renderOrder();
 
-    expect(html).toContain("text-display");
+    expect(html).toContain("text-balance text-title");
     expect(html).toContain("Order #1001");
     expect(html).toContain(">Ordered<");
     expect(html).toContain("$200.00");
@@ -396,7 +396,7 @@ describe("Purchase order page header", () => {
 
     expect(html).toContain("Purchase order #1001");
     expect(html).toContain(">Vendor<");
-    expect(html).not.toContain("text-display font-semibold leading-tight tracking-tight");
+    expect(html).not.toContain("text-balance text-title font-semibold leading-tight tracking-tight");
   });
 
   it("is scoped to the session's shop", async () => {
@@ -444,7 +444,8 @@ describe("Stock page, Easy mode", () => {
     const html = await render(InventoryPage);
 
     expect(html).toContain('aria-label="Inventory groups"');
-    expect(html).toContain("min-h-36");
+    // The shelves are compact cards: about 72px tall from `sm`.
+    expect(html).toContain("sm:min-h-[72px]");
     expect(html).toContain('href="/inventory?group=screens"');
     expect(html).toContain("Add product");
     expect(html).not.toContain("New product");
@@ -485,14 +486,15 @@ describe("Stock page, Easy mode", () => {
 
     expect(html).toContain("Page 1 of 2");
     expect(html).toContain('aria-label="Next"');
-    expect(html).toContain("h-12 px-5 text-base");
+    // 40px with a mouse, 48px on a touch screen.
+    expect(html).toContain("h-10 px-4 text-[14px] pointer-coarse:h-12");
   });
 
   it("makes the search one large field", async () => {
     seedStock();
     const html = await render(InventoryPage);
     expect(html).toContain('aria-label="Search products"');
-    expect(html).toContain("h-12 rounded-xl pl-12");
+    expect(html).toContain("h-11 rounded-lg pl-10");
   });
 
   it("keeps the dense table and its New product button in Full mode", async () => {
@@ -503,6 +505,6 @@ describe("Stock page, Easy mode", () => {
     expect(html).toContain("<table");
     expect(html).toContain("New product");
     expect(html).not.toContain('aria-label="Inventory groups"');
-    expect(html).not.toContain("h-12 rounded-xl pl-12");
+    expect(html).not.toContain("h-11 rounded-lg pl-10");
   });
 });

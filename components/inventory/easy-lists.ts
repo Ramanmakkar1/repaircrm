@@ -36,9 +36,17 @@ export function stockSubtitle(product: { sku: string | null; priceLabel: string 
   return `${product.sku?.trim() || "No SKU"} · ${product.priceLabel}`;
 }
 
-/** The detail line on a group box: "48 in stock · 3 items". */
-export function groupDetail(quantity: number, itemCount: number): string {
-  return `${quantity} in stock · ${itemCount} ${itemCount === 1 ? "item" : "items"}`;
+/**
+ * The detail line on a group box: "48 in stock · 3 items".
+ *
+ * `countedCount` is how many of the items are counted at all; the rest are
+ * services (labour, a bench fee). A shelf of only services has no stock figure
+ * to give, so it says "2 services · not counted" rather than "0 in stock" (or
+ * worse, "-1 in stock").
+ */
+export function groupDetail(quantity: number, itemCount: number, countedCount: number = itemCount): string {
+  if (itemCount > 0 && countedCount === 0) return `${itemCount} ${itemCount === 1 ? "service" : "services"} · not counted`;
+  return `${Math.max(0, quantity)} in stock · ${itemCount} ${itemCount === 1 ? "item" : "items"}`;
 }
 
 // ---------------------------------------------------------------------------

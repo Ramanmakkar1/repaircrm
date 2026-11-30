@@ -27,7 +27,7 @@ export const metadata: Metadata = { title: "Customers · Repairs helper" };
 const PAGE_SIZE = 25;
 
 /** Easy mode buttons: 48px tall, 16px text. */
-const BIG_BUTTON = "h-12 px-6 text-base";
+const BIG_BUTTON = "pointer-coarse:h-12 pointer-coarse:px-6";
 
 /** Repair statuses that mean "no longer on the bench". */
 const CLOSED_TICKET_STATUSES = [

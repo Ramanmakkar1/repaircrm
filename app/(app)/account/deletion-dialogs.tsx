@@ -24,8 +24,8 @@ type Needs = { password: boolean; emailCode: boolean; totp: boolean };
 type Proof = { password: string; emailChallenge: string; emailCode: string; totp: string };
 const EMPTY: Proof = { password: "", emailChallenge: "", emailCode: "", totp: "" };
 
-const FIELD = "h-12 text-base";
-const BIG = "h-12 min-h-12 px-5 text-body";
+const FIELD = "h-10";
+const BIG = "h-10 px-4";
 
 function proofReady(needs: Needs, proof: Proof): boolean {
   if (needs.password && !proof.password) return false;

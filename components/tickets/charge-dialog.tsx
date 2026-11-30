@@ -269,13 +269,10 @@ export function AddChargeButton({
   ticketId,
   products,
   warranty = false,
-  large = false,
 }: {
   ticketId: string;
   products: ProductOption[];
   warranty?: boolean;
-  /** Easy mode: a bigger button with bigger words. */
-  large?: boolean;
 }) {
   return (
     <ChargeDialog
@@ -283,7 +280,8 @@ export function AddChargeButton({
       products={products}
       warranty={warranty}
       trigger={
-        <Button variant="outline" size="sm" className={large ? "h-12 px-4 text-base [&_svg]:size-5" : undefined}>
+        // The one card-header action size (32px), the same as Order part and Edit fields.
+        <Button variant="outline" size="sm">
           <ACTIONS.add className="size-4" />
           Add charge
         </Button>
@@ -307,7 +305,8 @@ export function EditChargeButton({
       products={products}
       charge={charge}
       trigger={
-        <Button variant="ghost" size="icon" aria-label={`Edit ${charge.description}`}>
+        // 32px, the card-action size; a finger still gets 44px (the icon size's pointer-coarse floor).
+        <Button variant="ghost" size="icon" className="size-8 [&_svg]:size-4" aria-label={`Edit ${charge.description}`}>
           <ACTIONS.edit className="size-4" />
         </Button>
       }

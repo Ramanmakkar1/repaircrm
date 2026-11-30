@@ -5,7 +5,7 @@ import { RevealActiveTab } from "@/components/ui/reveal-active-tab";
 import { visitsWord, type StripDay } from "./agenda";
 
 /**
- * The week as seven big day chips: "Today / Oct 4 / 2 visits". Tapping one
+ * The week as seven compact day chips: "Today Oct 4 / 2 visits". Tapping one
  * opens that day. The chosen day is filled; today says "Today" in words, so it
  * is never found by colour alone. On a phone the row scrolls sideways and the
  * chosen day is brought into view.
@@ -37,7 +37,7 @@ export function DayStrip({
             data-touch-control
             aria-current={day.selected ? "page" : undefined}
             className={cn(
-              "flex min-h-[4.5rem] min-w-[5.25rem] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border px-2 py-2 text-center transition-colors sm:min-w-0",
+              "flex min-h-14 min-w-[5.25rem] shrink-0 flex-col items-center justify-center gap-1 rounded-lg border px-2 py-1.5 text-center transition-colors sm:min-w-0",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               day.selected
                 ? "border-accent bg-accent text-accent-foreground"
@@ -46,13 +46,16 @@ export function DayStrip({
                   : "border-border bg-surface text-foreground hover:border-ring",
             )}
           >
-            <span className={cn("text-body leading-tight", day.isToday ? "font-bold" : "font-semibold")}>{day.label}</span>
-            <span className={cn("text-sm leading-tight", day.selected ? "text-accent-foreground/80" : "text-muted-foreground")}>
-              {day.date}
+            {/* The day and its date on one line where there is room (a laptop), stacked on a narrow screen. */}
+            <span className="flex flex-col items-center leading-tight lg:flex-row lg:items-baseline lg:gap-1.5">
+              <span className={cn("text-[14px]", day.isToday ? "font-bold" : "font-semibold")}>{day.label}</span>
+              <span className={cn("text-[12.5px]", day.selected ? "text-accent-foreground/80" : "text-muted-foreground")}>
+                {day.date}
+              </span>
             </span>
             <span
               className={cn(
-                "rf-num mt-0.5 rounded-full px-2 py-0.5 text-label font-semibold leading-tight",
+                "rf-num rounded-full px-1.5 py-px text-[12px] font-medium leading-4",
                 day.selected
                   ? "bg-accent-foreground/15 text-accent-foreground"
                   : day.visits > 0

@@ -32,9 +32,10 @@ export function SummaryStrip({ items, creditAction }: { items: SummaryItem[]; cr
     <dl
       aria-label="Summary"
       className={cn(
-        "grid grid-cols-3 gap-x-2 gap-y-3 rounded-2xl border border-border bg-surface p-3 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-5 sm:p-5 lg:gap-x-4",
-        // The store-credit pair is wider when it carries the "Add credit" button, so the button sits beside the amount.
-        creditAction ? "lg:grid-cols-[1fr_1fr_1.6fr_1.15fr]" : "lg:grid-cols-4",
+        "grid grid-cols-3 gap-x-2 gap-y-3 rounded-xl border border-border bg-surface p-3 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-4 sm:px-5 sm:py-4 lg:gap-x-4",
+        // The store-credit pair is a little wider when it carries the "Add credit" button, so the button sits beside the
+        // amount, while the four columns still start at a near-even rhythm.
+        creditAction ? "lg:grid-cols-[1fr_1fr_1.2fr_1fr]" : "lg:grid-cols-4",
       )}
     >
       {items.map((item) => {
@@ -53,13 +54,13 @@ export function SummaryStrip({ items, creditAction }: { items: SummaryItem[]; cr
                 : "flex flex-col gap-0.5",
             )}
           >
-            <dt className={cn("text-xs text-muted-foreground sm:text-sm", credit && "col-start-1 sm:basis-full")}>{item.label}</dt>
+            <dt className={cn("text-xs text-muted-foreground sm:text-[13px]", credit && "col-start-1 sm:basis-full")}>{item.label}</dt>
             {/* A 48px row when the "Add credit" button is there, so every amount in the strip lines up with it. */}
-            <dd className={cn("flex items-center", creditAction && "sm:min-h-12", credit && "col-start-1")}>
-              <span className={cn("rf-num text-body font-semibold leading-snug sm:text-xl", VALUE_TONE[item.tone])}>{item.value}</span>
+            <dd className={cn("flex items-center", creditAction && "sm:min-h-9", credit && "col-start-1")}>
+              <span className={cn("rf-num text-body font-semibold leading-snug sm:text-[17px]", VALUE_TONE[item.tone])}>{item.value}</span>
             </dd>
             {credit && creditAction ? <dd className="col-start-2 row-span-2 row-start-1 justify-self-end sm:justify-self-auto">{creditAction}</dd> : null}
-            {item.detail ? <dd className="text-xs text-muted-foreground sm:text-sm">{item.detail}</dd> : null}
+            {item.detail ? <dd className="text-xs text-muted-foreground sm:text-[12.5px]">{item.detail}</dd> : null}
           </div>
         );
       })}

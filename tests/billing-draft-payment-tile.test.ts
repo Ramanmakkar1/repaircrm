@@ -61,11 +61,11 @@ describe("PaymentDialog trigger", () => {
     customerName: "Okonkwo Dental Group",
   };
 
-  it("as a tile it is a 64px icon-over-word button with the words Take payment", () => {
+  it("as a tile it is a 40px icon-beside-word button with the words Take payment", () => {
     const out = html(createElement(PaymentDialog, { ...props, appearance: "tile", size: "lg" }));
     expect(out).toContain("Take payment");
     expect(out).toContain(TILE_CLASS.split(" ")[0]);
-    expect(out).toContain("min-h-16");
+    expect(out).toContain("inline-flex h-10");
     expect(out).toContain('aria-haspopup="dialog"');
   });
 

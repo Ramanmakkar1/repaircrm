@@ -17,9 +17,10 @@ export default function InventoryLoading() {
 
       <Skeleton className="h-5 w-48" />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+      {/* The compact shelf cards (about 72px tall) in the same grid the page draws them in. */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
         {Array.from({ length: 8 }, (_, index) => (
-          <Skeleton key={index} className="h-[224px] rounded-lg" />
+          <Skeleton key={index} className="h-28 rounded-xl sm:h-[72px]" />
         ))}
       </div>
     </div>

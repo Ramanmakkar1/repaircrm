@@ -74,9 +74,8 @@ describe("PickupCard: the top", () => {
     expect(out).toContain('href="/tickets/t_1"');
   });
 
-  it("shows the device family as an icon, or the real intake photo when there is one", () => {
-    expect(out).toContain("lucide-laptop");
-    expect(out).not.toContain("/images/");
+  it("shows the device-family picture, or the real intake photo when there is one", () => {
+    expect(out).toContain("/images/products/laptop.webp");
     const photo = render(card({ attachments: [{ id: "f_9", fileName: "receipt.png" }, { id: "f_10", fileName: "device-front.jpg" }] }));
     expect(photo).toContain('src="/files/f_10"');
   });
@@ -198,11 +197,11 @@ describe("PickupCard: long names and the kit rules", () => {
     }
   });
 
-  it("keeps every button 48px or taller", () => {
+  it("keeps every button the 40px control or taller (a touch screen's Easy workspace lifts it to 48px)", () => {
     for (const data of [due, paid, noInvoice, nothingToBill]) {
       const markup = render(data);
       for (const match of markup.matchAll(/<(?:button|a)\b[^>]*data-slot="button"[^>]*class="([^"]*)"|<(?:button|a)\b[^>]*class="([^"]*)"[^>]*data-slot="button"/g)) {
-        expect(match[1] ?? match[2]).toMatch(/\bh-1[2-9]\b/);
+        expect(match[1] ?? match[2]).toMatch(/\bh-1[0-9]\b/);
       }
     }
   });
@@ -245,12 +244,12 @@ describe("PickupCounter", () => {
     expect(out.match(/<article\b/g)).toHaveLength(3);
   });
 
-  it("has one big search that posts to Repairs and keeps the view in a hidden field", () => {
+  it("has one search (the 44px list search) that posts to Repairs and keeps the view in a hidden field", () => {
     expect(out).toMatch(/<form\b[^>]*role="search"[^>]*action="\/tickets"[^>]*method="get"/);
     expect(out).toContain('type="hidden" name="status" value="Ready for Pickup"');
     expect(out).toContain('name="q"');
     expect(out).toContain('placeholder="Search name, phone or #"');
-    expect(out).toContain("h-14");
+    expect(out).toContain("h-11");
     // Not searching yet, so no Clear.
     expect(out).not.toContain(">Clear<");
   });

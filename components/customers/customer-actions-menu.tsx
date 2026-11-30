@@ -95,8 +95,8 @@ export function CustomerActionsMenu({
               <span className="text-center leading-tight">More</span>
             </button>
           ) : easy ? (
-            <Button variant="outline" size="lg" className="h-14 px-5 text-base">
-              <ACTIONS.more className="size-5" />
+            <Button variant="outline" size="lg">
+              <ACTIONS.more className="size-4" />
               More
             </Button>
           ) : documents ? (
@@ -121,31 +121,31 @@ export function CustomerActionsMenu({
           {(easy || documents) && showMoney ? (
             <>
               {tile ? null : (
-                <DropdownMenuItem asChild className="min-h-12 text-base">
+                <DropdownMenuItem asChild className="min-h-9 text-[14px] pointer-coarse:min-h-12">
                   <Link href={`/invoices/new?customerId=${customerId}`}>
-                    <ICONS.invoice className="size-5 text-muted-foreground" />
+                    <ICONS.invoice className="size-4 text-muted-foreground" />
                     New invoice
                   </Link>
                 </DropdownMenuItem>
               )}
-              <DropdownMenuItem asChild className="min-h-12 text-base">
+              <DropdownMenuItem asChild className="min-h-9 text-[14px] pointer-coarse:min-h-12">
                 <Link href={`/estimates/new?customerId=${customerId}`}>
-                  <ICONS.estimate className="size-5 text-muted-foreground" />
+                  <ICONS.estimate className="size-4 text-muted-foreground" />
                   New estimate
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem asChild className="min-h-12 text-base">
+              <DropdownMenuItem asChild className="min-h-9 text-[14px] pointer-coarse:min-h-12">
                 <Link href={`/customers/${customerId}/statement`}>
-                  <ScrollText className="size-5 text-muted-foreground" />
+                  <ScrollText className="size-4 text-muted-foreground" />
                   Statement
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
             </>
           ) : null}
-          <DropdownMenuItem asChild className={easy ? "min-h-12 text-base" : undefined}>
+          <DropdownMenuItem asChild className={easy ? "min-h-9 text-[14px] pointer-coarse:min-h-12" : undefined}>
             <Link href={`/customers/${customerId}/edit`}>
-              <ACTIONS.edit className={easy ? "size-5 text-muted-foreground" : "size-4 text-muted-foreground"} />
+              <ACTIONS.edit className="size-4 text-muted-foreground" />
               Edit customer
             </Link>
           </DropdownMenuItem>
@@ -153,13 +153,13 @@ export function CustomerActionsMenu({
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                className={easy ? "min-h-12 text-base text-destructive focus:bg-destructive-soft" : "text-destructive focus:bg-destructive-soft"}
+                className={easy ? "min-h-9 text-[14px] pointer-coarse:min-h-12 text-destructive focus:bg-destructive-soft" : "text-destructive focus:bg-destructive-soft"}
                 onSelect={(event) => {
                   event.preventDefault();
                   setConfirming(true);
                 }}
               >
-                <ACTIONS.delete className={easy ? "size-5" : "size-4"} />
+                <ACTIONS.delete className="size-4" />
                 Delete customer
               </DropdownMenuItem>
             </>

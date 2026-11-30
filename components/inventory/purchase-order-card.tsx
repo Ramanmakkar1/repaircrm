@@ -88,7 +88,7 @@ export function PurchaseOrderCard({
       <RecordWithActions
         {...card}
         actions={
-          <Button variant="ghost" asChild className={`${FOOTER_ACTION} gap-2 text-base font-semibold text-foreground [&_svg]:size-5`}>
+          <Button variant="ghost" asChild className={`${FOOTER_ACTION} gap-1.5 font-semibold text-foreground`}>
             <Link href={`${href}?receive=1`} aria-label={`Book in the delivery for order #${order.number}`}>
               <PackageCheck aria-hidden />
               Book in delivery

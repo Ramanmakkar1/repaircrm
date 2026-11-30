@@ -235,10 +235,11 @@ describe("the quick tiles", () => {
     expect(estimateTiles({ primary: "convert", status: "APPROVED" })).not.toContain("message");
   });
 
-  it("lays four tiles out as a square and any other number as wrapping rows", () => {
+  it("lays any number of tiles two to a row, the odd last one spanning the row", () => {
     expect(tilesLayoutClass(4)).toContain("grid-cols-2");
-    expect(tilesLayoutClass(5)).toContain("flex-wrap");
-    expect(tilesLayoutClass(3)).toContain("flex-wrap");
+    expect(tilesLayoutClass(5)).toContain("grid-cols-2");
+    expect(tilesLayoutClass(5)).toContain("[&>*:last-child:nth-child(odd)]:col-span-2");
+    expect(tilesLayoutClass(3)).toContain("grid-cols-2");
   });
 });
 

@@ -133,7 +133,9 @@ export default async function DisplayPage({
         </div>
       </header>
 
-      <ul aria-label="Repairs by status" className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-8">
+      {/* Four across on a laptop (each chip ~200-280px, so the words never run under the number); on a
+          wide screen or the full-screen TV they all fit on one line, as many columns as there are chips. */}
+      <ul aria-label="Repairs by status" className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4 min-[1800px]:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
         {statuses.map((status) => (
           <li key={status}>
             <StatusChip label={status} count={statusCounts.get(status) ?? 0} tone={STATUS_TONE[normalizeStatus(status)]} />

@@ -99,10 +99,10 @@ describe("Visits: the day strip", () => {
     expect(strip[0]).toMatchObject({ label: "Mon", date: "Sep 28" });
   });
 
-  it("is seven 72px links, today in words, the chosen day marked aria-current", () => {
+  it("is seven 56px links, today in words, the chosen day marked aria-current", () => {
     const markup = html(React.createElement(DayStrip, { days: strip, dayHref: (key: string) => `/appointments?view=day&date=${key}` }));
     expect(markup.match(/<a /g)).toHaveLength(7);
-    expect(markup).toContain("min-h-[4.5rem]");
+    expect(markup).toContain("min-h-14");
     expect(markup).toContain('aria-current="page"');
     expect(text(markup)).toContain("Today Oct 4 2 booked");
     expect(text(markup)).toContain("Tue Sep 29 None");
@@ -201,7 +201,7 @@ describe("Visits: the Week view opens on today", () => {
     expect(text(markup)).toContain("Staff");
     expect(text(markup)).toContain("Everyone");
     expect(markup).toContain(">MW<");
-    expect(markup).toContain("min-h-12");
+    expect(markup).toContain("min-h-10"); // 40px with a mouse; globals.css gives a finger 48px
     expect(markup).not.toContain("Tech");
   });
 });
@@ -393,7 +393,8 @@ describe("Enquiries", () => {
     // Delete is not a red button beside the black one.
     expect(readable).not.toContain("Delete");
     expect(readable).not.toContain("Convert");
-    expect(markup).toContain("h-14");
+    // The one finishing action: 40px with a mouse, 48px under a finger (Button size xl).
+    expect(markup).toContain("pointer-coarse:h-12");
   });
 });
 

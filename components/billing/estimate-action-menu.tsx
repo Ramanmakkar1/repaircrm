@@ -88,7 +88,7 @@ export function EstimateActionMenu({
               More
             </button>
           ) : large ? (
-            <Button variant="outline" className="h-12 px-5 text-base" aria-label="More estimate actions">
+            <Button variant="outline" className="pointer-coarse:h-12" aria-label="More estimate actions">
               <ACTIONS.more /> More
             </Button>
           ) : (
@@ -102,7 +102,8 @@ export function EstimateActionMenu({
           align="end"
           className={cn(
             "min-w-[13rem]",
-            (large || tile) && "min-w-60 [&_[role=menuitem]]:min-h-12 [&_[role=menuitem]]:text-base",
+            (large || tile) &&
+              "min-w-56 pointer-coarse:min-w-60 pointer-coarse:[&_[role=menuitem]]:min-h-12 pointer-coarse:[&_[role=menuitem]]:text-base",
           )}
         >
           <DropdownMenuItem asChild>

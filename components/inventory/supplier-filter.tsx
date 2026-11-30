@@ -6,7 +6,7 @@ import { FilterChips } from "@/components/ui/filter-tabs";
  * "Supplier: All" as one tidy row that opens into the choices.
  *
  * A shop with a handful of suppliers would otherwise get a wall of pills under
- * the tabs (five rows on a phone). Closed, it is one 48px bar that says which
+ * the tabs (five rows on a phone). Closed, it is one 40px control that says which
  * supplier you are looking at; opened, it is the same FilterChips as ever, and
  * each is a link, so a view is still just a URL. Needs no JavaScript.
  *
@@ -23,13 +23,13 @@ export function SupplierFilter({
   options: { label: string; href: string; active?: boolean }[];
 }) {
   return (
-    <details key={options.find((option) => option.active)?.href ?? current} className="group rounded-2xl border border-border bg-surface">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+    <details key={options.find((option) => option.active)?.href ?? current} className="group w-full rounded-xl border border-border bg-surface sm:w-fit sm:min-w-72">
+      <summary className="flex h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-3.5 text-[14px] pointer-coarse:h-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 truncate">
           <span className="text-muted-foreground">Supplier: </span>
           <span className="font-semibold">{current}</span>
         </span>
-        <ChevronDown aria-hidden className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+        <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
       </summary>
       <div className="border-t border-border p-3">
         <FilterChips options={options} />

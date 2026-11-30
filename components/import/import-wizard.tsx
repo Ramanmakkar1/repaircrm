@@ -214,7 +214,7 @@ export function ImportWizard({
     const open = changing === field.key || (field.required && !matched);
     const column = generated ? "Made up for you" : value >= 0 ? upload!.headers[value] : null;
     return (
-      <li key={field.key} className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
+      <li key={field.key} className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4">
         <div className="flex flex-wrap items-center gap-3">
           <span
             aria-hidden
@@ -226,7 +226,7 @@ export function ImportWizard({
             {matched ? <Check className="size-4" strokeWidth={3} /> : field.required ? <TriangleAlert className="size-4" /> : <span className="text-sm">–</span>}
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-base font-semibold">
+            <span className="text-[14px] pointer-coarse:text-base font-semibold">
               {field.label}
               {field.required ? <span className="font-normal text-muted-foreground"> (needed)</span> : null}
             </span>
@@ -235,7 +235,7 @@ export function ImportWizard({
             </span>
           </span>
           {!open ? (
-            <Button type="button" variant="outline" className="h-12 px-4 text-body" disabled={busy} onClick={() => setChanging(field.key)}>
+            <Button type="button" variant="outline" className="h-10 pointer-coarse:h-12 px-4 text-body" disabled={busy} onClick={() => setChanging(field.key)}>
               Change
             </Button>
           ) : null}
@@ -266,7 +266,7 @@ export function ImportWizard({
                 setChanging(null);
               }}
             >
-              <SelectTrigger id={`map-${field.key}`} className="h-12 text-base">
+              <SelectTrigger id={`map-${field.key}`} className="h-10 pointer-coarse:h-12 text-[14px] pointer-coarse:text-base">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="max-h-64">
@@ -293,7 +293,7 @@ export function ImportWizard({
 
       {upload && step > 0 && step < 3 ? (
         // The live summary: which file, how big, how much is matched.
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl border border-border bg-surface px-4 py-3 text-body">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-border bg-surface px-4 py-3 text-body">
           <span className="flex min-w-0 items-center gap-2 font-semibold">
             <FileSpreadsheet aria-hidden className="size-5 shrink-0 text-muted-foreground" />
             <span className="truncate">{upload.fileName === "pasted-sheet.tsv" ? "Pasted sheet" : upload.fileName}</span>
@@ -314,23 +314,23 @@ export function ImportWizard({
       {step === 0 ? (
         <section aria-labelledby="import-step" className="flex flex-col gap-4">
           <div>
-            <h2 id="import-step" className="text-2xl font-semibold tracking-tight">Where is your list?</h2>
-            <p className="text-base text-muted-foreground">
+            <h2 id="import-step" className="text-lg font-semibold">Where is your list?</h2>
+            <p className="text-[14px] pointer-coarse:text-base text-muted-foreground">
               Excel, Numbers, Google Sheets or a CSV file. Keep your own column names: we match them next. Nothing is saved until you say so.
             </p>
           </div>
+          {/* Three compact rows: an icon chip on the left, what it is and one line under it on the right. */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {/* The input is visually hidden, so the focus ring lives on the label box. */}
             <label
               className={cn(
-                "flex min-h-40 cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border-strong bg-surface p-5 text-center transition-colors",
-                "hover:border-ring focus-within:border-accent focus-within:ring-2 focus-within:ring-ring/50",
+                SOURCE_ROW,
+                "cursor-pointer border-dashed border-border-strong hover:border-ring focus-within:border-accent focus-within:ring-2 focus-within:ring-ring/50",
                 busy && "pointer-events-none opacity-70",
               )}
             >
-              {busy ? <Loader2 aria-hidden className="size-9 animate-spin" /> : <FileSpreadsheet aria-hidden className="size-9" strokeWidth={1.6} />}
-              <span className="text-lg font-semibold">{busy ? "Reading the file…" : "Upload a file"}</span>
-              <span className="text-[14px] text-muted-foreground">Up to 5 MB</span>
+              <SourceIcon>{busy ? <Loader2 aria-hidden className="animate-spin" /> : <FileSpreadsheet aria-hidden />}</SourceIcon>
+              <SourceWords title={busy ? "Reading the file…" : "Upload a file"} hint="Up to 5 MB" />
               <input
                 ref={fileRef}
                 type="file"
@@ -348,28 +348,27 @@ export function ImportWizard({
               aria-expanded={pasteOpen}
               onClick={() => setPasteOpen((value) => !value)}
               className={cn(
-                "flex min-h-40 flex-col items-center justify-center gap-3 rounded-2xl border bg-surface p-5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                SOURCE_ROW,
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 pasteOpen ? "border-accent ring-1 ring-accent" : "border-border hover:border-ring",
               )}
             >
-              <ClipboardPaste aria-hidden className="size-9" strokeWidth={1.6} />
-              <span className="text-lg font-semibold">Paste from Google Sheets</span>
-              <span className="text-[14px] text-muted-foreground">Or from Excel: copy, then paste</span>
+              <SourceIcon><ClipboardPaste aria-hidden /></SourceIcon>
+              <SourceWords title="Paste from Google Sheets" hint="Or from Excel: copy, then paste" />
             </button>
             <a
               href={sampleUrl}
               download
-              className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-surface p-5 text-center transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className={cn(SOURCE_ROW, "border-border hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}
             >
-              <Download aria-hidden className="size-9" strokeWidth={1.6} />
-              <span className="text-lg font-semibold">Download the example</span>
-              <span className="text-[14px] text-muted-foreground">A sheet with the columns we know</span>
+              <SourceIcon><Download aria-hidden /></SourceIcon>
+              <SourceWords title="Download the example" hint="A sheet with the columns we know" />
             </a>
           </div>
 
           {pasteOpen ? (
-            <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
-              <Label htmlFor="pasted-sheet" className="text-base font-semibold">
+            <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4">
+              <Label htmlFor="pasted-sheet" className="text-[14px] pointer-coarse:text-base font-semibold">
                 Copy the heading row and the rows under it, then paste here
               </Label>
               <Textarea
@@ -379,12 +378,12 @@ export function ImportWizard({
                 autoFocus
                 onChange={(event) => setPasted(event.target.value)}
                 placeholder={kind === "products" ? "Item\tSKU\tPrice\tQty\nScreen assembly\tSCR-01\t99.00\t5" : "First name\tLast name\tPhone\nAna\tLopez\t555 0100"}
-                className="text-base"
+                className="text-[14px] pointer-coarse:text-base"
               />
               <p className="text-[14px] text-muted-foreground">Works with private Google Sheets: no sharing settings, no Google password.</p>
               <Button
                 type="button"
-                className="h-12 self-start px-6 text-base"
+                className="h-10 pointer-coarse:h-12 self-start px-6 text-[14px] pointer-coarse:text-base"
                 disabled={busy || !pasted.trim()}
                 onClick={() => void send(new File([pasted], "pasted-sheet.tsv", { type: "text/tab-separated-values" }))}
               >
@@ -399,17 +398,17 @@ export function ImportWizard({
       {step === 1 && upload ? (
         <section aria-labelledby="import-step" className="flex flex-col gap-4">
           <div>
-            <h2 id="import-step" className="text-2xl font-semibold tracking-tight">We matched these for you</h2>
-            <p className="text-base text-muted-foreground">Check each one against the examples. Tap Change if a column is wrong.</p>
+            <h2 id="import-step" className="text-lg font-semibold">We matched these for you</h2>
+            <p className="text-[14px] pointer-coarse:text-base text-muted-foreground">Check each one against the examples. Tap Change if a column is wrong.</p>
           </div>
 
           {onSuggest ? (
-            <div className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4">
+            <div className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="max-w-lg text-body text-muted-foreground">
                   Odd column names? The assistant can read the headings and the first three rows and match them for you.
                 </p>
-                <Button type="button" variant="outline" className="h-12 px-4 text-body" disabled={busy} onClick={() => void suggest()}>
+                <Button type="button" variant="outline" className="h-10 pointer-coarse:h-12 px-4 text-body" disabled={busy} onClick={() => void suggest()}>
                   <Sparkles aria-hidden />
                   {busy ? "Working…" : "Let the assistant match them"}
                 </Button>
@@ -420,16 +419,16 @@ export function ImportWizard({
 
           <ul className="grid gap-3 lg:grid-cols-2">{coreFields.map(columnRow)}</ul>
 
-          <details className="group rounded-2xl border border-border bg-surface">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 text-base font-semibold [&::-webkit-details-marker]:hidden">
+          <details className="group rounded-xl border border-border bg-surface">
+            <summary className="flex min-h-10 pointer-coarse:min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-[14px] pointer-coarse:text-base font-semibold [&::-webkit-details-marker]:hidden">
               More details · {matchedExtras} of {extraFields.length} matched
               <span className="text-[14px] font-normal text-muted-foreground group-open:hidden">Show</span>
             </summary>
             <ul className="grid gap-3 border-t border-border p-3 lg:grid-cols-2">{extraFields.map(columnRow)}</ul>
           </details>
 
-          <details className="rounded-2xl border border-border bg-surface">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center px-4 text-base font-semibold [&::-webkit-details-marker]:hidden">
+          <details className="rounded-xl border border-border bg-surface">
+            <summary className="flex min-h-10 pointer-coarse:min-h-12 cursor-pointer list-none items-center px-4 text-[14px] pointer-coarse:text-base font-semibold [&::-webkit-details-marker]:hidden">
               Wrong sheet, or the headings are not on the first row?
             </summary>
             <div className="flex flex-wrap items-end gap-3 border-t border-border p-4">
@@ -437,16 +436,16 @@ export function ImportWizard({
                 <div className="flex min-w-48 flex-1 flex-col gap-2">
                   <Label htmlFor="import-sheet" className="text-body">Sheet</Label>
                   <Select value={upload.sheetName} disabled={busy} onValueChange={(name) => { if (sourceFile.current) void send(sourceFile.current, name); }}>
-                    <SelectTrigger id="import-sheet" className="h-12 text-base"><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="import-sheet" className="h-10 pointer-coarse:h-12 text-[14px] pointer-coarse:text-base"><SelectValue /></SelectTrigger>
                     <SelectContent>{upload.sheets.map((name) => <SelectItem key={name} value={name}>{name}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               ) : null}
               <div className="flex w-40 flex-col gap-2">
                 <Label htmlFor="header-row" className="text-body">Headings are on row</Label>
-                <Input id="header-row" inputMode="numeric" value={headerRow} disabled={busy} onChange={(event) => setHeaderRow(event.target.value.replace(/[^0-9]/g, "").slice(0, 2))} className="h-12 text-base" />
+                <Input id="header-row" inputMode="numeric" value={headerRow} disabled={busy} onChange={(event) => setHeaderRow(event.target.value.replace(/[^0-9]/g, "").slice(0, 2))} className="h-10 pointer-coarse:h-12 text-[14px] pointer-coarse:text-base" />
               </div>
-              <Button type="button" variant="outline" className="h-12 px-4 text-body" disabled={busy} onClick={() => { if (sourceFile.current) void send(sourceFile.current, upload.sheetName, headerRow); }}>
+              <Button type="button" variant="outline" className="h-10 pointer-coarse:h-12 px-4 text-body" disabled={busy} onClick={() => { if (sourceFile.current) void send(sourceFile.current, upload.sheetName, headerRow); }}>
                 Read it again
               </Button>
             </div>
@@ -464,8 +463,8 @@ export function ImportWizard({
       {step === 2 && preview ? (
         <section aria-labelledby="import-step" className="flex flex-col gap-4">
           <div>
-            <h2 id="import-step" className="text-2xl font-semibold tracking-tight">Check before anything is saved</h2>
-            <p className="text-base text-muted-foreground">Rows with a problem are left out and listed afterwards. Everything else goes in.</p>
+            <h2 id="import-step" className="text-lg font-semibold">Check before anything is saved</h2>
+            <p className="text-[14px] pointer-coarse:text-base text-muted-foreground">Rows with a problem are left out and listed afterwards. Everything else goes in.</p>
           </div>
 
           <div className="grid grid-cols-3 gap-3">
@@ -476,7 +475,7 @@ export function ImportWizard({
 
           {preview.duplicates > 0 ? (
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 text-lg font-semibold">
+              <legend className="mb-2 text-[15px] font-semibold">
                 {preview.duplicates} {preview.duplicates === 1 ? "row matches" : "rows match"} {noun} you already have
               </legend>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -487,15 +486,15 @@ export function ImportWizard({
           ) : null}
 
           <div className="flex flex-col gap-2">
-            <h3 className="text-lg font-semibold">The first {preview.rows.length} rows</h3>
+            <h3 className="text-[15px] font-semibold">The first {preview.rows.length} rows</h3>
             <ul className="grid gap-2 lg:grid-cols-2">
               {preview.rows.map((row) => {
                 const shown = fields.filter((field) => isMatched(field.key)).slice(0, 4);
                 const [first, ...rest] = shown;
                 return (
-                  <li key={row.row} className="flex flex-col gap-1 rounded-2xl border border-border bg-surface p-3">
+                  <li key={row.row} className="flex flex-col gap-1 rounded-xl border border-border bg-surface p-3">
                     <div className="flex items-start justify-between gap-3">
-                      <span className="min-w-0 text-base font-semibold [overflow-wrap:anywhere]">
+                      <span className="min-w-0 text-[14px] pointer-coarse:text-base font-semibold [overflow-wrap:anywhere]">
                         {first ? row.values[first.key] || "(blank)" : `Row ${row.row}`}
                       </span>
                       {row.errors.length > 0 ? (
@@ -521,11 +520,11 @@ export function ImportWizard({
       ) : null}
 
       {step === 3 && summary ? (
-        <section aria-labelledby="import-step" className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-5 sm:p-8">
+        <section aria-labelledby="import-step" className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-5 sm:p-8">
           <div className="flex flex-col items-center gap-3 text-center">
-            <CheckCircle2 aria-hidden className="size-12" strokeWidth={1.75} />
-            <h2 id="import-step" className="text-2xl font-semibold tracking-tight">All done</h2>
-            <p className="text-base text-muted-foreground">Your list is in. The copy of the file has been deleted.</p>
+            <CheckCircle2 aria-hidden className="size-10" strokeWidth={1.75} />
+            <h2 id="import-step" className="text-lg font-semibold">All done</h2>
+            <p className="text-[14px] pointer-coarse:text-base text-muted-foreground">Your list is in. The copy of the file has been deleted.</p>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -538,7 +537,7 @@ export function ImportWizard({
 
           {summary.errors.length > 0 ? (
             <div className="flex flex-col gap-2 rounded-xl border border-border px-4 py-3">
-              <span className="text-base font-semibold">Rows that were left out</span>
+              <span className="text-[14px] pointer-coarse:text-base font-semibold">Rows that were left out</span>
               <ul className="flex flex-col gap-1 text-body">
                 {summary.errors.slice(0, 15).map((row) => (
                   <li key={row.row}>
@@ -550,7 +549,7 @@ export function ImportWizard({
             </div>
           ) : null}
 
-          <Button asChild className="h-14 self-center px-8 text-base">
+          <Button asChild className="h-11 pointer-coarse:h-14 self-center px-8 text-[14px] pointer-coarse:text-base">
             <Link href={doneHref}>
               {doneLabel}
               <ACTIONS.next />
@@ -563,7 +562,7 @@ export function ImportWizard({
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
           <Button
             variant="outline"
-            className="h-12 px-5 text-base"
+            className="h-10 pointer-coarse:h-12 px-5 text-[14px] pointer-coarse:text-base"
             disabled={busy}
             onClick={() => {
               setError(null);
@@ -575,13 +574,13 @@ export function ImportWizard({
           </Button>
 
           {step === 1 ? (
-            <Button className="h-14 px-8 text-base" disabled={busy || missingRequired.length > 0} onClick={() => void runPreview()}>
+            <Button className="h-11 pointer-coarse:h-14 px-8 text-[14px] pointer-coarse:text-base" disabled={busy || missingRequired.length > 0} onClick={() => void runPreview()}>
               {busy ? <Loader2 className="animate-spin" /> : null}
               {busy ? "Checking…" : "Looks right"}
               {busy ? null : <ACTIONS.next />}
             </Button>
           ) : (
-            <Button className="h-14 px-8 text-base" disabled={busy || (preview?.valid ?? 0) === 0} onClick={() => void runCommit()}>
+            <Button className="h-11 pointer-coarse:h-14 px-8 text-[14px] pointer-coarse:text-base" disabled={busy || (preview?.valid ?? 0) === 0} onClick={() => void runCommit()}>
               {busy ? <Loader2 className="animate-spin" /> : <ACTIONS.upload />}
               {busy ? "Adding…" : commitLabel(kind, preview, mode)}
             </Button>
@@ -606,6 +605,26 @@ function commitLabel(kind: ImportKind, preview: ImportPreview | null, mode: Dupl
   return `Add ${preview.valid} ${preview.valid === 1 ? noun : `${noun}s`}`;
 }
 
+/** One way in on the first step, as a compact row (~64px): icon chip, then the words. */
+const SOURCE_ROW = "flex min-h-16 flex-row items-center gap-3 rounded-xl border bg-surface p-3.5 text-left transition-colors";
+
+function SourceIcon({ children }: { children: React.ReactNode }) {
+  return (
+    <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-foreground [&_svg]:size-5">
+      {children}
+    </span>
+  );
+}
+
+function SourceWords({ title, hint }: { title: string; hint: string }) {
+  return (
+    <span className="flex min-w-0 flex-col gap-0.5">
+      <span className="text-[15px] font-semibold leading-tight">{title}</span>
+      <span className="text-[13px] leading-snug text-muted-foreground">{hint}</span>
+    </span>
+  );
+}
+
 /** 1 Your file, 2 Columns, 3 Check, 4 Done: where you are, in words, never a button. */
 function Steps({ current }: { current: number }) {
   return (
@@ -618,20 +637,20 @@ function Steps({ current }: { current: number }) {
             key={label}
             aria-current={here ? "step" : undefined}
             className={cn(
-              "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-center sm:flex-row sm:justify-start sm:gap-2 sm:px-3 sm:text-left",
+              "flex min-h-10 pointer-coarse:min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 text-center sm:flex-row sm:justify-start sm:gap-2 sm:px-3 sm:py-1.5 sm:text-left",
               here ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-foreground",
             )}
           >
             <span
               aria-hidden
               className={cn(
-                "flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
+                "flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold",
                 here ? "bg-accent-foreground text-accent" : done ? "bg-accent-soft text-accent-soft-foreground" : "bg-surface-hover text-muted-foreground",
               )}
             >
-              {done ? <Check className="size-4" strokeWidth={3} /> : index + 1}
+              {done ? <Check className="size-3.5" strokeWidth={3} /> : index + 1}
             </span>
-            <span className="truncate text-label font-semibold sm:text-body">
+            <span className="truncate text-label font-semibold sm:text-[14px]">
               {label}
               {done ? <span className="sr-only"> (done)</span> : null}
             </span>
@@ -645,8 +664,8 @@ function Steps({ current }: { current: number }) {
 /** A big count with its word under it. Words carry the meaning, not colour. */
 function BigNumber({ label, value }: { label: string; value: number }) {
   return (
-    <div className="flex flex-col gap-1 rounded-2xl border border-border bg-surface px-4 py-4">
-      <span className="rf-num text-[32px] font-semibold leading-none tabular-nums tracking-tight">{value.toLocaleString()}</span>
+    <div className="flex flex-col gap-1 rounded-xl border border-border bg-surface px-4 py-4">
+      <span className="rf-num text-[28px] font-semibold leading-none tabular-nums tracking-tight">{value.toLocaleString()}</span>
       <span className="text-body text-muted-foreground">{label}</span>
     </div>
   );
@@ -669,12 +688,12 @@ function ModeCard({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "relative flex min-h-16 flex-col gap-1 rounded-2xl border px-4 py-3.5 pr-12 text-left transition-colors",
+        "relative flex min-h-14 flex-col gap-1 rounded-xl border px-4 py-3.5 pr-12 text-left transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
         active ? "border-accent ring-1 ring-accent" : "border-border-strong bg-surface hover:bg-surface-hover",
       )}
     >
-      <span className="text-base font-semibold">{title}</span>
+      <span className="text-[14px] pointer-coarse:text-base font-semibold">{title}</span>
       <span className="text-[14px] text-muted-foreground">{hint}</span>
       {active ? (
         <span aria-hidden className="absolute right-3 top-3 flex size-7 items-center justify-center rounded-full bg-accent text-accent-foreground">

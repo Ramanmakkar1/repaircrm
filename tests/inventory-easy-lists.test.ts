@@ -52,6 +52,13 @@ describe("stockSubtitle and groupDetail", () => {
     expect(groupDetail(138, 12)).toBe("138 in stock · 12 items");
     expect(groupDetail(0, 2)).toBe("0 in stock · 2 items");
   });
+
+  it("never prints a negative shelf, and says a shelf of services is not counted", () => {
+    expect(groupDetail(-1, 2)).toBe("0 in stock · 2 items");
+    expect(groupDetail(0, 2, 0)).toBe("2 services · not counted");
+    expect(groupDetail(0, 1, 0)).toBe("1 service · not counted");
+    expect(groupDetail(5, 3, 1)).toBe("5 in stock · 3 items");
+  });
 });
 
 describe("purchase order words", () => {

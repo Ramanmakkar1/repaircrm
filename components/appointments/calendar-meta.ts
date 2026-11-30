@@ -43,14 +43,16 @@ export const HOUR_PX = 64;
 export const GRID_HEIGHT_PX = VISIBLE_HOURS * HOUR_PX;
 
 /** Even a 15-minute job needs to be readable and clickable. */
-const MIN_BLOCK_PX = 26;
+export const MIN_BLOCK_PX = 26;
 
 /**
- * Easy mode's calendar: an hour is 96px, so half an hour is a 48px block, and
- * no block is shorter than 48px, the touch target every Easy screen keeps.
+ * Easy mode's calendar on a touch screen: an hour is 80px, so half an hour is a
+ * 40px block. With a mouse the grid draws 60px hours (week-grid.tsx sets the
+ * hour height in CSS, `--rf-hour`, so the server render follows the pointer).
+ * No block is shorter than 40px, the control height every desktop screen keeps.
  */
-export const EASY_HOUR_PX = 96;
-export const EASY_MIN_BLOCK_PX = 48;
+export const EASY_HOUR_PX = 80;
+export const EASY_MIN_BLOCK_PX = 40;
 
 export const HOUR_SLOTS: number[] = Array.from(
   { length: VISIBLE_HOURS },
@@ -347,24 +349,44 @@ function windowStart(day: Date, zone?: string): number {
   return dayStart.getTime();
 }
 
+/** Minutes from the top of the visible window, not clamped (negative before 8 AM). */
+function rawOffsetMinutes(day: Date, moment: Date, zone?: string): number {
+  return (moment.getTime() - windowStart(day, zone)) / 60_000;
+}
+
 /** Minutes from the top of the visible window, clamped into it. */
 function offsetMinutes(day: Date, moment: Date, zone?: string): number {
-  const minutes = (moment.getTime() - windowStart(day, zone)) / 60_000;
-  return Math.max(0, Math.min(VISIBLE_HOURS * 60, minutes));
+  return Math.max(0, Math.min(VISIBLE_HOURS * 60, rawOffsetMinutes(day, moment, zone)));
+}
+
+/** Minutes from the top of the window to the "now" line, or null when the clock is outside the window. */
+export function nowOffsetMinutes(now: Date, zone?: string): number | null {
+  const { hour, minute } = wallHourMinute(now, zone);
+  const minutes = (hour - DAY_START_HOUR) * 60 + minute;
+  if (minutes < 0 || minutes > VISIBLE_HOURS * 60) return null;
+  return minutes;
 }
 
 /** Where the "now" line sits on a day column, or null when the clock is outside the window. */
 export function nowOffsetPx(now: Date, zone?: string, hourPx: number = HOUR_PX): number | null {
-  const { hour, minute } = wallHourMinute(now, zone);
-  const minutes = (hour - DAY_START_HOUR) * 60 + minute;
-  if (minutes < 0 || minutes > VISIBLE_HOURS * 60) return null;
-  return (minutes / 60) * hourPx;
+  const minutes = nowOffsetMinutes(now, zone);
+  return minutes === null ? null : (minutes / 60) * hourPx;
 }
 
 export type Positioned<T> = {
   item: T;
   topPx: number;
   heightPx: number;
+  /** Minutes from the top of the window to where the block is drawn (clamped into the window). */
+  startMinutes: number;
+  /** How many of the visit's minutes fall inside the window (0 for a visit wholly outside it). */
+  minutes: number;
+  /**
+   * A visit that starts outside the 8 AM-8 PM window is pinned to the window's
+   * edge ("before" at the top, "after" at the bottom); its block must say its
+   * real time, or it reads as an 8 AM (or 7:30 PM) booking.
+   */
+  outside: "before" | "after" | null;
   /** 0-based column within the overlap cluster. */
   lane: number;
   /** How many columns that cluster needs. */
@@ -430,13 +452,20 @@ export function layoutDay<T extends Interval>(
     }
     clusterEnd = Math.max(clusterEnd, end);
 
-    const top = (offsetMinutes(day, item.startsAt, options.zone) / 60) * hourPx;
-    const bottom = (offsetMinutes(day, item.endsAt, options.zone) / 60) * hourPx;
+    const rawStart = rawOffsetMinutes(day, item.startsAt, options.zone);
+    const startMinutes = offsetMinutes(day, item.startsAt, options.zone);
+    const endMinutes = offsetMinutes(day, item.endsAt, options.zone);
+    const height = Math.max(minBlockPx, ((endMinutes - startMinutes) / 60) * hourPx);
+    // A block never hangs below the last hour line: a late one sits inside the last hour.
+    const top = Math.max(0, Math.min((startMinutes / 60) * hourPx, VISIBLE_HOURS * hourPx - height));
 
     cluster.push({
       item,
       topPx: top,
-      heightPx: Math.max(minBlockPx, bottom - top),
+      heightPx: height,
+      startMinutes,
+      minutes: endMinutes - startMinutes,
+      outside: rawStart < 0 ? "before" : rawStart >= VISIBLE_HOURS * 60 ? "after" : null,
       lane,
       lanes: 1,
     });

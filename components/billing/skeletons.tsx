@@ -29,7 +29,7 @@ function HeaderSkeleton({ actions = 1 }: { actions?: number }) {
       {actions > 0 ? (
         <div className="flex shrink-0 items-center gap-2.5">
           {Array.from({ length: actions }, (_, index) => (
-            <Skeleton key={index} className="h-12 w-32 rounded-md" />
+            <Skeleton key={index} className="h-10 w-32 rounded-lg" />
           ))}
         </div>
       ) : null}
@@ -60,20 +60,20 @@ export function BillingListSkeleton({
         <div className="flex flex-col gap-3">
           <div className="flex gap-2 overflow-hidden">
             {Array.from({ length: filters }, (_, index) => (
-              <Skeleton key={index} className="h-11 w-24 shrink-0 rounded-xl" />
+              <Skeleton key={index} className="h-9 w-20 shrink-0 rounded-lg" />
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Skeleton className="h-12 min-w-0 flex-1 rounded-xl sm:max-w-xl" />
-            <Skeleton className="h-12 w-28 rounded-xl" />
+            <Skeleton className="h-11 min-w-0 flex-1 rounded-lg sm:max-w-xl" />
+            <Skeleton className="h-10 w-24 rounded-lg" />
           </div>
         </div>
       ) : null}
 
-      {/* The Easy-mode record cards: one column on a phone, two on a tablet. */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
+      {/* The Easy-mode record cards (about 76px): one column until a laptop, then two, as DocumentGrid. */}
+      <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2 2xl:grid-cols-3">
         {Array.from({ length: cards }, (_, index) => (
-          <Skeleton key={index} className="h-28 rounded-2xl" />
+          <Skeleton key={index} className="h-[76px] rounded-xl" />
         ))}
       </div>
     </div>

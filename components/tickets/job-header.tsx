@@ -10,15 +10,14 @@ import { phoneLinks, priorityWords } from "./job-screen-logic";
 import type { DueWords } from "./repair-card-facts";
 
 /**
- * The top of the Easy-mode repair screen: a big picture of the device, what it
+ * The top of the Easy-mode repair screen: a picture of the device, what it
  * is, where it stands, and who it is for, with the phone one tap away.
  *
- *   ← Repairs                                                  [ More ]
- *   [ picture ]  #1008 Lenovo ThinkPad T14 Gen 3
- *                ThinkPad T14 - pop-ups and browser redirects
- *                ● New   Due in 6h   Low priority
- *   ──────────────────────────────────────────────────────────────────
- *   Owen Fitzgerald      [ Call (512) 555-0189 ]  [ Text ]
+ *   ← Repairs
+ *   [ pic ]  #1008 Lenovo ThinkPad T14 Gen 3                    [ More ]
+ *            ThinkPad T14 - pop-ups and browser redirects
+ *            ● New   Due in 6h   Low priority
+ *            Owen Fitzgerald   [ Call (512) 555-0189 ]  [ Text ]
  *
  * Everything is a word (status, due date, priority), the customer is a link and
  * the two phone buttons are siblings of it, never nested inside it. The picture
@@ -64,38 +63,35 @@ export function JobHeader({
 
   return (
     <header className="flex flex-col gap-3">
-      {back || more ? (
-        <div className={back ? "flex items-center justify-between gap-3" : "flex items-center justify-end gap-3"}>
-          {back ? (
-            <Link
-              href={back.href}
-              data-touch-control
-              className="inline-flex min-h-12 w-fit items-center gap-1.5 rounded-lg text-base font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <ArrowLeft aria-hidden className="size-5 shrink-0" />
-              {back.label}
-            </Link>
-          ) : null}
-          {more ? <div className="shrink-0">{more}</div> : null}
-        </div>
+      {back ? (
+        <Link
+          href={back.href}
+          data-touch-control
+          className="inline-flex min-h-10 w-fit items-center gap-1.5 rounded-lg text-[14px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <ArrowLeft aria-hidden className="size-4 shrink-0" />
+          {back.label}
+        </Link>
       ) : null}
 
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-2xl border border-border bg-surface p-4 sm:gap-x-5 sm:p-5">
+      {/* More sits in the card's top-right corner from `sm` (one control, not a row of its own over the card);
+          on a phone it is the card's last, full-width row. */}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-y-2.5 sm:px-5">
         <DeviceVisual
           label={title}
           type={deviceType ?? ""}
           photoId={photoId}
-          className="size-24 self-start rounded-2xl sm:row-span-3 sm:size-32"
+          className="size-16 self-start rounded-xl sm:row-span-3 sm:size-18"
         />
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-balance break-words text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
+        <div className="flex min-w-0 flex-col gap-0.5 sm:col-start-2 sm:row-start-1">
+          <h1 className="text-balance break-words text-xl font-semibold leading-tight tracking-tight sm:text-2xl">
             <span className="rf-num">#{number}</span> {title}
           </h1>
-          {subject ? <p className="text-base leading-snug text-muted-foreground">{subject}</p> : null}
+          {subject ? <p className="text-[14px] leading-snug text-muted-foreground">{subject}</p> : null}
         </div>
 
         {/* The state of it, all in words. Under the picture on a phone so the three fit one line. */}
-        <div className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-1 sm:col-start-2">
+        <div className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-1 sm:col-start-2 sm:row-start-2">
           {status}
           {due ? (
             <MetaChip icon={Clock} tone={due.alert ? "alert" : "neutral"}>
@@ -107,27 +103,27 @@ export function JobHeader({
         </div>
 
         {/* Who it is for, with the phone one tap away. */}
-        <div className="col-span-2 flex flex-col gap-2 sm:col-span-1 sm:col-start-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-1">
+        <div className="col-span-2 flex flex-col gap-2 sm:col-span-2 sm:col-start-2 sm:row-start-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1">
           <Link
             href={`/customers/${customer.id}`}
             data-touch-control
-            className="inline-flex min-h-12 min-w-0 items-center gap-2 rounded-lg text-xl font-semibold text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-10 min-w-0 items-center gap-2 rounded-lg text-[15px] font-semibold text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <User aria-hidden className="size-5 shrink-0" />
+            <User aria-hidden className="size-4 shrink-0" />
             <span className="min-w-0 break-words">{customer.name}</span>
           </Link>
           {phone ? (
             <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-              <Button asChild variant="outline" className="h-14 gap-3 px-4 text-base sm:h-12 [&_svg]:size-5">
+              <Button asChild variant="outline" className="h-12 gap-2 px-3.5 text-[14px] sm:h-10 [&_svg]:size-4">
                 <a href={phone.tel} aria-label={`Call ${phone.display}`}>
                   <Phone aria-hidden />
-                  <span className="flex flex-col items-start leading-tight sm:flex-row sm:items-center sm:gap-2">
+                  <span className="flex flex-col items-start leading-tight sm:flex-row sm:items-center sm:gap-1.5">
                     <span>Call</span>
-                    <span className="rf-num text-label font-medium text-muted-foreground sm:text-base sm:text-foreground">{phone.display}</span>
+                    <span className="rf-num text-label font-medium text-muted-foreground sm:text-[14px] sm:text-foreground">{phone.display}</span>
                   </span>
                 </a>
               </Button>
-              <Button asChild variant="outline" className="h-14 px-4 text-base sm:h-12 [&_svg]:size-5">
+              <Button asChild variant="outline" className="h-12 px-3.5 text-[14px] sm:h-10 [&_svg]:size-4">
                 <a href={phone.sms} aria-label={`Text ${phone.display}`}>
                   <MessageSquare aria-hidden />
                   Text
@@ -135,9 +131,11 @@ export function JobHeader({
               </Button>
             </div>
           ) : (
-            <span className="text-base text-muted-foreground">No phone on file</span>
+            <span className="text-[14px] text-muted-foreground">No phone on file</span>
           )}
         </div>
+
+        {more ? <div className="col-span-2 sm:col-span-1 sm:col-start-3 sm:row-start-1 sm:self-start">{more}</div> : null}
       </div>
     </header>
   );

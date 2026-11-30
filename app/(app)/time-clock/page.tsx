@@ -69,14 +69,17 @@ export default async function TimeClockPage({
   const now = new Date();
 
   // The week and "today" are the SHOP'S, cut at its own midnight (Shop.timezone), never the server's.
+  // `week` is the one being browsed (the owner's team view); `current` is always this week, because
+  // the clock card and "Today" are about now, whichever week the owner is looking back at.
   const week = shopWeek(one(params.week), now.getTime(), zone);
+  const current = week.isThisWeek ? week : shopWeek(undefined, now.getTime(), zone);
   const start = week.from;
 
-  const [mine, team] = await Promise.all([
-    // My own week, always — a technician needs their own hours even though they
-    // cannot see anyone else's.
+  const [mine, myOpen, team] = await Promise.all([
+    // My own week, always this week — a technician needs their own hours even
+    // though they cannot see anyone else's.
     db.timeClockEntry.findMany({
-      where: { shopId, userId, clockInAt: { gte: start, lt: week.toExclusive } },
+      where: { shopId, userId, clockInAt: { gte: current.from, lt: current.toExclusive } },
       orderBy: { clockInAt: "desc" },
       select: {
         id: true,
@@ -85,9 +88,27 @@ export default async function TimeClockPage({
         note: true,
       },
     }),
+    // My running shift, whenever it started: one left open from last week is
+    // still running, and the clock card must say so (and offer Clock out)
+    // rather than "Clocked out" beside a Clock in that can only fail.
+    db.timeClockEntry.findFirst({
+      where: { shopId, userId, clockOutAt: null },
+      orderBy: { clockInAt: "desc" },
+      select: { id: true, clockInAt: true, clockOutAt: true },
+    }),
     isOwner
       ? db.timeClockEntry.findMany({
-          where: { shopId, clockInAt: { gte: start, lt: week.toExclusive } },
+          // This week also lists any shift still running from before it, so a
+          // forgotten one always shows here with its Fix this shift button.
+          where: week.isThisWeek
+            ? {
+                shopId,
+                OR: [
+                  { clockInAt: { gte: start, lt: week.toExclusive } },
+                  { clockOutAt: null, clockInAt: { lt: start } },
+                ],
+              }
+            : { shopId, clockInAt: { gte: start, lt: week.toExclusive } },
           orderBy: [{ clockInAt: "desc" }],
           select: {
             id: true,
@@ -101,11 +122,11 @@ export default async function TimeClockPage({
       : Promise.resolve([] as TeamEntry[]),
   ]);
 
-  const openEntry = mine.find((entry) => entry.clockOutAt === null) ?? null;
+  const openEntry = myOpen;
   const forgot = openEntry ? forgottenShift(openEntry, now, zone) : null;
 
-  const dayStart = week.todayFrom;
-  const dayEnd = week.todayToExclusive;
+  const dayStart = current.todayFrom;
+  const dayEnd = current.todayToExclusive;
   const isToday = (at: Date) => at >= dayStart && at < dayEnd;
 
   const todaySeconds = mine
@@ -155,7 +176,6 @@ export default async function TimeClockPage({
   const exportHref = `/time-clock/export?week=${week.monday}`;
   const isThisWeek = week.isThisWeek;
   const weekTitle = `${dayKeyLabel(week.monday, { month: "short", day: "numeric" })} – ${dayKeyLabel(week.sunday, { month: "short", day: "numeric", year: "numeric" })}`;
-  const weekOf = isThisWeek ? "" : ` (week of ${dayKeyLabel(week.monday, { month: "short", day: "numeric" })})`;
 
   return (
     <div className="flex flex-col gap-6">
@@ -178,14 +198,15 @@ export default async function TimeClockPage({
       />
 
       {/* ------------------------------------------------------------ mine */}
-      {simple ? (
+      {/* Today only belongs beside this week: looking back at an earlier week, the team's week is the page. */}
+      {!isThisWeek ? null : simple ? (
         <TodayShifts
           entries={todayEntries}
           now={now}
           zone={zone}
           caption={
             todayEntries.length === 0
-              ? `${formatHours(weekSeconds)} this week${weekOf}`
+              ? `${formatHours(weekSeconds)} this week`
               : `${formatHours(todayWorked)} worked today`
           }
         />
@@ -194,7 +215,7 @@ export default async function TimeClockPage({
         <CardHeader
           icon={ICONS.timeClock}
           title="Today"
-          description={`${formatHours(weekSeconds)} logged this week${weekOf}`}
+          description={`${formatHours(weekSeconds)} logged this week`}
         />
 
         {todayEntries.length === 0 ? (

@@ -127,6 +127,8 @@ export type PosPickup = {
   invoiceId: string | null;
   /** none only: the price quoted at check-in, which the till can put on the bill in one tap. */
   quotedCents?: number | null;
+  /** The device family's photo (/images/...), or null when no device is recorded. */
+  devicePhoto?: string | null;
 };
 
 export type PosTicketCharge = {

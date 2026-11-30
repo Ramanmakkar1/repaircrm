@@ -116,10 +116,9 @@ describe("JobHeader", () => {
     expect(out).toContain('src="/files/file_9"');
   });
 
-  it("shows the device family as an icon when there is no photo", () => {
+  it("shows the device-family picture when there is no photo", () => {
     const out = html(h(JobHeader, baseHeader));
-    expect(out).not.toContain("<img");
-    expect(out).toMatch(/lucide-(?:smartphone|laptop|tablet|monitor)/);
+    expect(out).toMatch(/<img[^>]*src="\/images\//);
   });
 
   it("flags an overdue repair in words and an urgent one in the alert tone", () => {
@@ -158,7 +157,8 @@ describe("StatusSteps", () => {
     expect(out.match(/aria-current="step"/g)).toHaveLength(1);
     const current = out.match(/<button[^>]*aria-current="step"[^>]*>[\s\S]*?<\/button>/)?.[0] ?? "";
     expect(current).toContain("Waiting for Parts");
-    expect(current).toContain("bg-accent");
+    // Filled dark like a chosen tab: the screen's blue is kept for its one big button.
+    expect(current).toContain("bg-foreground");
   });
 
   it("ticks the steps behind the current one and says so in words", () => {
@@ -175,13 +175,14 @@ describe("StatusSteps", () => {
     expect(out.match(/aria-current="step"/g)).toHaveLength(1);
   });
 
-  it("makes every pill at least 48px tall, and a real button", () => {
+  it("makes every pill a real button: 44px on a phone, a 36px segment of the 40px row from sm (a touch screen's Easy workspace lifts it to 48px)", () => {
     const out = render("New");
     const buttons = out.match(/<button\b[^>]*>/g) ?? [];
     expect(buttons).toHaveLength(6);
     for (const tag of buttons) {
       expect(tag).toContain('type="button"');
-      expect(tag).toMatch(/\bmin-h-14\b/);
+      expect(tag).toMatch(/\bmin-h-11\b/);
+      expect(tag).toMatch(/\bsm:min-h-9\b/);
     }
   });
 
@@ -271,9 +272,9 @@ describe("JobPrimaryAction", () => {
   it("sends unbilled work at the pickup shelf to the till with this repair on the bill, the hand-over beside it", () => {
     const out = render("Ready for Pickup", { unbilled: true });
     expect(out).toContain("Take payment at the till");
-    expect(out).toContain("Opens Sell with this repair on the bill, deposit already off.");
+    expect(out).toContain("Opens the POS with this repair on the bill, deposit already off.");
     expect(out).toMatch(/<a[^>]*href="\/pos\?ticket=t1"[^>]*>[\s\S]*?Take payment at the till<\/a>/);
-    expect(out).toMatch(/<a[^>]*class="[^"]*\bh-14\b[^"]*"[^>]*href="\/pos\?ticket=t1"|<a[^>]*href="\/pos\?ticket=t1"[^>]*class="[^"]*\bh-14\b/);
+    expect(out).toMatch(/<a[^>]*class="[^"]*\bh-12\b[^"]*"[^>]*href="\/pos\?ticket=t1"|<a[^>]*href="\/pos\?ticket=t1"[^>]*class="[^"]*\bh-12\b/);
     expect(out).toContain("Hand over anyway");
     expect(out).not.toContain("Make invoice");
   });
@@ -303,10 +304,10 @@ describe("JobPrimaryAction", () => {
     expect(out).toContain("Reopen repair");
   });
 
-  it("makes the big button 56px tall and the quiet one 48px", () => {
+  it("makes the big button 48px tall (the screen's one finishing action) and the quiet one the 40px control", () => {
     const out = render("Ready for Pickup", { invoice });
-    expect(out).toMatch(/<a[^>]*class="[^"]*\bh-14\b[^"]*"[^>]*href="\/invoices\/inv1\?from=repair"|<a[^>]*href="\/invoices\/inv1\?from=repair"[^>]*class="[^"]*\bh-14\b/);
-    expect(out).toMatch(/<button[^>]*class="[^"]*\bh-12\b[^"]*"[^>]*>[\s\S]*?Hand over anyway/);
+    expect(out).toMatch(/<a[^>]*class="[^"]*\bh-12\b[^"]*"[^>]*href="\/invoices\/inv1\?from=repair"|<a[^>]*href="\/invoices\/inv1\?from=repair"[^>]*class="[^"]*\bh-12\b/);
+    expect(out).toMatch(/<button[^>]*class="[^"]*\bh-10\b[^"]*"[^>]*>[\s\S]*?Hand over anyway/);
   });
 
   it("pins only the big button above the tab bar on a phone, and never on a tablet", () => {
@@ -380,9 +381,10 @@ describe("JobQuickActions", () => {
     expect(out).not.toContain("Add a charge or log time first");
   });
 
-  it("makes every tile at least 88px tall", () => {
+  it("makes every tile at least 72px tall on a phone and a 40px row from sm", () => {
     const out = html(h(JobQuickActions, props));
-    expect(out).toContain("min-h-[5.5rem]");
+    expect(out).toContain("min-h-[4.5rem]");
+    expect(out).toContain("sm:min-h-10");
   });
 
   it("is a plain grid at every width, so all six tiles show and nothing scrolls sideways", () => {
@@ -391,7 +393,7 @@ describe("JobQuickActions", () => {
     expect(row).toContain("grid-cols-3");
     expect(row).not.toMatch(/overflow-x|\bflex\b/);
     // Every tile fills its grid cell and lets its word wrap, so a long label cannot make one tile wider than the rest.
-    const tiles = out.match(/class="[^"]*min-h-\[5\.5rem\][^"]*"/g) ?? [];
+    const tiles = out.match(/class="[^"]*min-h-\[4\.5rem\][^"]*"/g) ?? [];
     expect(tiles).toHaveLength(6);
     for (const tile of tiles) {
       expect(tile).toContain("min-w-0");
@@ -463,7 +465,7 @@ describe("JobTabs", () => {
     expect(out.match(/aria-current="page"/g)).toHaveLength(1);
     const current = out.match(/<a[^>]*aria-current="page"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? "";
     expect(current).toContain("Money");
-    expect(current).toContain("bg-accent");
+    expect(current).toContain("bg-foreground");
   });
 
   it("shows counts as numbers where they mean something", () => {
@@ -495,7 +497,8 @@ describe("JobScreen", () => {
 
   it("puts the side panel to the right from a tablet up", () => {
     const out = screen();
-    expect(out).toContain("lg:grid-cols-[minmax(0,1fr)_20rem]");
+    // 21rem: two quick-action tiles to a row with "Message customer" on one line.
+    expect(out).toContain("lg:grid-cols-[minmax(0,1fr)_21rem]");
     expect(out).toContain('aria-label="Next step and facts"');
   });
 });

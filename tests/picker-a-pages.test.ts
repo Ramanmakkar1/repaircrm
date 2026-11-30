@@ -132,7 +132,7 @@ describe("Sell page", () => {
     expect(callsTo("product.findMany")[0].args.select).toMatchObject({ catalogImage: true });
   });
 
-  it("the till's product tile is handed the chosen picture in Easy and Full mode (shelves are chips, with no photos)", async () => {
+  it("the till's product tile is handed the chosen picture in Easy and Full mode (shelves are a picker, with no photos)", async () => {
     expect(catalogEntryByKey("wall-charger")?.image).toBeTruthy();
     for (const simple of [true, false]) {
       prefs.simple = simple;
@@ -141,7 +141,7 @@ describe("Sell page", () => {
       const html = await renderSell();
       expect(catalogOf(html), `simple=${simple}`).toBe("wall-charger");
       expect(html, `simple=${simple}`).toContain(`aria-label="Add ${NAME} to sale"`);
-      expect(html, `simple=${simple}`).toContain(">Zorblax shelf</button>");
+      expect(html, `simple=${simple}`).toContain(">Zorblax shelf</option>");
       expect(html, `simple=${simple}`).not.toContain("What are you selling?");
     }
     // A product with no chosen picture hands on none.

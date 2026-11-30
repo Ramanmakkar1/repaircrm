@@ -42,7 +42,7 @@ describe("SettingsSkeleton (loading state)", () => {
 
   it("Easy mode tiles are the live tile's height and shape", () => {
     const html = render(true);
-    expect(html).toContain("h-24 rounded-2xl");
+    expect(html).toContain("h-16 rounded-xl");
   });
 
   it("Full mode keeps the side rail and has no hub tiles", () => {

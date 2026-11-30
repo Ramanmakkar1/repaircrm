@@ -208,7 +208,7 @@ function ShopLinkCard({ config }: { config: ConnectConfig }) {
                     : "Off. Switch it on under Check-in & reviews to add it here."}
                 </span>
               </span>
-              <Button variant="outline" className="h-12 px-4" asChild>
+              <Button variant="outline" className="h-10 px-3.5 pointer-coarse:h-12" asChild>
                 <Link href="/settings?tab=checkin">Open</Link>
               </Button>
             </div>
@@ -246,7 +246,7 @@ function ShopLinkCard({ config }: { config: ConnectConfig }) {
               value={draft.hours}
               onChange={(event) => edit({ hours: event.target.value })}
               placeholder={"Mon–Fri 9am–6pm\nSat 10am–4pm\nSunday closed"}
-              className="text-base"
+              className="text-[14px]"
             />
             <p className="text-[14px] text-muted-foreground">
               Shown under your address. Leave it blank and the line is left out.
@@ -339,7 +339,7 @@ function WebsiteSnippet({
       </p>
 
       <div>
-        <Button variant="outline" className="h-12 px-4" onClick={copy}>
+        <Button variant="outline" className="h-10 px-3.5 pointer-coarse:h-12" onClick={copy}>
           {copied ? <ACTIONS.save aria-hidden /> : <ACTIONS.copy aria-hidden />}
           {copied ? "Copied" : "Copy the website code"}
         </Button>
@@ -379,7 +379,7 @@ function WebsiteSnippet({
         <button
           type="button"
           onClick={() => setShowForm((current) => !current)}
-          className="inline-flex min-h-12 w-fit items-center text-body font-semibold text-accent hover:underline"
+          className="inline-flex min-h-10 w-fit items-center text-[14px] font-semibold text-accent hover:underline pointer-coarse:min-h-12"
         >
           {showForm ? "Hide the plain form" : "Rather have a plain form on your page?"}
         </button>
@@ -545,7 +545,8 @@ function ConnectRow({
 }: ConnectRowProps) {
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-4">
-      <div className="flex min-w-0 flex-1 items-start gap-3.5">
+      {/* A 16rem basis: on a phone the button wraps under the words instead of squeezing them to one word a line. */}
+      <div className="flex min-w-0 flex-[1_1_16rem] items-start gap-3.5">
         <IconChip
           icon={icon}
           className={
@@ -570,7 +571,7 @@ function ConnectRow({
       </div>
       <Button
         variant={status === "off" && !disabled ? "default" : "outline"}
-        className="h-12 px-4"
+        className="h-10 px-3.5 pointer-coarse:h-12"
         asChild
       >
         <Link href={href}>

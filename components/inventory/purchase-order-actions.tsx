@@ -30,11 +30,11 @@ import { ReceivePoDialog, type ReceivableLine } from "./receive-po-dialog";
 import { nextPoAction } from "./easy-lists";
 import { CANCELABLE_PO_STATUSES, RECEIVABLE_PO_STATUSES, asPoStatus } from "./purchasing";
 
-/** Easy-mode buttons: a thumb-sized 48px, readable at arm's length. */
-const BIG = "h-12 px-5 text-base [&_svg]:size-5";
+/** Easy-mode buttons: 40px with a mouse, a thumb-sized 48px on a touch screen. */
+const BIG = "h-10 px-4 text-[14px] pointer-coarse:h-12 pointer-coarse:px-5";
 
 /** Dialog buttons in every mode: a dialog renders outside the page, where the Easy-mode sizing never reaches. */
-const DIALOG_BUTTON = "h-12 px-5 text-base";
+const DIALOG_BUTTON = "h-10 px-4 text-[14px] pointer-coarse:h-12 pointer-coarse:px-5";
 
 const EMPTY: PoActionState = {};
 
@@ -274,14 +274,14 @@ function MarkOrderedDialog({
           ) : null}
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="po-ordered-expected" className="text-base">Arriving on</Label>
+            <Label htmlFor="po-ordered-expected" className="text-[14px]">Arriving on</Label>
             <Input
               id="po-ordered-expected"
               name="expectedAt"
               type="date"
               value={date}
               onChange={(event) => setDate(event.target.value)}
-              className="h-12 text-base"
+              className="h-10 text-[14px] pointer-coarse:h-12"
             />
             <p className="text-[14px] text-muted-foreground">
               Leave it blank if they didn&rsquo;t say.

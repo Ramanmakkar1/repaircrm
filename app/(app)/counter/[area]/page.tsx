@@ -6,6 +6,7 @@ import { locationWhere } from "@/lib/location";
 import { requestNow } from "@/lib/now";
 import { hubTilePhoto, TOUCH_WORKSPACES, workspaceActions, workspacePhoto, type HubMark } from "@/lib/touch-workspace";
 import { PictureTile } from "@/components/counter/picture-tile";
+import { PAGE_TITLE_CLASS } from "@/components/ui/page-header";
 import { PhotoVisual } from "@/components/ui/record-card";
 import { hubCountKeys, hubCountWords, loadHubCounts } from "./hub-counts";
 
@@ -40,25 +41,27 @@ export default async function TaskWorkspace({ params }: { params: Promise<{ area
   const counts = await loadHubCounts(hubCountKeys(actions, user.role), user, branch, requestNow());
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-      <header className="flex items-center gap-4 sm:gap-5">
-        <PhotoVisual src={hero} className="size-24 sm:size-28" />
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
+      {/* A modest header: a 40px icon chip beside the title, at the one PageHeader title size. */}
+      <header className="flex items-center gap-3">
+        <PhotoVisual src={hero} className="size-10 shrink-0 rounded-lg" />
         <div className="min-w-0">
-          <h1 className="text-title font-semibold leading-9 tracking-tight">{workspace.title}</h1>
-          <p className="mt-1 max-w-xl text-base leading-snug text-muted-foreground">{workspace.description}</p>
+          <h1 className={PAGE_TITLE_CLASS}>{workspace.title}</h1>
+          <p className="mt-0.5 max-w-xl text-[14px] leading-snug text-muted-foreground">{workspace.description}</p>
         </div>
       </header>
       {workspace.steps.length ? (
-        <ol aria-label={`${workspace.title} steps`} className="flex flex-wrap items-center gap-x-5 gap-y-2 text-body text-muted-foreground">
+        <ol aria-label={`${workspace.title} steps`} className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px] text-muted-foreground">
           {workspace.steps.map((step, index) => (
             <li key={step} className="flex items-center gap-2">
-              <span className="flex size-7 items-center justify-center rounded-full border border-border text-xs font-semibold">{index + 1}</span>
+              <span className="flex size-6 items-center justify-center rounded-full border border-border text-xs font-semibold">{index + 1}</span>
               {step}
             </li>
           ))}
         </ol>
       ) : null}
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+      {/* Compact row cards from `sm` (small stacked tiles on a phone): two across, three on a wide screen. */}
+      <ul className="grid grid-cols-2 gap-3 xl:grid-cols-3">
         {actions.map((action, index) => {
           const count = action.count ? counts[action.count] : undefined;
           const words = action.count && typeof count === "number" ? hubCountWords(action.count, count) : null;

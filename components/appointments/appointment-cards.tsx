@@ -31,7 +31,7 @@ const FACT_ICON: Record<CardFact["key"], typeof Clock> = {
 
 /**
  * The Easy-mode list: each day that has bookings, as a heading and a grid of
- * big cards, in place of the dense table in `appointment-list.tsx`. Same data,
+ * compact cards, in place of the dense table in `appointment-list.tsx`. Same data,
  * same row actions (Mark done / Cancel / Reopen / Delete), same links.
  *
  *   [ 9:00 ]  Okonkwo Dental ..................... [ Scheduled ]
@@ -77,7 +77,7 @@ export function AppointmentCards({
 
   if (upcoming.length === 0 && earlier.length === 0) {
     return (
-      <div className="rounded-2xl border border-border bg-surface">
+      <div className="rounded-xl border border-border bg-surface">
         <EmptyState
           className="py-8"
           icon={ICONS.appointment}
@@ -114,9 +114,9 @@ export function AppointmentCards({
   );
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       {upcoming.length === 0 ? (
-        <p className="rounded-2xl border border-border bg-surface px-4 py-5 text-base text-muted-foreground">
+        <p className="rounded-xl border border-border bg-surface px-4 py-4 text-[14px] text-muted-foreground">
           Nothing more booked this week.
         </p>
       ) : (
@@ -124,10 +124,10 @@ export function AppointmentCards({
       )}
 
       {earlier.length > 0 ? (
-        <details className="group/earlier rounded-2xl border border-border bg-surface">
+        <details className="group/earlier rounded-xl border border-border bg-surface">
           <summary
             data-touch-control
-            className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
+            className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 text-[14px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
           >
             <span>
               Earlier this week
@@ -135,12 +135,12 @@ export function AppointmentCards({
                 {earlier.reduce((sum, group) => sum + group.items.length, 0)} booked
               </span>
             </span>
-            <span className="text-body text-accent-soft-foreground">
+            <span className="text-[13px] text-accent-soft-foreground">
               <span className="group-open/earlier:hidden">Show</span>
               <span className="hidden group-open/earlier:inline">Hide</span>
             </span>
           </summary>
-          <div className="flex flex-col gap-6 border-t border-border p-4">{earlier.map(section)}</div>
+          <div className="flex flex-col gap-5 border-t border-border p-4">{earlier.map(section)}</div>
         </details>
       ) : null}
     </div>
@@ -171,23 +171,23 @@ function DaySection({
   const title = (
     <>
       <span className={cn(heading.today && "text-accent-soft-foreground")}>{heading.main}</span>
-      <span className="text-base font-normal text-muted-foreground">{heading.sub}</span>
+      <span className="text-[13px] font-normal text-muted-foreground">{heading.sub}</span>
     </>
   );
 
   return (
-    <section aria-label={heading.main === "Today" ? `Today, ${heading.sub}` : `${heading.main} ${heading.sub}`} className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="flex flex-wrap items-baseline gap-x-2 text-xl font-semibold tracking-tight">
+    <section aria-label={heading.main === "Today" ? `Today, ${heading.sub}` : `${heading.main} ${heading.sub}`} className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <h2 className="flex flex-wrap items-baseline gap-x-2 text-[16px] font-semibold tracking-tight">
           {dayHref ? (
-            <Link href={dayHref(group.key)} data-touch-control className="-my-2 flex min-h-11 flex-wrap items-center gap-x-2 hover:underline">
+            <Link href={dayHref(group.key)} data-touch-control className="-my-2 flex min-h-10 flex-wrap items-baseline gap-x-2 py-2 hover:underline">
               {title}
             </Link>
           ) : (
             title
           )}
         </h2>
-        <span className="rf-num rounded-full bg-surface-hover px-2.5 py-1 text-sm font-semibold text-muted-foreground">
+        <span className="rf-num rounded-full bg-surface-hover px-2 py-0.5 text-[12px] font-semibold text-muted-foreground">
           {group.items.length} booked
         </span>
       </div>
@@ -210,7 +210,7 @@ function DaySection({
 
 // ---------------------------------------------------------------------------
 
-/** The start time, big, in the picture slot of the card. */
+/** The start time, in the picture slot of the card. */
 function TimeVisual({
   hour,
   period,
@@ -223,19 +223,19 @@ function TimeVisual({
   return (
     <span
       className={cn(
-        "flex size-20 shrink-0 flex-col items-center justify-center rounded-xl bg-surface-hover text-foreground sm:size-24",
+        "flex size-14 shrink-0 flex-col items-center justify-center rounded-lg bg-surface-hover text-foreground",
         struck && "text-faint-foreground",
       )}
     >
       <span
         className={cn(
-          "rf-num text-2xl font-semibold leading-none tracking-tight",
+          "rf-num text-[17px] font-semibold leading-none tracking-tight",
           struck && "line-through",
         )}
       >
         {hour}
       </span>
-      <span className="mt-1 text-sm font-semibold uppercase text-muted-foreground">
+      <span className="mt-1 text-[11.5px] font-semibold leading-none text-muted-foreground">
         {period}
       </span>
     </span>
@@ -282,10 +282,10 @@ export function AppointmentCard({
       customer ? (
         <InitialsVisual
           name={customer}
-          className={cn("size-16 text-xl sm:size-16 sm:text-xl", parts.settled && "bg-surface-hover text-muted-foreground")}
+          className={cn("size-12 text-[15px]", parts.settled && "bg-surface-hover text-muted-foreground")}
         />
       ) : (
-        <IconVisual icon={CalendarCheck} className="size-16 sm:size-16" />
+        <IconVisual icon={CalendarCheck} className="size-12" />
       )
     ) : (
       <TimeVisual hour={parts.hour} period={parts.period} struck={parts.canceled} />
@@ -294,7 +294,7 @@ export function AppointmentCard({
   return (
     // One box: the card and its Mark done / More buttons share a border, so the
     // buttons can never read as belonging to the card beside or below them.
-    <li className={cn("flex flex-col overflow-hidden rounded-2xl border border-border bg-surface", parts.settled && "bg-surface-hover/40")}>
+    <li className={cn("flex flex-col overflow-hidden rounded-xl border border-border bg-surface", parts.settled && "bg-surface-hover/40")}>
       <RecordCard
         href={editHref}
         // The card opens the edit dialog over this page: keep the list where it is.
@@ -317,7 +317,7 @@ export function AppointmentCard({
           </>
         }
       />
-      <div className="border-t border-border px-3 py-2.5">
+      <div className="border-t border-border px-3 py-2">
         <AppointmentRowActions
           layout="buttons"
           appointmentId={appointment.id}

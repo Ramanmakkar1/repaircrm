@@ -56,7 +56,7 @@ describe("BalanceHero", () => {
     expect(out).toContain(">due<");
     expect(out).toContain("Overdue since Oct 2 · 1 day late");
     expect(out).toContain("Nothing collected yet");
-    expect(out).toContain("text-[44px]");
+    expect(out).toContain("text-[28px]");
     expect(out).toContain("tabular-nums");
     expect(out).toContain("text-status-overdue-fg");
     expectCalm(out);
@@ -182,7 +182,7 @@ describe("TotalsBlock", () => {
     expect(out).toContain("ml-auto");
     expect(out).toContain("<dl");
     expect(out).toContain("Williamson County 6.75%");
-    expect(out).toContain("text-display");
+    expect(out).toContain("text-[22px]");
     expect(out).toContain("Paid in full");
     expect(out).toContain("text-status-resolved-fg");
     expect(out).toContain("border-t");
@@ -292,7 +292,7 @@ describe("FactList, Section and EmptyLines", () => {
     );
     expect(out.match(/<dt/g)).toHaveLength(2);
     expect(out).toContain("Oct 2, 2026 (overdue)");
-    expect(out.match(/rounded-2xl/g)).toHaveLength(1);
+    expect(out.match(/rounded-xl/g)).toHaveLength(1);
   });
 
   it("gives a section one plain heading and its action", () => {
@@ -395,21 +395,22 @@ describe("small pieces", () => {
     expect(html(createElement(CallLink, { phone: "+1 512 555 0100", who: "Dana" }))).toContain('href="tel:+15125550100"');
   });
 
-  it("the quick tiles are 64px tall and the big button slot is 56px", () => {
-    expect(TILE_CLASS).toContain("min-h-16");
+  it("the quick tiles are 40px tall (48px on touch) and the big button slot is 48px (56px on touch)", () => {
+    expect(TILE_CLASS).toContain("h-10");
+    expect(TILE_CLASS).toContain("pointer-coarse:h-12");
     expect(BIG_BUTTON_SLOT).toContain("h-14");
   });
 
   it("CopyLinkTile and EmailReceiptTile are tiles with a word", () => {
     const copy = html(createElement(CopyLinkTile, { url: "https://example.test/portal/i/x" }));
     expect(copy).toContain("Copy link");
-    expect(copy).toContain("min-h-16");
+    expect(copy).toContain("inline-flex h-10");
     const receipt = html(createElement(EmailReceiptTile, { invoiceId: "i1", action: vi.fn(), blockedReason: null }));
     expect(receipt).toContain("Send receipt");
-    expect(receipt).toContain("min-h-16");
+    expect(receipt).toContain("inline-flex h-10");
   });
 
-  it("ShareRow keeps both links and goes to 48px buttons in Easy mode", () => {
+  it("ShareRow keeps both links and goes to 48px buttons on a touch screen in Easy mode", () => {
     const action = vi.fn();
     const large = html(createElement(ShareRow, { viewUrl: "https://example.test/i", payment: { invoiceId: "i1", action }, large: true }));
     expect(large).toContain("Copy view link");
@@ -469,7 +470,7 @@ describe("SendDocumentDialog on the bill screen", () => {
     expect(out).toContain("Send again");
     expect(out).toContain(">Message<");
     expect(out).toContain('aria-label="Message Okonkwo Dental Group"');
-    expect(out.match(/min-h-16/g)).toHaveLength(2);
+    expect(out.match(/inline-flex h-10 /g)).toHaveLength(2);
     expect(out).not.toContain("More send options");
     expect(out).not.toContain("bg-accent ");
   });
@@ -495,17 +496,17 @@ describe("the More tile", () => {
     voidInvoice: null,
   };
 
-  it("is a tile (icon over the word) for the invoice, and still the compact icon or the 48px button otherwise", () => {
+  it("is a tile (icon beside the word) for the invoice, and still the compact icon or the 48px touch button otherwise", () => {
     const tile = html(createElement(InvoiceActionMenu, { ...invoiceMenu, tile: true }));
-    expect(tile).toContain("min-h-16");
+    expect(tile).toContain("inline-flex h-10 min-w-0");
     expect(tile).toContain("More");
     expect(tile).toContain('aria-label="More invoice actions"');
     const large = html(createElement(InvoiceActionMenu, { ...invoiceMenu, large: true }));
     expect(large).toContain("h-12");
-    expect(large).not.toContain("min-h-16");
+    expect(large).not.toContain("inline-flex h-10 min-w-0");
     const compact = html(createElement(InvoiceActionMenu, invoiceMenu));
     expect(compact).not.toContain("h-12");
-    expect(compact).not.toContain("min-h-16");
+    expect(compact).not.toContain("inline-flex h-10 min-w-0");
   });
 
   it("is a tile for the estimate too", () => {
@@ -521,9 +522,9 @@ describe("the More tile", () => {
       convert: null,
     };
     const tile = html(createElement(EstimateActionMenu, { ...base, tile: true }));
-    expect(tile).toContain("min-h-16");
+    expect(tile).toContain("inline-flex h-10 min-w-0");
     expect(tile).toContain('aria-label="More estimate actions"');
-    expect(html(createElement(EstimateActionMenu, base))).not.toContain("min-h-16");
+    expect(html(createElement(EstimateActionMenu, base))).not.toContain("inline-flex h-10 min-w-0");
   });
 });
 

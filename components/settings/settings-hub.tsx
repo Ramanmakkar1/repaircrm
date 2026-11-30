@@ -10,7 +10,7 @@ import { InitialsVisual } from "@/components/ui/record-card";
 import { cn } from "@/components/ui/cn";
 import type { HubLine } from "./hub-status";
 import type { SettingsGroup, SettingsPanel } from "./settings-panels";
-import { ArtIcon } from "@/components/ui/art";
+import { IconChip } from "@/components/ui/chip";
 
 /**
  * Settings in Easy mode opens like Home: every area at once, as picture tiles
@@ -33,11 +33,11 @@ export function SettingsHub({
   me?: string;
 }) {
   return (
-    <nav aria-label="Settings areas" className="flex flex-col gap-6">
+    <nav aria-label="Settings areas" className="flex flex-col gap-5">
       {groups.map((group) => (
-        <section key={group.label || "all"} aria-labelledby={group.label ? `hub-${group.label}` : undefined} className="flex flex-col gap-3">
+        <section key={group.label || "all"} aria-labelledby={group.label ? `hub-${group.label}` : undefined} className="flex flex-col gap-2.5">
           {group.label ? (
-            <h2 id={`hub-${group.label}`} className="text-lg font-semibold leading-tight text-foreground">
+            <h2 id={`hub-${group.label}`} className="text-[15px] font-semibold leading-tight text-foreground">
               {group.label}
             </h2>
           ) : null}
@@ -61,29 +61,30 @@ function HubTile({ panel, line, me }: { panel: SettingsPanel; line?: HubLine; me
       scroll={false}
       data-hub-tile={panel.value}
       className={cn(
-        "group flex h-full min-h-24 items-center gap-3.5 rounded-2xl border border-border bg-surface p-3 pr-3.5",
+        "group flex h-full min-h-16 items-start gap-3 rounded-xl border border-border bg-surface px-4 py-3",
         "transition-[border-color,transform] duration-150 hover:border-ring active:scale-[0.99]",
         "motion-reduce:transition-none motion-reduce:active:scale-100",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
       )}
     >
       {me ? (
-        <InitialsVisual name={me} className="size-[4.5rem] text-2xl sm:size-[4.5rem] sm:text-2xl" />
+        <InitialsVisual name={me} className="size-10 shrink-0 text-[13px]" />
       ) : (
-        <ArtIcon art={panel.photo} size="2xl" />
+        // The panel's own icon (Store, MapPin, Users…), so no two tiles share a picture.
+        <IconChip icon={panel.icon} size="lg" tone="accent" />
       )}
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-lead font-semibold leading-tight text-foreground">{panel.label}</span>
-        <span className="line-clamp-2 text-[14px] leading-snug text-muted-foreground">{line?.detail ?? panel.blurb}</span>
-        {line?.state ? <StatusPill tone={line.state.tone} label={line.state.label} className="mt-0.5 text-label" /> : null}
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-[15px] font-semibold leading-snug text-foreground">{panel.label}</span>
+        <span className="line-clamp-2 text-[13px] leading-snug text-muted-foreground xl:line-clamp-1" title={line?.detail ?? panel.blurb}>{line?.detail ?? panel.blurb}</span>
+        {line?.state ? <StatusPill tone={line.state.tone} label={line.state.label} className="mt-1" /> : null}
       </span>
-      <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+      <ChevronRight aria-hidden className="size-4 shrink-0 self-center text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
     </Link>
   );
 }
 
 /**
- * The top of an open area: a big "All settings" back to the hub, the area's
+ * The top of an open area: an "All settings" button back to the hub, the area's
  * name and its one line. The shell's own Back still goes where it always did.
  */
 export function PanelHeading({
@@ -95,7 +96,7 @@ export function PanelHeading({
 }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-      <Button asChild variant="outline" className="h-12 w-fit shrink-0 px-4 text-body">
+      <Button asChild variant="outline" className="w-fit shrink-0">
         <Link
           href="/settings"
           scroll={false}
@@ -108,11 +109,11 @@ export function PanelHeading({
           <ArrowLeft aria-hidden /> All settings
         </Link>
       </Button>
-      <div className="flex min-w-0 items-center gap-3.5">
-        <ArtIcon art={panel.photo} size="xl" className="size-14 rounded-2xl [&>svg]:size-7" />
+      <div className="flex min-w-0 items-center gap-3">
+        <IconChip icon={panel.icon} size="lg" tone="accent" />
         <div className="min-w-0">
           <h1 className="text-title font-semibold leading-tight tracking-tight text-foreground">{panel.label}</h1>
-          <p className="text-body leading-snug text-muted-foreground">{panel.blurb}</p>
+          <p className="text-[14px] leading-snug text-muted-foreground">{panel.blurb}</p>
         </div>
       </div>
     </div>

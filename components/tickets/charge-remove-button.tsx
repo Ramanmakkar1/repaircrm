@@ -52,7 +52,7 @@ export function ChargeRemoveButton({ chargeId, description }: { chargeId: string
       aria-label={`Remove ${description}`}
       disabled={pending}
       onClick={remove}
-      className="text-faint-foreground hover:text-destructive"
+      className="size-8 text-faint-foreground hover:text-destructive [&_svg]:size-4"
     >
       <ACTIONS.delete className="size-4" />
     </Button>

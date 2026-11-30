@@ -251,7 +251,7 @@ export const SHOP_TYPE_PRESETS: Record<ShopTypeId, ShopTypePreset> = {
       { key: "counter", label: "Home", shortLabel: "Home", href: "/counter", iconKey: "counter" },
       { key: "repairs", label: "Repairs", shortLabel: "Repairs", href: "/tickets", iconKey: "repairs", also: ["/appointments"] },
       { key: "customers", label: "Customers", shortLabel: "Customers", href: "/customers", iconKey: "customers", also: ["/leads"] },
-      { key: "sales", label: "Sell", shortLabel: "Sell", href: "/pos", iconKey: "sell", money: true, also: ["/invoices", "/estimates"] },
+      { key: "sales", label: "POS", shortLabel: "POS", href: "/pos", iconKey: "sell", money: true, also: ["/invoices", "/estimates"] },
       { key: "stock", label: "Stock", shortLabel: "Stock", href: "/inventory", iconKey: "stock" },
     ],
     counterCards: [
@@ -330,7 +330,7 @@ export const SHOP_TYPE_PRESETS: Record<ShopTypeId, ShopTypePreset> = {
     highlights: ["Diagnostics intake", "Quotes & approvals", "Parts ordering & bench"],
     icon: "laptop",
     defaultModules: {
-      counter_pos: false,
+      counter_pos: true,
       quotes_estimates: true,
       appointments: true,
       parts_stock: true,
@@ -370,7 +370,7 @@ export const SHOP_TYPE_PRESETS: Record<ShopTypeId, ShopTypePreset> = {
       { key: "counter", label: "Home", shortLabel: "Home", href: "/counter", iconKey: "counter" },
       { key: "repairs", label: "Bench", shortLabel: "Bench", href: "/tickets", iconKey: "repairs", also: ["/appointments"] },
       { key: "customers", label: "Customers", shortLabel: "Customers", href: "/customers", iconKey: "customers", also: ["/leads"] },
-      { key: "quotes", label: "Quotes", shortLabel: "Quotes", href: "/estimates", iconKey: "estimates", money: true, also: ["/invoices", "/pos"] },
+      { key: "sales", label: "POS", shortLabel: "POS", href: "/pos", iconKey: "sell", money: true, also: ["/invoices", "/estimates"] },
       { key: "stock", label: "Parts", shortLabel: "Parts", href: "/inventory", iconKey: "stock" },
     ],
     counterCards: [
@@ -450,7 +450,7 @@ export const SHOP_TYPE_PRESETS: Record<ShopTypeId, ShopTypePreset> = {
     highlights: ["Board-level bench queue", "Waiting-on-parts tracker", "Mail-in & diagnostic log"],
     icon: "cpu",
     defaultModules: {
-      counter_pos: false,
+      counter_pos: true,
       quotes_estimates: true,
       appointments: false,
       parts_stock: true,
@@ -488,7 +488,7 @@ export const SHOP_TYPE_PRESETS: Record<ShopTypeId, ShopTypePreset> = {
       { key: "counter", label: "Home", shortLabel: "Home", href: "/counter", iconKey: "counter" },
       { key: "repairs", label: "Bench", shortLabel: "Bench", href: "/tickets", iconKey: "repairs", also: ["/appointments"] },
       { key: "customers", label: "Customers", shortLabel: "Customers", href: "/customers", iconKey: "customers", also: ["/leads"] },
-      { key: "quotes", label: "Quotes", shortLabel: "Quotes", href: "/estimates", iconKey: "estimates", money: true, also: ["/invoices"] },
+      { key: "sales", label: "POS", shortLabel: "POS", href: "/pos", iconKey: "sell", money: true, also: ["/invoices", "/estimates"] },
       { key: "stock", label: "Parts", shortLabel: "Parts", href: "/inventory", iconKey: "stock" },
     ],
     counterCards: [
@@ -569,7 +569,7 @@ export const SHOP_TYPE_PRESETS: Record<ShopTypeId, ShopTypePreset> = {
     highlights: ["Appointments & drop-offs", "Estimates & warranty", "Bulky-item pickup handoff"],
     icon: "tv",
     defaultModules: {
-      counter_pos: false,
+      counter_pos: true,
       quotes_estimates: true,
       appointments: true,
       parts_stock: true,
@@ -609,7 +609,7 @@ export const SHOP_TYPE_PRESETS: Record<ShopTypeId, ShopTypePreset> = {
       { key: "counter", label: "Home", shortLabel: "Home", href: "/counter", iconKey: "counter" },
       { key: "repairs", label: "Repairs", shortLabel: "Repairs", href: "/tickets", iconKey: "repairs" },
       { key: "customers", label: "Customers", shortLabel: "Customers", href: "/customers", iconKey: "customers", also: ["/leads"] },
-      { key: "quotes", label: "Quotes", shortLabel: "Quotes", href: "/estimates", iconKey: "estimates", money: true, also: ["/invoices", "/pos"] },
+      { key: "sales", label: "POS", shortLabel: "POS", href: "/pos", iconKey: "sell", money: true, also: ["/invoices", "/estimates"] },
       { key: "stock", label: "Parts", shortLabel: "Parts", href: "/inventory", iconKey: "stock" },
     ],
     counterCards: [

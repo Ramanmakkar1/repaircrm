@@ -402,7 +402,7 @@ export default async function EstimateDetailPage({
             size="lg"
             pendingLabel="Saving…"
             className="w-full"
-            buttonClassName="h-14 w-full px-6 text-lg [&_svg]:size-5"
+            buttonClassName="h-12 w-full px-5 text-[15px] pointer-coarse:h-14 [&_svg]:size-[18px]"
           >
             <ACTIONS.approve /> {primaryLabel}
           </ActionForm>
@@ -416,7 +416,7 @@ export default async function EstimateDetailPage({
             size="lg"
             pendingLabel="Converting…"
             className="w-full"
-            buttonClassName="h-14 w-full px-6 text-lg [&_svg]:size-5"
+            buttonClassName="h-12 w-full px-5 text-[15px] pointer-coarse:h-14 [&_svg]:size-[18px]"
           >
             <ACTIONS.convert /> {primaryLabel}
           </ActionForm>
@@ -424,7 +424,7 @@ export default async function EstimateDetailPage({
       }
       if (primary === "invoice" && firstInvoice) {
         return (
-          <Button asChild className="h-14 w-full px-6 text-lg [&_svg]:size-5">
+          <Button asChild className="h-12 w-full px-5 text-[15px] pointer-coarse:h-14 [&_svg]:size-[18px]">
             <Link href={`/invoices/${firstInvoice.id}`}>
               <ICONS.invoice /> {primaryLabel}
             </Link>
@@ -526,7 +526,7 @@ export default async function EstimateDetailPage({
               hint="Add the parts and labour this job needs and the customer gets a number to approve."
               action={
                 canEdit ? (
-                  <Button asChild className="h-12 px-6 text-base">
+                  <Button asChild className="pointer-coarse:h-12">
                     <Link href={`${basePath}/edit`}>
                       <ACTIONS.add /> Add line items
                     </Link>
@@ -552,13 +552,13 @@ export default async function EstimateDetailPage({
                   <Link
                     href={`/invoices/${invoice.id}`}
                     data-touch-control
-                    className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4 transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="flex min-h-14 items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <span className="text-lg font-semibold text-foreground">Invoice #{invoice.number}</span>
+                      <span className="text-[15px] font-semibold text-foreground">Invoice #{invoice.number}</span>
                       <InvoiceStatusBadge status={invoice.status} size="md" />
                     </span>
-                    <span className="text-base font-semibold text-accent-soft-foreground">View</span>
+                    <span className="text-[14px] font-semibold text-accent-soft-foreground">View</span>
                   </Link>
                 </li>
               ))}
@@ -568,7 +568,7 @@ export default async function EstimateDetailPage({
 
         {estimate.notes ? (
           <Section title="Notes">
-            <p className="whitespace-pre-wrap rounded-2xl border border-border bg-surface p-4 text-base leading-relaxed text-muted-foreground">
+            <p className="whitespace-pre-wrap rounded-xl border border-border bg-surface px-4 py-3.5 text-[14px] leading-relaxed text-muted-foreground">
               {estimate.notes}
             </p>
           </Section>
@@ -577,9 +577,10 @@ export default async function EstimateDetailPage({
     );
 
     // ----------------------------------------------------------- Customer tab
-    // Whole 48px rows to tap, and a tel: link of digits only.
+    // Whole 48px rows to tap on a touch screen (a plain line with a mouse), and
+    // a tel: link of digits only.
     const ROW_LINK =
-      "flex min-h-12 items-center rounded-lg text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+      "flex min-h-7 w-fit max-w-full items-center rounded-lg text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-12";
     const telLink = (value: string) => (
       <a href={telHref(value)} data-touch-control className={cn(ROW_LINK, "rf-num")}>
         {value}
@@ -680,8 +681,8 @@ export default async function EstimateDetailPage({
     const sharePanel = (
       <>
         <Section title="Customer links">
-          <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
-            <p className="text-base leading-snug text-muted-foreground">
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4">
+            <p className="text-[14px] leading-snug text-muted-foreground">
               The approval link never expires and opens their page, where they can approve or decline,
               with no sign-in. There is no payment link on an estimate: nothing is owed until the work
               is approved and billed.
@@ -692,7 +693,7 @@ export default async function EstimateDetailPage({
         </Section>
 
         <Section title="Approval signature">
-          <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4">
             {estimate.approvalSignatureDataUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -701,7 +702,7 @@ export default async function EstimateDetailPage({
                 className="h-28 w-full rounded-xl border border-border bg-white object-contain p-2"
               />
             ) : (
-              <p className="text-base text-muted-foreground">
+              <p className="text-[14px] text-muted-foreground">
                 Not signed yet.{canApprove ? " Use Sign on screen (or More, then Approve + sign) to collect one." : ""}
               </p>
             )}
@@ -724,15 +725,15 @@ export default async function EstimateDetailPage({
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
         {/* One Back in Easy mode: the shell's. */}
         {troubled && lastSent ? (
-          <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-status-overdue/50 bg-status-overdue-bg p-4 sm:flex-row sm:items-center">
-            <p className="min-w-0 flex-1 text-base leading-snug text-status-overdue-fg">
+          <div role="alert" className="flex flex-col gap-3 rounded-xl border border-status-overdue/50 bg-status-overdue-bg px-4 py-3 sm:flex-row sm:items-center">
+            <p className="min-w-0 flex-1 text-[14px] leading-snug text-status-overdue-fg">
               <span className="font-semibold">
                 The last {lastSent.type === "SMS" ? "text" : "email"} did not reach {customerName}
               </span>{" "}
               ({sendTrouble?.text.toLowerCase()}, {relativeTime(lastSent.createdAt.toISOString())}). Check their{" "}
               {lastSent.type === "SMS" ? "mobile number" : "email address"}, then send it again.
             </p>
-            <Button asChild variant="outline" className="h-12 shrink-0 px-5 text-base">
+            <Button asChild variant="outline" className="shrink-0 pointer-coarse:h-12">
               <Link href={`/customers/${estimate.customer.id}/edit`}>
                 <ACTIONS.edit /> Fix their details
               </Link>

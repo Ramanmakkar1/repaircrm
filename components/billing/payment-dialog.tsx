@@ -283,7 +283,7 @@ export function PaymentDialog({
           <div className="flex flex-col gap-2">
             <Label htmlFor="amount">How much are they paying?</Label>
             <div className="relative">
-              <span aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-bold text-muted-foreground">
+              <span aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[22px] font-bold text-muted-foreground">
                 $
               </span>
               <Input
@@ -295,7 +295,7 @@ export function PaymentDialog({
                   setReceived(e.target.value);
                 }}
                 inputMode="decimal"
-                className="h-14 pl-10 text-right text-2xl font-bold tabular-nums"
+                className="h-12 pl-10 text-right text-[22px] font-bold tabular-nums pointer-coarse:h-14"
                 autoFocus
               />
             </div>
@@ -305,11 +305,13 @@ export function PaymentDialog({
                   label={`All of it · ${formatCents(fullCents)}`}
                   pressed={amountCents === fullCents}
                   onClick={() => pickAmount(fullCents)}
+                  className="min-h-10 pointer-coarse:min-h-12"
                 />
                 <QuickAmount
                   label={`Half · ${formatCents(halfCents)}`}
                   pressed={amountCents === halfCents}
                   onClick={() => pickAmount(halfCents)}
+                  className="min-h-10 pointer-coarse:min-h-12"
                 />
               </div>
             ) : null}
@@ -331,7 +333,7 @@ export function PaymentDialog({
             </p>
           ) : null}
 
-          {isSplit ? <div className="flex flex-col gap-3"><Label htmlFor="invoice-cash-part">Cash part</Label><Input id="invoice-cash-part" name="cashPart" inputMode="decimal" className="h-12" value={cashAmount} onChange={e => setCashAmount(e.target.value)} /><input type="hidden" name="cashReference" value={tenderedReference(cash.receivedCents, cashPart) ?? ""} /><CashTender dueCents={Math.max(0, cashPart)} received={received} onReceived={setReceived} autoFocus={false} /><p className="rounded-xl bg-surface-hover p-4 text-base">Key <strong>{formatCents(Math.max(0, amountCents - cashPart))}</strong> into your card machine. Record both parts after the card is approved.</p></div> : null}
+          {isSplit ? <div className="flex flex-col gap-3"><Label htmlFor="invoice-cash-part">Cash part</Label><Input id="invoice-cash-part" name="cashPart" inputMode="decimal" className="h-10 pointer-coarse:h-12" value={cashAmount} onChange={e => setCashAmount(e.target.value)} /><input type="hidden" name="cashReference" value={tenderedReference(cash.receivedCents, cashPart) ?? ""} /><CashTender dueCents={Math.max(0, cashPart)} received={received} onReceived={setReceived} autoFocus={false} /><p className="rounded-xl bg-surface-hover px-4 py-3 text-[14px] leading-relaxed">Key <strong>{formatCents(Math.max(0, amountCents - cashPart))}</strong> into your card machine. Record both parts after the card is approved.</p></div> : null}
           {isCash ? (
             <CashTender dueCents={amountCents} received={received} onReceived={setReceived} autoFocus={false} />
           ) : null}
@@ -348,7 +350,7 @@ export function PaymentDialog({
               <Input
                 id="reference"
                 name="reference"
-                className="h-12"
+                className="h-10 pointer-coarse:h-12"
                 placeholder={method === "CARD" ? "e.g. 4242" : method === "CHECK" ? "e.g. 1045" : "e.g. bank transfer"}
               />
             </div>
@@ -378,13 +380,13 @@ export function PaymentDialog({
 
           {/* Stacked on a phone with the big button on top, under the thumb. */}
           <DialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:gap-2.5">
-            <Button type="button" variant="outline" className="h-12 w-full px-5 text-base sm:w-auto" onClick={() => setOpen(false)}>
+            <Button type="button" variant="outline" className="w-full sm:w-auto pointer-coarse:h-12" onClick={() => setOpen(false)}>
               Cancel
             </Button>
             <SubmitButton
               pendingLabel="Recording…"
               disabled={cashShort || amountCents <= 0 || (isSplit && (cashPart <= 0 || cashPart >= amountCents))}
-              className="h-12 w-full px-5 text-base sm:w-auto"
+              className="h-11 w-full px-5 text-[15px] sm:w-auto pointer-coarse:h-12"
             >
               {paymentButtonLabel(method, amountCents)}
             </SubmitButton>
@@ -416,8 +418,9 @@ export function paymentButtonLabel(method: string, amountCents: number): string 
 }
 
 /**
- * The method as big tiles instead of a drop-down: one tap, every choice in
- * view, the chosen one filled. Same five methods, same `method` field in the
+ * The method as one-tap tiles instead of a drop-down (40px icon-beside-word
+ * buttons with a mouse, 56px icon-over-word tiles on a touch screen): every
+ * choice in view, the chosen one filled. Same five methods, same `method` field in the
  * form (the hidden input below carries it), same state in the dialog; only the
  * control that sets it changed. Left and right arrows move the choice, like any
  * radio group.
@@ -475,8 +478,9 @@ export function MethodTiles({
               onClick={() => onChange(m.value)}
               onKeyDown={(event) => move(event, index)}
               className={cn(
-                "flex min-h-14 flex-1 basis-[6rem] sm:basis-[7rem] flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center text-[14px] font-semibold leading-tight transition-colors",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-5 [&_svg]:shrink-0",
+                "flex h-10 flex-1 basis-[6rem] sm:basis-[7rem] flex-row items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-2 text-center text-[14px] font-medium leading-tight transition-colors",
+                "pointer-coarse:h-auto pointer-coarse:min-h-14 pointer-coarse:flex-col pointer-coarse:gap-1 pointer-coarse:whitespace-normal pointer-coarse:rounded-xl pointer-coarse:py-2 pointer-coarse:font-semibold",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0 pointer-coarse:[&_svg]:size-5",
                 checked
                   ? "border-accent bg-accent text-accent-foreground"
                   : "border-border-strong bg-surface text-foreground hover:bg-surface-hover",

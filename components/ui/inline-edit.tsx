@@ -32,6 +32,15 @@ import { cn } from "./cn";
  * tax and get sent to customers — those go through their proper forms and
  * their proper server actions, where the whole document is validated at once.
  */
+/**
+ * The hover pencil (and the spinner while saving). In a sentence or a header
+ * strip it follows the value. In a label/value list (`<dd>`) it floats in the
+ * gap to the value's left and takes no room, so an editable value ends on the
+ * same edge as the plain values above and below it instead of 18px short.
+ */
+const HINT_ICON =
+  "pointer-events-none size-3 shrink-0 text-faint-foreground [dd_&]:absolute [dd_&]:top-1/2 [dd_&]:right-full [dd_&]:-translate-y-1/2";
+
 export function InlineEdit({
   value,
   onSave,
@@ -200,7 +209,7 @@ export function InlineEdit({
         disabled={disabled}
         aria-label={`Edit ${label.toLowerCase()}`}
         className={cn(
-          "group -mx-1 inline-flex min-w-0 items-center gap-1.5 rounded-sm px-1 py-0.5 text-left transition-colors",
+          "group relative -mx-1 inline-flex min-w-0 items-center gap-1.5 rounded-sm px-1 py-0.5 text-left transition-colors",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
           disabled
             ? "cursor-default"
@@ -211,11 +220,14 @@ export function InlineEdit({
           {shown ? (format ? format(shown) : shown) : placeholder}
         </span>
         {saving ? (
-          <Loader2 aria-hidden className="size-3 shrink-0 animate-spin text-faint-foreground" />
+          <Loader2 aria-hidden className={cn(HINT_ICON, "animate-spin")} />
         ) : disabled ? null : (
           <Pencil
             aria-hidden
-            className="size-3 shrink-0 text-faint-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+            className={cn(
+              HINT_ICON,
+              "opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100",
+            )}
           />
         )}
       </button>

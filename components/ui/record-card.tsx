@@ -4,7 +4,7 @@ import Image from "next/image";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "./cn";
 import { nameInitials } from "@/lib/initials";
-import { ART, artKeyFromSrc, type ArtKey } from "./art";
+import { ART, artKeyFromSrc, isHomeArt, pictureSrc, type ArtKey } from "./art";
 
 /**
  * The card every list screen is made of, so Repairs, Invoices, Customers and
@@ -54,7 +54,7 @@ export function RecordCard({
       href={href}
       scroll={scroll}
       className={cn(
-        "group flex min-h-28 items-center gap-4 rounded-2xl border border-border bg-surface p-4",
+        "group flex min-h-[76px] items-center gap-3.5 rounded-xl border border-border bg-surface px-4 py-3.5",
         "transition-[border-color,transform] duration-150 hover:border-ring active:scale-[0.99]",
         "motion-reduce:transition-none motion-reduce:active:scale-100",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -62,11 +62,11 @@ export function RecordCard({
       )}
     >
       {visual ? <span className="shrink-0">{visual}</span> : null}
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="line-clamp-2 min-w-0 text-lg font-semibold leading-tight [overflow-wrap:anywhere]">{title}</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="line-clamp-2 min-w-0 text-[15px] font-semibold leading-snug [overflow-wrap:anywhere]">{title}</span>
         {status ? <span className="flex min-w-0 flex-wrap items-center">{status}</span> : null}
-        {subtitle ? <span className="line-clamp-2 text-sm leading-snug text-muted-foreground">{subtitle}</span> : null}
-        {meta ? <span className="mt-1 flex flex-wrap items-center gap-1.5">{meta}</span> : null}
+        {subtitle ? <span className="line-clamp-2 text-[13px] leading-snug text-muted-foreground">{subtitle}</span> : null}
+        {meta ? <span className="mt-1 flex flex-wrap items-center gap-1">{meta}</span> : null}
       </span>
       {trailing ? <span className="shrink-0 self-stretch text-right">{trailing}</span> : null}
     </Link>
@@ -80,24 +80,24 @@ export function RecordCard({
  * on a wide screen.
  */
 export function RecordGrid({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <ul className={cn("grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3", className)}>{children}</ul>;
+  return <ul className={cn("grid grid-cols-1 gap-2.5 lg:grid-cols-2 2xl:grid-cols-3", className)}>{children}</ul>;
 }
 
 /** A product or device photo on its white canvas (photos are shot on white, in every theme). */
 export function PhotoVisual({ src, alt = "", className }: { src: string; alt?: string; className?: string }) {
-  // A decorative picture (an old stock photo or an ArtKey) is drawn as an icon,
-  // the same in Light and Dark. Only a real photo of a real thing stays a photo.
-  const art = artKeyFromSrc(src);
+  // A Home hub picture (decorative art) is drawn as an icon, the same in Light
+  // and Dark. A device or a part is always its photo.
+  const art = isHomeArt(src) || !pictureSrc(src) ? artKeyFromSrc(src) : null;
   if (art) {
     return (
-      <span aria-hidden className={cn("flex size-20 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-foreground sm:size-24", className)}>
+      <span aria-hidden className={cn("flex size-14 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-foreground", className)}>
         <ArtGlyph art={art} />
       </span>
     );
   }
   return (
-    <span className={cn("rf-photo-frame relative block size-20 overflow-hidden rounded-xl border border-border sm:size-24", className)}>
-      <Image src={src} alt={alt} fill sizes="96px" className="object-contain p-2" />
+    <span className={cn("rf-photo-frame relative block size-14 overflow-hidden rounded-lg border border-border", className)}>
+      <Image src={pictureSrc(src) ?? src} alt={alt} fill sizes="56px" className="object-contain p-1.5" />
     </span>
   );
 }
@@ -114,7 +114,7 @@ export function InitialsVisual({ name, className }: { name: string; className?: 
     <span
       aria-hidden
       // Bold, so the 20px initials count as large text: blue on the soft fill is 4.3:1, enough for large text only.
-      className={cn("flex size-16 items-center justify-center rounded-full bg-accent-soft text-xl font-bold text-accent-soft-foreground sm:size-20 sm:text-2xl", className)}
+      className={cn("flex size-11 items-center justify-center rounded-full bg-accent-soft text-[14px] font-semibold text-accent-soft-foreground", className)}
     >
       {initials}
     </span>
@@ -124,8 +124,8 @@ export function InitialsVisual({ name, className }: { name: string; className?: 
 /** A big icon in a soft square, for records with no picture (an invoice, a purchase order). */
 export function IconVisual({ icon: Icon, className }: { icon: LucideIcon; className?: string }) {
   return (
-    <span aria-hidden className={cn("flex size-16 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-foreground sm:size-20", className)}>
-      <Icon className="size-8" strokeWidth={1.6} />
+    <span aria-hidden className={cn("flex size-11 items-center justify-center rounded-full bg-accent-soft text-accent-soft-foreground", className)}>
+      <Icon className="size-5" strokeWidth={1.8} />
     </span>
   );
 }
@@ -143,11 +143,11 @@ export function MetaChip({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-label font-medium leading-none",
+        "inline-flex items-center gap-1 rounded-md px-1.5 py-[3px] text-[12px] font-medium leading-none",
         tone === "alert" ? "bg-destructive-soft text-destructive" : "bg-surface-hover text-muted-foreground",
       )}
     >
-      {Icon ? <Icon className="size-3.5 shrink-0" aria-hidden /> : null}
+      {Icon ? <Icon className="size-3 shrink-0" aria-hidden /> : null}
       {children}
     </span>
   );

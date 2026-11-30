@@ -4,15 +4,15 @@
  * searching (URL, debounce, submit); only the shape is shared, so a search box
  * is the same size, with its magnifier in the same place, on every screen.
  *
- *   large    Easy mode / counter tablets: 48px, 16px words, 16px corners
+ *   large    Easy mode: 44px with a mouse, 48px on a touch screen
  *   compact  Full view at a desk: the 40px default input
  *
  * Use with a `relative` wrapper: the icon is absolutely placed inside it.
  */
 export const SEARCH_FIELD = {
   large: {
-    input: "h-12 rounded-xl pl-12 pr-12 text-base",
-    icon: "pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-faint-foreground",
+    input: "h-11 rounded-lg pl-10 pr-11 text-[14.5px] pointer-coarse:h-12 pointer-coarse:text-base",
+    icon: "pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-faint-foreground",
     trailing: "absolute right-2 top-1/2 -translate-y-1/2",
   },
   compact: {

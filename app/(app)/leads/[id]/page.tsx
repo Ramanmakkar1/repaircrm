@@ -123,42 +123,44 @@ export default async function LeadDetailPage({
     : null;
 
   if (easy) {
-    // Easy mode: the same header the customer page has (a big name, the phone
-    // as a large tap-to-call link, the status in words) with ONE next step,
-    // "Start a repair". Under it, what they said, as a speech bubble: the
-    // reason the page exists comes before the facts.
+    // Easy mode: the same header the customer page has (the name, the status in
+    // words, the phone as a tap-to-call button) with ONE next step, "Start a
+    // repair". Under it, what they said, as a speech bubble: the reason the
+    // page exists comes before anything else. When it came in, how, and when it
+    // was last touched ride on the bubble's own line, not in a second card.
+    const source = sourceLabel(lead.source);
     return (
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
         <DetailHero
-          visual={<InitialsVisual name={lead.name} />}
+          visual={<InitialsVisual name={lead.name} className="size-14 text-lg" />}
           title={lead.name}
-          status={<StatusPill tone={meta.tone} label={statusWord(status)} />}
+          status={<StatusPill tone={meta.tone} label={meta.label} />}
           phone={lead.phone}
           contact={
             lead.email ? (
               <a
                 href={`mailto:${lead.email}`}
                 data-touch-control
-                className="inline-flex min-h-12 max-w-full items-center gap-2 text-base font-medium text-accent-soft-foreground hover:underline"
+                className="inline-flex min-w-0 max-w-full items-center gap-1.5 text-[14px] font-medium text-accent-soft-foreground hover:underline pointer-coarse:min-h-12"
               >
-                <ICONS.email className="size-5 shrink-0" aria-hidden />
+                <ICONS.email className="size-4 shrink-0" aria-hidden />
                 <span className="truncate">{lead.email}</span>
               </a>
             ) : !lead.phone ? (
-              <p className="text-base text-muted-foreground">No phone or email given.</p>
+              <p className="text-[14px] text-muted-foreground">No phone or email given.</p>
             ) : null
           }
           primary={
             isConverted ? (
               lead.ticket ? (
-                <Button asChild size="lg" className="h-14 px-6 text-base [&_svg]:size-5">
+                <Button asChild size="xl">
                   <Link href={`/tickets/${lead.ticket.id}`}>
                     <Wrench aria-hidden />
                     Open repair #{lead.ticket.number}
                   </Link>
                 </Button>
               ) : lead.customer ? (
-                <Button asChild size="lg" className="h-14 px-6 text-base">
+                <Button asChild size="xl">
                   <Link href={`/customers/${lead.customer.id}`}>Open {convertedTo ?? "customer"}</Link>
                 </Button>
               ) : null
@@ -168,34 +170,29 @@ export default async function LeadDetailPage({
           }
         />
 
-        <section aria-labelledby="said-title" className="flex flex-col gap-2">
-          <h2 id="said-title" className="text-lg font-semibold">What they said</h2>
+        <section aria-labelledby="said-title" className="flex flex-col gap-3">
+          <h2 id="said-title" className="text-[15px] font-semibold">What they said</h2>
           <div className="flex items-start gap-3">
-            <InitialsVisual name={lead.name} className="size-11 text-base sm:size-11 sm:text-base" />
-            <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md border border-border bg-surface px-4 py-3">
+            <InitialsVisual name={lead.name} className="size-10 text-[13px]" />
+            <div className="min-w-0 flex-1 rounded-xl rounded-tl-md border border-border bg-surface px-4 py-3">
               {lead.message ? (
-                <p className="whitespace-pre-wrap text-lg leading-relaxed text-foreground">{lead.message}</p>
+                <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-foreground">{lead.message}</p>
               ) : (
-                <p className="text-base text-muted-foreground">Nothing was written down with this enquiry.</p>
+                <p className="text-[14px] text-muted-foreground">Nothing was written down with this enquiry.</p>
               )}
-              <p className="mt-2 text-sm text-muted-foreground">
+              <p className="mt-1.5 text-[12.5px] text-muted-foreground">
                 {received}
-                {sourceLabel(lead.source) ? ` · ${sourceLabel(lead.source)}` : ""}
+                {source ? ` · ${source}` : ""}
+                {` · updated ${leadAge(lead.updatedAt, undefined, zone)}`}
               </p>
             </div>
           </div>
         </section>
 
-        <dl className="grid gap-x-6 gap-y-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-3 sm:p-5">
-          <EasyFact label="Came in by" value={sourceLabel(lead.source) ?? "Not known"} />
-          <EasyFact label="Received" value={received} />
-          <EasyFact label="Last touched" value={leadAge(lead.updatedAt, undefined, zone)} />
-        </dl>
-
         {lead.customer || lead.ticket ? (
           <section aria-labelledby="became-title" className="flex flex-col gap-3">
-            <h2 id="became-title" className="text-lg font-semibold">What it became</h2>
-            <ul className="grid gap-3 md:grid-cols-2">
+            <h2 id="became-title" className="text-[15px] font-semibold">What it became</h2>
+            <ul className="grid gap-2.5 md:grid-cols-2">
               {lead.customer && convertedTo ? (
                 <li>
                   <RecordCard
@@ -372,22 +369,6 @@ export default async function LeadDetailPage({
           )}
         </Card>
       </div>
-    </div>
-  );
-}
-
-/** Easy mode's status words: "Called" reads better at the counter than "Contacted". */
-function statusWord(status: ReturnType<typeof asLeadStatus>): string {
-  if (status === "CONTACTED") return "Called";
-  if (status === "CONVERTED") return "Became a customer";
-  return LEAD_STATUS_META[status].label;
-}
-
-function EasyFact({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="text-base font-semibold">{value}</dd>
     </div>
   );
 }

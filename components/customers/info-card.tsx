@@ -67,7 +67,7 @@ export function InfoCard({
         <section className="flex flex-col gap-3">
           <GroupLabel>How to reach them</GroupLabel>
           {easy ? (
-            <dl className="flex flex-col gap-1 text-base">
+            <dl className="flex flex-col gap-1 text-[14px]">
               <EditRow label={main.label}>
                 <CustomerField
                   customerId={customer.id}
@@ -91,7 +91,7 @@ export function InfoCard({
                   <a
                     href={`tel:${otherNumber}`}
                     data-touch-control
-                    className="inline-flex min-h-12 items-center font-medium text-foreground hover:underline"
+                    className="inline-flex min-h-8 items-center font-medium text-foreground hover:underline pointer-coarse:min-h-12"
                   >
                     {otherNumber}
                   </a>
@@ -151,7 +151,7 @@ export function InfoCard({
 
         <Separator />
 
-        <dl className="flex flex-col gap-2.5 text-sm">
+        <dl className="flex flex-col gap-2.5 text-[14px]">
           <Row
             label="Sales tax"
             value={
@@ -172,7 +172,7 @@ export function InfoCard({
             are editors too.)
           */}
           <div className="flex items-baseline justify-between gap-3">
-            <dt className="text-muted-foreground">Referred by</dt>
+            <dt className="text-[13px] text-muted-foreground">Referred by</dt>
             <dd className="flex min-w-0 justify-end font-medium text-foreground">
               <CustomerField
                 customerId={customer.id}
@@ -196,8 +196,8 @@ export function InfoCard({
 /** A label and its value on one line; the value may be an in-place editor. */
 function EditRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[6.5rem_minmax(0,1fr)]">
-      <dt className="text-sm text-muted-foreground sm:text-base">{label}</dt>
+    <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[6rem_minmax(0,1fr)]">
+      <dt className="text-[13px] text-muted-foreground">{label}</dt>
       {/* The editor is an inline-flex box that is as wide as its text; capping it
           at the column makes a very long email end in an ellipsis instead of
           pushing the page sideways. */}
@@ -208,7 +208,7 @@ function EditRow({ label, children }: { label: string; children: React.ReactNode
 
 function GroupLabel({ children }: { children: React.ReactNode }) {
   return (
-    <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+    <span className="text-[12.5px] font-medium text-muted-foreground">
       {children}
     </span>
   );
@@ -268,7 +268,7 @@ function OptInChip({ label, enabled }: { label: string; enabled: boolean }) {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <dt className="text-muted-foreground">{label}</dt>
+      <dt className="text-[13px] text-muted-foreground">{label}</dt>
       <dd className="truncate text-right font-medium text-foreground">{value}</dd>
     </div>
   );

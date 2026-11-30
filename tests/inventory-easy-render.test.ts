@@ -74,7 +74,7 @@ describe("StockCard", () => {
     expect(markup).not.toContain(">Out<");
   });
 
-  it("keeps the minus and plus OUTSIDE the card link, each one 48px tall", () => {
+  it("keeps the minus and plus OUTSIDE the card link, each 40px tall (48px on a touch screen)", () => {
     const markup = html(createElement(StockCard, { product }));
 
     expect(markup).toContain('aria-label="Decrease stock for Silicone Case — iPhone 14 Pro"');
@@ -84,7 +84,8 @@ describe("StockCard", () => {
       expect(link).not.toContain("Decrease stock");
     }
     for (const button of markup.match(/<button\b[^>]*aria-label="(?:Decrease|Increase)[^>]*>/g) ?? []) {
-      expect(button).toContain("h-12");
+      expect(button).toContain("h-10");
+      expect(button).toContain("pointer-coarse:h-12");
     }
   });
 
@@ -150,7 +151,8 @@ describe("stock group boxes", () => {
     expect(markup).toContain('href="/inventory?group=batteries"');
     expect(markup).toContain("Batteries");
     expect(markup).toContain("14 in stock · 1 item");
-    expect(markup).toContain("min-h-36");
+    // Compact cards: about 72px tall from `sm`.
+    expect(markup).toContain("sm:min-h-[72px]");
   });
 });
 
@@ -262,7 +264,7 @@ describe("purchase order header (Easy mode)", () => {
       }),
     );
 
-    expect(markup).toContain('<h1 class="text-balance text-display');
+    expect(markup).toContain('<h1 class="text-balance text-title');
     expect(markup).toContain("Order #1002");
     expect(markup).toContain("$478.00");
     expect(markup).toContain('href="/inventory/purchase-orders"');
@@ -321,10 +323,11 @@ describe("PurchaseOrderActions in Easy mode", () => {
     expect(markup.indexOf("Cancel order")).toBeGreaterThan(markup.indexOf("Print"));
   });
 
-  it("every button is at least 48px tall", () => {
+  it("every button is 40px with a mouse and 48px on a touch screen", () => {
     const buttons = render("ORDERED").match(/<button\b[^>]*>/g) ?? [];
     expect(buttons.length).toBeGreaterThan(2);
-    for (const button of buttons) expect(button).toContain("h-12");
+    for (const button of buttons) expect(button).toContain("h-10");
+    for (const button of buttons) expect(button).toContain("pointer-coarse:h-12");
   });
 
   it("leaves the dense header exactly as it was: black Receive, outline Mark Ordered, original order", () => {
@@ -340,7 +343,7 @@ describe("PurchaseOrderActions in Easy mode", () => {
 });
 
 describe("ListSearch", () => {
-  it("is a 48px search box with a name for screen readers", () => {
+  it("is the large search box (44px, 48px on touch) with a name for screen readers", () => {
     const markup = html(
       createElement(ListSearch, {
         path: "/inventory/vendors",
@@ -353,8 +356,8 @@ describe("ListSearch", () => {
     expect(markup).toContain('aria-label="Search suppliers"');
     expect(markup).toContain('value="star"');
     expect(markup).toContain("h-12");
-    // Something typed gives a clear button as big as a thumb.
+    // Something typed gives a clear button, as big as a thumb on a touch screen.
     expect(markup).toContain('aria-label="Clear search"');
-    expect(markup).toContain("size-12");
+    expect(markup).toContain("pointer-coarse:size-12");
   });
 });

@@ -62,23 +62,24 @@ export function CheckedInHandoff({
   return (
     <section
       aria-labelledby="checked-in-title"
-      className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4 sm:p-5 print:hidden"
+      className="flex flex-col gap-3.5 rounded-xl border border-border bg-surface p-4 sm:px-5 print:hidden"
     >
-      <div className="flex items-center gap-4">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-status-resolved-bg text-status-resolved-fg">
-          <Check aria-hidden className="size-8" strokeWidth={2.5} />
+      <div className="flex items-center gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-status-resolved-bg text-status-resolved-fg">
+          <Check aria-hidden className="size-5" strokeWidth={2.5} />
         </span>
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h2 id="checked-in-title" className="text-[24px] font-extrabold tracking-tight">
+          <h2 id="checked-in-title" className="text-lg font-semibold leading-tight tracking-tight">
             Repair #{ticketNumber} is checked in
           </h2>
-          <p className="text-base font-medium text-muted-foreground">
+          <p className="text-[14px] text-muted-foreground">
             {summary ? `${summary}. ` : ""}What next for {customerName}?
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {/* Two to a row, then all in one row once there is room (three or four, whichever this shop offers). */}
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]">
         <Tile href={`/print/tickets/${ticketId}`} icon={Printer} title="Print claim stub" hint={`${customerName} brings it back at pickup`} />
         {canText ? (
           <Tile
@@ -113,7 +114,7 @@ export function CheckedInHandoff({
       <Link
         href={doneHref}
         data-touch-control
-        className="inline-flex min-h-12 w-fit items-center text-base font-semibold text-accent-soft-foreground hover:underline"
+        className="inline-flex min-h-9 w-fit items-center text-[14px] font-semibold text-accent-soft-foreground hover:underline"
       >
         Done, show the repair
       </Link>
@@ -121,20 +122,22 @@ export function CheckedInHandoff({
   );
 }
 
+// items-start: every title in the row sits on the same top line whether its hint
+// wraps or not; the icon and the chevron centre themselves.
 const TILE =
-  "flex min-h-[88px] w-full items-center gap-4 rounded-2xl border border-border bg-surface px-4 py-3 text-left transition-colors hover:border-border-strong hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60";
+  "flex min-h-16 w-full items-start gap-3 rounded-xl border border-border bg-surface px-3.5 py-3 text-left transition-colors hover:border-border-strong hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60";
 
 function TileBody({ icon: Icon, title, hint }: { icon: React.ComponentType<{ className?: string }>; title: string; hint: string }) {
   return (
     <>
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-surface-hover text-foreground">
-        <Icon className="size-6" aria-hidden />
+      <span className="flex size-9 shrink-0 items-center justify-center self-center rounded-lg bg-surface-hover text-foreground">
+        <Icon className="size-[18px]" aria-hidden />
       </span>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[18px] font-extrabold leading-tight">{title}</span>
-        <span className="text-label font-medium text-muted-foreground">{hint}</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-[15px] font-semibold leading-tight">{title}</span>
+        <span className="text-label text-muted-foreground">{hint}</span>
       </span>
-      <ChevronRight aria-hidden className="size-5 shrink-0 text-faint-foreground" />
+      <ChevronRight aria-hidden className="size-4 shrink-0 self-center text-faint-foreground" />
     </>
   );
 }

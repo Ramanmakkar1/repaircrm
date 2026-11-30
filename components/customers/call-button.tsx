@@ -5,7 +5,7 @@ import { telHref } from "./customer-facts";
 
 /** The width a card reserves (as RecordCard `trailing`) for the call button that sits over it. */
 export function CallButtonSpace() {
-  return <span aria-hidden className="block w-12" />;
+  return <span aria-hidden className="block w-10" />;
 }
 
 /**
@@ -22,9 +22,9 @@ export function CallButton({ phone, who }: { phone: string; who: string }) {
       href={telHref(phone)}
       aria-label={`Call ${who} on ${phone}`}
       data-touch-control
-      className="absolute right-4 top-1/2 flex size-12 -translate-y-1/2 items-center justify-center rounded-full bg-accent-soft text-accent-soft-foreground transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="absolute right-4 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full text-accent-soft-foreground transition-colors hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <Phone className="size-5" aria-hidden />
+      <Phone className="size-[18px]" aria-hidden />
     </a>
   );
 }

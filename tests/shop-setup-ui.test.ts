@@ -41,15 +41,15 @@ describe("4 repair shop type presets", () => {
     expect(demoNames.size).toBe(4);
   });
 
-  it("enables Counter POS by default only for Phone & Tablet, keeping retail POS tucked out for bench/console/TV", () => {
-    expect(defaultModulesForShopType("phone_tablet").counter_pos).toBe(true);
-    expect(defaultModulesForShopType("computer_laptop").counter_pos).toBe(false);
-    expect(defaultModulesForShopType("console_microsoldering").counter_pos).toBe(false);
-    expect(defaultModulesForShopType("tv_electronics").counter_pos).toBe(false);
-
-    // Console & Micro-soldering has zero POS card in its primary counter cards.
-    const consoleCards = getShopTypePreset("console_microsoldering").counterCards;
-    expect(consoleCards.some((c) => c.href === "/pos")).toBe(false);
+  it("enables Counter POS by default for every shop type, with POS on the rail in each type's own words", () => {
+    for (const id of SHOP_TYPE_IDS) {
+      expect(defaultModulesForShopType(id).counter_pos, id).toBe(true);
+      const nav = getShopTypePreset(id).coreNav;
+      expect(nav, id).toHaveLength(5);
+      expect(nav[3], id).toMatchObject({ key: "sales", label: "POS", href: "/pos" });
+    }
+    // Each type keeps its own words for the other places.
+    expect(getShopTypePreset("computer_laptop").coreNav.map((n) => n.label)).toEqual(["Home", "Bench", "Customers", "POS", "Parts"]);
   });
 
   it("validates shop type ids safely", () => {
@@ -280,13 +280,25 @@ describe("uncluttered tailored sidebar & strict TECH privacy", () => {
       parts_stock: false,
     });
     expect(railNoQuotes.core.map((i) => i.href)).not.toContain("/estimates");
-    expect(railNoQuotes.core.map((i) => i.href)).toContain("/invoices");
+    expect(railNoQuotes.core.map((i) => i.href)).toContain("/pos");
     expect(railNoQuotes.core.map((i) => i.href)).not.toContain("/inventory");
     expect(railNoQuotes.core).toHaveLength(5);
+    // Quotes is still one tap away under More.
+    expect(tailoredRail("OWNER", "computer_laptop").more.map((i) => i.href)).toContain("/estimates");
+
+    // POS switched off in Settings: Quotes takes its place, or Invoices when Quotes is off too.
+    const posOff = { ...defaultModulesForShopType("computer_laptop"), counter_pos: false };
+    expect(tailoredRail("OWNER", "computer_laptop", posOff).core.map((i) => i.href)).toContain("/estimates");
+    const railNoPosNoQuotes = tailoredRail("OWNER", "computer_laptop", { ...posOff, quotes_estimates: false });
+    expect(railNoPosNoQuotes.core.map((i) => i.href)).toContain("/invoices");
+    expect(railNoPosNoQuotes.core.map((i) => i.href)).not.toContain("/pos");
 
     const consoleTabs = phoneTabs("OWNER", "console_microsoldering", defaultModulesForShopType("console_microsoldering"));
-    expect(consoleTabs.map((t) => t.href)).not.toContain("/pos");
-    expect(consoleTabs.map((t) => t.href)).toContain("/estimates");
+    expect(consoleTabs.map((t) => t.href)).toContain("/pos");
+    expect(consoleTabs.map((t) => t.href)).not.toContain("/estimates");
+    const consolePosOff = phoneTabs("OWNER", "console_microsoldering", { ...defaultModulesForShopType("console_microsoldering"), counter_pos: false });
+    expect(consolePosOff.map((t) => t.href)).not.toContain("/pos");
+    expect(consolePosOff.map((t) => t.href)).toContain("/estimates");
 
     const techTabs = phoneTabs("TECH", "phone_tablet", defaultModulesForShopType("phone_tablet"));
     expect(techTabs.map((t) => t.href)).not.toContain("/pos");
@@ -396,7 +408,7 @@ describe("shop type modules in /setup", () => {
       // Switching to a DIFFERENT shopType applies that new shop type's defaults
       const afterSwitch = updateShopTypeForScope(scope, "console_microsoldering");
       expect(afterSwitch.shopType).toBe("console_microsoldering");
-      expect(afterSwitch.enabledModules.counter_pos).toBe(false);
+      expect(afterSwitch.enabledModules.counter_pos).toBe(true);
       expect(afterSwitch.enabledModules.appointments).toBe(false);
     } finally {
       (globalThis as { window?: unknown }).window = prevWindow;

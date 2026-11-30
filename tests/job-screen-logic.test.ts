@@ -230,7 +230,7 @@ describe("jobActionCopy", () => {
     expect(jobActionCopy("invoice").label).toBe("Make invoice");
     expect(jobActionCopy("till")).toEqual({
       label: "Take payment at the till",
-      hint: "Opens Sell with this repair on the bill, deposit already off.",
+      hint: "Opens the POS with this repair on the bill, deposit already off.",
     });
     expect(jobActionCopy("handover").label).toBe("Hand over to customer");
     expect(jobActionCopy("view-invoice", { invoiceNumber: 7 }).label).toBe("View invoice #7");

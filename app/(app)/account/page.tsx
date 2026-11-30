@@ -87,7 +87,7 @@ export default async function AccountPage() {
                 <Link
                   href="/settings?tab=team"
                   data-touch-control
-                  className="inline-flex min-h-12 w-fit items-center rounded-md border border-border-strong bg-surface px-4 font-semibold hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                  className="inline-flex h-10 w-fit items-center rounded-lg border border-border-strong bg-surface px-4 text-[14px] font-semibold hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
                   Go to Team
                 </Link>

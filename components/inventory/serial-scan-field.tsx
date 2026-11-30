@@ -87,13 +87,13 @@ export function SerialScanField({
       <input type="hidden" name={name} value={value} />
 
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <Label htmlFor={id} className="text-base font-semibold">
+        <Label htmlFor={id} className="text-[14px] font-semibold">
           {label}
         </Label>
         {counter ? (
           <span
             className={cn(
-              "rf-num text-base font-semibold tabular-nums",
+              "rf-num text-[14px] font-semibold tabular-nums",
               invalid && !complete ? "text-destructive" : complete ? "text-foreground" : "text-muted-foreground",
             )}
           >
@@ -104,7 +104,7 @@ export function SerialScanField({
 
       <div className="flex items-stretch gap-2">
         <div className="relative min-w-0 flex-1">
-          <ScanBarcode aria-hidden className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-faint-foreground" />
+          <ScanBarcode aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint-foreground" />
           <input
             id={id}
             value={draft}
@@ -130,7 +130,7 @@ export function SerialScanField({
             }}
             placeholder="Scan or type a serial, then Enter"
             className={cn(
-              "h-14 w-full rounded-xl border bg-surface pl-12 pr-4 font-mono text-base text-foreground outline-none transition-colors",
+              "h-10 w-full rounded-lg border bg-surface pl-10 pr-3 font-mono text-[14px] text-foreground outline-none transition-colors pointer-coarse:h-12",
               "placeholder:font-sans placeholder:text-muted-foreground",
               "focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-ring/30",
               invalid ? "border-destructive/60" : "border-border-strong",
@@ -142,7 +142,7 @@ export function SerialScanField({
           showLabel
           size="lg"
           variant="outline"
-          className="h-14 shrink-0 gap-2 rounded-xl px-4"
+          className="h-10 shrink-0 gap-2 rounded-lg px-3.5 pointer-coarse:h-12"
           labelClassName="hidden sm:inline"
           label="Camera"
           title="Scan serial numbers"
@@ -159,13 +159,13 @@ export function SerialScanField({
         <ul className="flex flex-wrap gap-2" aria-label="Scanned serial numbers">
           {serials.map((serial) => (
             <li key={serial}>
-              <span className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-surface-hover py-1 pl-3 pr-1 font-mono text-[14px] font-semibold text-foreground">
+              <span className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-border bg-surface-hover py-0.5 pl-3 pr-0.5 font-mono text-[13px] font-semibold text-foreground pointer-coarse:min-h-11">
                 {serial}
                 <button
                   type="button"
                   onClick={() => remove(serial)}
                   aria-label={`Remove ${serial}`}
-                  className="flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive-soft hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                  className="flex size-8 items-center justify-center rounded-md text-muted-foreground pointer-coarse:size-10 transition-colors hover:bg-destructive-soft hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                 >
                   <ACTIONS.cancel className="size-4" aria-hidden />
                 </button>
@@ -176,7 +176,7 @@ export function SerialScanField({
       ) : null}
 
       <details className="group rounded-xl border border-border">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 text-body font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-10 cursor-pointer list-none items-center px-3.5 text-[14px] font-semibold pointer-coarse:min-h-12 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
           Paste a list instead
         </summary>
         <div className="flex flex-col gap-2 border-t border-border p-3">

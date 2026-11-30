@@ -172,7 +172,7 @@ export default async function PurchaseOrdersPage({
                 href={hrefFor(filter === "all" ? "open" : "all", vendorId, query)}
                 data-touch-control
                 aria-current={filter === "all" ? "page" : undefined}
-                className="inline-flex min-h-12 items-center whitespace-nowrap rounded-xl px-3 text-body font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex h-10 items-center whitespace-nowrap rounded-lg px-3.5 text-[14px] font-medium text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {filter === "all" ? "Show open orders" : `All orders (${counts.all})`}
               </Link>
@@ -191,9 +191,9 @@ export default async function PurchaseOrdersPage({
 
         {easy && !["open", "all", ...PO_EASY_TABS.map((tab) => tab.key)].includes(filter) ? (
           // A view with no tab of its own (an old ?status= link): say what is on screen.
-          <p className="text-base text-muted-foreground">
+          <p className="text-[14px] text-muted-foreground">
             Showing <span className="font-semibold text-foreground">{PO_FILTER_LABELS[filter].toLowerCase()}</span> orders.{" "}
-            <Link href={hrefFor("open", vendorId, query)} className="inline-flex min-h-12 items-center font-semibold text-foreground underline underline-offset-4">
+            <Link href={hrefFor("open", vendorId, query)} className="font-semibold text-foreground underline underline-offset-4">
               Show open orders
             </Link>
           </p>
@@ -370,8 +370,8 @@ function OrderSection({
   if (orders.length === 0) return null;
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">
-        {title} <span className="rf-num text-muted-foreground">({orders.length})</span>
+      <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+        {title} <span className="rf-num min-w-5 rounded-full bg-surface-hover px-1.5 py-px text-center text-[12px] font-semibold tabular-nums text-muted-foreground">{orders.length}</span>
       </h2>
       <RecordGrid>
         {orders.map((order) => (

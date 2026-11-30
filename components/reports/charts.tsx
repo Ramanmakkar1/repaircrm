@@ -1,5 +1,7 @@
 import * as React from "react";
 
+import { ChevronRight } from "lucide-react";
+
 import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/table";
 import { cn } from "@/components/ui/cn";
 
@@ -87,13 +89,15 @@ export function ColumnChart({
             ) : null}
             <div className="flex flex-1 items-end justify-center gap-[3px]">
               {row.values.map((value, index) => (
+                // Capped and centred: a bar is a slim column, not a block
+                // the width of its whole period (48px; 28px each when paired).
                 <div
                   key={series[index].key}
-                  className="flex h-full w-full items-end"
+                  className={cn("flex h-full w-full items-end", series.length > 1 ? "max-w-7" : "max-w-12")}
                 >
                   <div
                     className={cn(
-                      "w-full rounded-t-xs transition-[height]",
+                      "w-full rounded-t-md transition-[height]",
                       series[index].className,
                       value > 0 ? "min-h-[3px]" : "min-h-0",
                     )}
@@ -254,14 +258,11 @@ export function ChartTable({
   rows: { header: string; cells: string[] }[];
 }) {
   return (
-    <details className="group -mx-1">
-      <summary className="inline-flex min-h-12 cursor-pointer list-none items-center gap-1.5 rounded-sm px-3 py-2 text-[14px] font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
-        <span
-          aria-hidden="true"
-          className="transition-transform group-open:rotate-90"
-        >
-          ›
-        </span>
+    // A named group: this sits inside other <details> (Reports' "Show more"),
+    // and an unnamed group-open would follow the outer one instead of its own.
+    <details className="group/table -mx-1">
+      <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 rounded-sm px-3 py-1.5 text-[14px] font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 pointer-coarse:min-h-12 [&::-webkit-details-marker]:hidden">
+        <ChevronRight aria-hidden="true" className="size-4 shrink-0 transition-transform group-open/table:rotate-90" />
         Show the numbers
       </summary>
       <div className="mt-2 rounded-md border border-border">

@@ -174,10 +174,10 @@ export function TemplateRow({ enabledNames }: { enabledNames: string[] }) {
   if (remaining.length === 0) return null;
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-dashed border-border-strong bg-surface-hover/40 px-5 py-4">
+    <div className="flex flex-col gap-3 rounded-xl border border-dashed border-border-strong bg-surface-hover/40 px-4 py-3.5">
       <div className="flex items-center gap-2">
         <Sparkles className="size-4 text-accent-soft-foreground" />
-        <span className="text-label font-bold uppercase tracking-wide text-muted-foreground">
+        <span className="text-[13px] font-semibold text-muted-foreground">
           Add from a template
         </span>
       </div>

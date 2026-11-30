@@ -199,14 +199,14 @@ function TemplateRow({
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        <Button variant="outline" className="h-12 px-4" onClick={onEdit} disabled={busy}>
+        <Button variant="outline" className="h-10 px-3.5 pointer-coarse:h-12" onClick={onEdit} disabled={busy}>
           <EditIcon aria-hidden /> Edit
         </Button>
         <Button
           variant="outline"
           disabled={busy}
           aria-label={`Delete ${template.name}`}
-          className="h-12 px-4 text-destructive hover:bg-destructive-soft hover:text-destructive"
+          className="h-10 px-3.5 text-destructive hover:bg-destructive-soft hover:text-destructive pointer-coarse:h-12"
           onClick={remove}
         >
           {busy ? (

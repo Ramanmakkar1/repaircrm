@@ -55,7 +55,7 @@ export function WhatStep({
       maxLength={160}
       autoFocus={autoFocus}
       placeholder="Screen swap drop-off"
-      className="h-14 text-lg"
+      className="h-10 text-[14px]"
     />
   );
 
@@ -99,7 +99,7 @@ export function WhatStep({
                 value={values.assignedToId}
                 onValueChange={(next) => change((current) => ({ ...current, assignedToId: next }))}
               >
-                <SelectTrigger id="bk-tech" className="h-12 text-base">
+                <SelectTrigger id="bk-tech" className="h-10 text-[14px]">
                   <SelectValue placeholder="Unassigned" />
                 </SelectTrigger>
                 <SelectContent className="max-h-72">
@@ -119,7 +119,7 @@ export function WhatStep({
                   value={values.locationId}
                   onValueChange={(next) => setValues((current) => ({ ...current, locationId: next }))}
                 >
-                  <SelectTrigger id="bk-location" className="h-12 text-base">
+                  <SelectTrigger id="bk-location" className="h-10 text-[14px]">
                     <SelectValue placeholder="No location" />
                   </SelectTrigger>
                   <SelectContent className="max-h-72">
@@ -151,7 +151,7 @@ export function WhatStep({
                 onValueChange={(next) => setValues((current) => ({ ...current, ticketId: next }))}
                 disabled={!hasCustomer(values) || tickets.length === 0}
               >
-                <SelectTrigger id="bk-ticket" className="h-12 text-base">
+                <SelectTrigger id="bk-ticket" className="h-10 text-[14px]">
                   <SelectValue placeholder="No repair" />
                 </SelectTrigger>
                 <SelectContent className="max-h-72">
@@ -174,7 +174,7 @@ export function WhatStep({
               onChange={(event) => setValues((current) => ({ ...current, notes: event.target.value }))}
               maxLength={2000}
               placeholder="Bringing the charger too. Parking round the back."
-              className="text-base"
+              className="text-[14px]"
             />
           </Field>
         </div>

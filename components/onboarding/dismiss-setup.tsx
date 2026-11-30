@@ -32,7 +32,7 @@ export function DismissSetup() {
   return (
     <Button
       variant="ghost"
-      className="h-12 px-3"
+      className="px-3"
       onClick={dismiss}
       disabled={busy}
       aria-label="Hide the setup checklist"

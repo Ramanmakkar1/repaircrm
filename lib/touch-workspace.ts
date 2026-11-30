@@ -67,7 +67,7 @@ export const TOUCH_WORKSPACES: Record<string, Workspace> = {
   },
   sales: {
     money: true,
-    title: "Sell & payments", description: "Tap a product, choose a customer, and take payment.", route: "/pos",
+    title: "POS & payments", description: "Tap a product, choose a customer, and take payment.", route: "/pos",
     steps: ["Add products or repair", "Choose customer", "Take payment", "Receipt"],
     actions: [
       { label: "New sale", description: "Sell products or collect a repair payment.", href: "/pos", photo: "card-terminal" },
@@ -222,7 +222,7 @@ const LIST_NAMES: Record<string, string> = {
   "/customers/import": "Import customers",
   "/leads": "Enquiries",
   "/appointments": "Appointments",
-  "/pos": "Sell",
+  "/pos": "POS",
   "/pos/drawers": "Cash drawers",
   "/reports": "Reports",
   "/settings": "Settings",

@@ -126,13 +126,13 @@ export default async function RecurringSchedulesPage({
       }
       action={
         schedules.length === 0 ? (
-          <Button asChild className={cn(easy && "px-6 text-base")}>
+          <Button asChild className="pointer-coarse:h-12">
             <Link href="/invoices/recurring/new">
               <ACTIONS.add /> New recurring invoice
             </Link>
           </Button>
         ) : (
-          <Button variant="outline" asChild className={cn(easy && "px-6 text-base")}>
+          <Button variant="outline" asChild className="pointer-coarse:h-12">
             <Link href="/invoices/recurring">Show all recurring invoices</Link>
           </Button>
         )
@@ -164,12 +164,12 @@ export default async function RecurringSchedulesPage({
           <div
             className={cn(
               "flex flex-wrap items-center gap-2",
-              // The generate button belongs to the recurring kit, so its size is set from here.
-              easy && "[&_button]:min-h-12 [&_button]:px-5 [&_button]:text-base",
+              // The generate button belongs to the recurring kit, so its touch size is set from here.
+              easy && "pointer-coarse:[&_button]:min-h-12",
             )}
           >
             {dueCount > 0 ? <GenerateDueButton dueCount={dueCount} /> : null}
-            <Button variant={dueCount > 0 ? "outline" : "default"} asChild className={cn(easy && "px-5 text-base")}>
+            <Button variant={dueCount > 0 ? "outline" : "default"} asChild className={cn(easy && "pointer-coarse:h-12")}>
               <Link href="/invoices/recurring/new">
                 <ACTIONS.add /> New recurring invoice
               </Link>
@@ -178,32 +178,35 @@ export default async function RecurringSchedulesPage({
         }
       />
 
+      {/* Tabs and search as one block, 12px apart, as on Invoices and Estimates. */}
       {schedules.length > 0 ? (
-        <FilterTabs
-          aria-label="Schedule views"
-          tabs={VIEWS.map((key) => ({
-            label: VIEW_LABELS[key],
-            href: hrefFor(key, q),
-            active: view === key,
-            count: counts[key],
-          }))}
-        />
-      ) : null}
+        <div className="flex flex-col gap-3">
+          <FilterTabs
+            aria-label="Schedule views"
+            tabs={VIEWS.map((key) => ({
+              label: VIEW_LABELS[key],
+              href: hrefFor(key, q),
+              active: view === key,
+              count: counts[key],
+            }))}
+          />
 
-      {easy && schedules.length > 0 ? (
-        <BillingFilterBar
-          basePath="/invoices/recurring"
-          q={q}
-          status={view === "all" ? "" : view}
-          statusParam="view"
-          placeholder="Schedule or customer"
-          large
-        />
+          {easy ? (
+            <BillingFilterBar
+              basePath="/invoices/recurring"
+              q={q}
+              status={view === "all" ? "" : view}
+              statusParam="view"
+              placeholder="Schedule or customer"
+              large
+            />
+          ) : null}
+        </div>
       ) : null}
 
       {easy ? (
         rows.length === 0 ? (
-          <div className="rounded-2xl border border-border bg-surface">{emptyState}</div>
+          <div className="rounded-xl border border-border bg-surface">{emptyState}</div>
         ) : (
           <DocumentGrid>
             {rows.map((schedule) => {

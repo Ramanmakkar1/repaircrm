@@ -43,7 +43,7 @@ export function WorkspaceToolsCard() {
               id="settings-shop-type"
               value={profile.shopType}
               onChange={(e) => switchShopType(e.target.value as ShopTypeId)}
-              className="h-12 min-w-[260px] flex-1 rounded-md border border-border-strong bg-surface px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-10 min-w-[240px] flex-1 rounded-md border border-border-strong bg-surface px-3 text-[14px] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {SHOP_TYPE_LIST.map((preset) => (
                 <option key={preset.id} value={preset.id}>
@@ -51,7 +51,7 @@ export function WorkspaceToolsCard() {
                 </option>
               ))}
             </select>
-            <Button variant="outline" asChild className="min-h-12 px-4">
+            <Button variant="outline" asChild className="pointer-coarse:h-12">
               <Link href="/setup">Open 5-step setup</Link>
             </Button>
           </div>

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 
 /**
- * "More": the secondary actions of a screen behind one big button.
+ * "More": the secondary actions of a screen behind one button.
  *
  * It is a small popover rather than a Radix menu on purpose. Several of the
  * actions inside are dialogs (Edit, Make invoice, Delete) that live inside the
@@ -59,7 +59,7 @@ export function MoreActions({
         type="button"
         variant="outline"
         size="lg"
-        className="h-12 w-full px-5 text-base sm:w-auto [&_svg]:size-5"
+        className="w-full px-3.5 sm:w-auto"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
@@ -75,7 +75,7 @@ export function MoreActions({
           if ((event.target as HTMLElement).closest("button, a")) setOpen(false);
         }}
         className={cn(
-          "absolute right-0 top-full z-30 mt-2 flex w-[min(18rem,calc(100vw-2rem))] flex-col gap-1.5 rounded-2xl border border-border bg-surface p-2 shadow-lg",
+          "absolute right-0 top-full z-30 mt-1.5 flex w-[min(16rem,calc(100vw-2rem))] flex-col gap-1 rounded-xl border border-border bg-surface p-1.5 shadow-lg",
           "[&_a]:w-full [&_a]:justify-start [&_button]:w-full [&_button]:justify-start",
           !open && "hidden",
         )}

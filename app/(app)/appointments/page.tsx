@@ -32,6 +32,7 @@ import { CalendarNav } from "@/components/appointments/calendar-nav";
 import { DayAgenda } from "@/components/appointments/day-agenda";
 import { DayStrip } from "@/components/appointments/day-strip";
 import { StaffChips } from "@/components/appointments/staff-chips";
+import { StaffMenu } from "@/components/appointments/staff-menu";
 import { TodayStrip } from "@/components/appointments/today-strip";
 import { WeekGrid } from "@/components/appointments/week-grid";
 import { FilterChips, FilterTabs } from "@/components/ui/filter-tabs";
@@ -69,7 +70,9 @@ function one(value: string | string[] | undefined): string | undefined {
  *
  * Easy mode, the counter tablet: a row of view tabs (Day, Week, Calendar) with
  * Previous / Today / Next beside them, the week as seven day chips that say how
- * many visits each holds, and a Staff row. The Day view is the shop's day hour
+ * many visits each holds (Day and Week; the Calendar's columns name the days
+ * themselves), and a Staff row (from a laptop up, one Staff button on the
+ * toolbar instead). The Day view is the shop's day hour
  * by hour (an empty hour is a place to book); the Week view is the days with
  * visits as cards, opening on today; the Calendar view is the hour grid drawn
  * for fingers. Full mode keeps the grid over the dense day tables.
@@ -448,10 +451,14 @@ export default async function AppointmentsPage({
               { label: "Calendar", href: calendarHref({ view: "calendar" }), active: view === "calendar" },
             ]}
           />
-          <h2 className="order-last w-full text-xl font-semibold tracking-tight lg:order-none lg:w-auto lg:flex-1 lg:text-center">
+          <h2 className="order-last w-full text-[16px] font-semibold tracking-tight lg:order-none lg:w-auto lg:flex-1 lg:text-center">
             {title}
           </h2>
-          <div className="w-full sm:ml-auto sm:w-auto">
+          {/* From a laptop up the staff filter is one button here, not a row of its own. */}
+          <div className="hidden xl:block">
+            <StaffMenu chips={staffChips} />
+          </div>
+          <div className="w-full sm:ml-auto sm:w-auto xl:ml-0">
             <CalendarNav
               title={title}
               prevHref={prevHref}
@@ -463,8 +470,9 @@ export default async function AppointmentsPage({
           </div>
         </div>
 
-        <DayStrip days={strip} dayHref={dayHref} />
-        <StaffChips chips={staffChips} />
+        {/* The Calendar's own column heads already name the days, so the strip is for Day and Week. */}
+        {view !== "calendar" ? <DayStrip days={strip} dayHref={dayHref} /> : null}
+        <StaffChips chips={staffChips} className="xl:hidden" />
       </div>
 
       {/* Browsing another week: today's visits are still one line away. */}
@@ -492,7 +500,7 @@ export default async function AppointmentsPage({
         />
       ) : view === "calendar" ? (
         <section aria-label="Calendar" className="flex flex-col gap-2">
-          <p className="text-body text-muted-foreground">Tap an empty hour to book an appointment into it. Tap one to open it.</p>
+          <p className="text-[13px] text-muted-foreground">Tap an empty hour to book an appointment into it. Tap one to open it.</p>
           <WeekGrid
             days={days}
             appointments={appointments}

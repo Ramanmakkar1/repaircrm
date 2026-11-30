@@ -41,8 +41,9 @@ export function roleWords(role: string): string {
  * The account menu: who is signed in, how this screen looks, and Log out.
  *
  * Easy mode keeps it short for a counter the customer can see: no email
- * address and no density setting (a back-office choice). Every row is a 48px
- * target, and the whole Log out row signs out.
+ * address and no density setting (a back-office choice). Every row is a 40px
+ * row on a mouse (48px on a touch screen, globals.css), and the whole Log out
+ * row signs out.
  */
 export function UserMenu({
   user,
@@ -61,20 +62,20 @@ export function UserMenu({
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger className="flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full p-1 outline-none transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-ring/40">
-          <Avatar className="size-10">
-            <AvatarFallback className="text-[14px]">{initials}</AvatarFallback>
+        <DropdownMenuTrigger className="flex min-h-10 min-w-10 pointer-coarse:min-w-12 items-center justify-center gap-2 rounded-full p-0.5 outline-none transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-ring/40">
+          <Avatar className="size-9">
+            <AvatarFallback className="text-[13px]">{initials}</AvatarFallback>
           </Avatar>
           {/* Read after the initials, so the button's name starts with what it shows. */}
           <span className="sr-only">, your account and screen settings ({user.name})</span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-[19rem] max-w-[calc(100vw-1rem)] max-h-[min(85dvh,46rem)] overflow-y-auto" onCloseAutoFocus={install?.menuClosed}>
           <DropdownMenuLabel className="flex items-center gap-3 px-2.5 py-2">
-            <Avatar className="size-11">
-              <AvatarFallback className="text-body">{initials}</AvatarFallback>
+            <Avatar className="size-10">
+              <AvatarFallback className="text-[14px]">{initials}</AvatarFallback>
             </Avatar>
             <span className="flex min-w-0 flex-col">
-              <span className="truncate text-[16px] font-semibold text-foreground">{user.name}</span>
+              <span className="truncate text-[15px] font-semibold text-foreground">{user.name}</span>
               <span className="truncate text-label font-normal text-muted-foreground">
                 {simple ? roleWords(user.role) : `${roleWords(user.role)} · ${user.email}`}
               </span>
@@ -86,37 +87,37 @@ export function UserMenu({
           <ThemeChoice current={theme} />
           {simple ? null : <DensityChoice current={density} />}
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild className="min-h-12 text-body">
+          <DropdownMenuItem asChild className="min-h-10 text-[14px]">
             <Link href="/settings">
-              <SettingsIcon className="size-5 text-muted-foreground" />
+              <SettingsIcon className="size-[18px] text-muted-foreground" />
               Settings
             </Link>
           </DropdownMenuItem>
           {/* One entry: name, password and two-step sign-in, with "Delete my login" one link further (profile-tab → /account). */}
-          <DropdownMenuItem asChild className="min-h-12 text-body">
+          <DropdownMenuItem asChild className="min-h-10 text-[14px]">
             <Link href="/settings?tab=profile">
-              <ProfileIcon className="size-5 text-muted-foreground" />
+              <ProfileIcon className="size-[18px] text-muted-foreground" />
               Profile &amp; account
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem asChild className="min-h-12 text-body">
+          <DropdownMenuItem asChild className="min-h-10 text-[14px]">
             <Link href="/staff-switch">
-              <ArrowLeftRight className="size-5 text-muted-foreground" />
+              <ArrowLeftRight className="size-[18px] text-muted-foreground" />
               Switch staff
             </Link>
           </DropdownMenuItem>
           {/* Offers a native prompt when supported, otherwise installation steps. */}
           <InstallAppItem />
-          <DropdownMenuItem asChild className="min-h-12 text-body">
-            <Link href="/feedback"><MessageSquare aria-hidden="true" className="size-5 text-muted-foreground" />Report an issue or idea</Link>
+          <DropdownMenuItem asChild className="min-h-10 text-[14px]">
+            <Link href="/feedback"><MessageSquare aria-hidden="true" className="size-[18px] text-muted-foreground" />Report an issue or idea</Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           {/* The whole row signs out: selecting it submits the form below. */}
           <DropdownMenuItem
             onSelect={() => logout.current?.requestSubmit()}
-            className="min-h-12 text-body font-semibold text-destructive focus:text-destructive"
+            className="min-h-10 text-[14px] font-semibold text-destructive focus:text-destructive"
           >
-            <ACTIONS.signOut aria-hidden className="size-5" />
+            <ACTIONS.signOut aria-hidden className="size-[18px]" />
             Log out
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -129,7 +130,8 @@ export function UserMenu({
 
 /**
  * Visual theme, on THIS device: Auto (follow the device), Light, or Dark.
- * Three 48px buttons that keep the menu open, so the change is seen in place.
+ * Three buttons (36px on a mouse, 44-48px on touch) that keep the menu open, so
+ * the change is seen in place.
  */
 function ThemeChoice({ current }: { current: Theme }) {
   const [pending, start] = React.useTransition();
@@ -166,14 +168,14 @@ function ThemeChoice({ current }: { current: Theme }) {
               }}
               aria-pressed={active}
               className={cn(
-                "inline-flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-md text-label font-semibold transition-colors",
+                "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md text-label font-semibold transition-colors",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-60",
                 active
                   ? "bg-surface text-foreground shadow-xs ring-1 ring-border-strong"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <Icon className="size-[18px]" />
+              <Icon aria-hidden className="size-4" />
               {option.label}
             </button>
           );
@@ -211,7 +213,7 @@ function DensityChoice({ current }: { current: Density }) {
               onClick={() => start(() => void setDensityAction(option.value))}
               aria-pressed={active}
               className={cn(
-                "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md text-label font-semibold transition-colors",
+                "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md text-label font-semibold transition-colors",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-60",
                 active
                   ? "bg-surface text-foreground shadow-xs ring-1 ring-border-strong"

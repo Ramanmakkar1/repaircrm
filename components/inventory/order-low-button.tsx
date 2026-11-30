@@ -38,7 +38,7 @@ export function OrderLowButton({ count, className }: { count: number; className?
     });
 
   return (
-    <Button type="button" onClick={run} disabled={pending} className={cn("h-12 px-5 text-base [&_svg]:size-5", className)}>
+    <Button type="button" onClick={run} disabled={pending} className={cn("h-10 px-4 text-[14px] pointer-coarse:h-12", className)}>
       {pending ? <Loader2 className="animate-spin" aria-hidden /> : <ShoppingCart aria-hidden />}
       {pending ? "Making the orders…" : `Order all low items (${count})`}
     </Button>

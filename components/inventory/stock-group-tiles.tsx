@@ -1,5 +1,3 @@
-import { Check } from "lucide-react";
-
 import { PictureTile } from "@/components/counter/picture-tile";
 import { catalogEntryByKey } from "@/lib/catalog/match";
 import { groupPhoto, type StockGroup } from "@/lib/inventory/groups";
@@ -26,13 +24,19 @@ export function groupTiles(
   groups: StockGroup[],
   everything: { quantity: number; productIds: string[] },
   hrefFor: (groupKey: string) => string,
+  /** Ids of products that are not counted (labour, a bench fee): a shelf of only those says "not counted". */
+  uncounted?: ReadonlySet<string>,
 ): GroupTile[] {
   const picture = (label: string) => productImageSource({ name: label, category: label }).src ?? null;
   const all: StockGroup = { key: "all", label: "All products", ...everything };
   return [all, ...groups].map((item) => ({
     key: item.key,
     title: item.label,
-    detail: groupDetail(item.quantity, item.productIds.length),
+    detail: groupDetail(
+      item.quantity,
+      item.productIds.length,
+      uncounted ? item.productIds.filter((id) => !uncounted.has(id)).length : item.productIds.length,
+    ),
     photo: groupPhoto(item.key, item.label, (label) => catalogEntryByKey(item.chosenImage)?.image ?? picture(label)),
     href: hrefFor(item.key),
   }));
@@ -48,7 +52,7 @@ export function groupTiles(
 export function StockGroupTiles({ tiles, current = null }: { tiles: GroupTile[]; current?: string | null }) {
   return (
     <section aria-label="Inventory groups">
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
         {tiles.map((tile) => {
           const isCurrent = tile.key === current;
           return (
@@ -59,13 +63,16 @@ export function StockGroupTiles({ tiles, current = null }: { tiles: GroupTile[];
                 detail={tile.detail}
                 photo={tile.photo}
                 className={isCurrent ? "border-accent bg-accent-soft" : undefined}
+                // The pill takes the chevron's place: one trailing element, and the detail keeps its width.
+                trailing={
+                  isCurrent ? (
+                    // Just the word: the outline and tint already mark it, and a narrow tile keeps its detail line.
+                    <span className="inline-flex items-center rounded-full bg-accent px-2 py-0.5 text-[11.5px] font-semibold text-accent-foreground">
+                      Current
+                    </span>
+                  ) : undefined
+                }
               />
-              {isCurrent ? (
-                <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-sm font-semibold text-accent-foreground shadow-sm">
-                  <Check className="size-4" aria-hidden />
-                  Current
-                </span>
-              ) : null}
             </li>
           );
         })}

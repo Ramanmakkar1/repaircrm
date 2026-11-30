@@ -101,7 +101,7 @@ export function AuditTab({
         <label className="flex min-w-48 flex-col gap-1.5">
           <span className="text-[14px] font-semibold text-muted-foreground">What</span>
           <Select value={entity || ALL} onValueChange={(next) => applyFilters(next === ALL ? "" : next, userId)} disabled={busy}>
-            <SelectTrigger className="h-12 text-base" aria-label="Show what">
+            <SelectTrigger className="h-10" aria-label="Show what">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -118,7 +118,7 @@ export function AuditTab({
           <label className="flex min-w-48 flex-col gap-1.5">
             <span className="text-[14px] font-semibold text-muted-foreground">Who</span>
             <Select value={userId || ALL} onValueChange={(next) => applyFilters(entity, next === ALL ? "" : next)} disabled={busy}>
-              <SelectTrigger className="h-12 text-base" aria-label="Show who">
+              <SelectTrigger className="h-10" aria-label="Show who">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -133,7 +133,7 @@ export function AuditTab({
           </label>
         ) : null}
         {filtered ? (
-          <Button variant="ghost" className="h-12" onClick={() => applyFilters("", "")} disabled={busy}>
+          <Button variant="ghost" onClick={() => applyFilters("", "")} disabled={busy}>
             <FilterIcon aria-hidden /> Show everything
           </Button>
         ) : null}
@@ -157,7 +157,7 @@ export function AuditTab({
             <h3 id={`day-${day.key}`} className="text-lead font-semibold text-foreground">
               {day.heading}
             </h3>
-            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
               {day.rows.map((row) => (
                 <AuditEntry key={row.id} row={row} zone={zone} />
               ))}
@@ -168,7 +168,7 @@ export function AuditTab({
 
       {cursor ? (
         <div className="flex justify-center">
-          <Button variant="outline" className="h-12 px-5" onClick={loadMore} disabled={busy}>
+          <Button variant="outline" className="px-4" onClick={loadMore} disabled={busy}>
             {busy ? <Loader2 className="animate-spin" /> : <MoreIcon aria-hidden />}
             {busy ? "Loading…" : "Show older"}
           </Button>
@@ -220,7 +220,7 @@ function AuditEntry({ row, zone }: { row: AuditRow; zone: string }) {
             type="button"
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
-            className="mt-1 inline-flex min-h-11 items-center gap-1 rounded-sm text-[14px] font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="mt-0.5 inline-flex min-h-8 items-center gap-1 rounded-sm text-[13px] font-semibold text-muted-foreground pointer-coarse:min-h-11 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             <ChevronDown
               className={cn("size-3.5 transition-transform", open && "rotate-180")}

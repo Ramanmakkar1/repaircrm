@@ -56,10 +56,10 @@ export function DetailsStep({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2">
         <Block title="Quoted price" hint="Leave empty if not quoted yet.">
           <div className="relative">
-            <span aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-semibold text-muted-foreground">$</span>
+            <span aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[17px] font-semibold text-muted-foreground">$</span>
             <Input
               id="ci-price"
               aria-label="Quoted price in dollars"
@@ -71,7 +71,7 @@ export function DetailsStep({
               value={state.quotedPrice}
               onChange={(event) => set({ quotedPrice: event.target.value })}
               aria-invalid={messages("quotedPrice").length > 0 || undefined}
-              className={cn("h-16 pl-10 text-2xl font-semibold tabular-nums", NO_SPINNER)}
+              className={cn("h-11 pl-8 text-[17px] font-semibold tabular-nums", NO_SPINNER)}
             />
           </div>
           <IssueLines messages={messages("quotedPrice")} />
@@ -80,14 +80,14 @@ export function DetailsStep({
         <Block title="How urgent?" hint="Normal unless you say otherwise.">
           <div role="group" aria-label="Priority" className="grid grid-cols-3 gap-2">
             {(["NORMAL", "HIGH", "URGENT"] as const).map((priority) => (
-              <TextTile key={priority} title={PRIORITY_META[priority].label} selected={state.priority === priority} onClick={() => set({ priority })} className="min-h-16 px-1 sm:text-base" />
+              <TextTile key={priority} title={PRIORITY_META[priority].label} selected={state.priority === priority} onClick={() => set({ priority })} className="min-h-11 px-1" />
             ))}
           </div>
         </Block>
       </div>
 
       <Block title="Pickup promised">
-        <div role="group" aria-label="Pickup promised" className="grid grid-cols-3 gap-3">
+        <div role="group" aria-label="Pickup promised" className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-3 xl:grid-cols-5">
           {PROMISED_TILES.map((tile) => (
             <TextTile key={tile.choice} title={tile.label} selected={state.promised.choice === tile.choice} onClick={() => setState((current) => withPromised(current, tile.choice, new Date(), ctx.timeZone))} />
           ))}
@@ -99,11 +99,11 @@ export function DetailsStep({
               type="datetime-local"
               value={state.promised.local}
               onChange={(event) => set({ promised: { choice: "pick", local: event.target.value } })}
-              className="h-14 max-w-sm text-lg"
+              className="h-10 max-w-sm text-[14px]"
             />
           </Field>
         ) : null}
-        <p className="text-label text-muted-foreground" aria-live="polite">
+        <p className="text-[12.5px] text-muted-foreground" aria-live="polite">
           {when ? <strong className="font-semibold text-foreground">Promised for {when}. </strong> : null}
           {slaHint ?? "Leave empty and the shop's usual time applies."} Times use the shop&apos;s clock.
         </p>
@@ -120,7 +120,7 @@ export function DetailsStep({
             </div>
           ) : (
             <Select value={state.assignedToId} onValueChange={(value) => set({ assignedToId: value })}>
-              <SelectTrigger aria-label="Assign to" className="h-14 text-base"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Assign to" className="h-10 text-[14px]"><SelectValue /></SelectTrigger>
               <SelectContent className="max-h-72">
                 <SelectItem value={NONE}>Unassigned</SelectItem>
                 {ctx.techs.map((tech) => <SelectItem key={tech.value} value={tech.value}>{tech.label}</SelectItem>)}
@@ -144,11 +144,11 @@ export function DetailsStep({
       <div className="flex flex-col gap-3">
         <MoreToggle open={moreOpen} onToggle={() => setMore((open) => !open)}>More options</MoreToggle>
         {moreOpen ? (
-          <div className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-4">
+          <div className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Inspection fee" htmlFor="ci-fee" hint="Charged up front as a line on the repair.">
                 <div className="relative">
-                  <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg font-semibold text-muted-foreground">$</span>
+                  <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[14px] font-semibold text-muted-foreground">$</span>
                   <Input
                     id="ci-fee"
                     type="number"
@@ -159,24 +159,24 @@ export function DetailsStep({
                     value={state.inspectionFee}
                     onChange={(event) => set({ inspectionFee: event.target.value })}
                     aria-invalid={messages("inspectionFee").length > 0 || undefined}
-                    className={cn("h-14 pl-8 text-lg tabular-nums", NO_SPINNER)}
+                    className={cn("h-10 pl-7 text-[14px] tabular-nums", NO_SPINNER)}
                   />
                 </div>
                 <IssueLines messages={messages("inspectionFee")} />
               </Field>
               <Field label="Low priority" htmlFor="ci-low" hint="For repairs that can wait.">
-                <ChipButton id="ci-low" selected={state.priority === "LOW"} onClick={() => set({ priority: state.priority === "LOW" ? "NORMAL" : "LOW" })} className="h-14 w-full justify-center">
+                <ChipButton id="ci-low" selected={state.priority === "LOW"} onClick={() => set({ priority: state.priority === "LOW" ? "NORMAL" : "LOW" })} className="h-10 w-full justify-center">
                   Mark as low priority
                 </ChipButton>
               </Field>
             </div>
 
-            <label className="flex min-h-12 items-center gap-3 text-body">
+            <label className="flex min-h-10 items-center gap-3 text-[14px]">
               <input
                 type="checkbox"
                 checked={state.termsAccepted}
                 onChange={(event) => set({ termsAccepted: event.target.checked })}
-                className="size-6 shrink-0 accent-[var(--accent)]"
+                className="size-5 shrink-0 accent-[var(--accent)]"
               />
               Customer accepted the shop&apos;s repair terms
             </label>
@@ -184,7 +184,7 @@ export function DetailsStep({
             {ctx.locations.length > 1 ? (
               <Field label="Location" htmlFor="ci-location">
                 <Select value={state.locationId} onValueChange={(value) => set({ locationId: value })}>
-                  <SelectTrigger id="ci-location" className="h-14 text-base"><SelectValue placeholder="Choose…" /></SelectTrigger>
+                  <SelectTrigger id="ci-location" className="h-10 text-[14px]"><SelectValue placeholder="Choose…" /></SelectTrigger>
                   <SelectContent className="max-h-72">
                     {ctx.locations.map((location) => <SelectItem key={location.value} value={location.value}>{location.label}</SelectItem>)}
                   </SelectContent>
@@ -195,7 +195,7 @@ export function DetailsStep({
             {ctx.checklists.length > 0 ? (
               <Field label="Checklist" htmlFor="ci-checklist" hint="Automatic picks the checklist saved for this problem type.">
                 <Select value={state.checklistTemplateId} onValueChange={(value) => set({ checklistTemplateId: value })}>
-                  <SelectTrigger id="ci-checklist" className="h-14 text-base"><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="ci-checklist" className="h-10 text-[14px]"><SelectValue /></SelectTrigger>
                   <SelectContent className="max-h-72">
                     <SelectItem value={AUTO}>Automatic</SelectItem>
                     <SelectItem value={NONE}>No checklist</SelectItem>
@@ -206,11 +206,11 @@ export function DetailsStep({
             ) : null}
 
             {warranties.length > 0 ? (
-              <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface-hover/60 p-4">
+              <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface-hover/60 p-3.5">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex flex-col gap-1">
-                    <label htmlFor="ci-warranty" className="text-body font-semibold">Warranty claim</label>
-                    <p className="text-label text-muted-foreground">
+                    <label htmlFor="ci-warranty" className="text-[14px] font-semibold">Warranty claim</label>
+                    <p className="text-[12.5px] text-muted-foreground">
                       This customer has {warranties.length} purchase{warranties.length === 1 ? "" : "s"} still under warranty.
                     </p>
                   </div>
@@ -222,7 +222,7 @@ export function DetailsStep({
                 </div>
                 {state.isWarranty ? (
                   <Select value={state.warrantyLineId} onValueChange={(value) => set({ warrantyLineId: value })}>
-                    <SelectTrigger aria-label="Warranted purchase" className="h-14 text-base"><SelectValue placeholder="Which purchase?" /></SelectTrigger>
+                    <SelectTrigger aria-label="Warranted purchase" className="h-10 text-[14px]"><SelectValue placeholder="Which purchase?" /></SelectTrigger>
                     <SelectContent className="max-h-72">
                       <SelectItem value={NONE}>Not chosen yet</SelectItem>
                       {warranties.map((warranty) => (

@@ -206,10 +206,17 @@ describe("TerminalCart: a sale with three lines", () => {
     expect((html.match(/shrink-0/g) ?? []).length).toBeGreaterThanOrEqual(4);
   });
 
-  it("keeps every target at 48px or more", () => {
-    expect(html).toContain("size-12");
+  it("keeps the line steppers and bin a compact 40px, and every other target at 48px or more", () => {
     expect(html).toContain("h-14");
     for (const tag of buttons(html)) {
+      // The quantity steppers and the bin on each line are 40px on purpose
+      // (Easy mode's 48px floor is lifted off them): 48px boxes on every line
+      // were what made the bill feel crowded.
+      if (/aria-label="(?:Fewer|Remove|More(?! ways)) /.test(tag)) {
+        expect(tag, tag).toContain("size-10");
+        expect(tag, tag).toContain("!min-h-10");
+        continue;
+      }
       // A height under 48px written on the button itself (the variant's own
       // `pointer-coarse:min-h-11` and its icon size are not that).
       expect(tag, tag).not.toMatch(/[\s"](?:size|h)-(?:[1-9]|10|11)(?=[\s"])/);
@@ -395,17 +402,17 @@ describe("the till's layout classes", () => {
     const html = register();
     // Two columns from md (a counter tablet too); the bill is a fixed-width column.
     expect(html).toContain("md:h-full");
-    expect(html).toContain("md:grid-cols-[minmax(0,1fr)_minmax(0,360px)]");
-    expect(html).toContain("lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]");
-    expect(html).toMatch(/<section aria-label="Sell"/);
+    expect(html).toContain("md:grid-cols-[minmax(0,1fr)_minmax(0,340px)]");
+    expect(html).toContain("lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]");
+    expect(html).toMatch(/<section aria-label="POS"/);
     expect(html).toMatch(/<aside aria-label="Current sale"/);
-    // Products and Ready for pickup are tabs; the phone scanner sits beside them.
+    // Products and Ready for pickup are tabs; Custom item and the phone scanner sit quietly beside them.
     expect(html).toMatch(/role="tablist" aria-label="What to sell"/);
     expect(html).toMatch(/role="tab" aria-selected="true"[^>]*>(?:(?!<\/button>).)*Products<\/button>/);
     expect(html).toContain("Ready for pickup");
     expect(html).toContain("Phone scanner");
     expect(html).toContain("Use my phone as a scanner");
-    // The clutter the till removed: no page title, no drawer of its own (it is in the top bar), no tools row.
+    // The clutter the till removed: no page title, no cash drawer, no tools row.
     expect(html).not.toContain("<h1");
     expect(html).not.toContain("DRAWER");
     expect(html).not.toContain('aria-label="Everyday tools"');
@@ -420,7 +427,7 @@ describe("the till's layout classes", () => {
     expect(register()).toBe(register());
   });
 
-  it("an empty bill: a prompt, the totals, and Pay, Cash and Card switched off at thumb size", () => {
+  it("an empty bill: a prompt, the totals, and Pay, Cash, Card and Split switched off at thumb size", () => {
     const html = register();
     expect(html).toContain("Nothing on the bill yet");
     expect(html).toContain("Subtotal");
@@ -428,20 +435,20 @@ describe("the till's layout classes", () => {
     expect(html).toMatch(/>Total<\/span>/);
     const pay = buttonTag(html, "<span>Pay</span>");
     expect(isDisabled(pay)).toBe(true);
-    expect(pay).toContain("h-[68px]");
+    expect(pay).toContain("h-14");
     expect(pay).toContain("$0.00");
-    for (const label of ["Cash", "Card"]) {
+    for (const label of ["Cash", "Card", "Split"]) {
       const tag = buttonTag(html, `>${label}`);
       expect(isDisabled(tag), label).toBe(true);
       expect(tag, label).toContain("h-12");
     }
   });
 
-  it("the products: search, shelf chips from All products, Custom item first, then a tile per product", () => {
+  it("the products: search, a shelf picker on All products, Custom item beside the tabs, then a tile per product", () => {
     const html = register();
     expect(html).toContain('aria-label="Scan a barcode or search products"');
-    expect(html).toMatch(/role="group" aria-label="Shelves"[^>]*><button[^>]*aria-pressed="true"[^>]*>All products<\/button>/);
-    for (const shelf of ["Screen guards", "Batteries", "Labour"]) expect(html).toContain(`>${shelf}</button>`);
+    expect(html).toMatch(/<select[^>]*><option value="all" selected="">All products<\/option>/);
+    for (const shelf of ["Screen guards", "Batteries", "Labour"]) expect(html).toContain(`>${shelf}</option>`);
     const custom = html.indexOf("Custom item");
     expect(custom).toBeGreaterThan(-1);
     for (const item of products) expect(html.indexOf(`aria-label="Add ${item.name} to sale"`), item.name).toBeGreaterThan(custom);
@@ -452,9 +459,11 @@ describe("the till's layout classes", () => {
     expect(html).toContain("Out of stock");
   });
 
-  it("writes no button under 44px tall (Easy mode's touch floor lifts them to 48px)", () => {
+  it("writes no button under the desktop 40px, and a 40px one grows to 44px+ on a touch screen", () => {
     for (const tag of buttons(register())) {
-      expect(tag, tag).not.toMatch(/[\s"](?:size|h)-(?:[1-9]|10)(?=[\s"])/);
+      expect(tag, tag).not.toMatch(/[\s"](?:size|h)-[1-9](?=[\s"])/);
+      // A 40px control says what it becomes under a finger (or Easy mode's touch floor lifts it).
+      if (/[\s"]h-10(?=[\s"])/.test(tag) && /role="tab"/.test(tag)) expect(tag, tag).toMatch(/pointer-coarse:h-1[12]/);
     }
   });
 });

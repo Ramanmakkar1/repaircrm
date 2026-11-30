@@ -47,7 +47,7 @@ export function QuoteToBill({
     });
 
   return (
-    <Button type="button" variant="outline" onClick={add} disabled={pending} className="h-12 w-full justify-start rounded-2xl px-4 text-base">
+    <Button type="button" variant="outline" onClick={add} disabled={pending} className="h-10 w-full justify-start rounded-lg px-4 text-[14px]">
       <Plus aria-hidden />
       {pending ? "Adding…" : `Put the ${formatCents(quotedCents)} quote on the bill`}
     </Button>

@@ -121,7 +121,7 @@ describe("On the bill, on a phone", () => {
     const out = html(h(JobBillLink, { href: "/tickets/t1?tab=money", lines: 2, total: "$546.14" }));
     // "On the bill: 2 charges" is one run of text, not three pieces a phone can break apart.
     expect(out).toContain(">On the bill: 2 charges<");
-    expect(out).toMatch(/flex-col[^"]*"><span class="text-base font-semibold">On the bill: 2 charges<\/span><span[^>]*>See Money<\/span>/);
+    expect(out).toMatch(/flex-col[^"]*"><span class="text-\[15px\] font-semibold">On the bill: 2 charges<\/span><span[^>]*>See Money<\/span>/);
     expect(out).toMatch(/<span class="rf-num shrink-0[^"]*">\$546\.14<\/span>/);
   });
 

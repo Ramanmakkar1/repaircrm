@@ -62,7 +62,9 @@ export function TicketLocation({
     <Select value={value} onValueChange={change} disabled={busy}>
       <SelectTrigger
         aria-label="Location"
-        className="h-8 border-0 bg-surface-hover px-2.5 text-label font-semibold"
+        // An inline chip in a list of facts, not a form field: it keeps its 32px / 13px even in Easy mode with a
+        // mouse (globals.css lifts form fields to 40px there); a touch screen still gets its finger floor.
+        className="h-8 border-0 bg-surface-hover px-2.5 text-label font-semibold pointer-fine:min-h-8! pointer-fine:text-label!"
       >
         <SelectValue placeholder="Choose…" />
       </SelectTrigger>

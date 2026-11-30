@@ -44,7 +44,7 @@ export function InventoryFilters({
   query: string;
   category: string;
   group?: string;
-  /** Easy mode: the search is one large 48px field, like the other list screens. */
+  /** Easy mode: the search is the large 44px field (48px on touch), like the other list screens. */
   easy?: boolean;
 }) {
   const router = useRouter();
@@ -126,10 +126,10 @@ export function InventoryFilters({
               aria-label="Clear search"
               className={cn(
                 "flex items-center justify-center rounded-sm text-faint-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
-                easy ? "size-10 rounded-xl" : "size-5",
+                easy ? "size-8 rounded-md pointer-coarse:size-10" : "size-5",
               )}
             >
-              <ACTIONS.cancel className={easy ? "size-5" : "size-4"} />
+              <ACTIONS.cancel className="size-4" />
             </button>
           ) : null}
         </div>
@@ -138,7 +138,7 @@ export function InventoryFilters({
       <ScanButton
         // Easy mode says "Scan" beside the icon: an unlabeled glyph is not something a counter hand finds.
         showLabel={easy}
-        className={easy ? "h-12 rounded-xl px-4 text-base" : undefined}
+        className={easy ? "h-11 rounded-lg px-3.5 text-[14px] pointer-coarse:h-12" : undefined}
         labelClassName={easy ? "hidden sm:inline" : undefined}
         label={easy ? "Scan" : "Scan a barcode"}
         title="Scan to find a product"
@@ -165,7 +165,7 @@ export function InventoryFilters({
         <Button
           type="button"
           variant="ghost"
-          className={easy ? "h-12 px-4 text-base" : undefined}
+          className={easy ? "h-11 px-3.5 text-[14px] pointer-coarse:h-12" : undefined}
           onClick={() => {
             setValue("");
             go({ reset: true });

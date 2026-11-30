@@ -249,7 +249,7 @@ export function UpdateComposer({
           easy && "flex-col items-stretch sm:flex-row sm:items-center",
         )}
       >
-        <p className={cn("text-xs text-muted-foreground", easy && "text-sm")}>
+        <p className={cn("text-xs text-muted-foreground", easy && "text-label")}>
           {isPublic ? (
             customerEmail ? (
               <>
@@ -272,7 +272,7 @@ export function UpdateComposer({
         <Button
           type="submit"
           size={easy ? "lg" : "sm"}
-          className={easy ? "h-12 px-6 text-base" : undefined}
+          className={easy ? "px-5" : undefined}
           disabled={pending}
         >
           {isPublic ? <ACTIONS.send /> : <ACTIONS.save />}
@@ -289,11 +289,16 @@ export function UpdateComposer({
   );
 
   if (easy) {
-    // No card: the repair screen already put this section on its own tab, and a
-    // card inside a tab is a box inside a box.
+    // The choice of who it is for sits above; the form itself is a white card,
+    // like every other section on the repair screen's tabs.
     return (
-      <section aria-label="Add an update" className="flex flex-col gap-4">
-        <div role="group" aria-label="Who is this for" className="grid grid-cols-2 gap-2">
+      <section aria-label="Add an update" className="flex flex-col gap-3">
+        {/* A two-way segmented switch, as wide as its words from `sm`. */}
+        <div
+          role="group"
+          aria-label="Who is this for"
+          className="grid grid-cols-2 gap-0.5 rounded-lg border border-border bg-surface p-0.5 sm:w-fit"
+        >
           <ComposeChoice active={!isPublic} icon={Lock} onClick={() => setIsPublic(false)} disabled={mustMessage}>
             Private note
           </ComposeChoice>
@@ -302,11 +307,11 @@ export function UpdateComposer({
           </ComposeChoice>
         </div>
         {mustMessage ? (
-          <p className="rounded-xl bg-accent-soft px-4 py-3 text-base text-foreground">
+          <p className="rounded-lg bg-accent-soft px-4 py-2.5 text-[14px] text-foreground">
             Their page will say the shop needs their answer, so tell them what the question is.
           </p>
         ) : null}
-        {form}
+        <div className="rounded-xl border border-border bg-surface p-4">{form}</div>
       </section>
     );
   }
@@ -343,7 +348,7 @@ export function UpdateComposer({
   );
 }
 
-/** One half of the private-note / message-to-customer choice: big, filled when chosen, and says so with aria-pressed. */
+/** One half of the private-note / message-to-customer choice: filled when chosen, and says so with aria-pressed. */
 function ComposeChoice({
   active,
   icon: Icon,
@@ -364,11 +369,12 @@ function ComposeChoice({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 text-body font-semibold transition-colors disabled:opacity-50",
+        "inline-flex min-h-9 items-center justify-center gap-2 rounded-md px-4 text-[14px] font-semibold transition-colors disabled:opacity-50",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        // Chosen = filled dark, the same as the tabs: blue is kept for the one button that posts.
         active
-          ? "border-accent bg-accent text-accent-foreground"
-          : "border-border bg-surface text-muted-foreground hover:border-ring hover:text-foreground",
+          ? "bg-foreground text-background"
+          : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
       )}
     >
       <Icon className="size-4 shrink-0" aria-hidden />

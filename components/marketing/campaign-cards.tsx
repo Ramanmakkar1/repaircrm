@@ -36,11 +36,13 @@ const FACT_ICON: Record<CampaignFact["key"], typeof Mail> = {
  *   [ megaphone ]  Campaign name .......................... [ Live ]
  *                  After ticket resolved · 14 days later
  *                  (Email) (12 sent) (3 queued)
+ *   ---------------------------------------------------------------------
  *   Sending on its own ................................. ( on/off )
  *
- * The whole card opens the campaign. The on/off switch sits in a strip under
- * it rather than inside it (a switch inside a link is a switch you cannot press
- * without also navigating), the whole strip is the 56px tap target, and the
+ * The whole card opens the campaign. The on/off switch sits in the card's
+ * footer row rather than inside the link (a switch inside a link is a switch
+ * you cannot press without also navigating): the link and the strip share one
+ * border, so they read as one card. The whole strip is the tap target, and the
  * Live / Paused word is on the card, so the state is never colour alone.
  */
 export function CampaignCards({
@@ -52,7 +54,7 @@ export function CampaignCards({
 }) {
   if (rows.length === 0) {
     return (
-      <div className="rounded-2xl border border-border bg-surface">
+      <div className="rounded-xl border border-border bg-surface">
         <EmptyState
             className="py-8"
           icon={ICONS.marketing}
@@ -85,10 +87,10 @@ export function CampaignCards({
         );
 
         return (
-          <li key={campaign.id} className="flex flex-col gap-2">
+          <li key={campaign.id} className="flex flex-col">
             <RecordCard
               href={`/marketing/${campaign.id}`}
-              className={cn(!campaign.active && "text-muted-foreground")}
+              className={cn("flex-1 rounded-b-none", !campaign.active && "text-muted-foreground")}
               visual={<IconVisual icon={Megaphone} />}
               title={campaign.name}
               subtitle={parts.subtitle}

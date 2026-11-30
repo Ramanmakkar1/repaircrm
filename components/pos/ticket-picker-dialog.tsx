@@ -35,6 +35,7 @@ export function TicketPickerDialog({
   onPick,
   disabled,
   compact = false,
+  quiet = false,
 }: {
   tickets: PosTicket[];
   attachedTicketId: string | null;
@@ -42,6 +43,8 @@ export function TicketPickerDialog({
   disabled: boolean;
   /** Easy-mode wording ("repair", not "ticket") and a half-width button. */
   compact?: boolean;
+  /** A quiet (no outline) button that sizes to its words, for the till's tab row. */
+  quiet?: boolean;
 }) {
   // The same thing, said the way the shop says it in Easy mode.
   const noun = compact ? "repair" : "ticket";
@@ -70,8 +73,8 @@ export function TicketPickerDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         <Button
-          variant="outline"
-          className={compact ? "h-12 w-full min-w-0 px-3" : "h-12 w-full justify-start"}
+          variant={quiet ? "ghost" : "outline"}
+          className={quiet ? "h-10 rounded-lg px-3 text-[14px] font-medium" : compact ? "h-12 w-full min-w-0 px-3" : "h-12 w-full justify-start"}
           disabled={disabled || blocked || empty}
           title={
             blocked
@@ -82,7 +85,14 @@ export function TicketPickerDialog({
           }
         >
           <ICONS.ticket />
-          {compact ? "From repair" : "Add from ticket"}
+          {/* The till's tab row on a phone: an icon button, like Custom item, so it never runs over the tabs. */}
+          {quiet ? (
+            <span className="sr-only sm:not-sr-only">{compact ? "From repair" : "Add from ticket"}</span>
+          ) : compact ? (
+            "From repair"
+          ) : (
+            "Add from ticket"
+          )}
         </Button>
       </DialogTrigger>
 

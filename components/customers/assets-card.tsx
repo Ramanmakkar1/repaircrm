@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Laptop, Monitor, Smartphone, Tablet, Wrench } from "lucide-react";
 import { toast } from "sonner";
@@ -29,9 +30,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toastWithUndo } from "@/components/ui/undo-toast";
 import { cn } from "@/components/ui/cn";
+import { RecordGrid } from "@/components/ui/record-card";
 import { deviceImageSource } from "@/lib/inventory/product-images";
 import { assetLabel } from "./format";
-import { ArtIcon } from "@/components/ui/art";
 
 export type AssetRow = {
   id: string;
@@ -54,9 +55,18 @@ function DeviceIcon({ text, className }: { text: string; className?: string }) {
   return <Wrench {...props} />;
 }
 
+/** The row shape the Devices section shares with the Repairs and Invoices cards (RecordCard): ~76px, picture on the left. */
+const DEVICE_ROW = cn(
+  "group flex h-full min-h-[76px] w-full items-center gap-3.5 rounded-xl border bg-surface px-4 py-3.5 text-left",
+  "transition-[border-color,transform] duration-150 hover:border-ring active:scale-[0.99]",
+  "motion-reduce:transition-none motion-reduce:active:scale-100",
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+);
+
 /**
- * One saved device as a picture tile, like the boxes on Home: the picture on its
- * white canvas, the name, then the type and serial. The whole tile edits it.
+ * One saved device as a row, like the repair and invoice cards beside it: the
+ * picture on its white canvas, the name, then the type and serial and any note,
+ * and a pencil at the end. The whole row edits it.
  */
 function DeviceTile({ asset, onOpen }: { asset: AssetRow; onOpen: () => void }) {
   const label = assetLabel(asset);
@@ -64,33 +74,27 @@ function DeviceTile({ asset, onOpen }: { asset: AssetRow; onOpen: () => void }) 
   const detail = [asset.type !== label ? asset.type : null, asset.serial].filter(Boolean).join(" · ");
 
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      aria-label={`Edit ${label}`}
-      className={cn(
-        "group relative flex h-full min-h-36 w-full flex-col overflow-hidden rounded-2xl border border-border bg-surface text-left",
-        "transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md active:scale-[0.98]",
-        "motion-reduce:transition-none motion-reduce:active:scale-100",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-      )}
-    >
-      <span className="relative flex items-start justify-between p-4 pb-0">
-        {photo ? (
-          <ArtIcon art={photo.src} size="2xl" />
-        ) : (
-          <span aria-hidden className="flex size-16 items-center justify-center rounded-2xl bg-surface-hover text-muted-foreground">
-            <DeviceIcon text={`${asset.type} ${label}`} className="size-8" />
-          </span>
-        )}
-        <span aria-hidden className="flex size-9 items-center justify-center rounded-full bg-accent-soft text-accent-soft-foreground">
-          <ACTIONS.edit className="size-4" />
+    <button type="button" onClick={onOpen} aria-label={`Edit ${label}`} className={cn(DEVICE_ROW, "border-border")}>
+      {photo ? (
+        // The device family's photo on the light frame (the same in Light and Dark).
+        <span aria-hidden className="rf-photo-frame relative block size-14 shrink-0 overflow-hidden rounded-lg border border-border">
+          <Image src={photo.src} alt="" fill sizes="56px" className="object-contain p-1.5" />
         </span>
+      ) : (
+        <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-surface-hover text-muted-foreground">
+          <DeviceIcon text={`${asset.type} ${label}`} className="size-7" />
+        </span>
+      )}
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="line-clamp-2 text-[15px] font-semibold leading-snug [overflow-wrap:anywhere]">{label}</span>
+        {detail ? <span className="truncate text-[13px] leading-snug text-muted-foreground">{detail}</span> : null}
+        {asset.notes ? <span className="truncate text-[13px] leading-snug text-muted-foreground">{asset.notes}</span> : null}
       </span>
-      <span className="mt-auto flex min-w-0 flex-col gap-0.5 p-4 pt-3">
-        <span className="text-base font-semibold leading-tight sm:text-lg">{label}</span>
-        {detail ? <span className="truncate text-label leading-snug text-muted-foreground sm:text-sm">{detail}</span> : null}
-        {asset.notes ? <span className="line-clamp-1 text-label leading-snug text-muted-foreground sm:text-sm">{asset.notes}</span> : null}
+      <span
+        aria-hidden
+        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors group-hover:bg-surface-hover group-hover:text-foreground"
+      >
+        <ACTIONS.edit className="size-4" />
       </span>
     </button>
   );
@@ -100,8 +104,8 @@ function DeviceTile({ asset, onOpen }: { asset: AssetRow; onOpen: () => void }) 
  * Devices on file for this customer — what actually comes through the door.
  *
  * `easy` is the Devices section of the POS-style customer screen: the same
- * saved devices as picture tiles (tap one to edit it or remove it), with an
- * "Add a device" tile last. The add / edit / remove behaviour is the same
+ * saved devices as picture rows (tap one to edit it or remove it), with an
+ * "Add a device" row last. The add / edit / remove behaviour is the same
  * code as the Full card below, only the surface differs.
  */
 export function AssetsCard({
@@ -333,43 +337,37 @@ export function AssetsCard({
     return (
       <section aria-label="Devices" className="flex flex-col gap-3">
         {assets.length === 0 ? (
-          <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border-strong px-6 py-12 text-center">
-            <ICONS.device className="size-10 text-faint-foreground" strokeWidth={1.4} aria-hidden />
+          // The same empty state as the Repairs and Invoices sections.
+          <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border-strong px-6 py-10 text-center">
+            <ICONS.device className="size-8 text-faint-foreground" strokeWidth={1.4} aria-hidden />
             <div className="flex max-w-sm flex-col gap-1">
-              <p className="text-lg font-semibold">No devices on file</p>
-              <p className="text-base text-muted-foreground">Devices saved here become one-tap choices when you start the next repair.</p>
+              <p className="text-[15px] font-semibold">No devices on file</p>
+              <p className="text-[14px] text-muted-foreground">Devices saved here become one-tap choices when you start the next repair.</p>
             </div>
-            <Button size="lg" className="h-14 px-8 text-base" onClick={() => setAdding(true)}>
-              <ACTIONS.add className="size-5" />
+            <Button onClick={() => setAdding(true)}>
+              <ACTIONS.add className="size-4" />
               Add a device
             </Button>
           </div>
         ) : (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <RecordGrid className="2xl:grid-cols-2">
             {assets.map((asset) => (
               <li key={asset.id}>
                 <DeviceTile asset={asset} onOpen={() => setEditing(asset)} />
               </li>
             ))}
             <li>
-              <button
-                type="button"
-                onClick={() => setAdding(true)}
-                // Beside device tiles it stretches to their height (h-full); alone on a row it keeps the photo's 4:3 shape.
-                className={cn(
-                  "flex aspect-[4/3] h-full w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border-strong bg-surface px-3 text-center",
-                  "transition-[border-color,transform] duration-150 hover:border-ring active:scale-[0.98]",
-                  "motion-reduce:transition-none motion-reduce:active:scale-100",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                )}
-              >
-                <span aria-hidden className="flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground">
-                  <ACTIONS.add className="size-6" />
+              {/* The same row, dashed: a plus chip where the picture goes, so its words line up with the names above. */}
+              <button type="button" onClick={() => setAdding(true)} className={cn(DEVICE_ROW, "border-dashed border-border-strong")}>
+                <span aria-hidden className="flex size-14 shrink-0 items-center justify-center">
+                  <span className="flex size-9 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-foreground">
+                    <ACTIONS.add className="size-[18px]" />
+                  </span>
                 </span>
-                <span className="text-base font-semibold sm:text-lg">Add a device</span>
+                <span className="text-[14px] font-medium">Add a device</span>
               </button>
             </li>
-          </ul>
+          </RecordGrid>
         )}
         {dialog}
       </section>
@@ -395,7 +393,6 @@ export function AssetsCard({
       <CardContent className="p-0">
         {assets.length === 0 ? (
           <EmptyState
-            className="px-5 py-10"
             icon={ICONS.device}
             title="No devices on file"
             hint="Devices saved here become one-tap choices when you book in the next repair."

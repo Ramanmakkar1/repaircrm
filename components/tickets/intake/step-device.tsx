@@ -36,7 +36,8 @@ import {
   type Issue,
 } from "./flow";
 
-const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4";
+/** Picture boxes on a phone; from a tablet up they are rows (`compact`), so more fit across. */
+const GRID = "grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(13.5rem,1fr))]";
 
 
 /** A choice already made, shown small with a way to change it. */
@@ -45,10 +46,10 @@ function Crumb({ children, onClick }: { children: React.ReactNode; onClick: () =
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-body font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-surface px-3.5 text-[14px] font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {children}
-      <span className="flex items-center gap-1 font-medium text-muted-foreground">
+      <span className="flex items-center gap-1 text-[13px] font-medium text-muted-foreground">
         <Pencil aria-hidden className="size-3.5" /> Change
       </span>
     </button>
@@ -114,6 +115,7 @@ export function DeviceStep({
           <div className={GRID}>
             {saved.map((asset) => (
               <PhotoTile
+                compact
                 key={asset.value}
                 photo={devicePhoto(asset.type, asset.make, asset.model, asset.label)}
                 title={savedDeviceTitle(owner, asset)}
@@ -125,8 +127,9 @@ export function DeviceStep({
                 }}
               />
             ))}
-            <IconTile icon={Plus} title="Different device" detail="Something new" onClick={() => setState(withDifferentDevice)} />
+            <IconTile compact icon={Plus} title="Different device" detail="Something new" onClick={() => setState(withDifferentDevice)} />
             <IconTile
+              compact
               icon={Ban}
               title="No device"
               detail="Add it later"
@@ -158,7 +161,7 @@ export function DeviceStep({
     <div className="flex flex-col gap-5">
       <IssueLines messages={messages} />
       <p role="status" className="sr-only">{addedNote}</p>
-      {addedNote ? <p aria-hidden className="text-[14px] font-medium text-muted-foreground">{addedNote}</p> : null}
+      {addedNote ? <p aria-hidden className="text-[13.5px] font-medium text-muted-foreground">{addedNote}</p> : null}
       {chosen ? (
         <div className="flex flex-wrap items-center gap-2">
           <Crumb onClick={() => setState((current) => ({ ...current, deviceStage: "kind" }))}>{kind?.label ?? state.device.type}</Crumb>
@@ -181,6 +184,7 @@ export function DeviceStep({
             ))}
             {folded && !choseFolded ? (
               <MoreTile
+                compact
                 icon={open ? ChevronUp : Ellipsis}
                 title={open ? "Fewer devices" : "More devices"}
                 detail={open ? undefined : `${first.folded} more`}
@@ -200,11 +204,11 @@ export function DeviceStep({
               setState(withNoDevice);
               onAdvance();
             }}
-            className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-border bg-surface px-4 text-left text-base font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-accent aria-pressed:ring-1 aria-pressed:ring-accent"
+            className="flex min-h-11 w-full items-center gap-2.5 rounded-lg border border-border bg-surface px-3.5 text-left text-[14px] font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-accent aria-pressed:ring-1 aria-pressed:ring-accent"
           >
-            <Ban aria-hidden className="size-5 text-muted-foreground" />
+            <Ban aria-hidden className="size-4 text-muted-foreground" />
             <span>No device</span>
-            <span className="text-body font-normal text-muted-foreground">Add it later</span>
+            <span className="text-[13px] font-normal text-muted-foreground">Add it later</span>
           </button>
           {saved.length > 0 || saveOptions ? (
             <div className="flex flex-wrap items-center gap-x-6">
@@ -212,7 +216,7 @@ export function DeviceStep({
                 <button
                   type="button"
                   onClick={() => setState((current) => withSavedDevice(current, ""))}
-                  className="min-h-12 self-start rounded-xl px-1 text-body font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="min-h-10 self-start rounded-lg px-1 text-[14px] font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Back to saved devices
                 </button>
@@ -235,7 +239,7 @@ export function DeviceStep({
                   placeholder="Printer"
                   maxLength={80}
                   autoComplete="off"
-                  className="h-14 text-lg"
+                  className="h-10 text-[14px]"
                 />
               </Field>
               {saveOptions ? (
@@ -252,7 +256,7 @@ export function DeviceStep({
             </Block>
           ) : (
             <Block title="Which brand?" hint="Tap one, or skip it.">
-              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-5">
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
                 {easyIntakeProfile(state.device.type).makes.map((make) => (
                   <TextTile key={make} title={make} selected={state.device.make === make} onClick={() => setState((current) => withMake(current, make))} />
                 ))}
@@ -272,7 +276,7 @@ export function DeviceStep({
               }}
               maxLength={80}
               autoComplete="off"
-              className="h-14 text-lg"
+              className="h-10 text-[14px]"
             />
           </Field>
         </>
@@ -291,7 +295,7 @@ export function DeviceStep({
                   onChange={(event) => setState((current) => ({ ...current, device: { ...current.device, serial: event.target.value } }))}
                   maxLength={120}
                   autoComplete="off"
-                  className="h-14 text-lg"
+                  className="h-10 text-[14px]"
                 />
               </Field>
               <Field label="Unlock code (optional)" htmlFor="ci-device-password">
@@ -302,10 +306,10 @@ export function DeviceStep({
                   value={state.device.password}
                   onChange={(event) => setState((current) => ({ ...current, device: { ...current.device, password: event.target.value } }))}
                   maxLength={80}
-                  className="h-14 text-lg"
+                  className="h-10 text-[14px]"
                 />
               </Field>
-              <p className="text-label text-muted-foreground sm:col-span-2">
+              <p className="text-[12.5px] text-muted-foreground sm:col-span-2">
                 Leave these blank if unknown or the customer prefers not to share. Unlock codes are cleared when the device is collected and no other repair is open for it.
               </p>
             </div>
@@ -322,9 +326,9 @@ export function DeviceStep({
 function KindTile({ kind, selected, onClick }: { kind: DeviceKind; selected: boolean; onClick: () => void }) {
   const picture = kindPicture(kind);
   return picture ? (
-    <PhotoTile photo={picture.image} title={kind.label} selected={selected} onClick={onClick} />
+    <PhotoTile compact photo={picture.image} title={kind.label} selected={selected} onClick={onClick} />
   ) : (
-    <IconTile icon={Package} title={kind.label} selected={selected} onClick={onClick} />
+    <IconTile compact icon={Package} title={kind.label} selected={selected} onClick={onClick} />
   );
 }
 
@@ -374,13 +378,13 @@ function AddToDevices({
           type="button"
           disabled={phase === "saving"}
           onClick={add}
-          className="inline-flex min-h-12 items-center gap-1.5 self-start rounded-xl px-1 text-body font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+          className="inline-flex min-h-10 items-center gap-1.5 self-start rounded-lg px-1 text-[14px] font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
         >
           <Plus aria-hidden className="size-4" />
           {phase === "saving" ? "Adding…" : `Add “${label}” to my devices`}
         </button>
       ) : null}
-      {error ? <p role="alert" className="text-[14px] font-medium text-destructive">{error}</p> : null}
+      {error ? <p role="alert" className="text-[13.5px] font-medium text-destructive">{error}</p> : null}
     </div>
   );
 }
@@ -413,7 +417,7 @@ function ModelBlock({
           onChange={(event) => setState((current) => withModel(current, event.target.value))}
           maxLength={120}
           autoComplete="off"
-          className="h-14 text-lg"
+          className="h-10 text-[14px]"
         />
       </Field>
     </Block>

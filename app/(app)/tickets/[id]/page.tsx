@@ -441,7 +441,8 @@ export default async function TicketDetailPage({
       canText={ticket.customer.smsOptIn && Boolean(ticket.customer.mobile?.trim()) && smsDriverName() !== "log"}
       canTakeDeposit={showMoney}
       depositCents={ticket.deposits.filter((deposit) => deposit.refundedAt === null).reduce((sum, deposit) => sum + deposit.amountCents, 0)}
-      summary={[ticket.subject, ticket.dueDate ? `Promised ${format(ticket.dueDate, "EEE d MMM, h:mm a")}` : null].filter(Boolean).join(" · ")}
+      // "Promised Thu, Dec 3": the same month-first day as the Due chip, on the shop's calendar.
+      summary={[ticket.subject, ticket.dueDate ? `Promised ${format(ticket.dueDate, "EEE, MMM d")}` : null].filter(Boolean).join(" · ")}
       doneHref={`/tickets/${ticket.id}`}
     />
   ) : null;
@@ -889,6 +890,8 @@ export default async function TicketDetailPage({
 
                 {tab === "customer" ? (
                   <>
+                    {/* Who they are and the repair's own record. Device, Assigned to, Due, Quoted and
+                        Location are not repeated here: At a glance (JobSummary) is their one home. */}
                     <JobDetailList
                       rows={[
                         {
@@ -925,7 +928,6 @@ export default async function TicketDetailPage({
                             <span className="text-faint-foreground">None on file</span>
                           ),
                         },
-                        { label: "Device", value: deviceValue },
                         {
                           label: "Problem type",
                           value: (
@@ -940,10 +942,6 @@ export default async function TicketDetailPage({
                           label: "Priority",
                           value: <TicketPriority ticketId={ticket.id} value={ticket.priority} />,
                         },
-                        { label: "Assigned to", value: assigneeControl },
-                        { label: "Due", value: dueControl },
-                    ...quoteFact,
-                        { label: "Location", value: locationControl },
                         { label: "Opened", value: format(ticket.createdAt, "MMM d, yyyy") },
                         ...(ticket.resolvedAt
                           ? [{ label: "Resolved", value: format(ticket.resolvedAt, "MMM d, yyyy h:mm a") }]
@@ -961,7 +959,7 @@ export default async function TicketDetailPage({
                     {ticket.diagnosticNotes ? (
                       <section className="flex flex-col gap-2">
                         <JobBlockTitle>Diagnostic notes</JobBlockTitle>
-                        <p className="whitespace-pre-wrap rounded-2xl border border-border bg-surface p-4 text-base leading-relaxed text-foreground">
+                        <p className="whitespace-pre-wrap rounded-xl border border-border bg-surface px-4 py-3 text-[14px] leading-relaxed text-foreground">
                           {ticket.diagnosticNotes}
                         </p>
                       </section>

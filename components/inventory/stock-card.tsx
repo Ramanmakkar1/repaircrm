@@ -3,7 +3,6 @@ import { Minus, Plus, ShoppingCart } from "lucide-react";
 
 import { StatusPill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { RecordCard } from "@/components/ui/record-card";
 import { isServiceName } from "@/lib/catalog/match";
 import { formatCents } from "@/lib/money";
 import { AdjustStockDialog } from "./adjust-stock-dialog";
@@ -45,7 +44,9 @@ export type StockCardProduct = {
  * buttons sit BESIDE the card link, not inside it. A serialized product has no
  * +/-, because a count cannot say which handset left, so it gets "Manage units"
  * (which opens the product at its units). A service that is not counted (labour,
- * a bench fee) has nothing to add or take off, so it gets no strip at all.
+ * a bench fee) has nothing to add or take off, so its strip is one quiet line,
+ * "Service · not counted": same card anatomy (and height) as its neighbours, so
+ * the titles in a row line up.
  *
  * `orderHref` (owners, low or out items) adds "Order more": a new order with this
  * item already on it.
@@ -64,8 +65,8 @@ export function StockCard({ product, orderHref }: { product: StockCardProduct; o
           category={product.category}
           catalogImage={product.catalogImage}
           imageUrl={product.imageUrl}
-          className="size-20 rounded-xl border border-border sm:size-24"
-          sizes="96px"
+          className="size-14 rounded-lg border border-border"
+          sizes="56px"
         />
     ),
     title: <span className="block line-clamp-2 whitespace-normal break-words">{product.name}</span>,
@@ -75,28 +76,35 @@ export function StockCard({ product, orderHref }: { product: StockCardProduct; o
         : stockSubtitle({ sku: product.sku, priceLabel: formatCents(product.priceCents) }),
     status: product.active ? null : <StatusPill tone="neutral" label="Inactive" />,
     trailing: (
-        <span className="flex h-full min-w-14 flex-col items-end justify-center gap-1.5">
+        <span className="flex h-full min-w-12 flex-col items-end justify-center gap-1">
           <span className="flex flex-col items-end leading-none">
-            <span className="rf-num text-display font-semibold tabular-nums">{count.value}</span>
-            <span className="mt-1 max-w-[4.5rem] text-right text-sm leading-tight text-muted-foreground">{count.unit}</span>
+            <span className="rf-num text-[22px] font-semibold tabular-nums">{count.value}</span>
+            <span className="mt-0.5 max-w-[4.5rem] text-right text-[12.5px] leading-tight text-muted-foreground">{count.unit}</span>
           </span>
-          {product.active ? <StockFlag product={product} size="md" /> : null}
+          {product.active ? <StockFlag product={product} /> : null}
         </span>
     ),
   };
 
   if (service && !orderHref) {
     return (
-      <li className="flex">
-        <RecordCard className="min-w-0 flex-1" {...card} />
-      </li>
+      <RecordWithActions
+        {...card}
+        // The strip below says "not counted", so the right-hand count steps aside.
+        trailing={null}
+        actions={
+          <span className={`${FOOTER_ACTION} flex items-center justify-center text-muted-foreground`}>
+            Service · not counted
+          </span>
+        }
+      />
     );
   }
 
   const order = orderHref ? (
     <Button variant="ghost" asChild className={`${FOOTER_ACTION} gap-1.5 font-semibold text-foreground`}>
       <Link href={orderHref} aria-label={`Order more ${product.name}`}>
-        <ShoppingCart className="size-5" aria-hidden />
+        <ShoppingCart className="size-4" aria-hidden />
         Order more
       </Link>
     </Button>
@@ -122,7 +130,7 @@ export function StockCard({ product, orderHref }: { product: StockCardProduct; o
               initialDelta={-1}
               trigger={
                 <Button type="button" variant="ghost" className={`${FOOTER_ACTION} text-foreground`} aria-label={`Decrease stock for ${product.name}`}>
-                  <Minus className="size-5" aria-hidden />
+                  <Minus className="size-4" aria-hidden />
                 </Button>
               }
             />
@@ -133,7 +141,7 @@ export function StockCard({ product, orderHref }: { product: StockCardProduct; o
               initialDelta={1}
               trigger={
                 <Button type="button" variant="ghost" className={`${FOOTER_ACTION} text-foreground`} aria-label={`Increase stock for ${product.name}`}>
-                  <Plus className="size-5" aria-hidden />
+                  <Plus className="size-4" aria-hidden />
                 </Button>
               }
             />

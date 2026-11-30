@@ -58,26 +58,26 @@ export function PickupCard({
   return (
     <article
       aria-label={`Repair #${card.number} for ${customer}`}
-      className={cn("flex flex-col overflow-hidden rounded-2xl border border-border bg-surface", className)}
+      className={cn("flex flex-col overflow-hidden rounded-xl border border-border bg-surface", className)}
     >
-      <div className="relative flex flex-col gap-2 p-4 pb-3 transition-colors hover:bg-surface-hover/60 sm:p-5 sm:pb-3">
-        <div className="flex items-start gap-4">
+      <div className="relative flex flex-col gap-1.5 p-4 pb-2.5 transition-colors hover:bg-surface-hover/60">
+        <div className="flex items-start gap-3">
           <DeviceVisual
             label={device ?? card.subject}
             type={card.asset?.type ?? ""}
             photoId={pickIntakePhotoId(card.attachments)}
-            className="size-24 sm:size-28"
+            className="size-14 sm:size-16"
           />
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <h2 className="text-xl font-semibold leading-tight">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <h2 className="text-[15px] font-semibold leading-snug">
               <Link
                 href={`/tickets/${card.id}`}
-                className="line-clamp-2 break-words rounded-md after:absolute after:inset-0 after:rounded-t-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                className="line-clamp-2 break-words rounded-md after:absolute after:inset-0 after:rounded-t-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
               >
                 {`#${card.number} · ${customer}`}
               </Link>
             </h2>
-            <p className="line-clamp-2 break-words text-body leading-snug text-muted-foreground">
+            <p className="line-clamp-2 break-words text-[14px] leading-snug text-muted-foreground">
               {repairSubtitle(card.subject, device)}
             </p>
           </div>
@@ -90,7 +90,7 @@ export function PickupCard({
             <a
               href={telHref(card.phone)}
               data-touch-control
-              className="relative z-10 inline-flex min-h-12 max-w-full items-center gap-2 rounded-lg pl-1 pr-2 text-base font-semibold text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="relative z-10 inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-lg pl-1 pr-2 text-[14px] font-semibold text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Phone aria-hidden className="size-4 shrink-0" />
               <span className="rf-num truncate">{card.phone}</span>
@@ -100,11 +100,11 @@ export function PickupCard({
         </div>
       </div>
 
-      <div className="mx-4 sm:mx-5">
+      <div className="mx-4">
         <MoneyBlock money={card.money} />
       </div>
 
-      <div className="p-4 pt-3 sm:p-5 sm:pt-3">
+      <div className="p-4 pt-2.5">
         <PickupCardActions
           ticketId={card.id}
           number={card.number}
@@ -139,16 +139,16 @@ const MONEY_LOOK: Record<PickupMoney["kind"], { box: string; Icon: React.Compone
 function MoneyBlock({ money }: { money: PickupMoney }) {
   const { box, Icon } = MONEY_LOOK[money.kind];
   return (
-    <div className={cn("flex items-center justify-between gap-3 rounded-xl px-4 py-3", box)}>
-      <div className="flex min-w-0 items-center gap-3">
-        <Icon aria-hidden className="size-6 shrink-0" />
+    <div className={cn("flex items-center justify-between gap-3 rounded-lg px-3.5 py-2.5", box)}>
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Icon aria-hidden className="size-5 shrink-0" />
         <div className="min-w-0">
-          <p className="text-balance text-lg font-semibold leading-tight">{money.label}</p>
-          <p className="break-words text-sm leading-snug text-foreground">{money.detail}</p>
+          <p className="text-balance text-[15px] font-semibold leading-tight">{money.label}</p>
+          <p className="break-words text-label leading-snug text-foreground">{money.detail}</p>
         </div>
       </div>
       {money.kind === "due" ? (
-        <p className="rf-num shrink-0 text-2xl font-bold tabular-nums leading-none sm:text-3xl">
+        <p className="rf-num shrink-0 text-[22px] font-bold tabular-nums leading-none">
           {formatCents(money.dueCents)}
         </p>
       ) : null}

@@ -52,7 +52,7 @@ export function VendorActions({
     });
   };
 
-  const big = easy ? "h-12 px-5 text-base [&_svg]:size-5" : undefined;
+  const big = easy ? "h-10 px-4 text-[14px] pointer-coarse:h-12 pointer-coarse:px-5" : undefined;
 
   return (
     <>
@@ -103,10 +103,10 @@ export function VendorActions({
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex-col-reverse gap-2 sm:flex-row">
-            <Button type="button" variant="outline" className="h-12 px-5 text-base" disabled={pending} onClick={() => setConfirming(false)}>
+            <Button type="button" variant="outline" className="h-10 px-4 text-[14px] pointer-coarse:h-12" disabled={pending} onClick={() => setConfirming(false)}>
               Keep them
             </Button>
-            <Button type="button" variant="destructive" className="h-12 px-5 text-base" disabled={pending} onClick={toggleActive}>
+            <Button type="button" variant="destructive" className="h-10 px-4 text-[14px] pointer-coarse:h-12" disabled={pending} onClick={toggleActive}>
               {pending ? <Loader2 className="animate-spin" /> : <ACTIONS.archive />}
               Deactivate
             </Button>

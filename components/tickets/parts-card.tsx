@@ -39,6 +39,7 @@ import {
   type PartProductOption,
   type PartVendorOption,
 } from "./part-order-dialog";
+import { EMPTY_IN_CARD } from "./job-tile";
 
 /**
  * One part order, flattened for the client.
@@ -147,8 +148,10 @@ export function PartsCard({
 
   return (
     <Card>
-      <CardHeader className="flex-row items-center justify-between gap-2">
+      {/* py-2.5: the same 52px band as the Charges header beside a 32px action. */}
+      <CardHeader className="flex-row items-center justify-between gap-2 py-2.5">
         <div className="flex items-center gap-2.5">
+          <ICONS.part aria-hidden className="size-4 shrink-0 text-faint-foreground" />
           <CardTitle>Parts</CardTitle>
           {outstanding > 0 ? (
             <Chip
@@ -175,7 +178,7 @@ export function PartsCard({
       <CardContent className="px-0 py-0">
         {parts.length === 0 ? (
           <EmptyState
-            className="px-5 py-10"
+            className={EMPTY_IN_CARD}
             icon={ICONS.part}
             title="No parts on order"
             hint="Order one and the repair shows what it is waiting for, on the board and here."
@@ -275,10 +278,13 @@ function PartRow({
   const canAttach =
     canPurchase && !terminal && part.poNumber === null && vendors.length > 0;
 
+  // Two lines: what it is (and what it costs, pinned right) on top, then the
+  // actions in their own row under the text. Price and buttons never share a
+  // wrapping column, so the price always sits on the card's right edge.
   return (
     <li className="flex flex-col gap-2.5 px-4 py-3.5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1.5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold text-foreground">
               {part.quantity} × {part.description}
@@ -322,65 +328,63 @@ function PartRow({
           ) : null}
         </div>
 
-        <div className="flex w-full min-w-0 flex-col items-end gap-2 sm:w-auto sm:shrink-0">
-          {lineCost != null ? (
-            <span className="text-sm font-semibold tabular-nums text-foreground">
-              {formatCents(lineCost)}
-            </span>
-          ) : null}
-
-          {!terminal ? (
-            <div className="flex w-full min-w-0 flex-wrap justify-end gap-1.5 sm:w-auto">
-              {canAttach ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" disabled={attaching}>
-                      <ICONS.purchaseOrder className="size-4" />
-                      Add to PO
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>Order from</DropdownMenuLabel>
-                    {orderVendors(vendors, part.vendorId).map((vendor) => (
-                      <DropdownMenuItem
-                        key={vendor.id}
-                        onSelect={() => attach(vendor.id)}
-                      >
-                        {vendor.name}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ) : null}
-              {status === "NEEDED" ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={busy}
-                  onClick={onOrdered}
-                >
-                  <Truck className="size-4" />
-                  Mark Ordered
-                </Button>
-              ) : null}
-              <Button variant="soft" size="sm" disabled={busy} onClick={onReceived}>
-                <ACTIONS.receive className="size-4" />
-                Mark Received
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={busy}
-                onClick={onCancel}
-                className="text-faint-foreground hover:text-destructive"
-              >
-                <ACTIONS.void className="size-4" />
-                Cancel
-              </Button>
-            </div>
-          ) : null}
-        </div>
+        {lineCost != null ? (
+          <span className="shrink-0 text-[14px] font-semibold tabular-nums text-foreground">
+            {formatCents(lineCost)}
+          </span>
+        ) : null}
       </div>
+
+      {!terminal ? (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {canAttach ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" disabled={attaching}>
+                  <ICONS.purchaseOrder className="size-4" />
+                  Add to PO
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                <DropdownMenuLabel>Order from</DropdownMenuLabel>
+                {orderVendors(vendors, part.vendorId).map((vendor) => (
+                  <DropdownMenuItem
+                    key={vendor.id}
+                    onSelect={() => attach(vendor.id)}
+                  >
+                    {vendor.name}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : null}
+          {status === "NEEDED" ? (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={busy}
+              onClick={onOrdered}
+            >
+              <Truck className="size-4" />
+              Mark Ordered
+            </Button>
+          ) : null}
+          <Button variant="soft" size="sm" disabled={busy} onClick={onReceived}>
+            <ACTIONS.receive className="size-4" />
+            Mark Received
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={busy}
+            onClick={onCancel}
+            className="text-faint-foreground hover:text-destructive"
+          >
+            <ACTIONS.void className="size-4" />
+            Cancel
+          </Button>
+        </div>
+      ) : null}
     </li>
   );
 }

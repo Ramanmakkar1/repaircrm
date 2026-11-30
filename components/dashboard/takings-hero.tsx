@@ -23,17 +23,17 @@ export function TakingsHero({ today, className }: { today: TodaySection; classNa
     { label: "Other", cents: today.otherCents },
   ];
   return (
-    <Panel aria-labelledby="takings-title" className={cn("grid gap-x-5 gap-y-4 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:p-4", className)}>
-      <div className="flex min-w-0 flex-col gap-2.5">
+    <Panel aria-labelledby="takings-title" className={cn("grid gap-x-5 gap-y-4 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]", className)}>
+      <div className="flex min-w-0 flex-col gap-2">
         <div className="flex items-center justify-between gap-3">
-          <h2 id="takings-title" className="flex items-center gap-2 text-lg font-semibold leading-tight">
-            <Banknote className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+          <h2 id="takings-title" className="flex items-center gap-2 text-[15px] font-semibold leading-tight">
+            <Banknote className="size-[18px] shrink-0 text-muted-foreground" aria-hidden />
             Takings today
           </h2>
           <Link
             href={today.todayHref}
             data-touch-control
-            className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-1 text-body font-semibold text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-8 shrink-0 items-center rounded-lg px-1 text-[13px] font-semibold text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Reports
             <span aria-hidden className="ml-1">
@@ -42,20 +42,20 @@ export function TakingsHero({ today, className }: { today: TodaySection; classNa
           </Link>
         </div>
 
-        <p className="rf-num text-[44px] font-semibold leading-none tracking-tight sm:text-5xl" data-testid="takings-amount">
+        <p className="rf-num mt-1 text-[28px] font-semibold leading-none tracking-tight" data-testid="takings-amount">
           {formatCents(today.netCents)}
         </p>
 
         <Comparison comparison={today.comparison} />
 
-        <ul className="mt-auto flex flex-wrap gap-1.5" aria-label="How it was paid">
+        <ul className="mt-auto flex flex-wrap gap-1.5 pt-1" aria-label="How it was paid">
           {chips.map((chip) => (
-            <li key={chip.label} className="rounded-lg bg-surface-hover px-2.5 py-1.5 text-sm">
+            <li key={chip.label} className="rounded-md bg-surface-hover px-2 py-1 text-[13px]">
               <span className="text-muted-foreground">{chip.label}</span> <span className="rf-num font-semibold">{plainMoney(chip.cents)}</span>
             </li>
           ))}
           {today.refundCents > 0 ? (
-            <li className="rounded-lg bg-surface-hover px-2.5 py-1.5 text-sm">
+            <li className="rounded-md bg-surface-hover px-2 py-1 text-[13px]">
               <span className="text-muted-foreground">Refunded</span> <span className="rf-num font-semibold">{plainMoney(today.refundCents)}</span>
             </li>
           ) : null}
@@ -79,8 +79,8 @@ const COMPARISON_STYLE: Record<TakingsComparison["kind"], string> = {
 export function Comparison({ comparison }: { comparison: TakingsComparison }) {
   const Icon = comparison.kind === "up" ? TrendingUp : comparison.kind === "down" ? TrendingDown : Minus;
   return (
-    <p className={cn("inline-flex w-fit max-w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-body font-semibold leading-snug", COMPARISON_STYLE[comparison.kind])}>
-      <Icon className="size-[18px] shrink-0" aria-hidden />
+    <p className={cn("inline-flex w-fit max-w-full items-center gap-1.5 rounded-md px-2 py-1 text-[13px] font-semibold leading-snug", COMPARISON_STYLE[comparison.kind])}>
+      <Icon className="size-4 shrink-0" aria-hidden />
       <span>{comparison.text}</span>
     </p>
   );
@@ -96,7 +96,7 @@ type WeekDay = TodaySection["days"][number];
  * under the 48px a finger needs. Now each day is a plain list item (the list a
  * screen reader walks: "Monday, Sep 28: $269.59 taken"), the printed amount,
  * weekday initial and date number are decoration on top of that sentence, and
- * the one link is full width and 48px tall. Today's own figure is one tap away
+ * the one link is full width and 40px tall (48px for a finger). Today's own figure is one tap away
  * already: "Reports" beside "Takings today".
  *
  * Today is the filled bar with the bold label; the others are quieter, so
@@ -109,11 +109,11 @@ export function WeekBars({ days, totalCents, href }: { days: readonly WeekDay[];
   const weekHref = href ?? (days.length > 0 ? reportsRangeHref(days[0].key, days[days.length - 1].key) : "/reports");
   return (
     <figure className="flex min-w-0 flex-col gap-2">
-      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 text-[13px]">
         <span className="font-semibold">Last 7 days</span>
         <span className="rf-num text-muted-foreground">{formatCents(totalCents)} in all</span>
       </figcaption>
-      <ol className="grid min-h-36 flex-1 grid-cols-7 gap-1">
+      <ol className="grid min-h-32 flex-1 grid-cols-7 gap-1">
         {days.map((day) => {
           const height = day.netCents > 0 ? Math.max(4, (day.netCents / max) * 100) : 0;
           return (
@@ -125,7 +125,7 @@ export function WeekBars({ days, totalCents, href }: { days: readonly WeekDay[];
               <span aria-hidden className={cn("text-center text-[11px] leading-none tabular-nums", day.isToday ? "font-bold text-foreground" : "font-semibold text-muted-foreground")}>
                 {compactCents(day.netCents)}
               </span>
-              <span aria-hidden className="flex min-h-14 flex-1 items-end">
+              <span aria-hidden className="flex min-h-12 flex-1 items-end">
                 <span
                   className={cn(
                     "block min-h-0.5 w-full origin-bottom rounded-t-md transition-transform duration-700 ease-out starting:scale-y-0 motion-reduce:transition-none",
@@ -145,7 +145,7 @@ export function WeekBars({ days, totalCents, href }: { days: readonly WeekDay[];
       <Link
         href={weekHref}
         data-touch-control
-        className="inline-flex min-h-12 items-center justify-center gap-1 rounded-xl border border-border px-3 text-body font-semibold text-foreground transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-border px-3 text-[14px] font-medium text-foreground transition-colors hover:border-ring hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         See these 7 days in Reports
         <span aria-hidden>→</span>

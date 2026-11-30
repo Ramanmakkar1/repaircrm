@@ -145,10 +145,10 @@ describe("/pos is one till in Easy and Full mode", () => {
     seed();
     const easy = await render();
 
-    expect(easy).toContain("md:grid-cols-[minmax(0,1fr)_minmax(0,360px)]");
-    expect(easy).toContain("lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]");
+    expect(easy).toContain("md:grid-cols-[minmax(0,1fr)_minmax(0,340px)]");
+    expect(easy).toContain("lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]");
     expect(easy).toMatch(/<button[^>]*role="tab" aria-selected="true"[^>]*>(?:(?!<\/button>).)*Products<\/button>/);
-    expect(easy).toMatch(/<button[^>]*role="tab" aria-selected="false"[^>]*>(?:(?!<\/button>).)*Ready for pickup<\/button>/);
+    expect(easy).toMatch(/<button[^>]*role="tab" aria-selected="false"[^>]*>(?:(?!<\/button>).)*Ready for pickup<\/span><\/button>/);
     expect(easy).toContain("Use my phone as a scanner");
     expect(easy).toContain('aria-label="Current sale"');
     expect(easy).toMatch(/<span>Pay<\/span><span[^>]*>\$0\.00<\/span>/);
@@ -165,7 +165,7 @@ describe("/pos is one till in Easy and Full mode", () => {
     expect(await render()).toBe(easy);
   });
 
-  it("draws no drawer of its own, open or closed: the drawer light is in the app's top bar", async () => {
+  it("draws no cash drawer, open or closed (drawers live in More, not on the till)", async () => {
     for (const drawer of [null, openSession]) {
       for (const simple of [true, false]) {
         resetDb();
@@ -181,13 +181,13 @@ describe("/pos is one till in Easy and Full mode", () => {
     }
   });
 
-  it("shows the search, the shelves as chips, Custom item first, the products and the bill's prompt on first paint", async () => {
+  it("shows the search, a shelf picker on All products, Custom item beside the tabs, the products and the bill's prompt on first paint", async () => {
     seed();
     const html = await render();
 
     expect(html).toContain('aria-label="Scan a barcode or search products"');
-    expect(html).toMatch(/role="group" aria-label="Shelves"[^>]*><button[^>]*aria-pressed="true"[^>]*>All products<\/button>/);
-    expect(html).toContain(">Screen guards</button>");
+    expect(html).toMatch(/<select[^>]*><option value="all" selected="">All products<\/option>/);
+    expect(html).toContain(">Screen guards</option>");
     const custom = html.indexOf("Custom item");
     expect(custom).toBeGreaterThan(-1);
     expect(custom).toBeLessThan(html.indexOf('aria-label="Add Tempered Glass Protector to sale"'));
@@ -201,12 +201,12 @@ describe("/pos is one till in Easy and Full mode", () => {
     seed();
     seedReady();
     const html = await render();
-    expect(html).toMatch(/Ready for pickup<span[^>]*>1<\/span><\/button>/);
+    expect(html).toMatch(/Ready for pickup<\/span><span[^>]*>1<\/span><\/button>/);
   });
 
   it("opens with a repair (?ticket=) only when it is one of this shop's billable repairs", async () => {
     const selected = (html: string, tab: string) =>
-      new RegExp(`<button[^>]*role="tab" aria-selected="true"[^>]*>(?:(?!</button>).)*${tab}</button>`).test(html);
+      new RegExp(`<button[^>]*role="tab" aria-selected="true"[^>]*>(?:(?!</button>).)*${tab}(?:</span>)?</button>`).test(html);
     seed();
     const billable = {
       id: "t1",
@@ -238,11 +238,8 @@ describe("/pos queries", () => {
       expect(whereOf("product.findMany")).toMatchObject({ shopId: "shop_1", active: true });
       expect(whereOf("customer.findMany")).toMatchObject({ shopId: "shop_1" });
       expect(whereOf("ticket.findMany")).toMatchObject({ shopId: "shop_1" });
-      expect(whereOf("cashDrawerSession.findFirst")).toMatchObject({
-        shopId: "shop_1",
-        locationId: "loc_1",
-        closedAt: null,
-      });
+      // The till no longer reads a cash drawer at all.
+      expect(callsTo("cashDrawerSession.findFirst")).toHaveLength(0);
       expect(callsTo("taxRate.findMany")[0].args.where).toMatchObject({ shopId: "shop_1" });
       // The "Ready for pickup" tab: this shop, the branch on screen, not yet collected.
       const ready = ticketWheres().find((where) => where.status === "Ready for Pickup");

@@ -99,7 +99,7 @@ export function CannedTab({
     <div className="flex flex-col gap-5">
       {canManage ? (
         <div className="flex">
-          <Button onClick={() => setCreating(true)} className="h-12 px-5 text-base">
+          <Button onClick={() => setCreating(true)} className="px-4">
             <AddIcon aria-hidden /> New saved reply
           </Button>
         </div>
@@ -117,7 +117,7 @@ export function CannedTab({
             }
             action={
               canManage ? (
-                <Button onClick={() => setCreating(true)} className="h-12">
+                <Button onClick={() => setCreating(true)}>
                   <AddIcon aria-hidden /> New saved reply
                 </Button>
               ) : undefined
@@ -129,7 +129,7 @@ export function CannedTab({
           {responses.map((item) => (
             <li
               key={item.id}
-              className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-surface p-4"
+              className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-surface p-4"
             >
               <div className="flex items-center justify-between gap-3">
                 <h3 className="min-w-0 text-lead font-semibold leading-tight text-foreground [overflow-wrap:anywhere]">
@@ -138,7 +138,7 @@ export function CannedTab({
                 {canManage ? (
                   <Button
                     variant="outline"
-                    className="h-12 shrink-0 px-4"
+                    className="shrink-0 px-3.5"
                     aria-label={`Edit ${item.title}`}
                     disabled={busy}
                     onClick={() => setEditing(item)}
@@ -148,7 +148,7 @@ export function CannedTab({
                 ) : null}
               </div>
               {/* The message as the customer reads it. */}
-              <p className="line-clamp-5 whitespace-pre-wrap rounded-2xl rounded-tl-md bg-surface-hover px-4 py-3 text-body leading-relaxed text-foreground">
+              <p className="line-clamp-5 whitespace-pre-wrap rounded-xl rounded-tl-md bg-surface-hover px-4 py-3 text-[14px] leading-relaxed text-foreground">
                 {item.body}
               </p>
             </li>
@@ -240,7 +240,7 @@ function CannedDialog({
               onChange={(event) => setTitle(event.target.value)}
               placeholder="Parts arrived"
               maxLength={120}
-              className="h-12 text-base"
+              className="h-10"
             />
           </div>
 
@@ -261,7 +261,7 @@ function CannedDialog({
               <Button
                 type="button"
                 variant="outline"
-                className="h-12 text-destructive hover:bg-destructive-soft hover:text-destructive"
+                className="text-destructive hover:bg-destructive-soft hover:text-destructive"
                 disabled={busy}
                 onClick={onDelete}
               >
@@ -271,10 +271,10 @@ function CannedDialog({
               <span />
             )}
             <span className="flex gap-2">
-              <Button type="button" variant="ghost" className="h-12" disabled={busy} onClick={onClose}>
+              <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
                 Cancel
               </Button>
-              <Button type="submit" className="h-12 px-5" disabled={busy}>
+              <Button type="submit" className="px-4" disabled={busy}>
                 {busy ? (
                   <Loader2 className="animate-spin" />
                 ) : item ? (

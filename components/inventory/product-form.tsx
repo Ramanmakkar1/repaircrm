@@ -134,10 +134,10 @@ type Api = {
   easy: boolean;
 };
 
-/** 48px boxes for the optional fields in Easy mode. */
-const EASY_INPUT = "h-12 pointer-coarse:min-h-12 rounded-xl text-base pointer-coarse:text-base";
-/** The three boxes that matter: item name, price and quantity. */
-const BIG_INPUT = "h-14 pointer-coarse:min-h-14 rounded-xl text-lead pointer-coarse:text-lead";
+/** 40px boxes for the optional fields in Easy mode (48px on a touch screen). */
+const EASY_INPUT = "h-10 pointer-coarse:min-h-12 rounded-lg text-[14px] pointer-coarse:text-base";
+/** The three boxes that matter: item name, price and quantity. 40px on a mouse, 56px on a touch screen. */
+const BIG_INPUT = "h-10 pointer-coarse:min-h-14 rounded-lg text-[15px] pointer-coarse:text-lead";
 const inputClass = (api: Api) => (api.easy ? EASY_INPUT : undefined);
 
 /**
@@ -324,13 +324,13 @@ export function ProductForm({
         {errorBanner}
 
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-6">
-          <section aria-labelledby="pf-picture" className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-surface p-4 lg:sticky lg:top-2">
+          <section aria-labelledby="pf-picture" className="flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-surface p-4 lg:sticky lg:top-2">
             <h2 id="pf-picture" className="sr-only">Picture</h2>
             {picker(false)}
           </section>
 
           <div className="flex min-w-0 flex-col gap-5">
-            <section aria-label="The basics" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+            <section aria-label="The basics" className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Item name" htmlFor="name" required error={errors.name} easy className="sm:col-span-2">
                   <Input
@@ -390,14 +390,14 @@ export function ProductForm({
               ) : null}
             </section>
 
-            <details ref={extraDetails} className="group overflow-hidden rounded-2xl border border-border bg-surface">
-              <summary className="flex min-h-16 cursor-pointer list-none items-center gap-4 px-5 py-3 active:bg-surface-hover [&::-webkit-details-marker]:hidden">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-hover">
-                  <SlidersHorizontal aria-hidden className="size-5" />
+            <details ref={extraDetails} className="group overflow-hidden rounded-xl border border-border bg-surface">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-surface-hover active:bg-surface-hover [&::-webkit-details-marker]:hidden">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-hover">
+                  <SlidersHorizontal aria-hidden className="size-[18px]" />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-base font-semibold">More details</span>
-                  <span className="text-sm text-muted-foreground">Category, codes, cost, supplier, warranty, your own photo</span>
+                  <span className="text-[15px] font-semibold">More details</span>
+                  <span className="text-[13px] text-muted-foreground">Category, codes, cost, supplier, warranty, your own photo</span>
                 </span>
                 <ChevronDown aria-hidden className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
               </summary>
@@ -440,11 +440,11 @@ export function ProductForm({
               <SubmitButton
                 disabled={blocked}
                 pendingLabel="Saving…"
-                className="hidden h-14 w-full text-base lg:inline-flex"
+                className="hidden h-12 w-full text-[15px] font-semibold lg:inline-flex"
               >
                 {saveLabel}
               </SubmitButton>
-              <Button variant="ghost" asChild className="h-12 text-body">
+              <Button variant="ghost" asChild className="h-10 text-[14px] pointer-coarse:h-12">
                 <Link href={cancelHref}>Cancel</Link>
               </Button>
             </div>
@@ -462,7 +462,7 @@ export function ProductForm({
             <span className="truncate text-body font-semibold">{values.name.trim() || "New product"}</span>
             <span className="truncate text-sm text-muted-foreground">{bits.length ? bits.join(" · ") : "Add a name and price"}</span>
           </div>
-          <SubmitButton disabled={blocked} pendingLabel="Saving…" className="h-14 shrink-0 px-6 text-base">
+          <SubmitButton disabled={blocked} pendingLabel="Saving…" className="h-12 shrink-0 px-6 text-[15px] font-semibold">
             {saveLabel}
           </SubmitButton>
         </div>
@@ -622,7 +622,7 @@ function CategoryField({ api, className }: { api: Api; className?: string }) {
 
 function SkuField({ api, customSku, onCustomSku, className }: { api: Api; customSku: boolean; onCustomSku: (next: boolean) => void; className?: string }) {
   const { values, isEdit, product, errors } = api;
-  const link = cn("text-sm text-primary underline underline-offset-4", api.easy && "inline-flex min-h-12 items-center");
+  const link = cn("text-sm text-primary underline underline-offset-4", api.easy && "inline-flex min-h-10 items-center pointer-coarse:min-h-12");
   return (
     <Field
       label="SKU"
@@ -635,7 +635,7 @@ function SkuField({ api, customSku, onCustomSku, className }: { api: Api; custom
       {!customSku ? (
         <div className="space-y-2">
           <input type="hidden" name="sku" value={isEdit ? values.sku : ""} />
-          <div id="sku" className={cn("rounded-md border bg-muted/40 px-3 py-2 text-sm", api.easy && "flex min-h-12 items-center rounded-xl")}>
+          <div id="sku" className={cn("rounded-md border bg-muted/40 px-3 py-2 text-sm", api.easy && "flex min-h-10 items-center rounded-lg pointer-coarse:min-h-12")}>
             {isEdit && values.sku ? <span className="font-mono">{values.sku}</span> : "Generated automatically when you save"}
           </div>
           <button type="button" className={link} onClick={() => onCustomSku(true)}>
@@ -780,7 +780,7 @@ function WarrantyField({ api, className }: { api: Api; className?: string }) {
                 }
                 className={cn(
                   "inline-flex items-center rounded-full border px-3.5 text-label font-semibold transition-colors",
-                  api.easy ? "h-12 text-sm" : "h-9",
+                  api.easy ? "h-9 text-[13px] pointer-coarse:h-12" : "h-9",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
                   current
                     ? "border-transparent bg-accent text-accent-foreground shadow-sm"
@@ -1034,16 +1034,16 @@ function SwitchRow({
       <label
         htmlFor={id}
         className={cn(
-          "flex min-h-16 cursor-pointer items-center justify-between gap-4",
-          bare ? "min-h-12" : "rounded-xl border border-border px-4 py-3 active:bg-surface-hover",
+          "flex min-h-14 cursor-pointer items-center justify-between gap-4",
+          bare ? "min-h-10 pointer-coarse:min-h-12" : "rounded-lg border border-border px-4 py-2.5 active:bg-surface-hover",
           className,
         )}
       >
         <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-base font-semibold">{label}</span>
-          <span className="text-sm text-muted-foreground">{hint}</span>
+          <span className="text-[14px] font-semibold">{label}</span>
+          <span className="text-[13px] text-muted-foreground">{hint}</span>
         </span>
-        <Switch id={id} name={name} checked={checked} onCheckedChange={onChange} className="shrink-0 scale-125" />
+        <Switch id={id} name={name} checked={checked} onCheckedChange={onChange} className="shrink-0 pointer-coarse:scale-125" />
       </label>
     );
   }
@@ -1068,10 +1068,10 @@ function SwitchRow({
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   const id = React.useId();
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-4 px-4 py-5 sm:px-5">
+    <section aria-labelledby={id} className="flex flex-col gap-4 px-4 py-4">
       <div className="flex flex-col gap-0.5">
-        <h3 id={id} className="text-lg font-semibold">{title}</h3>
-        {hint ? <p className="text-sm text-muted-foreground">{hint}</p> : null}
+        <h3 id={id} className="text-[15px] font-semibold">{title}</h3>
+        {hint ? <p className="text-[13px] text-muted-foreground">{hint}</p> : null}
       </div>
       {children}
     </section>
@@ -1122,7 +1122,7 @@ function Field({
 }) {
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <Label htmlFor={htmlFor} className={easy ? "text-base" : undefined}>
+      <Label htmlFor={htmlFor} className={easy ? "text-[14px]" : undefined}>
         {label}
         {required ? <span className="ml-0.5 text-destructive">*</span> : null}
       </Label>

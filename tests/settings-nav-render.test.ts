@@ -40,12 +40,12 @@ describe("Settings hub (Easy mode navigation)", () => {
     for (const panel of OWNER_PANELS) expect(html).toContain(`href="/settings?tab=${panel.value}"`);
   });
 
-  it("gives every tile a picture (initials for My profile) and a 96px-tall target", () => {
+  it("gives every tile a picture (initials for My profile) and a 64px-tall target", () => {
     const html = hub(OWNER_PANELS);
-    expect(html).toContain("min-h-24");
-    // Every screen but My profile has its picture, drawn as an icon tile.
+    expect(html).toContain("min-h-16");
+    // Every screen but My profile has its picture, drawn as a 40px icon chip.
     expect(html).not.toContain("<img");
-    expect(html.match(/rounded-2xl bg-accent-soft|bg-accent-soft text-accent-soft-foreground size-16/g)?.length ?? 0).toBeGreaterThanOrEqual(OWNER_PANELS.length - 1);
+    expect(html.match(/bg-accent-soft text-accent-soft-foreground size-10 rounded-lg/g)?.length ?? 0).toBeGreaterThanOrEqual(OWNER_PANELS.length - 1);
     expect(html).toContain(">DO<");
   });
 
@@ -70,8 +70,9 @@ describe("settings Switch", () => {
     );
     expect(html).toContain('role="switch"');
     expect(html).toContain('aria-checked="true"');
-    expect(html).toContain("in-data-[touch-workspace=true]:h-8");
-    expect(html).toContain("in-data-[touch-workspace=true]:w-14");
+    // One size up only for a finger: with a mouse it matches the 44x24 switch elsewhere.
+    expect(html).toContain("in-data-[touch-workspace=true]:pointer-coarse:h-8");
+    expect(html).toContain("in-data-[touch-workspace=true]:pointer-coarse:w-14");
     expect(html).not.toContain("bg-white");
   });
 });

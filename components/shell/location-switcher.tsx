@@ -41,11 +41,14 @@ export function LocationSwitcher({
   locations,
   currentId,
   compact = false,
+  tone = "bar",
 }: {
   locations: SwitcherLocation[];
   /** "all", or the id of the branch currently in view. */
   currentId: string;
   compact?: boolean;
+  /** "rail": the full-width button at the foot of the dark sidebar. */
+  tone?: "bar" | "rail";
 }) {
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
@@ -75,17 +78,20 @@ export function LocationSwitcher({
           type="button"
           disabled={pending}
           className={cn(
-            compact
+            tone === "rail"
+              ? "flex h-10 w-full min-w-0 items-center gap-2 rounded-lg bg-rail-hover px-3 text-left text-[13.5px] font-medium text-rail-foreground-strong transition-colors hover:bg-rail-hover/70"
+              : compact
               ? "flex h-5 max-w-[11rem] items-center gap-1 rounded-sm text-xs text-muted-foreground transition-colors"
-              : "flex min-h-12 min-w-12 max-w-[8.5rem] items-center justify-center gap-2 rounded-md border border-border-strong bg-surface px-3 text-body font-semibold text-foreground shadow-xs transition-colors sm:max-w-[14rem]",
-            "hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+              : "flex min-h-10 min-w-10 max-w-[8.5rem] items-center justify-center gap-1.5 rounded-lg px-2.5 text-[14px] font-medium text-foreground transition-colors sm:max-w-[14rem]",
+            tone === "rail" ? null : "hover:bg-surface-hover",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
             "disabled:opacity-60",
           )}
           aria-label={`Shop: ${label}. Change shop`}
         >
-          {compact ? null : <LocationIcon aria-hidden className="size-5 shrink-0" />}
-          <span className={cn("truncate", compact ? null : "hidden min-[400px]:inline")}>{label}</span>
-          <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+          {compact ? null : <LocationIcon aria-hidden className={cn("size-[18px] shrink-0", tone === "rail" ? "text-rail-foreground" : "text-muted-foreground")} />}
+          <span className={cn("truncate", tone === "rail" ? "flex-1" : compact ? null : "hidden min-[400px]:inline")}>{label}</span>
+          <ChevronDown aria-hidden className={cn("size-4 shrink-0", tone === "rail" ? "text-rail-foreground" : "text-muted-foreground")} />
         </button>
       </DropdownMenuTrigger>
 

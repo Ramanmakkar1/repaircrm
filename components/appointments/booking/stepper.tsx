@@ -32,7 +32,7 @@ export function Stepper({
                 onClick={() => onStep(index)}
                 aria-current={current ? "step" : undefined}
                 className={cn(
-                  "flex min-h-12 w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border px-1.5 text-center transition-colors sm:gap-2 sm:px-2",
+                  "flex min-h-10 w-full min-w-0 items-center justify-center gap-1.5 rounded-lg border px-1.5 text-center transition-colors sm:gap-2 sm:px-2",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   current
                     ? "border-accent bg-accent text-accent-foreground"
@@ -42,7 +42,7 @@ export function Stepper({
                 <span
                   aria-hidden
                   className={cn(
-                    "flex size-6 shrink-0 items-center justify-center rounded-full text-label font-semibold sm:size-7 sm:text-sm",
+                    "flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold",
                     current
                       ? "bg-accent-foreground text-accent"
                       : finished
@@ -50,9 +50,9 @@ export function Stepper({
                         : "bg-surface-hover text-muted-foreground",
                   )}
                 >
-                  {finished ? <Check className="size-4" strokeWidth={3} /> : index + 1}
+                  {finished ? <Check className="size-3.5" strokeWidth={3} /> : index + 1}
                 </span>
-                <span className="truncate text-body font-semibold leading-tight">
+                <span className="truncate text-[14px] font-semibold leading-tight">
                   {item.label}
                   {finished ? <span className="sr-only"> (done)</span> : null}
                 </span>

@@ -8,6 +8,7 @@ import { ICONS } from "@/components/ui/icons";
 import { formatBps, formatCents, type Totals } from "@/lib/money";
 import { CustomerPicker } from "./customer-picker";
 import { TerminalLine } from "./terminal-cart";
+import { ProductImage } from "@/components/inventory/product-image";
 import { cartItemCount, cartScrollTarget, repairLineLabel } from "./terminal-logic";
 import { isTicketLine, type CartLine, type PosCustomer, type PosProduct } from "./types";
 
@@ -103,11 +104,11 @@ export function TillBill({
       className={cn("flex min-h-0 flex-col border-border bg-surface md:border-l", className)}
     >
       {/* ------------------------------------------------------------ header */}
-      <div className="flex h-[60px] shrink-0 items-center justify-between gap-3 border-b border-border px-5">
-        <h2 className="flex items-center gap-2 text-[18px] font-extrabold tracking-tight text-foreground">
+      <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border px-5">
+        <h2 className="flex items-center gap-2 text-[17px] font-bold tracking-tight text-foreground">
           {title}
           {editing && count > 0 ? (
-            <span className="rf-num rounded-md bg-accent-soft px-2 py-0.5 text-label font-bold text-accent-soft-foreground">{count}</span>
+            <span className="rf-num rounded-md bg-accent-soft px-1.5 py-0.5 text-[12px] font-bold text-accent-soft-foreground">{count}</span>
           ) : null}
         </h2>
         {editing ? (
@@ -116,7 +117,7 @@ export function TillBill({
               type="button"
               onClick={onClear}
               disabled={disabled}
-              className="-mr-2 flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-[14px] font-bold text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
+              className="-mr-2 flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-[14px] font-semibold text-destructive/90 transition-colors hover:bg-destructive-soft hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
             >
               <Trash2 className="size-4" aria-hidden />
               Clear
@@ -220,7 +221,8 @@ export function TillBill({
                   />
                 ) : (
                   <li key={line.key} className="flex items-start justify-between gap-3 px-4 py-3">
-                    <span className="flex min-w-0 flex-col gap-0.5">
+                    <ReadOnlyLinePhoto product={products.find((product) => product.id === line.productId)} />
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="text-[14.5px] font-bold leading-snug text-foreground [overflow-wrap:anywhere]">{line.name}</span>
                       <span className="text-label tabular-nums text-muted-foreground">
                         {line.serial ? `${line.serial} · ` : ""}
@@ -239,29 +241,45 @@ export function TillBill({
       </div>
 
       {/* ------------------------------------------------------------ totals */}
-      <div className="flex shrink-0 flex-col gap-1.5 border-t border-border px-5 pb-3 pt-3">
+      <div className="flex shrink-0 flex-col gap-1.5 border-t border-border px-5 pb-3 pt-3.5">
         <Row label="Subtotal" value={formatCents(totals.subtotalCents)} />
         <Row label={`Tax (${formatBps(taxRateBps)})`} value={formatCents(totals.taxCents)} />
         {depositCents > 0 ? <Row label="Deposit paid" value={`−${formatCents(depositCents)}`} good /> : null}
-        <div className="mt-1 flex items-baseline justify-between gap-4 border-t border-dashed border-border-strong pt-2.5">
-          <span className="text-[18px] font-extrabold text-foreground">{totalLabel ?? (depositCents > 0 ? "To pay" : "Total")}</span>
-          <span className="text-[34px] font-extrabold leading-10 tabular-nums tracking-tight text-foreground" data-testid="bill-due">
+        <div className="mt-1.5 flex items-center justify-between gap-4 rounded-xl bg-surface-hover px-3.5 py-2.5">
+          <span className="text-[16px] font-bold text-foreground">{totalLabel ?? (depositCents > 0 ? "To pay" : "Total")}</span>
+          <span className="text-[28px] font-bold leading-9 tabular-nums tracking-tight text-foreground" data-testid="bill-due">
             {formatCents(dueCents)}
           </span>
         </div>
       </div>
 
       {/* -------------------------------------------------------------- foot */}
-      <div className="flex shrink-0 flex-col gap-2.5 px-5 pb-5">{footer}</div>
+      <div className="flex shrink-0 flex-col gap-2 px-5 pb-4">{footer}</div>
     </aside>
   );
 }
 
 function Row({ label, value, good = false }: { label: string; value: string; good?: boolean }) {
   return (
-    <div className={cn("flex items-baseline justify-between gap-4 text-[15px]", good ? "font-bold text-status-ready-fg" : "font-medium text-muted-foreground")}>
+    <div className={cn("flex items-baseline justify-between gap-4 text-[14px]", good ? "font-semibold text-status-ready-fg" : "font-medium text-muted-foreground")}>
       <span>{label}</span>
-      <span className={cn("tabular-nums", good ? "" : "font-bold text-foreground")}>{value}</span>
+      <span className={cn("tabular-nums", good ? "" : "font-semibold text-foreground")}>{value}</span>
     </div>
+  );
+}
+
+/** A product's photo beside its line once the bill is locked for payment (the same picture as on its tile). */
+function ReadOnlyLinePhoto({ product }: { product?: PosProduct }) {
+  if (!product) return null;
+  return (
+    <ProductImage
+      productId={product.id}
+      name={product.name}
+      category={product.category}
+      catalogImage={product.catalogImage}
+      imageUrl={product.imageUrl}
+      className="size-12 shrink-0 rounded-md"
+      sizes="48px"
+    />
   );
 }

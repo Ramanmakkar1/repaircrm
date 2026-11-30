@@ -148,11 +148,11 @@ export function ProductPicturePicker({
           </p>
           {choice.fallbackSentence ? <p className="text-label leading-snug text-muted-foreground">{choice.fallbackSentence}</p> : null}
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap lg:flex-col">
-            <Button type="button" variant="outline" onClick={openFrom} className="h-12 flex-1 px-4 text-body sm:flex-none lg:flex-none">
+            <Button type="button" variant="outline" onClick={openFrom} className="h-10 flex-1 px-4 text-[14px] pointer-coarse:h-12 sm:flex-none lg:flex-none">
               {changeButtonLabel(choice)}
             </Button>
             {choice.chosenKey ? (
-              <Button type="button" variant="ghost" onClick={() => onChange("")} className="h-12 px-4 text-body">
+              <Button type="button" variant="ghost" onClick={() => onChange("")} className="h-10 px-4 text-[14px] pointer-coarse:h-12">
                 Use automatic
               </Button>
             ) : null}
@@ -196,7 +196,7 @@ export function PictureThumb({
 function Preview({ choice, className, sizes, iconOnly = false }: { choice: PictureChoice; className?: string; sizes: string; iconOnly?: boolean }) {
   const src = choice.photoUrl ?? choice.entry?.image ?? null;
   return (
-    <div className={cn("relative aspect-square overflow-hidden rounded-2xl border border-border", src ? "rf-photo-frame" : "bg-surface-hover", className)}>
+    <div className={cn("relative aspect-square overflow-hidden rounded-xl border border-border", src ? "rf-photo-frame" : "bg-surface-hover", className)}>
       {src ? (
         // The sentence beside it says what the picture is, so the picture itself is decoration.
         // A photo comes from /files (needs the cookie) or from this browser, so neither goes through the optimiser.
@@ -217,7 +217,7 @@ function SuggestionChip({ entry, onPick }: { entry: CatalogEntry; onPick: () => 
       type="button"
       onClick={onPick}
       aria-label={`Use ${entry.label}`}
-      className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-border bg-surface py-1 pl-1.5 pr-3 text-sm font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-surface py-1 pl-1.5 pr-3 text-[13px] font-semibold pointer-coarse:min-h-12 transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="relative size-9 shrink-0 overflow-hidden rounded-md rf-photo-frame">
         <Image src={entry.image} alt="" fill sizes="36px" className="object-contain p-0.5" />
@@ -309,12 +309,12 @@ function PictureBrowser({
   return (
     <>
       <DialogHeader>
-        <DialogTitle className="text-xl">Pick a picture</DialogTitle>
+        <DialogTitle className="text-lg">Pick a picture</DialogTitle>
         <DialogDescription className="sr-only sm:not-sr-only">Search by name or choose a group. Tap a picture to use it.</DialogDescription>
       </DialogHeader>
 
       <div className="relative">
-        <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+        <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground" />
         <Input
           ref={searchRef}
           type="search"
@@ -335,7 +335,7 @@ function PictureBrowser({
               event.currentTarget.blur();
             }
           }}
-          className="h-14 rounded-xl pl-12 text-lead pointer-coarse:min-h-14 pointer-coarse:text-lead"
+          className="h-11 rounded-lg pl-10 text-[15px] pointer-coarse:min-h-14 pointer-coarse:text-lead"
         />
       </div>
 
@@ -356,7 +356,7 @@ function PictureBrowser({
               aria-pressed={active}
               onClick={() => setGroup(tab.name)}
               className={cn(
-                "inline-flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-4 text-body font-semibold transition-colors",
+                "inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border px-3.5 text-[14px] font-semibold transition-colors pointer-coarse:min-h-12",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 active ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-muted-foreground hover:border-ring hover:text-foreground",
               )}
@@ -381,7 +381,7 @@ function PictureBrowser({
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {page.entries.length === 0 ? (
-          <p className="px-1 py-8 text-center text-base text-muted-foreground">
+          <p className="px-1 py-8 text-center text-[14px] text-muted-foreground">
             No pictures found for &ldquo;{word.trim()}&rdquo;. Try another word, like case or charger.
           </p>
         ) : (
@@ -398,7 +398,7 @@ function PictureBrowser({
       {choice.chosenKey ? (
         <DialogFooter className="shrink-0 flex-col items-stretch gap-2 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground">Or let the picture follow the item name again.</p>
-          <Button type="button" variant="outline" onClick={onAutomatic} className="h-12 px-5 text-body">
+          <Button type="button" variant="outline" onClick={onAutomatic} className="h-10 px-5 text-[14px] pointer-coarse:h-12">
             Use automatic
           </Button>
         </DialogFooter>

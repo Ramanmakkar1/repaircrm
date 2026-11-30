@@ -6,6 +6,9 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
+import { PAGE_TITLE_CLASS } from "@/components/ui/page-header";
+import { searchField } from "@/components/ui/search-field";
+import { cn } from "@/components/ui/cn";
 import { PickupCard } from "./pickup-card";
 import {
   PICKUP_TITLE_ID,
@@ -18,7 +21,7 @@ import {
 /**
  * The Ready for pickup view of the Repairs page in Easy mode: a pickup counter.
  *
- *   Ready for pickup  [ 3 waiting ] [ $240.00 to collect ]
+ *   Ready for pickup  [ 3 waiting ] [ $240.00 to collect ]       [Board|List]
  *   Hand the device back and collect payment.
  *
  *   ( Open jobs ) ( Ready for pickup 3 ) ( Needs reply ) ...      <- the page's own tabs
@@ -29,8 +32,9 @@ import {
  *
  *   Previous      Page 1 of 2      Next
  *
- * The tabs and the pager are built by the page and handed in, so this view can
- * never show different tabs or different paging from the rest of Repairs.
+ * The tabs, the Board/List switch and the pager are built by the page and
+ * handed in, so this view can never show different tabs, a different header or
+ * different paging from the rest of Repairs.
  */
 export function PickupCounter({
   cards,
@@ -39,6 +43,7 @@ export function PickupCounter({
   total,
   q,
   tabs,
+  actions = null,
   pager,
   searchFields,
   clearHref,
@@ -53,6 +58,8 @@ export function PickupCounter({
   total: number;
   q: string;
   tabs: React.ReactNode;
+  /** The header's right side: the same Board/List switch as every Repairs header. */
+  actions?: React.ReactNode;
   pager: React.ReactNode;
   /** Hidden inputs the search form posts, so a search keeps the view and its filters. */
   searchFields: [string, string][];
@@ -69,26 +76,31 @@ export function PickupCounter({
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          {/* Focusable from script only: where focus lands when the last card on screen is handed over. */}
-          <h1
-            id={PICKUP_TITLE_ID}
-            tabIndex={-1}
-            className="text-balance text-display font-semibold leading-[1.1] tracking-[-0.03em] text-foreground outline-none sm:text-[34px]"
-          >
-            Ready for pickup
-          </h1>
-          <span className="rf-num rounded-full bg-status-ready-bg px-3.5 py-1.5 text-base font-semibold leading-none text-status-ready-fg">
-            {pickupCountWords(total, searching)}
-          </span>
-          {toCollect ? (
-            <span className="rf-num rounded-full bg-status-in-progress-bg px-3.5 py-1.5 text-base font-semibold leading-none text-status-in-progress-fg">
-              {toCollect}
+      {/* Laid out like PageHeader: the title and its line on the left, the view switch on the right. */}
+      <header className="flex flex-col gap-4 pb-1 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            {/* Focusable from script only: where focus lands when the last card on screen is handed over. */}
+            <h1
+              id={PICKUP_TITLE_ID}
+              tabIndex={-1}
+              // The same title as every other screen's PageHeader.
+              className={cn(PAGE_TITLE_CLASS, "outline-none")}
+            >
+              Ready for pickup
+            </h1>
+            <span className="rf-num rounded-full bg-status-ready-bg px-2.5 py-1 text-label font-semibold leading-none text-status-ready-fg">
+              {pickupCountWords(total, searching)}
             </span>
-          ) : null}
+            {toCollect ? (
+              <span className="rf-num rounded-full bg-status-in-progress-bg px-2.5 py-1 text-label font-semibold leading-none text-status-in-progress-fg">
+                {toCollect}
+              </span>
+            ) : null}
+          </div>
+          <p className="text-[14px] leading-relaxed text-muted-foreground">Hand the device back and collect payment.</p>
         </div>
-        <p className="text-base leading-snug text-muted-foreground">Hand the device back and collect payment.</p>
+        {actions ? <div className="flex min-w-0 flex-wrap items-center gap-2 sm:justify-end">{actions}</div> : null}
       </header>
 
       <div className="flex flex-col gap-3">
@@ -103,10 +115,7 @@ export function PickupCounter({
             <input key={name} type="hidden" name={name} value={value} />
           ))}
           <div className="relative min-w-[260px] flex-1">
-            <ICONS.search
-              aria-hidden
-              className="pointer-events-none absolute left-4 top-1/2 size-6 -translate-y-1/2 text-faint-foreground"
-            />
+            <ICONS.search aria-hidden className={searchField(true).icon} />
             <Input
               name="q"
               defaultValue={q}
@@ -116,16 +125,17 @@ export function PickupCounter({
               autoComplete="off"
               placeholder="Search name, phone or #"
               aria-label="Search repairs waiting for pickup"
-              className="h-14 rounded-xl pl-12 text-lg"
+              className={searchField(true).input}
             />
           </div>
-          <Button type="submit" size="lg" className="h-14 rounded-xl px-6 text-base max-sm:w-14 max-sm:px-0">
+          {/* Outline, 44px like the box: the only solid blue here is each card's own button. */}
+          <Button type="submit" variant="outline" size="lg" className="h-11 px-4 max-sm:w-11 max-sm:px-0">
             <ACTIONS.search aria-hidden />
             <span className="max-sm:sr-only">Search</span>
           </Button>
           {/* With no match the empty card below already offers "Clear search": one Clear, not two. */}
           {searching && cards.length > 0 ? (
-            <Button asChild variant="ghost" size="lg" className="h-14 rounded-xl px-4 text-base max-sm:w-full">
+            <Button asChild variant="ghost" size="lg" className="h-11 px-3.5 max-sm:w-full">
               <Link href={clearHref}>
                 <ACTIONS.cancel aria-hidden />
                 Clear
@@ -136,7 +146,7 @@ export function PickupCounter({
       </div>
 
       {cards.length === 0 ? (
-        <Card className="rounded-2xl shadow-none">
+        <Card className="rounded-xl shadow-none">
           <EmptyState
             icon={ICONS.ticket}
             title={empty.title}
@@ -144,15 +154,15 @@ export function PickupCounter({
             action={
               empty.action === "clear" ? (
                 <div className="flex flex-wrap justify-center gap-2.5">
-                  <Button asChild size="lg" className="h-12 px-6 text-base">
+                  <Button asChild size="lg">
                     <Link href={clearHref}>Clear search</Link>
                   </Button>
-                  <Button asChild variant="outline" size="lg" className="h-12 px-6 text-base">
+                  <Button asChild variant="outline" size="lg">
                     <Link href={repairsHref}>Go to Repairs</Link>
                   </Button>
                 </div>
               ) : (
-                <Button asChild size="lg" className="h-12 px-6 text-base">
+                <Button asChild size="lg">
                   <Link href={repairsHref}>Go to Repairs</Link>
                 </Button>
               )
@@ -161,7 +171,7 @@ export function PickupCounter({
         </Card>
       ) : (
         <div className="flex flex-col gap-5">
-          <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3">
             {cards.map((card) => (
               <li key={card.id}>
                 <PickupCard card={card} now={now} timeZone={timeZone} className="h-full" />

@@ -29,7 +29,7 @@ describe("one name per area, the same in the rail, the tab bar and the title", (
     expect(areaLabel("phone_tablet", "/reports", "Reports")).toBe("Reports");
   });
 
-  it("calls Home 'Home' and selling 'Sell' for every shop type", () => {
+  it("calls Home 'Home' and selling 'POS' for every shop type", () => {
     for (const type of ["phone_tablet", "computer_laptop", "console_microsoldering", "tv_electronics"] as const) {
       const core = tailoredRail("OWNER", type).core;
       expect(core[0].label, type).toBe("Home");
@@ -79,10 +79,10 @@ describe("design guards", () => {
     expect(Object.keys(ART).length).toBeGreaterThan(40);
   });
 
-  it("draws no decorative photo as an <Image> in the app", () => {
+  it("draws no decorative Home picture as an <Image> (devices and parts are photos)", () => {
     for (const file of APP) {
       const source = readFileSync(path.join(root, file), "utf8");
-      expect(source, file).not.toMatch(/<Image[^>]*src=["{`]+\/images\/(home|products)\//);
+      expect(source, file).not.toMatch(/<Image[^>]*src=["{`]+\/images\/home\//);
     }
   });
 

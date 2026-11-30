@@ -10,8 +10,6 @@ import { RegisterServiceWorker } from "@/components/pwa/register-sw";
 import { HardwareScanRouter } from "@/components/scan/hardware-scan-router";
 import { NativePush } from "@/components/native/native-push";
 import { sttEnabled } from "@/lib/ai";
-import { canSeeMoney } from "@/lib/money-access";
-import { loadOpenDrawer } from "@/components/pos/drawer-data";
 
 export default async function AppLayout({
   children,
@@ -56,11 +54,6 @@ export default async function AppLayout({
     db.user.count({ where: { shopId: user.shopId, active: true } }),
     db.product.count({ where: { shopId: user.shopId } }),
   ]);
-
-  // The drawer light in the top bar: only for whoever handles the till.
-  const drawer = canSeeMoney(user.role)
-    ? await loadOpenDrawer(user.shopId, user.userId, shop?.timezone ?? null)
-    : undefined;
 
   const onboarding = readOnboarding(shop?.settings);
   const addressParts = [shop?.address1, shop?.city, shop?.state, shop?.postalCode].filter(Boolean);
@@ -107,7 +100,6 @@ export default async function AppLayout({
       currentLocationId={locationId}
       prefs={prefs}
       assistant={{ enabled: true, cloud: sttEnabled() }}
-      drawer={drawer}
     >
       {/* Production only; see the note in the component. */}
       <RegisterServiceWorker />

@@ -416,7 +416,7 @@ export default async function CustomerHubPage({
     };
 
     return (
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 sm:gap-5">
+      <div className="flex w-full max-w-5xl flex-col gap-4">
         <FlashToast flash={flash} tab={tab === "repairs" ? undefined : tab} />
 
         {/*
@@ -431,9 +431,9 @@ export default async function CustomerHubPage({
         <CustomerHeader
           visual={
             isPlaceholderName(title) ? (
-              <IconVisual icon={ICONS.customer} className="size-16 sm:size-20" />
+              <IconVisual icon={ICONS.customer} className="size-14" />
             ) : (
-              <InitialsVisual name={title} className="size-16 text-2xl sm:size-20 sm:text-3xl" />
+              <InitialsVisual name={title} className="size-14 text-lg" />
             )
           }
           name={title}

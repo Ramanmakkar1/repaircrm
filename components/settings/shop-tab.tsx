@@ -99,7 +99,7 @@ export function ShopTab({
                 id="timezone"
                 name="timezone"
                 defaultValue={shop.timezone || "America/Edmonton"}
-                className="h-12 w-full rounded-md border border-border-strong bg-surface px-3 text-base text-foreground focus-visible:border-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20"
+                className="h-10 w-full rounded-md border border-border-strong bg-surface px-3 text-[14px] text-foreground focus-visible:border-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20"
               >
                 {zones.map((choice) => (
                   <option key={choice.zone} value={choice.zone}>
@@ -156,9 +156,9 @@ export function ShopTab({
                 name="taxRate"
                 defaultValue={bpsToPercentInput(shop.taxRateBps)}
                 inputMode="decimal"
-                className="h-12 w-28 text-right text-base tabular-nums"
+                className="h-10 w-28 text-right text-[14px] tabular-nums"
               />
-              <span className="text-base font-semibold text-muted-foreground">%</span>
+              <span className="text-[14px] font-semibold text-muted-foreground">%</span>
             </div>
             <p className="max-w-prose text-[14px] leading-relaxed text-muted-foreground">
               Changing it only affects new documents. Anything a customer has
@@ -180,13 +180,13 @@ export function ShopTab({
             <div className="flex flex-col gap-2">
               <Label htmlFor="labourRate">Hourly labour rate</Label>
               <div className="flex items-center gap-2.5">
-                <span className="text-base font-semibold text-muted-foreground">$</span>
+                <span className="text-[14px] font-semibold text-muted-foreground">$</span>
                 <Input
                   id="labourRate"
                   name="labourRate"
                   defaultValue={centsToMoneyInput(shop.labourRateCents)}
                   inputMode="decimal"
-                  className="h-12 w-32 text-right text-base tabular-nums"
+                  className="h-10 w-32 text-right text-[14px] tabular-nums"
                 />
               </div>
             </div>
@@ -202,9 +202,9 @@ export function ShopTab({
                   max={240}
                   step={1}
                   defaultValue={String(shop.labourRoundingMinutes)}
-                  className="h-12 w-24 text-right text-base tabular-nums"
+                  className="h-10 w-24 text-right text-[14px] tabular-nums"
                 />
-                <span className="text-base font-semibold text-muted-foreground">
+                <span className="text-[14px] font-semibold text-muted-foreground">
                   minutes
                 </span>
               </div>
@@ -252,7 +252,7 @@ function Field({
         type={type}
         defaultValue={defaultValue}
         required={required}
-        className="h-12 text-base"
+        className="h-10 text-[14px]"
       />
       {hint ? (
         <p className="text-[14px] text-muted-foreground">{hint}</p>

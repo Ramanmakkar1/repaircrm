@@ -40,7 +40,7 @@ import {
 
 /** The native picker: a phone shows its own big wheel, a counter tablet its own list. */
 export const SELECT_CLASS =
-  "h-12 w-full rounded-md border border-border-strong bg-surface px-3 text-base text-foreground outline-none transition-colors focus-visible:border-accent focus-visible:ring-[3px] focus-visible:ring-ring/20";
+  "h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-[14px] text-foreground outline-none transition-colors focus-visible:border-accent focus-visible:ring-[3px] focus-visible:ring-ring/20";
 
 function Problem({ message }: { message: string | null }) {
   if (!message) return null;
@@ -51,17 +51,17 @@ function Problem({ message }: { message: string | null }) {
   );
 }
 
-/** A 48px row with a real checkbox: "Charge tax on this item". */
+/** A 40px row with a real checkbox: "Charge tax on this item". */
 function TaxRow({ checked, onChange }: { checked: boolean; onChange: (next: boolean) => void }) {
   return (
-    <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md bg-surface-hover px-4 py-2">
+    <label className="flex min-h-10 cursor-pointer items-center gap-3 rounded-lg bg-surface-hover px-3.5 py-2">
       <input
         type="checkbox"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
         className="size-5 shrink-0 accent-[var(--accent)]"
       />
-      <span className="text-body font-medium text-foreground">Charge tax on this item</span>
+      <span className="text-[14px] font-medium text-foreground">Charge tax on this item</span>
     </label>
   );
 }
@@ -134,32 +134,32 @@ function OneOffBody({
       </DialogHeader>
       <Problem message={error} />
       <div className="flex flex-col gap-2">
-        <Label htmlFor="bill-oneoff-name" className="text-body">What is it?</Label>
+        <Label htmlFor="bill-oneoff-name" className="text-[14px]">What is it?</Label>
         <Input
           id="bill-oneoff-name"
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           placeholder="Bench fee"
-          className="h-12"
+          className="h-10 text-[14px]"
           autoFocus
           maxLength={500}
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="bill-oneoff-price" className="text-body">Price</Label>
+        <Label htmlFor="bill-oneoff-price" className="text-[14px]">Price</Label>
         <Input
           id="bill-oneoff-price"
           value={price}
           onChange={(event) => setPrice(event.target.value)}
           inputMode="decimal"
           placeholder="0.00"
-          className="h-12 text-right text-lg font-bold tabular-nums"
+          className="h-10 text-right text-[15px] font-bold tabular-nums"
         />
       </div>
       <TaxRow checked={taxable} onChange={setTaxable} />
       <DialogFooter>
-        <Button type="button" variant="outline" className="h-12 px-5" onClick={onCancel}>Cancel</Button>
-        <Button type="button" className="h-12 px-6" onClick={submit}>Add item</Button>
+        <Button type="button" variant="outline" className="px-4" onClick={onCancel}>Cancel</Button>
+        <Button type="button" className="px-5" onClick={submit}>Add item</Button>
       </DialogFooter>
     </div>
   );
@@ -246,44 +246,44 @@ function LineBody({
       </DialogHeader>
       <Problem message={error} />
       <div className="flex flex-col gap-2">
-        <Label htmlFor="bill-line-name" className="text-body">What is it?</Label>
-        <Input id="bill-line-name" value={description} onChange={(event) => setDescription(event.target.value)} className="h-12" maxLength={500} />
+        <Label htmlFor="bill-line-name" className="text-[14px]">What is it?</Label>
+        <Input id="bill-line-name" value={description} onChange={(event) => setDescription(event.target.value)} className="h-10 text-[14px]" maxLength={500} />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="bill-line-qty" className="text-body">How many</Label>
+          <Label htmlFor="bill-line-qty" className="text-[14px]">How many</Label>
           {oneUnit ? (
-            <p id="bill-line-qty" className="flex h-12 items-center rounded-md bg-surface-hover px-3 text-base text-muted-foreground">1 unit</p>
+            <p id="bill-line-qty" className="flex h-10 items-center rounded-md bg-surface-hover px-3 text-[14px] text-muted-foreground">1 unit</p>
           ) : (
-            <Input id="bill-line-qty" value={quantity} onChange={(event) => setQuantity(event.target.value)} inputMode="numeric" className="h-12 text-right text-lg font-bold tabular-nums" />
+            <Input id="bill-line-qty" value={quantity} onChange={(event) => setQuantity(event.target.value)} inputMode="numeric" className="h-10 text-right text-[15px] font-bold tabular-nums" />
           )}
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="bill-line-price" className="text-body">Price each</Label>
-          <Input id="bill-line-price" value={price} onChange={(event) => setPrice(event.target.value)} inputMode="decimal" className="h-12 text-right text-lg font-bold tabular-nums" />
+          <Label htmlFor="bill-line-price" className="text-[14px]">Price each</Label>
+          <Input id="bill-line-price" value={price} onChange={(event) => setPrice(event.target.value)} inputMode="decimal" className="h-10 text-right text-[15px] font-bold tabular-nums" />
         </div>
       </div>
       <TaxRow checked={taxable} onChange={setTaxable} />
       {kind === "invoice" ? (
         <div className="flex flex-col gap-2">
-          <Label htmlFor="bill-line-serial" className="text-body">Serial number{serialized ? "" : " (optional)"}</Label>
+          <Label htmlFor="bill-line-serial" className="text-[14px]">Serial number{serialized ? "" : " (optional)"}</Label>
           {units ? (
             <select id="bill-line-serial" value={serial} onChange={(event) => setSerial(event.target.value)} className={SELECT_CLASS}>
               <option value="" disabled={oneUnit}>{units.length === 0 ? "No units in stock" : "Pick a unit"}</option>
               {units.map((unit) => <option key={unit} value={unit}>{unit}</option>)}
             </select>
           ) : (
-            <Input id="bill-line-serial" value={serial} onChange={(event) => setSerial(event.target.value)} className="h-12" maxLength={120} />
+            <Input id="bill-line-serial" value={serial} onChange={(event) => setSerial(event.target.value)} className="h-10 text-[14px]" maxLength={120} />
           )}
         </div>
       ) : null}
       <DialogFooter className="flex-wrap justify-between">
-        <Button type="button" variant="ghost" className="h-12 px-4 text-destructive hover:text-destructive" onClick={onRemove}>
+        <Button type="button" variant="ghost" className="px-3 text-destructive hover:text-destructive" onClick={onRemove}>
           <Trash2 aria-hidden /> Remove item
         </Button>
         <span className="flex items-center gap-2.5">
-          <Button type="button" variant="outline" className="h-12 px-5" onClick={onCancel}>Cancel</Button>
-          <Button type="button" className="h-12 px-6" onClick={submit}>Done</Button>
+          <Button type="button" variant="outline" className="px-4" onClick={onCancel}>Cancel</Button>
+          <Button type="button" className="px-5" onClick={submit}>Done</Button>
         </span>
       </DialogFooter>
     </div>
@@ -303,7 +303,7 @@ export function UnitList({ units, onPick }: { units: string[]; onPick: (serial: 
           <button
             type="button"
             onClick={() => onPick(unit)}
-            className="flex min-h-14 w-full items-center rounded-xl border border-border bg-surface px-4 py-2 text-left font-mono text-base font-semibold [overflow-wrap:anywhere] transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-12 w-full items-center rounded-lg border border-border bg-surface px-3.5 py-2 text-left font-mono text-[14px] font-semibold [overflow-wrap:anywhere] transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {unit}
           </button>
@@ -337,7 +337,7 @@ export function UnitDialog({
         <UnitList units={units} onPick={onPick} />
         {units.length === 0 ? <p className="text-sm text-muted-foreground">No more units in stock.</p> : null}
         <DialogFooter>
-          <Button type="button" variant="outline" className="h-12 px-5" onClick={onClose}>Cancel</Button>
+          <Button type="button" variant="outline" className="px-4" onClick={onClose}>Cancel</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -361,13 +361,13 @@ export function RepairList({ repairs, currentId, onPick }: { repairs: RepairOpti
               aria-pressed={current}
               onClick={() => onPick(repair.id)}
               className={cn(
-                "flex min-h-14 w-full items-center gap-3 rounded-xl border bg-surface px-4 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex min-h-14 w-full items-center gap-3 rounded-lg border bg-surface px-3.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 current ? "border-accent ring-1 ring-accent" : "border-border hover:border-ring",
               )}
             >
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="line-clamp-2 text-base font-semibold leading-snug [overflow-wrap:anywhere]">{repairLabel(repair)}</span>
-                <span className="text-label text-muted-foreground">
+                <span className="line-clamp-2 text-[14px] font-semibold leading-snug [overflow-wrap:anywhere]">{repairLabel(repair)}</span>
+                <span className="text-[12.5px] text-muted-foreground">
                   {repair.status}
                   {repair.charges && repair.charges.length > 0
                     ? ` · ${repair.charges.length} ${repair.charges.length === 1 ? "charge" : "charges"} to bill`
@@ -412,11 +412,11 @@ export function RepairDialog({
         <RepairList repairs={repairs} currentId={currentId} onPick={(id) => { onPick(id); onOpenChange(false); }} />
         <DialogFooter className="flex-wrap justify-between">
           {currentId ? (
-            <Button type="button" variant="ghost" className="h-12 px-4" onClick={() => { onUnlink(); onOpenChange(false); }}>
+            <Button type="button" variant="ghost" className="px-3" onClick={() => { onUnlink(); onOpenChange(false); }}>
               Not for a repair
             </Button>
           ) : <span />}
-          <Button type="button" variant="outline" className="h-12 px-5" onClick={() => onOpenChange(false)}>Close</Button>
+          <Button type="button" variant="outline" className="px-4" onClick={() => onOpenChange(false)}>Close</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -79,9 +79,9 @@ describe("appointment cards keep the scroll position", () => {
     for (const link of links) expect(link).toContain('data-scroll="false"');
   });
 
-  it("still looks like the shared card (same radius, border and 7rem height)", () => {
-    expect(html).toContain("min-h-28");
-    expect(html).toContain("rounded-2xl border border-border bg-surface");
+  it("still looks like the shared card (same radius, border and 76px height)", () => {
+    expect(html).toContain("min-h-[76px]");
+    expect(html).toContain("rounded-xl border border-border bg-surface");
   });
 });
 
@@ -96,12 +96,13 @@ describe("the campaign on/off strip is one big tap target", () => {
   };
   const paused: CampaignCardRow = { ...live, id: "cmp_2", name: "Welcome", active: false };
 
-  it("is a label around the switch, at least 56px tall, so pressing the words presses the switch", () => {
+  it("is a label around the switch, 40px tall (48px under a finger), so pressing the words presses the switch", () => {
     const html = renderToStaticMarkup(
       React.createElement(CampaignActiveStrip, { campaignId: "cmp_1", active: true, campaignName: "Two-week check-in" }),
     );
     expect(html.startsWith("<label")).toBe(true);
-    expect(html).toContain("min-h-14");
+    expect(html).toContain("min-h-10");
+    expect(html).toContain("pointer-coarse:min-h-12");
     const inside = html.match(/^<label[^>]*>([\s\S]*)<\/label>$/);
     expect(inside?.[1]).toContain("Sending on its own");
     expect(inside?.[1]).toContain('role="switch"');

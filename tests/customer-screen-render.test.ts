@@ -54,7 +54,7 @@ function anchors(html: string): { open: string; inner: string }[] {
 }
 
 describe("CustomerHeader", () => {
-  it("shows the name, a very large tap-to-call number, a text button and the email", () => {
+  it("shows the name, a tap-to-call number, a text button and the email", () => {
     const html = header();
     expect(html).toContain("Elena Marquez");
     expect(html).toContain('href="tel:5125550111"');
@@ -62,9 +62,10 @@ describe("CustomerHeader", () => {
     expect(html).toContain('href="sms:5125550111"');
     expect(html).toContain("aria-label=\"Text (512) 555-0111\"");
     expect(html).toContain('href="mailto:elena@example.com"');
-    // Very large: a 64px tall target with 24px digits.
-    expect(anchors(html).find((link) => link.open.includes("tel:"))?.open).toMatch(/min-h-16/);
-    expect(anchors(html).find((link) => link.open.includes("tel:"))?.open).toMatch(/text-2xl/);
+    // A 40px button with 15px digits on a computer (Easy mode's touch rule lifts it to 48px on a touch screen).
+    expect(anchors(html).find((link) => link.open.includes("tel:"))?.open).toMatch(/\bh-10\b/);
+    expect(anchors(html).find((link) => link.open.includes("tel:"))?.open).toMatch(/text-\[15px\]/);
+    expect(anchors(html).find((link) => link.open.includes("tel:"))?.open).toContain("data-touch-control");
   });
 
   it("has one black New repair action beside the New invoice, Book appointment, Message and More tiles", () => {
@@ -283,9 +284,9 @@ describe("AssetsCard in Easy mode", () => {
     expect(html).toContain("Apple MacBook Pro 13");
     expect(html).toContain("Laptop · C02ZK1TXQ05N");
     expect(html).toContain("Coffee spill");
-    // The device family as an icon, the same in Light and Dark.
-    expect(html).toContain("lucide-laptop");
-    expect(html).not.toContain(".webp");
+    // The device family's photo, on the light photo frame.
+    expect(html).toContain("laptop.webp");
+    expect(html).toContain("rf-photo-frame");
     expect(html).toContain("Edit Apple MacBook Pro 13");
     expect(html.indexOf("Add a device")).toBeGreaterThan(html.indexOf("Apple MacBook Pro 13"));
   });

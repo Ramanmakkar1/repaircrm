@@ -2,7 +2,7 @@ import { formatInZone } from "@/lib/shop-time";
 
 import { db } from "@/lib/db";
 import { requireMoneyUser } from "@/lib/money-guard";
-import { locationWhere, newRecordLocationId } from "@/lib/location";
+import { locationWhere } from "@/lib/location";
 import { paymentsLive, readTerminalLocationId, stripeTestMode } from "@/lib/payments";
 import { readCardMachine } from "@/lib/payments/card-machine";
 import { listSquareDevices, squareConnectionStatus } from "@/lib/payments/square";
@@ -10,12 +10,14 @@ import { Register } from "@/components/pos/register";
 import { customerLabel } from "@/components/billing/queries";
 import { READY_FOR_PICKUP_STATUS, RESOLVED_STATUS } from "@/components/tickets/ticket-meta";
 import { loadPickupCards } from "@/components/tickets/pickup-data";
+import { devicePhoto } from "@/components/tickets/repair-board-data";
+import { deviceImageSource } from "@/lib/inventory/product-images";
 import type { PosPickup, PosProduct, PosTicket } from "@/components/pos/types";
 import { resolveTaxRate } from "@/lib/tax";
 import { calcTotals } from "@/lib/money";
 import { quotedPriceCents } from "@/lib/ticket-quote";
 
-export const metadata = { title: "Sell · Repairs helper" };
+export const metadata = { title: "POS · Repairs helper" };
 
 // The register reads live stock and prices; nothing here is safe to prerender.
 export const dynamic = "force-dynamic";
@@ -32,14 +34,10 @@ export default async function PosPage({
 }: {
   searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 } = {}) {
-  const [{ shopId, userId, role }, query] = await Promise.all([requireMoneyUser(), searchParams ?? Promise.resolve({} as Record<string, string | string[] | undefined>)]);
+  const [{ shopId, role }, query] = await Promise.all([requireMoneyUser(), searchParams ?? Promise.resolve({} as Record<string, string | string[] | undefined>)]);
   // ?ticket=<id>: "Take payment at the till" on a repair opens the till with it on the bill.
   const ticketParam = Array.isArray(query.ticket) ? query.ticket[0] : query.ticket;
-  // The branch this till is standing in. Resolved before the queries because
-  // the drawer session is scoped to it.
-  const drawerLocationId = await newRecordLocationId(shopId, userId);
-
-  const [products, customerRows, ticketRows, shop, taxRates, drawer] =
+  const [products, customerRows, ticketRows, shop, taxRates] =
     await Promise.all([
       db.product.findMany({
         where: { shopId, active: true },
@@ -148,19 +146,6 @@ export default async function PosPage({
           active: true,
         },
       }),
-      // The open cash-drawer session for the branch this register is standing in
-      // — resolved the same way openDrawerAction resolves it, so the till on
-      // screen is the till that was opened here.
-      db.cashDrawerSession.findFirst({
-        where: { shopId, locationId: drawerLocationId, closedAt: null },
-        orderBy: { openedAt: "desc" },
-        select: {
-          id: true,
-          openedAt: true,
-          openingCents: true,
-          openedBy: { select: { name: true } },
-        },
-      }),
     ]);
 
   const square = await squareConnectionStatus(shopId);
@@ -187,6 +172,8 @@ export default async function PosPage({
       customFields: true,
       customerId: true,
       customer: { select: { firstName: true, lastName: true, businessName: true } },
+      // The device family's photo on each pickup card.
+      asset: { select: { type: true, make: true, model: true } },
       charges: {
         where: { invoiceId: null },
         orderBy: { createdAt: "asc" },
@@ -245,6 +232,8 @@ export default async function PosPage({
       depositCents: kind === "bill" ? depositCents : 0,
       invoiceId: kind === "owed" ? card.money.invoiceId : null,
       quotedCents: kind === "none" ? quotedPriceCents(row?.customFields ?? null) : null,
+      // No saved device: the repair's title usually names it ("iPhone 13 — Screen Repair").
+      devicePhoto: devicePhoto(row?.asset ?? null) ?? deviceImageSource(card.subject)?.src ?? null,
     };
   });
 
@@ -253,19 +242,8 @@ export default async function PosPage({
     imageUrl: attachments[0] ? `/files/${attachments[0].id}` : null,
   }));
 
-  const openDrawer = drawer
-    ? {
-        id: drawer.id,
-        // Formatted here rather than in the strip: see OpenDrawer.
-        openedAtLabel: formatInZone(drawer.openedAt, "h:mm a", shop?.timezone ?? "UTC"),
-        openedByName: drawer.openedBy.name,
-        openingCents: drawer.openingCents,
-      }
-    : null;
-
   return (
-    // One till in both Easy mode and Full view; the drawer light lives in the
-    // app's top bar (app/(app)/layout.tsx), so the register draws none.
+    // One till in both Easy mode and Full view.
     <Register
       products={posProducts}
       customers={customerRows.map((c) => {
@@ -300,7 +278,6 @@ export default async function PosPage({
       }}
       tickets={tickets}
       pickups={pickups}
-      drawerOpen={Boolean(openDrawer)}
       canCreateCustomer={role === "OWNER" || role === "FRONT_DESK"}
       initialTicketId={ticketParam && tickets.some((ticket) => ticket.id === ticketParam) ? ticketParam : null}
       taxRateBps={shop?.taxRateBps ?? 0}

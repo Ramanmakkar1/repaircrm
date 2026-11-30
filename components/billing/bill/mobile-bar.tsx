@@ -41,7 +41,7 @@ export function BillMobileBar({
         Step {step + 1} of {LAST_STEP + 1}
         {onOpenItems && !message ? <><span aria-hidden>·</span> Tap to see items <ChevronUp aria-hidden className="size-3.5" /></> : null}
       </span>
-      <span className={cn("text-body font-semibold", message ? "line-clamp-2 leading-snug text-destructive" : "truncate")}>{message ?? line}</span>
+      <span className={cn("text-[14px] font-semibold", message ? "line-clamp-2 leading-snug text-destructive" : "truncate")}>{message ?? line}</span>
     </>
   );
   return (
@@ -70,12 +70,12 @@ export function BillMobileBar({
           type="submit"
           disabled={pending}
           aria-disabled={reason ? true : undefined}
-          className={cn("h-14 shrink-0 px-5 text-base", reason && "opacity-60")}
+          className={cn("h-11 shrink-0 px-5 text-[15px] pointer-coarse:h-12", reason && "opacity-60")}
         >
           {pending ? copy.saving : copy.save}
         </Button>
       ) : (
-        <Button type="button" onClick={onNext} className="h-14 shrink-0 px-8 text-base">Next</Button>
+        <Button type="button" onClick={onNext} className="h-11 shrink-0 px-6 text-[15px] pointer-coarse:h-12">Next</Button>
       )}
     </div>
   );

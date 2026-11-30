@@ -40,7 +40,8 @@ export function RepairPager({
 
   const hasPrevious = page > 1;
   const hasNext = page < pageCount;
-  const big = "h-12 min-w-28 flex-1 text-base sm:flex-none sm:min-w-36";
+  // The 40px control (Button lg; 48px on a touch screen's Easy workspace), a thumb's width each on a phone.
+  const big = "min-w-28 flex-1 sm:flex-none sm:min-w-32";
 
   return (
     <nav aria-label="Pages" className="flex items-center justify-between gap-3">
@@ -59,10 +60,10 @@ export function RepairPager({
       )}
 
       <p className="flex flex-col items-center text-center">
-        <span className="rf-num whitespace-nowrap text-base font-semibold">
+        <span className="rf-num whitespace-nowrap text-[14px] font-semibold">
           Page {page} of {pageCount}
         </span>
-        <span className="rf-num hidden text-sm text-muted-foreground sm:block">
+        <span className="rf-num hidden text-label text-muted-foreground sm:block">
           {from}–{to} of {total}
         </span>
       </p>

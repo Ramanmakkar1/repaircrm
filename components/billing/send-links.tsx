@@ -137,7 +137,7 @@ export function ShareRow({
       <Button
         variant="outline"
         size={large ? "lg" : "sm"}
-        className={large ? "h-12 px-5 text-base" : undefined}
+        className={large ? "pointer-coarse:h-12 pointer-coarse:px-5" : undefined}
         onClick={copyView}
       >
         {copied === "view" ? <Check className="text-status-resolved-fg" /> : <ACTIONS.copyLink />}
@@ -148,7 +148,7 @@ export function ShareRow({
         <Button
           variant="outline"
           size={large ? "lg" : "sm"}
-          className={large ? "h-12 px-5 text-base" : undefined}
+          className={large ? "pointer-coarse:h-12 pointer-coarse:px-5" : undefined}
           onClick={copyPayment}
           disabled={busy}
         >

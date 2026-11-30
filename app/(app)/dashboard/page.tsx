@@ -59,8 +59,8 @@ export default async function DashboardPage() {
 
       <BenchSection bench={overview.bench} />
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="flex min-w-0 flex-col gap-6">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-5">
           <NeedsYouSection rows={overview.needsYou.rows} candidates={overview.needsYou.candidates} />
           {/* Who is doing what, and what sells: both open the screen to act on.
               ("Popular repairs" was a chart with nothing to tap, so it went;

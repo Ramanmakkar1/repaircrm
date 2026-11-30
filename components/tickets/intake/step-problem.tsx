@@ -54,7 +54,8 @@ export function ProblemStep({
   return (
     <div className="flex flex-col gap-5">
       <IssueLines messages={messages} />
-      <div role="group" aria-label="Problems" className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
+      {/* Picture boxes on a phone; rows with a small photo from a tablet up (`compact`). */}
+      <div role="group" aria-label="Problems" className="grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(13.5rem,1fr))]">
         {options.map((label) => {
           const visual = problemVisualFor(label, ctx.problemPictures);
           const selected = state.problemType === label;
@@ -64,9 +65,9 @@ export function ProblemStep({
             if (!isOtherProblem(label)) onChosen();
           };
           return visual.kind === "photo" ? (
-            <PhotoTile key={label} photo={visual.src} title={isOtherProblem(label) ? "Other" : label} selected={selected} onClick={choose} />
+            <PhotoTile compact key={label} photo={visual.src} title={isOtherProblem(label) ? "Other" : label} selected={selected} onClick={choose} />
           ) : (
-            <IconTile key={label} icon={PROBLEM_ICONS[visual.icon]} title={isOtherProblem(label) ? "Other" : label} selected={selected} onClick={choose} />
+            <IconTile compact key={label} icon={PROBLEM_ICONS[visual.icon]} title={isOtherProblem(label) ? "Other" : label} selected={selected} onClick={choose} />
           );
         })}
       </div>
@@ -81,7 +82,7 @@ export function ProblemStep({
             maxLength={120}
             autoComplete="off"
             autoFocus
-            className="h-14 text-lg"
+            className="h-10 text-[14px]"
           />
         </Field>
       ) : null}
@@ -98,10 +99,10 @@ export function ProblemStep({
                   onChange={(event) => setState((current) => ({ ...current, subject: event.target.value }))}
                   maxLength={200}
                   placeholder={problemExampleForShopType(shop?.hydrated ? shop.profile.shopType : null)}
-                  className="h-14 text-lg"
+                  className="h-10 text-[14px]"
                 />
                 {state.subject !== null && state.problemType ? (
-                  <Button type="button" variant="outline" className="h-14 shrink-0 px-4" onClick={() => setState((current) => ({ ...current, subject: null }))}>
+                  <Button type="button" variant="outline" className="h-10 shrink-0 px-4" onClick={() => setState((current) => ({ ...current, subject: null }))}>
                     Reset
                   </Button>
                 ) : null}

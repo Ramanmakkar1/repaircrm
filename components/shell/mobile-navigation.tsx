@@ -14,7 +14,7 @@ type Tab = { key: string; label: string; href: string; Icon: LucideIcon; /** Oth
 /**
  * Which tab a screen belongs to. Every screen lights exactly one tab, so the
  * person always knows where they are: a tab's own pages first, then the areas
- * it carries (Sell carries Invoices and Quotes; More carries Stock, Reports and
+ * it carries (POS carries Invoices and Quotes; More carries Stock, Reports and
  * Settings), and anything else lights the first tab, which is home.
  */
 export function activeTab(tabs: readonly Tab[], path: string): string {
@@ -35,7 +35,7 @@ const TAB_KEY: Record<string, string> = {
 
 /**
  * The phone tab bar: four places and Ask, from the same till list as the rail
- * (tillRail), so the names always match. The first three places (Sell, Repairs,
+ * (tillRail), so the names always match. The first three places (POS, Repairs,
  * Customers for the counter; Repairs, Customers and the next place for a
  * technician), then More, which holds Stock, Reports and every other tool.
  * There is no Home tab: the first place is home.

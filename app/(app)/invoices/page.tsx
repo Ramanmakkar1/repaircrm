@@ -175,7 +175,7 @@ export default async function InvoicesPage({
         title={empty.title}
         hint={empty.hint}
         action={
-          <Button variant="outline" asChild className={cn(easy && "px-6 text-base")}>
+          <Button variant="outline" asChild>
             <Link
               href={
                 empty.action === "search"
@@ -205,13 +205,13 @@ export default async function InvoicesPage({
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button asChild variant="outline" className={cn(easy && "px-5 text-base")}>
+            <Button asChild variant="outline">
               <Link href="/invoices/recurring">
                 <ICONS.recurring /> Recurring invoices
               </Link>
             </Button>
-            {/* Steps back to an outline while the welcome below carries the one primary. */}
-            <Button asChild variant={empty.action === "new" ? "outline" : "default"} className={cn(easy && "px-5 text-base")}>
+            {/* Steps back to an outline only while the empty welcome below carries the one primary. */}
+            <Button asChild variant={total === 0 && empty.action === "new" ? "outline" : "default"}>
               <Link href="/invoices/new">
                 <ACTIONS.add /> New invoice
               </Link>
@@ -287,8 +287,8 @@ export default async function InvoicesPage({
       </div>
 
       {owed && owed.count > 0 ? (
-        <p role="status" className="rounded-2xl border border-border bg-surface px-4 py-3 text-base text-foreground">
-          <span className="rf-num text-xl font-semibold">{formatCents(owed.totalCents)}</span>{" "}
+        <p role="status" className="rounded-xl border border-border bg-surface px-4 py-3 text-[14px] text-foreground">
+          <span className="rf-num text-[16px] font-semibold">{formatCents(owed.totalCents)}</span>{" "}
           owed to you on {owed.count} invoice{owed.count === 1 ? "" : "s"}
           {owed.overdueCount > 0 ? `, ${owed.overdueCount} late` : ""}.
         </p>
@@ -296,7 +296,7 @@ export default async function InvoicesPage({
 
       {easy || receipts ? (
         invoices.length === 0 ? (
-          <div className="rounded-2xl border border-border bg-surface">{emptyState}</div>
+          <div className="rounded-xl border border-border bg-surface">{emptyState}</div>
         ) : (
           <>
             <DocumentGrid>
@@ -311,6 +311,9 @@ export default async function InvoicesPage({
                   <li key={invoice.id} className={receipts ? "flex flex-col gap-2" : undefined}>
                     <InvoiceCard
                       now={now}
+                      // With a Print button under it the card keeps its own height,
+                      // so the button is never squeezed.
+                      className={receipts ? "h-auto" : undefined}
                       invoice={{
                         id: invoice.id,
                         number: invoice.number,
@@ -326,7 +329,7 @@ export default async function InvoicesPage({
                       }}
                     />
                     {receipts ? (
-                      <Button asChild variant="outline" className="h-12 w-full px-5 text-base">
+                      <Button asChild variant="outline" className="w-full shrink-0 pointer-coarse:h-12">
                         <Link href={`/print/receipts/${invoice.id}`} target="_blank">
                           <ACTIONS.print /> Print receipt #{invoice.number}
                         </Link>

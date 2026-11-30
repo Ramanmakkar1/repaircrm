@@ -190,7 +190,7 @@ export default async function PurchaseOrderPage({
               <Link
                 href={`/inventory/vendors/${order.vendor.id}`}
                 data-touch-control
-                className="inline-flex min-h-12 items-center font-semibold text-foreground underline underline-offset-4"
+                className="inline-flex items-center font-semibold text-foreground underline underline-offset-4 pointer-coarse:min-h-12"
               >
                 {order.vendor.name}
               </Link>
@@ -209,7 +209,7 @@ export default async function PurchaseOrderPage({
               autoReceive={query.receive === "1"}
               heading={heading}
             >
-              <Button variant="outline" asChild className="h-12 px-5 text-base [&_svg]:size-5">
+              <Button variant="outline" asChild className="h-10 px-4 text-[14px] pointer-coarse:h-12 pointer-coarse:px-5">
                 <Link href={`/print/purchase-orders/${order.id}`}>
                   <ICONS.print />
                   Print
@@ -471,7 +471,7 @@ function EasyOrderBody({
     <div className="flex flex-col gap-6">
       {partOrders.length > 0 ? (
         <section aria-labelledby="po-waiting" className="flex flex-col gap-2">
-          <h2 id="po-waiting" className="text-lg font-semibold">
+          <h2 id="po-waiting" className="text-[15px] font-semibold">
             Waiting for these parts
           </h2>
           <ul className="flex flex-wrap gap-2">
@@ -480,7 +480,7 @@ function EasyOrderBody({
                 <Link
                   href={`/tickets/${part.ticket.id}`}
                   data-touch-control
-                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-body font-semibold text-foreground transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-[14px] font-semibold pointer-coarse:min-h-12 text-foreground transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <ICONS.ticket className="size-4 text-muted-foreground" aria-hidden />
                   Repair #{part.ticket.number}
@@ -496,10 +496,10 @@ function EasyOrderBody({
       ) : null}
 
       <section aria-labelledby="po-lines" className="flex flex-col gap-3">
-        <h2 id="po-lines" className="text-lg font-semibold">
+        <h2 id="po-lines" className="text-[15px] font-semibold">
           On this order
         </h2>
-        <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+        <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
           {lines.map((line) => {
             const arrival = lineArrival(line.quantity, line.receivedQty);
             const picture = (
@@ -509,12 +509,12 @@ function EasyOrderBody({
                 category={line.product?.category}
                 catalogImage={line.product?.catalogImage}
                 imageUrl={photoOf(line.product)}
-                className="size-16 shrink-0 rounded-xl border border-border sm:size-20"
-                sizes="80px"
+                className="size-12 shrink-0 rounded-lg border border-border sm:size-14"
+                sizes="56px"
               />
             );
             return (
-              <li key={line.id} className="flex items-center gap-4 p-4">
+              <li key={line.id} className="flex items-center gap-3 px-4 py-3">
                 {line.product ? (
                   <Link href={`/inventory/${line.product.id}`} aria-hidden tabIndex={-1} className="shrink-0">
                     {picture}
@@ -524,28 +524,28 @@ function EasyOrderBody({
                 )}
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   {line.product ? (
-                    <Link href={`/inventory/${line.product.id}`} className="text-lg font-semibold leading-tight hover:underline [overflow-wrap:anywhere]">
+                    <Link href={`/inventory/${line.product.id}`} className="text-[15px] font-semibold leading-tight hover:underline [overflow-wrap:anywhere]">
                       {line.description}
                     </Link>
                   ) : (
-                    <span className="text-lg font-semibold leading-tight [overflow-wrap:anywhere]">{line.description}</span>
+                    <span className="text-[15px] font-semibold leading-tight [overflow-wrap:anywhere]">{line.description}</span>
                   )}
-                  <span className="flex flex-wrap items-center gap-2 text-body text-muted-foreground">
+                  <span className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
                     <span className="rf-num tabular-nums">{arrival.text}</span>
                     <StatusPill tone={ARRIVAL_TONE[arrival.word]} label={arrival.word} />
                     {line.product?.serialized ? <span>· by serial number</span> : null}
                   </span>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-0.5 text-right">
-                  <span className="rf-num text-lg font-semibold tabular-nums">{formatCents(line.quantity * line.unitCostCents)}</span>
-                  <span className="rf-num text-sm text-muted-foreground tabular-nums">{formatCents(line.unitCostCents)} each</span>
+                  <span className="rf-num text-[15px] font-semibold tabular-nums">{formatCents(line.quantity * line.unitCostCents)}</span>
+                  <span className="rf-num text-[13px] text-muted-foreground tabular-nums">{formatCents(line.unitCostCents)} each</span>
                 </div>
               </li>
             );
           })}
           {/* The total itself is in the header, once; this line only says what it is made of. */}
-          <li className="flex flex-wrap items-baseline justify-end gap-x-6 gap-y-1 bg-surface-hover/60 p-4">
-            <span className="rf-num text-body text-muted-foreground tabular-nums">
+          <li className="flex flex-wrap items-baseline justify-end gap-x-6 gap-y-1 bg-surface-hover/60 px-4 py-3">
+            <span className="rf-num text-[13px] text-muted-foreground tabular-nums">
               Parts {formatCents(totals.subtotalCents)} + shipping {formatCents(totals.shippingCents)}
             </span>
           </li>
@@ -554,22 +554,22 @@ function EasyOrderBody({
 
       {notes ? (
         <section aria-labelledby="po-notes" className="flex flex-col gap-2">
-          <h2 id="po-notes" className="text-lg font-semibold">
+          <h2 id="po-notes" className="text-[15px] font-semibold">
             Note to the supplier
           </h2>
-          <p className="whitespace-pre-wrap rounded-2xl border border-border bg-surface p-4 text-base leading-relaxed">{notes}</p>
+          <p className="whitespace-pre-wrap rounded-xl border border-border bg-surface p-4 text-[14px] leading-relaxed">{notes}</p>
         </section>
       ) : null}
 
       <section aria-labelledby="po-details" className="flex flex-col gap-2">
-        <h2 id="po-details" className="text-lg font-semibold">
+        <h2 id="po-details" className="text-[15px] font-semibold">
           Details
         </h2>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-4 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-3">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-4 rounded-xl border border-border bg-surface p-4 sm:grid-cols-3">
           {facts.map((fact) => (
             <div key={fact.label} className="flex min-w-0 flex-col gap-1">
-              <dt className="text-sm text-muted-foreground">{fact.label}</dt>
-              <dd className="min-w-0 break-words text-base font-medium">{fact.value}</dd>
+              <dt className="text-[13px] text-muted-foreground">{fact.label}</dt>
+              <dd className="min-w-0 break-words text-[14px] font-medium">{fact.value}</dd>
             </div>
           ))}
         </dl>

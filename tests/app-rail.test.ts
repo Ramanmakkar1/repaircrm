@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 
 /**
  * The app's one navigation (AppSidebar): the same in Easy mode and Full view,
- * a dark 92px till rail from md (iPads, laptops, the counter screen), the bottom
+ * a dark 104px till rail from md (iPads, laptops, the counter screen), the bottom
  * tab bar only on a phone. No count badges on places.
  */
 
@@ -45,7 +45,7 @@ describe("AppSidebar", () => {
     expect(links[0]).toBe("/pos");
     expect(html).toMatch(/<a href="\/pos" title="[^"]*" aria-label="[^"]*: home"/);
     expect(links.slice(1)).toEqual(["/pos", "/tickets", "/customers", "/inventory", "/reports", "/counter/tools", "/settings", "/staff-switch"]);
-    for (const label of ["Sell", "Repairs", "Customers", "Stock", "Reports", "More", "Settings", "Switch"]) expect(html, label).toContain(`>${label}<`);
+    for (const label of ["POS", "Repairs", "Customers", "Stock", "Reports", "More", "Settings", "Switch"]) expect(html, label).toContain(`>${label}<`);
     // No separate Home place (the first place is home), no "All tools" row, no wide sidebar.
     expect(links).not.toContain("/counter");
     expect(html).not.toContain("All tools");
@@ -82,17 +82,18 @@ describe("AppSidebar", () => {
     expect(read("components/shell/mobile-navigation.tsx")).not.toContain("bg-destructive");
   });
 
-  it("is one 92px rail with thumb-sized places, whether or not names were hidden", () => {
+  it("is a 104px rail on a tablet and a 240px labelled sidebar from xl, whether or not names were hidden", () => {
     const open = draw("OWNER", "/pos", false);
-    expect(open).toContain("w-[92px]");
-    expect(open).not.toContain("xl:w-60");
+    expect(open).toContain("w-[104px]");
+    expect(open).toContain("xl:w-60");
     // The stored "hide names" preference no longer folds anything.
     expect(draw("OWNER", "/pos", true)).toBe(open);
-    // Every place is at least 48px tall (68px) and marked as a touch control.
+    // Every place is a 60px block on the tablet rail, a 40px row in the sidebar, and marked as a touch control.
     const places = [...open.matchAll(/<a href="[^"]+"[^>]*>/g)].map((m) => m[0]).slice(1);
     expect(places).toHaveLength(8);
     for (const place of places) {
-      expect(place).toContain("h-[68px]");
+      expect(place).toContain("h-[60px]");
+      expect(place).toContain(place.includes("/staff-switch") ? "xl:h-12" : "xl:h-10");
       expect(place).toContain("data-touch-control");
     }
   });

@@ -41,6 +41,7 @@ import { formatCents } from "@/lib/money";
 import { canSeeMoney } from "@/lib/money-access";
 import { readUiPrefs } from "@/lib/prefs";
 import { inventoryGroups } from "@/lib/inventory/groups";
+import { isServiceName } from "@/lib/catalog/match";
 import { AreaName } from "@/components/shop-profile/area-name";
 
 export const metadata: Metadata = { title: "Stock · Repairs helper" };
@@ -81,7 +82,15 @@ export default async function InventoryPage({
     // catalogImage lets a shelf wear a picture someone chose, without matching every product's name.
     select: { id: true, name: true, category: true, stockQty: true, catalogImage: true },
   });
-  const groups = inventoryGroups(overviewRows);
+  // Only counted stock adds up on a shelf. A service (labour, a bench fee) sits at 0
+  // by design, or below it once sold, and a "-1 in stock" shelf reads like an error.
+  // The name check only runs for the few rows at or below zero.
+  const uncounted = new Set(
+    overviewRows.filter((row) => row.stockQty <= 0 && isServiceName({ name: row.name, category: row.category })).map((row) => row.id),
+  );
+  const countedRows = overviewRows.map((row) => ({ ...row, stockQty: uncounted.has(row.id) ? 0 : Math.max(0, row.stockQty) }));
+  const countedTotal = countedRows.reduce((sum, row) => sum + row.stockQty, 0);
+  const groups = inventoryGroups(countedRows);
   const selectedGroup = groups.find(item => item.key === group);
   const where = buildWhere(shopId, query, filter, category);
   if (group && group !== "all") where.id = { in: selectedGroup?.productIds ?? [] };
@@ -141,10 +150,12 @@ export default async function InventoryPage({
   const shelf =
     selectedGroup ??
     (group === "all"
-      ? { label: "All products", quantity: overviewRows.reduce((sum, row) => sum + row.stockQty, 0), productIds: overviewRows.map((row) => row.id) }
+      ? { label: "All products", quantity: countedTotal, productIds: overviewRows.map((row) => row.id) }
       : null);
   const shelfLabel = shelf ? shelf.label : "All groups";
-  const shelfDetail = shelf ? groupDetail(shelf.quantity, shelf.productIds.length) : null;
+  const shelfDetail = shelf
+    ? groupDetail(shelf.quantity, shelf.productIds.length, shelf.productIds.filter((id) => !uncounted.has(id)).length)
+    : null;
   const firstRow = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const lastRow = Math.min(page * PAGE_SIZE, total);
   // Purchasing is the owner's (the order pages show buying prices), so only the owner gets the way to it.
@@ -257,6 +268,8 @@ export default async function InventoryPage({
             Home's Stock tab and in search. */}
         {prefs.simple && canOrder && !firstProduct ? (
           <RestockRow
+            // The same 24px above as below: its own row, not part of the search bar.
+            className="mt-3"
             links={[
               // While something is low, the first box says so and opens the shopping list.
               lowStockCount > 0
@@ -296,8 +309,8 @@ export default async function InventoryPage({
 
         {prefs.simple && canOrder && filter === "low" && lowStockCount > 0 ? (
           // The low view is a shopping list: its one big button orders the lot.
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4">
-            <p className="text-base">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3">
+            <p className="text-[14px]">
               <span className="font-semibold">{plural(lowStockCount, "item")} running low.</span>{" "}
               <span className="text-muted-foreground">Make a draft order for each supplier, then check and place them.</span>
             </p>
@@ -339,16 +352,16 @@ export default async function InventoryPage({
           <summary
             className={cn(
               "list-none [&::-webkit-details-marker]:hidden",
-              overview ? "hidden" : "flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              overview ? "hidden" : "flex min-h-[52px] cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             )}
           >
             <span className="min-w-0">
-              <span className="block truncate text-lg font-semibold">{shelfLabel}</span>
-              {shelfDetail ? <span className="block text-sm text-muted-foreground">{shelfDetail}</span> : null}
+              <span className="block truncate text-[15px] font-semibold leading-snug">{shelfLabel}</span>
+              {shelfDetail ? <span className="block text-[13px] text-muted-foreground">{shelfDetail}</span> : null}
             </span>
-            <span className="inline-flex shrink-0 items-center gap-1.5 text-base font-semibold text-muted-foreground">
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-[14px] font-medium text-muted-foreground">
               Change group
-              <ChevronDown className="size-5" aria-hidden />
+              <ChevronDown className="size-4" aria-hidden />
             </span>
           </summary>
           <div className={overview ? undefined : "pt-3"}>
@@ -356,8 +369,9 @@ export default async function InventoryPage({
               current={group}
               tiles={groupTiles(
                 groups,
-                { quantity: overviewRows.reduce((sum, row) => sum + row.stockQty, 0), productIds: overviewRows.map((row) => row.id) },
+                { quantity: countedTotal, productIds: overviewRows.map((row) => row.id) },
                 (key) => hrefFor(filter, category, query, key),
+                uncounted,
               )}
             />
           </div>
@@ -382,10 +396,9 @@ export default async function InventoryPage({
                     aiEnabled={aiOn}
                     cloudVoice={sttOn}
                     label="Add your first part"
-                    className={prefs.simple ? "h-12 px-6 text-base" : undefined}
                   />
                 ) : (
-                  <Button variant="outline" asChild className={prefs.simple ? "h-12 px-5 text-base" : undefined}>
+                  <Button variant="outline" asChild>
                     <Link
                       href={
                         empty.action === "everyShelf"
@@ -452,7 +465,7 @@ export default async function InventoryPage({
                     <ACTIONS.back />
                     Previous
                   </PageLink>
-                  <span className="rf-num text-center text-base font-semibold">
+                  <span className="rf-num text-center text-[14px] font-semibold">
                     Page {page} of {pageCount}
                   </span>
                   <PageLink href={pageHref(params, page + 1)} disabled={page >= pageCount} label="Next" big>
@@ -578,9 +591,9 @@ export default async function InventoryPage({
       ) : null}
 
       {prefs.simple && showCost ? (
-        <p className="text-center text-base text-muted-foreground">
+        <p className="text-center text-[14px] text-muted-foreground">
           Have a product list in a spreadsheet?{" "}
-          <Link href="/inventory/import" data-touch-control className="inline-flex min-h-12 items-center gap-1.5 font-semibold text-foreground underline underline-offset-4">
+          <Link href="/inventory/import" data-touch-control className="inline-flex min-h-10 items-center gap-1.5 font-semibold text-foreground underline underline-offset-4">
             <ACTIONS.upload className="size-4" aria-hidden />
             Import it
           </Link>
@@ -687,10 +700,10 @@ function PageLink({
   disabled: boolean;
   label: string;
   children: React.ReactNode;
-  /** Easy mode: a 48px button instead of the small one. */
+  /** Easy mode: an ordinary 40px button (48px on a touch screen) instead of the small one. */
   big?: boolean;
 }) {
-  const bigClass = big ? "h-12 px-5 text-base [&_svg]:size-5" : undefined;
+  const bigClass = big ? "h-10 px-4 text-[14px] pointer-coarse:h-12" : undefined;
   if (disabled) {
     return (
       <Button size="sm" variant="outline" disabled aria-label={label} className={bigClass}>

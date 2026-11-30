@@ -1,39 +1,59 @@
 @import "tailwindcss";
 
-/* Easy mode is a counter workspace: readable text and generous finger targets. */
-[data-touch-workspace="true"] :is(button:not([role="checkbox"]):not([role="switch"]), input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, [role="combobox"]) {
-  min-height: 48px;
+/*
+ * Easy mode is a counter workspace: plain layouts, readable words, and (on a
+ * touch screen) generous finger targets.
+ *
+ * The 48px floor and 16px fields are for a finger: a counter tablet, a phone,
+ * a touch-only terminal. A computer driven by a mouse or trackpad keeps Easy
+ * mode's simple layouts at normal desktop sizes (40px controls, 14-15px
+ * fields); forcing 48px on every button there is what made the whole app look
+ * zoomed in on a laptop.
+ */
+@media (pointer: coarse) {
+  [data-touch-workspace="true"] :is(button:not([role="checkbox"]):not([role="switch"]), input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, [role="combobox"]) {
+    min-height: 48px;
+  }
+  [data-touch-workspace="true"] :is(input, select, textarea) { font-size: 16px; }
+  [data-touch-workspace="true"] :is(a[data-slot="button"], a[data-touch-control]) { min-height: 48px; }
+  [data-touch-workspace="true"] :is(button[aria-label], button:has(> svg:only-child)):not([role="checkbox"]):not([role="switch"]) { min-width: 48px; }
+  [data-touch-workspace="true"] td { padding-top: 14px; padding-bottom: 14px; }
+  /*
+   * The attribute is on the shell's wrapper AND on <html> (components/shell/
+   * app-shell.tsx, useTouchRoot), so every rule here also reaches what Radix
+   * portals to <body>: dialogs, sheets, menus, selects, the search sheet and
+   * the assistant. Menu and list rows get the same 48px floor.
+   */
+  [data-touch-workspace="true"] :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"]) { min-height: 48px; }
+  /*
+   * Whole-row targets (Easy). A checkbox or switch inside a <label> makes the
+   * whole row the target, so the row is what gets the 48px floor; a bare one
+   * keeps the invisible ::before below. Links that sit in a table cell or a
+   * card header (an invoice number in stock history, a report's Export CSV, an
+   * appointment day's heading) fill the row's height instead of their 16-20px
+   * line box. `[data-touch-row]` opts any other row in.
+   */
+  [data-touch-workspace="true"] :is(label:has(button[role="checkbox"], button[role="switch"], input[type="checkbox"], input[type="radio"]), [data-touch-row]) {
+    min-height: 48px;
+    align-items: center;
+  }
+  [data-touch-workspace="true"] td > a:only-child { display: inline-flex; align-items: center; min-height: 48px; margin-block: -14px; }
+  [data-touch-workspace="true"] input:is([type="checkbox"], [type="radio"]) { width: 22px; height: 22px; }
 }
-[data-touch-workspace="true"] :is(input, select, textarea) { font-size: 16px; }
-[data-touch-workspace="true"] :is(a[data-slot="button"], a[data-touch-control]) { min-height: 48px; }
-[data-touch-workspace="true"] :is(button[aria-label], button:has(> svg:only-child)):not([role="checkbox"]):not([role="switch"]) { min-width: 48px; }
+/*
+ * Easy mode with a mouse: the shared fields (36px / 13px in Full view) match
+ * the 40px buttons and read at 14px. Touch screens get the 48px / 16px rule above.
+ */
+@media (pointer: fine) {
+  [data-touch-workspace="true"] :is([data-slot="input"], [data-slot="select-trigger"]) { min-height: 40px; font-size: 14px; }
+  [data-touch-workspace="true"] textarea { font-size: 14px; }
+}
+/* A mouse still gets a forgiving hit area round a small checkbox or switch. */
 [data-touch-workspace="true"] button:is([role="checkbox"], [role="switch"]) { position: relative; }
 [data-touch-workspace="true"] button[role="checkbox"]::before { content: ""; position: absolute; inset: -14px; }
 [data-touch-workspace="true"] button[role="switch"]::before { content: ""; position: absolute; inset: -12px -2px; }
-[data-touch-workspace="true"] td { padding-top: 14px; padding-bottom: 14px; }
-/*
- * The attribute is on the shell's wrapper AND on <html> (components/shell/
- * app-shell.tsx, useTouchRoot), so every rule here also reaches what Radix
- * portals to <body>: dialogs, sheets, menus, selects, the search sheet and
- * the assistant. Menu and list rows get the same 48px floor.
- */
-[data-touch-workspace="true"] :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"]) { min-height: 48px; }
 /* Easy mode has one way back, the shell's Back button: the 13px breadcrumb trail is Full mode only. */
 [data-touch-workspace="true"] [data-breadcrumbs="full-only"] { display: none; }
-/*
- * Whole-row targets (Easy). A checkbox or switch inside a <label> makes the
- * whole row the target, so the row is what gets the 48px floor; a bare one
- * keeps the invisible ::before above. Links that sit in a table cell or a
- * card header (an invoice number in stock history, a report's Export CSV, an
- * appointment day's heading) fill the row's height instead of their 16-20px
- * line box. `[data-touch-row]` opts any other row in.
- */
-[data-touch-workspace="true"] :is(label:has(button[role="checkbox"], button[role="switch"], input[type="checkbox"], input[type="radio"]), [data-touch-row]) {
-  min-height: 48px;
-  align-items: center;
-}
-[data-touch-workspace="true"] td > a:only-child { display: inline-flex; align-items: center; min-height: 48px; margin-block: -14px; }
-[data-touch-workspace="true"] input:is([type="checkbox"], [type="radio"]) { width: 22px; height: 22px; }
 
 /*
  * Touch screens in Full view (a counter tablet someone switched to Full):
@@ -122,11 +142,23 @@
 /*
  * A real photo of a real thing (a product, a part, a customer's device): the
  * catalog shots are cut out on white, so they sit on a light inner tile in
- * both themes, softened a touch in Dark so it never glares.
+ * both themes, softened a touch in Dark so it never glares. In Dark the photo
+ * multiplies onto that softer tile: its own white background takes the frame's
+ * tone (one even panel, not a white box inside a grey one) while the product
+ * pixels stay as they are. Light needs nothing — white on white.
  */
 .rf-photo-frame { background: #ffffff; }
 :root[data-theme="dark"] .rf-photo-frame { background: #e8edf4; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rf-photo-frame { background: #e8edf4; } }
+:root[data-theme="dark"] .rf-photo-frame img { mix-blend-mode: multiply; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .rf-photo-frame { background: #e8edf4; }
+  :root:not([data-theme="light"]) .rf-photo-frame img { mix-blend-mode: multiply; }
+}
+/* No photo (a service's icon fallback): no light slab in Dark, just the quiet chip colour. */
+:root[data-theme="dark"] .rf-photo-frame:not(:has(img)) { background: var(--surface-hover); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .rf-photo-frame:not(:has(img)) { background: var(--surface-hover); }
+}
 
 /* Moving between areas: a calm 200ms fade (app/(app)/template.tsx). Opacity only. */
 @keyframes rf-page-enter { from { opacity: 0; } to { opacity: 1; } }
@@ -274,6 +306,7 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
   --rail-hover: #1e293b;
   --rail-foreground: #cbd5e1; /* 11.6:1 on rail-bg */
   --rail-foreground-strong: #ffffff;
+  --rail-brand: #60a5fa; /* the wordmark blue "helper", lifted for the dark rail */
   --surface: #ffffff; /* cards, topbar, popovers */
   --surface-hover: #f1f5f9; /* hovers, chips, table header bands */
   --overlay: rgb(15 23 42 / 0.45);
@@ -423,6 +456,7 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
   --color-rail-hover: var(--rail-hover);
   --color-rail-foreground: var(--rail-foreground);
   --color-rail-foreground-strong: var(--rail-foreground-strong);
+  --color-rail-brand: var(--rail-brand);
   --color-surface: var(--surface);
   --color-surface-hover: var(--surface-hover);
   --color-overlay: var(--overlay);
@@ -486,6 +520,7 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
     --rail-hover: #16213a;
     --rail-foreground: #b4c0d3;
     --rail-foreground-strong: #ffffff;
+    --rail-brand: #60a5fa; /* the wordmark blue "helper", lifted for the dark rail */
     --surface: #111827;
     --surface-hover: #1a2436;
     --overlay: rgb(2 6 23 / 0.65);
@@ -550,6 +585,7 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
   --rail-hover: #16213a;
   --rail-foreground: #b4c0d3;
   --rail-foreground-strong: #ffffff;
+  --rail-brand: #60a5fa; /* the wordmark blue "helper", lifted for the dark rail */
   --surface: #111827;
   --surface-hover: #1a2436;
   --overlay: rgb(2 6 23 / 0.65);

@@ -133,7 +133,9 @@ export function CardTitle({
   return (
     <h3
       className={cn(
-        "text-[14px] font-semibold tracking-[-0.01em] text-foreground",
+        // 15px: the system's card-title size (docs/ui-sizing.md), one step
+        // above the 14px rows inside the card so the hierarchy reads.
+        "text-[15px] font-semibold tracking-[-0.01em] text-foreground",
         className,
       )}
       {...props}

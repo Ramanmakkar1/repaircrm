@@ -21,19 +21,19 @@ export type JobFact = {
  */
 export function JobSummary({ facts }: { facts: JobFact[] }) {
   return (
-    <section aria-label="At a glance" className="overflow-hidden rounded-2xl border border-border bg-surface lg:order-3">
+    <section aria-label="At a glance" className="overflow-hidden rounded-xl border border-border bg-surface lg:order-3">
       {/* The 1px gaps over the border colour are the dividers, so a row or a column can start anywhere. */}
       <dl className="grid grid-cols-2 gap-px bg-border sm:grid-cols-4 lg:flex lg:flex-col">
         {facts.map((fact) => (
           <div
             key={fact.label}
             className={cn(
-              "flex min-h-14 min-w-0 flex-col justify-start gap-1 bg-surface px-4 py-2 lg:justify-center",
+              "flex min-h-11 min-w-0 flex-col justify-start gap-0.5 bg-surface px-4 py-2 lg:justify-center",
               fact.wide ? "col-span-full" : "lg:flex-row lg:items-center lg:justify-between lg:gap-3",
             )}
           >
-            <dt className="shrink-0 truncate text-sm text-muted-foreground">{fact.label}</dt>
-            <dd className={cn("min-w-0 break-words text-base text-foreground", !fact.wide && "lg:text-right")}>{fact.value}</dd>
+            <dt className="shrink-0 truncate text-label text-muted-foreground">{fact.label}</dt>
+            <dd className={cn("min-w-0 break-words text-[14px] text-foreground", !fact.wide && "lg:text-right")}>{fact.value}</dd>
           </div>
         ))}
       </dl>

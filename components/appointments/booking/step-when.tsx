@@ -68,7 +68,7 @@ export function WhenStep({
               type="date"
               value={values.startDate}
               onChange={(event) => change((current) => ({ ...current, startDate: event.target.value }))}
-              className="h-14 text-lg sm:h-12"
+              className="h-10 text-[14px]"
             />
           </Field>
         </Block>
@@ -91,15 +91,15 @@ export function WhenStep({
               step={300}
               value={values.startTime}
               onChange={(event) => change((current) => ({ ...current, startTime: event.target.value }))}
-              className="h-14 text-lg sm:h-12"
+              className="h-10 text-[14px]"
             />
           </Field>
         </Block>
 
         <section className="flex min-w-0 flex-col gap-3 sm:col-start-1 sm:row-start-2">
           <div className="flex items-baseline justify-between gap-3">
-            <h3 className="text-base font-semibold">How long</h3>
-            {end ? <p className="text-sm text-muted-foreground">Ends at {shortTime(end)}</p> : null}
+            <h3 className="text-[15px] font-semibold">How long</h3>
+            {end ? <p className="text-[13px] text-muted-foreground">Ends at {shortTime(end)}</p> : null}
           </div>
           <div className="grid grid-cols-4 gap-2">
             {QUICK_DURATIONS.map((chip) => (
@@ -136,7 +136,7 @@ export function WhenStep({
                 step={300}
                 value={values.endTime}
                 onChange={(event) => change((current) => ({ ...current, endTime: event.target.value }))}
-                className="h-14 text-lg sm:h-12"
+                className="h-10 text-[14px]"
               />
             </Field>
           ) : null}
