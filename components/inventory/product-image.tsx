@@ -47,7 +47,9 @@ export function ProductImage({ productId, name, category, imageUrl, catalogImage
   const key = `${productId ?? ""}:${name}:${category ?? ""}:${catalogImage ?? ""}:${photoRevision}`;
   const source = productImageSource({ name, category, imageUrl, catalogImage });
   React.useEffect(() => {
-    if (!productId || source.src) return;
+    // Services (labour, diagnostics, data recovery) are work rather than physical
+    // products to look up on Wikimedia Commons: keep the service icon without a network call.
+    if (!productId || source.src || source.kind === "service") return;
     let canceled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let attempts = 0;
@@ -67,7 +69,7 @@ export function ProductImage({ productId, name, category, imageUrl, catalogImage
     const observer = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) { observer.disconnect(); start(); } }, { rootMargin: "120px" });
     observer.observe(element);
     return () => { canceled = true; observer.disconnect(); clearTimeout(timer); };
-  }, [productId, key, source.src]);
+  }, [productId, key, source.src, source.kind]);
   const [failedSources, setFailedSources] = React.useState<string[]>([]);
   const fallback = productImageSource({ name, category, catalogImage });
   const result = automatic?.key === key && automatic.result.ok ? automatic.result : null;

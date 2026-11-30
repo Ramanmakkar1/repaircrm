@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { callsTo, calls, fakeClient, handlers, resetDb } from "./helpers/db-mock";
@@ -243,5 +244,20 @@ describe("loading the side panel", () => {
   it("opens nothing for a repair the shop does not have", async () => {
     handlers["ticket.findFirst"] = () => null;
     expect(await loadRepairPanel({ shopId: "shop_1", role: "OWNER", ticketId: "t_9", now: Date.now() })).toBeNull();
+  });
+});
+
+describe("opening a shared ?open= repair link without a hydration mismatch", () => {
+  it("keeps the NavigationProgress Suspense boundary inside the shell wrapper so Radix aria-hidden cannot stamp it before hydration", () => {
+    const shell = readFileSync(new URL("../components/shell/app-shell.tsx", import.meta.url), "utf8");
+    const navPos = shell.indexOf("<NavigationProgress");
+    const assistantPos = shell.indexOf("<AssistantLauncher");
+    expect(navPos).toBeGreaterThan(0);
+    expect(assistantPos).toBeGreaterThan(navPos);
+  });
+
+  it("skips client automatic photo lookups for services so POS never fires background lookups for labour items", () => {
+    const img = readFileSync(new URL("../components/inventory/product-image.tsx", import.meta.url), "utf8");
+    expect(img).toContain('source.kind === "service"');
   });
 });

@@ -55,11 +55,14 @@ describe("automatic catalogue photos and persistent cache", () => {
     expect(callsTo("automaticProductPhoto.upsert")).toHaveLength(1);
   });
 
-  it("gives uploaded exact photos and local category illustrations priority without contacting the internet", async () => {
+  it("gives uploaded exact photos, local category illustrations, and services priority without contacting the internet", async () => {
     attachmentIds = ["uploaded_photo"];
     expect(await getAutomaticProductPhoto("product_a", session)).toMatchObject({ status: "skipped", imageUrl: "/files/uploaded_photo" });
     attachmentIds = []; name = "Tempered screen protector";
     expect(await getAutomaticProductPhoto("product_a", session)).toMatchObject({ status: "skipped", imageUrl: "/images/products/screen-protector.webp" });
+    name = "Data Recovery — Level 1";
+    handlers["product.findFirst"] = () => ({ id: "product_a", name, category: "Labour", attachments: [], automaticPhoto: null });
+    expect(await getAutomaticProductPhoto("product_a", session)).toMatchObject({ status: "skipped", imageUrl: null });
     expect(external.searchCommonsPhoto).not.toHaveBeenCalled();
     expect(storage.storeUpload).not.toHaveBeenCalled();
   });

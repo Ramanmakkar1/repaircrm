@@ -78,7 +78,7 @@ async function lookup(productId: string, session: Session): Promise<AutomaticPho
       const product = await ownedProduct(tx, productId, session.shopId);
       if (!product) return { result: empty("skipped") };
       const source = sourceFor(product);
-      if (source.src) return { result: { ...empty("skipped"), imageUrl: source.src } };
+      if (source.src || source.kind === "service") return { result: { ...empty("skipped"), imageUrl: source.src } };
       const query = automaticPhotoQuery(product.name);
       if (!query) return { result: empty("no_match") };
       const currentKey = automaticPhotoLookupKey(product.name);
@@ -110,7 +110,8 @@ async function lookup(productId: string, session: Session): Promise<AutomaticPho
       // Recheck tenant/product/account and priority after external work has completed.
       const product = await ownedProduct(tx, productId, session.shopId);
       const account = await tx.user.findFirst({ where: { id: session.userId, shopId: session.shopId }, select: { active: true, mustChangePassword: true, passwordChangedAt: true } });
-      if (!product || sourceFor(product).src || automaticPhotoLookupKey(product.name) !== lookupKey || !account?.active || account.mustChangePassword || (session.pv ?? 0) < passwordVersion(account.passwordChangedAt)) return false;
+      const currentSource = product ? sourceFor(product) : null;
+      if (!product || !currentSource || currentSource.src || currentSource.kind === "service" || automaticPhotoLookupKey(product.name) !== lookupKey || !account?.active || account.mustChangePassword || (session.pv ?? 0) < passwordVersion(account.passwordChangedAt)) return false;
       const updated = await tx.automaticProductPhoto.updateMany({
         where: { productId, shopId: session.shopId, leaseToken, lookupKey, status: "pending" },
         data: { status: "ready", leaseToken: null, nextAttemptAt: new Date("2100-01-01T00:00:00Z"), storage: stored!.storage, path: stored!.path, mimeType: stored!.mimeType, sizeBytes: stored!.sizeBytes, title: found.attribution.title, author: found.attribution.author, sourceUrl: found.attribution.sourceUrl, license: found.attribution.license, licenseUrl: found.attribution.licenseUrl },

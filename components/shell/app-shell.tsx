@@ -137,6 +137,18 @@ export function AppShell({
               <MobileNavigation role={user.role} simple={prefs.simple} />
             </div>
           </div>
+          {/*
+            Kept inside the shell wrapper rather than directly under <body>:
+            when a modal/sheet opens on load (e.g. a shared `/tickets?open=`
+            link), Radix's `aria-hidden` hides direct children of <body>. If
+            this Suspense boundary sat directly under <body>, `data-aria-hidden`
+            could be stamped onto NavigationProgress before the boundary
+            finished hydrating, causing a React hydration mismatch.
+          */}
+          <React.Suspense fallback={null}>
+            <BackTrailRecorder />
+            <NavigationProgress />
+          </React.Suspense>
         </div>
         <AssistantLauncher
           enabled={assistant.enabled}
@@ -150,11 +162,6 @@ export function AppShell({
         {/* j/k down a list, Enter to open. Renders nothing; finds its rows by
             the attribute RowLink emits, so no list has to opt in. */}
         <ListKeyboardNav />
-        {/* Both read the address's filters, which needs a boundary of its own. */}
-        <React.Suspense fallback={null}>
-          <BackTrailRecorder />
-          <NavigationProgress />
-        </React.Suspense>
       </ShopProfileProvider>
     </AttentionProvider></TooltipProvider></InstallProvider>
   );

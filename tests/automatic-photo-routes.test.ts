@@ -52,8 +52,19 @@ describe("automatic photo endpoint authorization", () => {
 
   it("rejects cross-site mutation before checking product ownership", async () => {
     expect((await POST(request("POST", { origin: "https://attacker.example" }), ctx))?.status).toBe(403);
+    expect((await POST(request("POST", { origin: "http://desk.localhost:3027", host: "desk.localhost:3027", "sec-fetch-site": "cross-site" }), ctx))?.status).toBe(403);
+    expect((await POST(request("POST", { origin: "https://desk.localhost:3027", host: "desk.localhost:3027" }), ctx))?.status).toBe(403);
     expect(callsTo("user.findFirst")).toHaveLength(0);
     expect(callsTo("product.findFirst")).toHaveLength(0);
+  });
+
+  it("allows same-origin requests from a host alias or forwarded host (e.g. desk.localhost)", async () => {
+    const alias = await POST(request("POST", { origin: "http://desk.localhost:3027", host: "desk.localhost:3027", "sec-fetch-site": "same-origin" }), ctx);
+    expect(alias.status).toBe(200);
+    const forwarded = await POST(request("POST", { origin: "https://shop.example.com", "x-forwarded-host": "shop.example.com", "x-forwarded-proto": "https" }), ctx);
+    expect(forwarded.status).toBe(200);
+    const wrongProto = await POST(request("POST", { origin: "http://shop.example.com", "x-forwarded-host": "shop.example.com", "x-forwarded-proto": "https" }), ctx);
+    expect(wrongProto.status).toBe(403);
   });
 
   it("allows staff to dismiss an automatic image without deleting manual photo rows", async () => {
@@ -74,13 +85,18 @@ describe("private cached image delivery", () => {
     expect(response.headers.get("content-type")).toBe("image/png");
   });
 
-  it.each(["signed_out", "other_shop", "renamed", "uploaded", "unsafe_type"])("returns 404 without storage access for %s", async (caseName) => {
+  it.each(["signed_out", "other_shop", "renamed", "uploaded", "service", "unsafe_type"])("returns 404 without storage access for %s", async (caseName) => {
     if (caseName === "signed_out") auth.session = null;
     handlers["product.findFirst"] = () => {
       if (caseName === "other_shop") return null;
       const product = imageProduct();
       if (caseName === "renamed") product.name = "Zebra ZD230 barcode scanner";
       if (caseName === "uploaded") (product.attachments as Array<{ id: string }>).push({ id: "manual_photo" });
+      if (caseName === "service") {
+        product.name = "Data Recovery — Level 1";
+        product.category = "Labour";
+        product.automaticPhoto.lookupKey = automaticPhotoLookupKey(product.name);
+      }
       if (caseName === "unsafe_type") product.automaticPhoto.mimeType = "text/html";
       return product;
     };

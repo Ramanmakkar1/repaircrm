@@ -22,7 +22,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (!product) return missing();
   const source = productImageSource({ name: product.name, category: product.category, catalogImage: product.catalogImage, imageUrl: product.attachments[0] ? `/files/${product.attachments[0].id}` : null });
   const row = product.automaticPhoto;
-  if (source.src || row?.shopId !== session.shopId || row.status !== "ready" || row.lookupKey !== automaticPhotoLookupKey(product.name) || !row.path || !row.storage || !row.mimeType || !["image/jpeg", "image/png", "image/webp"].includes(row.mimeType)) return missing();
+  if (source.src || source.kind === "service" || row?.shopId !== session.shopId || row.status !== "ready" || row.lookupKey !== automaticPhotoLookupKey(product.name) || !row.path || !row.storage || !row.mimeType || !["image/jpeg", "image/png", "image/webp"].includes(row.mimeType)) return missing();
   const object = await readUpload(row.storage, row.path);
   if (!object) return missing();
   return new NextResponse(new Uint8Array(object.body), { headers: { ...HEADERS, "Content-Type": row.mimeType, "Content-Length": String(object.sizeBytes), "Content-Disposition": 'inline; filename="licensed-product-photo"' } });
