@@ -827,6 +827,7 @@ export default async function TicketDetailPage({
                   invoiceProps={invoiceProps}
                   showMoney={showMoney}
                   offerInvoice={!showsInvoiceButton}
+                  invoiceWhenPosOff={actionPair.primary === "till"}
                 />
               </>
             }

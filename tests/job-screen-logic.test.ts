@@ -147,8 +147,12 @@ describe("jobActions: the one big button by status", () => {
     it("sends work nobody has billed to the till (bill, pay and hand over in one place), with the hand-over beside it", () => {
       expect(pick("Ready for Pickup", { unbilled: true })).toEqual({ primary: "till", secondary: "handover-anyway" });
       expect(pick("Ready for Pickup", { money: { kind: "unbilled", dueCents: 0 } })).toEqual({ primary: "till", secondary: "handover-anyway" });
-      // A technician never gets a money button, the till included.
+      // Shops with counter POS switched off take the Make invoice path instead.
+      expect(pick("Ready for Pickup", { unbilled: true, counterPos: false })).toEqual({ primary: "invoice", secondary: "handover-anyway" });
+      expect(pick("Ready for Pickup", { money: { kind: "unbilled", dueCents: 0 }, counterPos: false })).toEqual({ primary: "invoice", secondary: "handover-anyway" });
+      // A technician never gets a money button, the till or invoice included.
       expect(pick("Ready for Pickup", { unbilled: true, seesMoney: false })).toEqual({ primary: null, secondary: null });
+      expect(pick("Ready for Pickup", { unbilled: true, seesMoney: false, counterPos: false })).toEqual({ primary: null, secondary: null });
     });
 
     it("hands the device over when nothing is left to pay", () => {

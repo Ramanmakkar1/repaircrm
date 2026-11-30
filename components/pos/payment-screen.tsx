@@ -25,25 +25,45 @@ export function cashSuggestions(dueCents: number, count = 3): number[] {
 }
 
 /**
+ * Common cash notes strictly smaller than the total, for a Cash + card split.
+ * $115.51 → $20, $50, $100; $35.00 → $5, $10, $20. Never suggests an amount
+ * equal to the "Half" button or >= the total (which would not be a split).
+ */
+export function splitCashSuggestions(totalCents: number, count = 3): number[] {
+  const total = Math.max(0, Math.round(totalCents));
+  const half = Math.floor(total / 2);
+  const notes = [100, 500, 1000, 2000, 5000, 10000, 20000, 50000];
+  return notes.filter((cents) => cents < total && cents !== half).slice(-count);
+}
+
+/**
  * Cash on the till: what was handed over (type it, tap a note, or use the
- * pad), and the change, live, in green. The text is owned by the tender form
- * so the sale posts exactly what is on screen.
+ * pad), and the change, live, in green. In `split` mode it takes the cash
+ * part of a Cash + card sale and works out what to key into the card machine.
+ * The text is owned by the tender form so the sale posts exactly what is on screen.
  *
  * The first key after the amount was filled in starts a fresh number: the
- * screen opens on the exact amount, and a cashier typing "120" means $120,
- * not $115.51120.
+ * screen opens on the exact (or half) amount, and a cashier typing "40" means
+ * $40, not $57.7540.
  */
 export function CashPad({
   dueCents,
   received,
   onReceived,
+  mode = "cash",
 }: {
   dueCents: number;
   received: string;
   onReceived: (next: string) => void;
+  /** "split": one cash-part input for Cash + card; computes the card amount live. */
+  mode?: "cash" | "split";
 }) {
+  const isSplit = mode === "split";
   const fresh = React.useRef(true);
   const { changeCents, short } = cashChange(received, dueCents);
+  const cashPartCents = parseCents(received);
+  const cardPartCents = Math.round(dueCents) - cashPartCents;
+  const halfCents = Math.floor(Math.max(0, Math.round(dueCents)) / 2);
   const set = (value: string, startFresh: boolean) => {
     fresh.current = startFresh;
     onReceived(value);
@@ -64,25 +84,35 @@ export function CashPad({
     if (current.replace(".", "").length >= 7) return;
     set(current === "0" ? key : `${current}${key}`, false);
   };
-  const quick = cashSuggestions(dueCents);
+  const quick = isSplit ? splitCashSuggestions(dueCents) : cashSuggestions(dueCents);
+  const splitInvalidZero = cashPartCents <= 0;
+  const splitInvalidFull = !splitInvalidZero && cardPartCents <= 0;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
+    <div className="flex flex-1 flex-col gap-3">
       <label className="flex h-[72px] shrink-0 items-center justify-between gap-3 rounded-xl border-2 border-accent bg-surface px-4">
-        <span className="text-caption font-extrabold uppercase tracking-wider text-faint-foreground">Cash received</span>
+        <span className="text-caption font-extrabold uppercase tracking-wider text-faint-foreground">
+          {isSplit ? "Cash part" : "Cash received"}
+        </span>
         <input
           value={received}
           onChange={(event) => set(event.target.value, false)}
           onFocus={(event) => event.target.select()}
           inputMode="decimal"
-          aria-label="Cash received"
+          aria-label={isSplit ? "Cash part" : "Cash received"}
           autoComplete="off"
           className="w-40 min-w-0 bg-transparent text-right text-[34px] font-extrabold tabular-nums tracking-tight text-foreground outline-none"
         />
       </label>
 
       <div className="grid shrink-0 grid-cols-4 gap-2">
-        <QuickNote label="Exact" pressed={parseCents(received) === dueCents} onClick={() => set((dueCents / 100).toFixed(2), true)} />
+        {isSplit ? (
+          halfCents > 0 && halfCents < dueCents ? (
+            <QuickNote label="Half" pressed={cashPartCents === halfCents} onClick={() => set((halfCents / 100).toFixed(2), true)} />
+          ) : null
+        ) : (
+          <QuickNote label="Exact" pressed={parseCents(received) === dueCents} onClick={() => set((dueCents / 100).toFixed(2), true)} />
+        )}
         {quick.map((cents) => (
           <QuickNote
             key={cents}
@@ -93,23 +123,56 @@ export function CashPad({
         ))}
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-3 gap-2 [grid-auto-rows:minmax(52px,1fr)]">
+      <div className="grid min-h-[232px] flex-1 grid-cols-3 gap-2 [grid-auto-rows:minmax(52px,1fr)]">
         {["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0"].map((key) => (
           <PadKey key={key} label={key} onClick={() => press(key)} />
         ))}
         <PadKey label={<Delete className="size-7" aria-hidden />} aria="Delete the last digit" onClick={() => press("back")} />
       </div>
 
-      <div
-        role="status"
-        className={cn(
-          "flex h-16 shrink-0 items-center justify-between gap-4 rounded-xl px-4",
-          short ? "bg-destructive-soft text-destructive" : "bg-status-resolved-bg text-status-resolved-fg",
-        )}
-      >
-        <span className="text-[16px] font-extrabold">{short ? "Still owing" : "Change due"}</span>
-        <span className="text-[30px] font-extrabold tabular-nums tracking-tight">{formatCents(Math.abs(changeCents))}</span>
-      </div>
+      {isSplit ? (
+        <div
+          role="status"
+          className={cn(
+            "flex min-h-16 shrink-0 items-center justify-between gap-3 rounded-xl px-4 py-2.5",
+            splitInvalidZero || splitInvalidFull
+              ? "bg-destructive-soft text-destructive"
+              : "border border-accent/25 bg-accent-soft text-accent-soft-foreground",
+          )}
+        >
+          {splitInvalidZero ? (
+            <>
+              <span className="text-[15px] font-extrabold leading-tight">Enter the cash part</span>
+              <span className="text-[26px] font-extrabold tabular-nums tracking-tight">{formatCents(dueCents)}</span>
+            </>
+          ) : splitInvalidFull ? (
+            <span className="text-[14.5px] font-bold leading-snug">
+              Cash must be less than {formatCents(dueCents)}. Use Cash instead if they are paying it all in cash.
+            </span>
+          ) : (
+            <>
+              <span className="flex min-w-0 flex-col">
+                <span className="text-[15px] font-extrabold leading-tight">Key into card machine</span>
+                <span className="text-caption font-semibold opacity-90">Take {formatCents(cashPartCents)} cash, then run card</span>
+              </span>
+              <span className="shrink-0 text-[30px] font-extrabold tabular-nums tracking-tight" data-testid="split-card-due">
+                {formatCents(cardPartCents)}
+              </span>
+            </>
+          )}
+        </div>
+      ) : (
+        <div
+          role="status"
+          className={cn(
+            "flex h-16 shrink-0 items-center justify-between gap-4 rounded-xl px-4",
+            short ? "bg-destructive-soft text-destructive" : "bg-status-resolved-bg text-status-resolved-fg",
+          )}
+        >
+          <span className="text-[16px] font-extrabold">{short ? "Still owing" : "Change due"}</span>
+          <span className="text-[30px] font-extrabold tabular-nums tracking-tight">{formatCents(Math.abs(changeCents))}</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -201,9 +264,9 @@ export function PaymentWork({
         </Button>
       </div>
 
-      <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+      <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:overflow-visible">
         <div className="flex min-h-0 flex-col gap-4">
-          <section className="flex flex-col justify-center gap-1 rounded-2xl border border-border bg-surface p-5 lg:flex-1">
+          <section className="flex flex-col justify-center gap-1 rounded-2xl border border-border bg-surface p-5 xl:flex-1">
             <span className="text-caption font-extrabold uppercase tracking-wider text-faint-foreground">To pay</span>
             <span className="text-[56px] font-extrabold leading-[1.05] tabular-nums tracking-tight text-foreground xl:text-[80px]" data-testid="pay-due">
               {formatCents(dueCents)}
@@ -244,7 +307,7 @@ export function PaymentWork({
           </section>
         </div>
 
-        <section aria-label="Payment details" className="flex min-h-0 flex-col gap-3 overflow-y-auto rounded-2xl border border-border bg-surface p-5">
+        <section aria-label="Payment details" className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5 xl:min-h-0 xl:overflow-y-auto">
           {children}
         </section>
       </div>

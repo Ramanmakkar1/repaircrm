@@ -31,6 +31,9 @@ const { TerminalCart } = await import("@/components/pos/terminal-cart");
 const { CartPanel } = await import("@/components/pos/cart-panel");
 const { ProductGrid } = await import("@/components/pos/product-grid");
 const { Register } = await import("@/components/pos/register");
+const { TillBill } = await import("@/components/pos/till-bill");
+const { CashPad } = await import("@/components/pos/payment-screen");
+const { TenderForm } = await import("@/components/pos/tender-dialog");
 const { DrawerChip } = await import("@/components/pos/drawer-chip");
 const { PayBar } = await import("@/components/pos/pay-bar");
 const { PosToolbar } = await import("@/components/pos/terminal-toolbar");
@@ -263,11 +266,94 @@ describe("TerminalCart: a repair on the sale, with a deposit", () => {
     expect(isDisabled(buttonTag(html, "Rivera"))).toBe(true);
   });
 
-  it("takes the deposit off the total and shows what is due now", () => {
+  it("takes the deposit off the total and shows what is due now without double-reporting it as spare credit", () => {
     expect(html).toContain("Deposit on file");
     expect(html).toContain("−$75.00");
     expect(html).toContain("Due now");
     expect(html).toContain(`$${((totals.totalCents - 7500) / 100).toFixed(2)}`);
+    expect(html).not.toContain("$75.00 credit");
+  });
+
+  it("shows only spare store credit beyond the deposit on TillBill's customer chip", () => {
+    const exactDeposit = renderToStaticMarkup(
+      createElement(TillBill, {
+        mode: "edit",
+        title: "Current sale",
+        lines,
+        products,
+        totals,
+        taxRateBps: 825,
+        depositCents: 4000,
+        dueCents: totals.totalCents - 4000,
+        customers: [{ id: "c1", label: "Sam Carter", creditBalanceCents: 4000, taxRateBps: 825, taxExempt: false }],
+        customerId: "c1",
+        onCustomerChange: vi.fn(),
+        footer: null,
+      }),
+    );
+    expect(exactDeposit).toContain("Sam Carter");
+    expect(exactDeposit).not.toContain("$40.00 credit");
+
+    const extraCredit = renderToStaticMarkup(
+      createElement(TillBill, {
+        mode: "edit",
+        title: "Current sale",
+        lines,
+        products,
+        totals,
+        taxRateBps: 825,
+        depositCents: 4000,
+        dueCents: totals.totalCents - 4000,
+        customers: [{ id: "c1", label: "Sam Carter", creditBalanceCents: 6500, taxRateBps: 825, taxExempt: false }],
+        customerId: "c1",
+        onCustomerChange: vi.fn(),
+        footer: null,
+      }),
+    );
+    expect(extraCredit).toContain("$25.00 credit");
+    expect(extraCredit).not.toContain("$65.00 credit");
+  });
+});
+
+describe("Cash + card split payment in till inline mode", () => {
+  it("uses one CashPad input with Half + smaller notes and shows what to key into the card machine", () => {
+    const html = renderToStaticMarkup(
+      createElement(TenderForm, {
+        method: "SPLIT",
+        totalCents: 11551,
+        customerCredit: 0,
+        pending: false,
+        error: null,
+        cardFlow: "manual",
+        onClose: vi.fn(),
+        onConfirm: vi.fn(),
+        inline: { formId: "till-tender", submitSlot: null },
+      }),
+    );
+    expect(html).toContain('aria-label="Cash part"');
+    expect(html).not.toContain("Cash handed over");
+    expect(html).toContain(">Half</button>");
+    for (const note of ["$20", "$50", "$100"]) {
+      const tag = buttonTag(html, `\\${note}`);
+      expect(tag, note).not.toBe("");
+      expect(isDisabled(tag), note).toBe(false);
+    }
+    // Half of $115.51 is $57.75, leaving $57.76 to key into the card machine.
+    expect(html).toContain("Key into card machine");
+    expect(html).toContain("$57.76");
+    expect(html).toContain("Card approved — finish");
+  });
+
+  it("warns in plain English when the cash part is zero or covers the whole bill", () => {
+    const zero = renderToStaticMarkup(
+      createElement(CashPad, { mode: "split", dueCents: 5000, received: "0", onReceived: vi.fn() }),
+    );
+    expect(zero).toContain("Enter the cash part");
+
+    const tooMuch = renderToStaticMarkup(
+      createElement(CashPad, { mode: "split", dueCents: 5000, received: "50.00", onReceived: vi.fn() }),
+    );
+    expect(tooMuch).toContain("Cash must be less than $50.00");
   });
 });
 

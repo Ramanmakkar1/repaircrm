@@ -35,6 +35,16 @@ export type CustomerFormState =
       fieldErrors?: Record<string, string>;
       duplicates?: DuplicateCustomer[];
       duplicateCheck?: string;
+      /** Returned when the caller stays on the page (`noRedirect=1`, e.g. the till). */
+      created?: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        businessName: string | null;
+        phone: string | null;
+        mobile: string | null;
+        email: string | null;
+      };
     }
   | undefined;
 
@@ -196,7 +206,11 @@ export async function createCustomerAction(
   _prev: CustomerFormState,
   formData: FormData,
 ): Promise<CustomerFormState> {
-  const { shopId } = await requireUser();
+  const { shopId, role } = await requireUser();
+  const noRedirect = flag(formData, "noRedirect");
+  if (noRedirect && role !== "OWNER" && role !== "FRONT_DESK") {
+    return { error: "Only front desk or the owner can add a customer at the till." };
+  }
 
   const parsed = customerSchema.safeParse(readCustomer(formData));
   if (!parsed.success) {
@@ -222,12 +236,34 @@ export async function createCustomerAction(
         parsed.data.taxExempt,
       ),
     },
-    select: { id: true },
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      businessName: true,
+      phone: true,
+      mobile: true,
+      email: true,
+    },
   });
 
   await emitCustomerEvent(shopId, "customer.created", customer.id);
 
   revalidatePath("/customers");
+  if (noRedirect) {
+    revalidatePath("/pos");
+    return {
+      created: {
+        id: customer.id,
+        firstName: customer.firstName ?? parsed.data.firstName,
+        lastName: customer.lastName ?? parsed.data.lastName,
+        businessName: customer.businessName ?? parsed.data.businessName ?? null,
+        phone: customer.phone ?? parsed.data.phone ?? null,
+        mobile: customer.mobile ?? parsed.data.mobile ?? null,
+        email: customer.email ?? parsed.data.email ?? null,
+      },
+    };
+  }
   // redirect() throws — must stay outside any try/catch.
   redirect(`/customers/${customer.id}?flash=created`);
 }

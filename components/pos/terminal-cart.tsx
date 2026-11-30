@@ -163,6 +163,7 @@ export function TerminalCart({
           onCustomerChange={onCustomerChange}
           disabled={customerLocked}
           ticketNumber={ticketNumber}
+          depositCents={depositCents}
         />
       </div>
 

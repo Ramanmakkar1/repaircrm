@@ -37,6 +37,9 @@ export function TillBill({
   customers,
   customerId,
   onCustomerChange,
+  canCreateCustomer = false,
+  shopTaxRateBps,
+  onCustomerCreated,
   onQuantityChange,
   onRemove,
   onClear,
@@ -61,6 +64,10 @@ export function TillBill({
   customers: PosCustomer[];
   customerId: string | null;
   onCustomerChange?: (id: string | null) => void;
+  /** Front desk and owner: allow creating a new customer from the till picker. */
+  canCreateCustomer?: boolean;
+  shopTaxRateBps?: number;
+  onCustomerCreated?: (customer: PosCustomer) => void;
   onQuantityChange?: (key: string, quantity: number) => void;
   onRemove?: (key: string) => void;
   onClear?: () => void;
@@ -130,6 +137,10 @@ export function TillBill({
             onCustomerChange={onCustomerChange}
             disabled={ticketNumber !== null}
             ticketNumber={ticketNumber}
+            depositCents={depositCents}
+            canCreateCustomer={canCreateCustomer}
+            shopTaxRateBps={shopTaxRateBps ?? taxRateBps}
+            onCustomerCreated={onCustomerCreated}
           />
         ) : (
           <div className="flex min-h-12 items-center gap-3 rounded-xl border border-border bg-surface-hover/50 px-3">

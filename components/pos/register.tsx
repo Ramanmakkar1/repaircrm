@@ -70,6 +70,7 @@ export function Register({
   pickups = [],
   initialTicketId = null,
   drawerOpen = true,
+  canCreateCustomer = false,
   taxRateBps,
   cardReader,
 }: {
@@ -83,6 +84,8 @@ export function Register({
   initialTicketId?: string | null;
   /** Whether this branch's cash drawer is open: cash taken while it is closed is never counted in a drawer. */
   drawerOpen?: boolean;
+  /** Front desk and owner: allow creating a new customer from the till picker. */
+  canCreateCustomer?: boolean;
   taxRateBps: number;
   /**
    * Whether this shop can take a card at a reader, and whether the platform is
@@ -98,6 +101,7 @@ export function Register({
   };
 }) {
   const [lines, setLines] = React.useState<CartLine[]>([]);
+  const [addedCustomers, setAddedCustomers] = React.useState<PosCustomer[]>([]);
   const [customerId, setCustomerId] = React.useState<string | null>(null);
   const [ticketId, setTicketId] = React.useState<string | null>(null);
   /** Products, or the repairs waiting to be collected. Opens on pickups when that is all there is to do. */
@@ -110,8 +114,18 @@ export function Register({
   const tender: TenderMethod | null = paying ? payMethod : null;
   const [sale, setSale] = React.useState<TillSale | null>(null);
   const [receipt, setReceipt] = React.useState<"print" | "email" | "none" | null>(null);
-  /** Where the payment screen draws its confirm button: the foot of the bill. */
+  /** Where the payment screen draws its confirm button: the foot of the bill, or a fixed bottom bar on phones. */
   const [submitSlot, setSubmitSlot] = React.useState<HTMLDivElement | null>(null);
+  const [phoneSubmitSlot, setPhoneSubmitSlot] = React.useState<HTMLDivElement | null>(null);
+  const [isPhone, setIsPhone] = React.useState(false);
+  React.useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(min-width: 48rem)");
+    const sync = () => setIsPhone(!mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
   /** The serialized product waiting on a "which unit?" answer. */
   const [pickingSerial, setPickingSerial] = React.useState<PosProduct | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -123,7 +137,15 @@ export function Register({
   const keySeq = React.useRef(0);
   const nextKey = () => `line-${keySeq.current++}`;
 
-  const customer = customers.find((c) => c.id === customerId) ?? null;
+  const allCustomers = React.useMemo(() => {
+    if (addedCustomers.length === 0) return customers;
+    const ids = new Set(customers.map((c) => c.id));
+    return [...addedCustomers.filter((c) => !ids.has(c.id)), ...customers];
+  }, [customers, addedCustomers]);
+  const handleCustomerCreated = React.useCallback((created: PosCustomer) => {
+    setAddedCustomers((current) => [created, ...current.filter((c) => c.id !== created.id)]);
+  }, []);
+  const customer = allCustomers.find((c) => c.id === customerId) ?? null;
 
   // A walk-in is taxed at the shop default; an attached customer at their own
   // rate, which is 0% when they are exempt. The server resolves it again at
@@ -736,7 +758,7 @@ export function Register({
         depositCents={sale.depositAppliedCents}
         dueCents={sale.totalCents - sale.depositAppliedCents}
         totalLabel="Paid"
-        customers={customers}
+        customers={allCustomers}
         customerId={sale.customerId}
         footer={<PaidFooter key={sale.invoiceId} sale={sale} onNewSale={startNewSale} />}
       />
@@ -773,7 +795,7 @@ export function Register({
           })}
           onClose={backToSale}
           onConfirm={confirmTender}
-          inline={{ formId: "till-tender", submitSlot }}
+          inline={{ formId: "till-tender", submitSlot: isPhone ? phoneSubmitSlot : submitSlot }}
         />
       </PaymentWork>
     );
@@ -792,9 +814,9 @@ export function Register({
         taxRateBps={effectiveTaxRateBps}
         depositCents={depositCents}
         dueCents={dueCents}
-        customers={customers}
+        customers={allCustomers}
         customerId={customerId}
-        footer={<div ref={setSubmitSlot} className="flex flex-col gap-2" />}
+        footer={<div ref={setSubmitSlot} className="hidden flex-col gap-2 md:flex" />}
       />
     );
   } else {
@@ -851,9 +873,12 @@ export function Register({
         taxRateBps={effectiveTaxRateBps}
         depositCents={depositCents}
         dueCents={dueCents}
-        customers={customers}
+        customers={allCustomers}
         customerId={customerId}
         onCustomerChange={setCustomerId}
+        canCreateCustomer={canCreateCustomer}
+        shopTaxRateBps={taxRateBps}
+        onCustomerCreated={handleCustomerCreated}
         onQuantityChange={setQuantity}
         onRemove={removeLine}
         onClear={clearCart}
@@ -887,12 +912,26 @@ export function Register({
   }
 
   return (
-    <div className="grid w-full grid-cols-1 md:h-full md:grid-cols-[minmax(0,1fr)_minmax(0,360px)] md:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
+    <div
+      className={cn(
+        "grid w-full grid-cols-1 md:h-full md:grid-cols-[minmax(0,1fr)_minmax(0,360px)] md:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,420px)]",
+        paying && !sale && "max-md:pb-28",
+      )}
+    >
       <section aria-label={sale ? "Paid" : paying ? "Take payment" : "Sell"} className="flex min-w-0 flex-col gap-3 p-3 sm:p-4 md:min-h-0 md:p-5">
         {work}
       </section>
 
       {bill}
+
+      {paying && !sale ? (
+        <div
+          ref={setPhoneSubmitSlot}
+          role="region"
+          aria-label="Confirm payment"
+          className="rf-sticky-bar empty:hidden md:hidden print:hidden"
+        />
+      ) : null}
 
       {!sale && !paying ? (
         <PayBar

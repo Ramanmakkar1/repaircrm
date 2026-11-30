@@ -11,7 +11,7 @@ Every signed-in screen has the same four zones:
 
 | Zone | What | Code |
 |---|---|---|
-| Left rail (dark, 92px) | Sell, Repairs, Customers, Stock, Reports, More; Settings and Switch (staff PIN) at the foot | `components/shell/app-sidebar.tsx`, `tillRail()` in `rail-items.ts` |
+| Left rail (dark, 104px) | Sell, Repairs, Customers, Stock, Reports, More; Settings and Switch (staff PIN) at the foot | `components/shell/app-sidebar.tsx`, `tillRail()` in `rail-items.ts` |
 | Top bar | Shop name (Back deeper in), drawer light, search, **New repair**, Ask, bell, account | `components/shell/workspace-controls.tsx` |
 | Work area | Products, check-in steps, payment pad, the change | per screen |
 | Right panel | The bill (or "This repair" at check-in) with the one big button at its foot | `components/pos/till-bill.tsx`, `intake/summary.tsx` (`till`) |
@@ -35,14 +35,21 @@ POS module switched off land on Repairs. Every old "Home" link keeps working.
 3. **Pick up** — the "Ready for pickup" tab in Sell (or "Take payment at the
    till" on a ready repair, which opens `/pos?ticket=<id>`) → the repair is on
    the bill with its deposit off → add a case → Pay → **Hand over device**.
+   Shops with the counter POS module switched off keep the "Make invoice" button
+   on ready repairs instead of sending them to `/pos`.
 
 ## Paying
 
 Pay, Cash and Card all open the payment screen (`payment-screen.tsx`): every
 way to pay at once, a number pad and suggested notes for cash, the change live.
-The confirm button is drawn at the foot of the bill (portalled from the tender
-form). The tender logic and card machines are the existing `TenderForm`
-(`tender-dialog.tsx`, `inline` mode); checkout is the existing `checkoutAction`.
+Cash + card uses the same single number pad for the cash part (with Half and
+smaller note chips), calculates the card balance automatically, and tells the
+cashier what to key into the card machine.
+The confirm button is drawn at the foot of the bill on tablet and desktop
+(portalled from the tender form), and in a fixed bottom bar above the tab bar
+on phones (`< md`). The tender logic and card machines are the existing
+`TenderForm` (`tender-dialog.tsx`, `inline` mode); checkout is the existing
+`checkoutAction`.
 
 The paid screen (`till-paid.tsx`) shows the change, then Print / Email / No
 receipt; with a repair on the bill the big button is Hand over device
@@ -50,8 +57,12 @@ receipt; with a repair on the bill the big button is Hand over device
 
 Rules worth knowing:
 
-- A deposit is held as store credit until a bill uses it, so the till only
-  offers store credit *beyond* the deposit already taken off.
+- A deposit is held as store credit until a bill uses it, so both the customer
+  chip on the bill and the payment screen only show store credit *beyond* the
+  deposit already taken off this bill.
+- Front desk and owners can create a new customer right from the till's customer
+  picker (name plus phone or email) via `createCustomerAction` (`noRedirect=1`)
+  and attach them immediately without losing the cart.
 - Cash with the drawer closed is allowed, with a note and an Open drawer button.
 - The pickup list is scoped to the branch on screen, like the Repairs board.
 

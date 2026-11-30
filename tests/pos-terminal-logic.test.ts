@@ -10,6 +10,7 @@ import {
   TERMINAL_BOTTOM_GAP,
   terminalHeight,
 } from "@/components/pos/terminal-logic";
+import { cashSuggestions, splitCashSuggestions } from "@/components/pos/payment-screen";
 
 /**
  * The small decisions behind the one-screen register: its height, the drawer
@@ -82,6 +83,41 @@ describe("customerChipInfo", () => {
       taxExempt: false,
     });
     expect(info.facts).toEqual([]);
+  });
+
+  it("subtracts any deposit already on this bill so a held deposit never reads as spare credit", () => {
+    const withDeposit = {
+      id: "c3",
+      label: "Sam Carter",
+      creditBalanceCents: 4000,
+      taxRateBps: 825,
+      taxExempt: false,
+    };
+    expect(customerChipInfo(withDeposit, 4000).facts).toEqual([]);
+    expect(customerChipInfo({ ...withDeposit, creditBalanceCents: 6500 }, 4000).facts).toEqual(["$25.00 credit"]);
+    expect(customerChipInfo({ ...withDeposit, taxExempt: true }, 4000).facts).toEqual(["Tax exempt"]);
+    expect(customerChipInfo({ ...withDeposit, creditBalanceCents: 2000 }, 4000).facts).toEqual([]);
+  });
+});
+
+describe("cashSuggestions and splitCashSuggestions", () => {
+  it("suggests round notes above the amount due for a full cash payment", () => {
+    expect(cashSuggestions(11551)).toEqual([12000, 15000, 20000]);
+  });
+
+  it("suggests common cash notes strictly smaller than the total for a Cash + card split", () => {
+    expect(splitCashSuggestions(11551)).toEqual([2000, 5000, 10000]);
+    expect(splitCashSuggestions(3500)).toEqual([500, 1000, 2000]);
+    expect(splitCashSuggestions(1000)).toEqual([100]);
+    expect(splitCashSuggestions(100)).toEqual([]);
+    expect(splitCashSuggestions(0)).toEqual([]);
+    for (const total of [150, 850, 2500, 6000, 11551, 25000]) {
+      for (const note of splitCashSuggestions(total)) {
+        expect(note).toBeGreaterThan(0);
+        expect(note).toBeLessThan(total);
+        expect(note).not.toBe(Math.floor(total / 2));
+      }
+    }
   });
 });
 

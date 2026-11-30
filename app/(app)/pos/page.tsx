@@ -32,7 +32,7 @@ export default async function PosPage({
 }: {
   searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 } = {}) {
-  const [{ shopId, userId }, query] = await Promise.all([requireMoneyUser(), searchParams ?? Promise.resolve({} as Record<string, string | string[] | undefined>)]);
+  const [{ shopId, userId, role }, query] = await Promise.all([requireMoneyUser(), searchParams ?? Promise.resolve({} as Record<string, string | string[] | undefined>)]);
   // ?ticket=<id>: "Take payment at the till" on a repair opens the till with it on the bill.
   const ticketParam = Array.isArray(query.ticket) ? query.ticket[0] : query.ticket;
   // The branch this till is standing in. Resolved before the queries because
@@ -301,6 +301,7 @@ export default async function PosPage({
       tickets={tickets}
       pickups={pickups}
       drawerOpen={Boolean(openDrawer)}
+      canCreateCustomer={role === "OWNER" || role === "FRONT_DESK"}
       initialTicketId={ticketParam && tickets.some((ticket) => ticket.id === ticketParam) ? ticketParam : null}
       taxRateBps={shop?.taxRateBps ?? 0}
     />

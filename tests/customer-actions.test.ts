@@ -201,3 +201,68 @@ describe("updateCustomerAction", () => {
    expect(await createCustomerAction(undefined, form({name: "Another", mobile: "7805550143", confirmDuplicate: "7805550142"}))).toHaveProperty("duplicates");
   });
  });
+
+describe("createCustomerAction — inline creation from the till (noRedirect=1)", () => {
+  it("creates the customer and returns their details without redirecting for front desk and owner", async () => {
+    handlers["customer.create"] = () => ({
+      id: "cus_till",
+      firstName: "Sarah",
+      lastName: "Patel",
+      businessName: null,
+      phone: null,
+      mobile: "555-0199",
+      email: "sarah@example.com",
+    });
+
+    for (const role of ["FRONT_DESK", "OWNER"] as const) {
+      session.role = role;
+      const result = await createCustomerAction(
+        undefined,
+        form({ noRedirect: "1", name: "Sarah Patel", mobile: "555-0199", email: "sarah@example.com" }),
+      );
+      expect(result).toEqual({
+        created: {
+          id: "cus_till",
+          firstName: "Sarah",
+          lastName: "Patel",
+          businessName: null,
+          phone: null,
+          mobile: "555-0199",
+          email: "sarah@example.com",
+        },
+      });
+    }
+    session.role = "FRONT_DESK";
+  });
+
+  it("allows name + email with no phone number", async () => {
+    handlers["customer.create"] = () => ({
+      id: "cus_email",
+      firstName: "Alex",
+      lastName: "Kim",
+      businessName: null,
+      phone: null,
+      mobile: null,
+      email: "alex@example.com",
+    });
+
+    const result = await createCustomerAction(
+      undefined,
+      form({ noRedirect: "1", name: "Alex Kim", email: "alex@example.com" }),
+    );
+    expect(result?.created?.id).toBe("cus_email");
+    expect(result?.created?.email).toBe("alex@example.com");
+  });
+
+  it("blocks technicians from inline till customer creation", async () => {
+    session.role = "TECH";
+    const result = await createCustomerAction(
+      undefined,
+      form({ noRedirect: "1", name: "Sarah Patel", mobile: "555-0199" }),
+    );
+    session.role = "FRONT_DESK";
+
+    expect(result).toEqual({ error: "Only front desk or the owner can add a customer at the till." });
+    expect(callsTo("customer.create")).toEqual([]);
+  });
+});

@@ -1,8 +1,11 @@
+"use client";
+
 import * as React from "react";
 import Link from "next/link";
 import { MessageSquare, Package, Printer, Receipt, StickyNote } from "lucide-react";
 
 import { cn } from "@/components/ui/cn";
+import { useShopProfile } from "@/components/shop-profile/shop-profile-provider";
 import { PartOrderDialog, type PartProductOption, type PartVendorOption } from "./part-order-dialog";
 import { JobPhotoTile } from "./job-photo-tile";
 import { jobTabHref, type JobInvoice } from "./job-screen-logic";
@@ -14,6 +17,13 @@ type InvoiceProps = React.ComponentProps<typeof MakeInvoiceButton>;
 /**
  * The six things people do to a repair at the counter, as tiles: a picture-sized
  * icon in a soft square and one plain word, 48px or more in every direction.
+ *
+ * Client component on purpose: `PartOrderDialog` and `MakeInvoiceButton` slot
+ * their trigger `<button>` onto Radix's `<DialogTrigger asChild>`. Building
+ * those buttons on the server and handing them across the Server/Client boundary
+ * lets Next's Flight chunks break Radix `Slot` during SSR (e.g. on `?checkedIn=1`).
+ * Keeping this component on the client side means only plain data crosses the
+ * boundary — the same rule `AddChargeButton` in `charge-dialog.tsx` uses.
  *
  *   Add part     opens the same "Order a part" form the Parts card has
  *   Add photo    the camera, the same dialog as Take photo (the file picker where there is no camera)
@@ -34,6 +44,7 @@ export function JobQuickActions({
   invoiceProps,
   showMoney = true,
   offerInvoice = true,
+  invoiceWhenPosOff = false,
 }: {
   ticketId: string;
   products: PartProductOption[];
@@ -44,7 +55,12 @@ export function JobQuickActions({
   showMoney?: boolean;
   /** False when the big button already is Make invoice: the same action is never on screen twice. */
   offerInvoice?: boolean;
+  /** True when the big button falls back to Make invoice once the counter POS module is switched off. */
+  invoiceWhenPosOff?: boolean;
 }) {
+  const shopProfile = useShopProfile();
+  const posOff = shopProfile?.profile.enabledModules.counter_pos === false;
+  const shouldOfferInvoice = offerInvoice && !(invoiceWhenPosOff && posOff);
   const nothingToBill = invoiceProps.chargeCount === 0 && invoiceProps.unbilledTimeCount === 0;
 
   return (
@@ -73,7 +89,7 @@ export function JobQuickActions({
           <Link href={`/invoices/${invoice.id}`} className={TILE} data-touch-control>
             <TileFace icon={Receipt} label={`Invoice #${invoice.number}`} />
           </Link>
-        ) : !offerInvoice ? null : (
+        ) : !shouldOfferInvoice ? null : (
           // The same Make invoice dialog as the big button, under the same name: one verb, never two.
           <MakeInvoiceButton
             {...invoiceProps}

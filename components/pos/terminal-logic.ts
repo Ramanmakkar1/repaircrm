@@ -58,11 +58,16 @@ export type CustomerChipInfo = {
   facts: string[];
 };
 
-export function customerChipInfo(customer: PosCustomer | null): CustomerChipInfo {
+export function customerChipInfo(
+  customer: PosCustomer | null,
+  /** Deposit already taken off this bill (held in creditBalanceCents until checkout). */
+  depositOnBillCents = 0,
+): CustomerChipInfo {
   if (!customer) return { name: "Walk-in", walkIn: true, facts: [] };
   const facts: string[] = [];
-  if (customer.creditBalanceCents > 0) {
-    facts.push(`${formatCents(customer.creditBalanceCents)} credit`);
+  const spendableCredit = Math.max(0, customer.creditBalanceCents - Math.max(0, depositOnBillCents));
+  if (spendableCredit > 0) {
+    facts.push(`${formatCents(spendableCredit)} credit`);
   }
   if (customer.taxExempt) facts.push("Tax exempt");
   return { name: customer.label, walkIn: false, facts };

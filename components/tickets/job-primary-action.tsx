@@ -7,6 +7,7 @@ import { BellRing, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
+import { useShopProfile } from "@/components/shop-profile/shop-profile-provider";
 import { useJobActions } from "./job-actions";
 import {
   jobActionCopy,
@@ -54,6 +55,7 @@ export function JobPrimaryAction({
   seesMoney = true,
   warranty = false,
   reach,
+  counterPos,
 }: {
   /** `pickedUpAt` is stamped: the device has gone home. */
   pickedUp: boolean;
@@ -73,10 +75,14 @@ export function JobPrimaryAction({
   warranty?: boolean;
   /** How "it is ready" would reach the customer. */
   reach?: ReadyReach;
+  /** Override for whether the counter POS module is on; defaults to the browser's shop profile. */
+  counterPos?: boolean;
 }) {
   // From the status being shown, not the server's: a press moves the buttons the moment it is made.
   const { status } = useJobActions();
-  const actions = jobActions({ status, pickedUp, unbilled, invoice, money, seesMoney, warranty });
+  const shopProfile = useShopProfile();
+  const counterPosEnabled = counterPos ?? (shopProfile ? shopProfile.profile.enabledModules.counter_pos !== false : true);
+  const actions = jobActions({ status, pickedUp, unbilled, invoice, money, seesMoney, warranty, counterPos: counterPosEnabled });
   if (!actions.primary) return null;
 
   const dueCents = jobMoney({ money, invoice }).dueCents;

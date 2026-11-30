@@ -221,6 +221,8 @@ export type JobActionInput = {
   seesMoney?: boolean;
   /** A warranty repair with nothing billed is handed over, not charged. */
   warranty?: boolean;
+  /** False when the shop's counter POS module is switched off: use "Make invoice" instead of the till. Default true. */
+  counterPos?: boolean;
 };
 
 /** The money the input describes, falling back to the invoice's status when no balance was loaded. */
@@ -262,7 +264,10 @@ export function jobActions(input: JobActionInput): JobActionPair {
     if (!seesMoney) return { primary: null, secondary: null };
     if (money.kind === "due") return { primary: "payment", secondary: "handover-anyway" };
     // Collected at the counter: the till bills it, takes the money and hands it over in one place.
-    if (unbilled || money.kind === "unbilled") return { primary: "till", secondary: "handover-anyway" };
+    // Shops whose counter POS module is off keep the "Make invoice" path instead.
+    if (unbilled || money.kind === "unbilled") {
+      return { primary: input.counterPos === false ? "invoice" : "till", secondary: "handover-anyway" };
+    }
     if (money.kind === "paid") return { primary: "handover", secondary: invoice ? "view-invoice" : null };
     // Nothing billed at all.
     if (input.warranty) return { primary: "handover", secondary: "charge" };

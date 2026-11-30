@@ -215,7 +215,14 @@ describe("JobPrimaryAction", () => {
 
   function render(
     status: string,
-    over: { unbilled?: boolean; invoice?: typeof invoice | null; pickedUp?: boolean; placement?: "side" | "pinned" } = {},
+    over: {
+      unbilled?: boolean;
+      invoice?: typeof invoice | null;
+      pickedUp?: boolean;
+      placement?: "side" | "pinned";
+      counterPos?: boolean;
+      seesMoney?: boolean;
+    } = {},
   ) {
     const inv = over.invoice ?? null;
     return html(
@@ -229,6 +236,8 @@ describe("JobPrimaryAction", () => {
           invoiceProps,
           inProgress: "In Progress",
           placement: over.placement ?? "side",
+          counterPos: over.counterPos,
+          seesMoney: over.seesMoney,
         }),
         { pickedUp: over.pickedUp },
       ),
@@ -267,6 +276,17 @@ describe("JobPrimaryAction", () => {
     expect(out).toMatch(/<a[^>]*class="[^"]*\bh-14\b[^"]*"[^>]*href="\/pos\?ticket=t1"|<a[^>]*href="\/pos\?ticket=t1"[^>]*class="[^"]*\bh-14\b/);
     expect(out).toContain("Hand over anyway");
     expect(out).not.toContain("Make invoice");
+  });
+
+  it("falls back to Make invoice on a ready repair when the shop's counter POS module is off, and hides money from technicians", () => {
+    const out = render("Ready for Pickup", { unbilled: true, counterPos: false });
+    expect(out).toContain("Make invoice");
+    expect(out).toContain('aria-haspopup="dialog"');
+    expect(out).toContain("Hand over anyway");
+    expect(out).not.toContain("/pos?ticket=");
+    expect(out).not.toContain("Take payment at the till");
+    expect(render("Ready for Pickup", { unbilled: true, counterPos: false, seesMoney: false })).toBe("");
+    expect(render("Ready for Pickup", { unbilled: true, counterPos: true, seesMoney: false })).toBe("");
   });
 
   it("still makes the invoice, with the same dialog as before, for unbilled work on a repair that is done", () => {
@@ -377,6 +397,11 @@ describe("JobQuickActions", () => {
       expect(tile).toContain("min-w-0");
       expect(tile).not.toMatch(/shrink-0|min-w-24/);
     }
+  });
+
+  it("is a client component so its Radix dialog triggers never cross the server/client boundary", () => {
+    const source = readFileSync(new URL("../components/tickets/job-quick-actions.tsx", import.meta.url), "utf8");
+    expect(source.trimStart().startsWith('"use client";')).toBe(true);
   });
 });
 

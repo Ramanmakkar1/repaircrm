@@ -179,6 +179,7 @@ export function TenderForm({
 }) {
   const isSplit = method === "SPLIT";
   const isCash = method === "CASH";
+  const inlineSplit = isSplit && Boolean(inline);
   const [cashAmount, setCashAmount] = React.useState(() => (Math.floor(totalCents / 2) / 100).toFixed(2));
   const cashPart = parseCents(cashAmount);
   const cardPart = totalCents - cashPart;
@@ -208,9 +209,11 @@ export function TenderForm({
   const [reference, setReference] = React.useState("");
 
   // The same change maths as Take payment on an invoice (./tender-pieces.ts).
-  const cash = cashChange(isCash || isSplit ? received : 0, isSplit ? cashPart : totalCents);
-  const receivedCents = isCash || isSplit ? cash.receivedCents : 0;
-  const short = (isCash || isSplit) && cash.short;
+  // In the till's inline split mode there is one cash input (what they hand over
+  // in cash, with the rest going onto the card), so tendered === cashPart.
+  const cash = cashChange(inlineSplit ? cashPart : isCash || isSplit ? received : 0, isSplit ? cashPart : totalCents);
+  const receivedCents = inlineSplit ? cashPart : isCash || isSplit ? cash.receivedCents : 0;
+  const short = !inlineSplit && (isCash || isSplit) && cash.short;
   const creditShort = method === "CREDIT" && customerCredit < totalCents;
   const blocked = pending || short || creditShort || (isSplit && (cashPart <= 0 || cardPart <= 0));
 
@@ -251,7 +254,7 @@ export function TenderForm({
   const confirmLabel = pending
     ? "Finishing…"
     : isSplit
-      ? "Card approved — record cash + card"
+      ? "Card approved — finish"
       : isCard
         ? `Approved — finish ${formatCents(totalCents)}`
         : isCash
@@ -289,7 +292,20 @@ export function TenderForm({
         />
       ) : null}
 
-      {isSplit ? <div className="flex flex-col gap-3"><Label htmlFor="cash-part">Cash part</Label><Input id="cash-part" inputMode="decimal" value={cashAmount} onChange={e => setCashAmount(e.target.value)} className="h-12" /><CashTender dueCents={Math.max(0, cashPart)} received={received} onReceived={setReceived} /><p className="rounded-xl bg-surface-hover p-4 text-base">Key <strong>{formatCents(Math.max(0, cardPart))}</strong> into your card machine. Record both parts after the card is approved.</p></div> : null}
+      {isSplit ? (
+        inline ? (
+          <CashPad mode="split" dueCents={totalCents} received={cashAmount} onReceived={setCashAmount} />
+        ) : (
+          <div className="flex flex-col gap-3">
+            <Label htmlFor="cash-part">Cash part</Label>
+            <Input id="cash-part" inputMode="decimal" value={cashAmount} onChange={(e) => setCashAmount(e.target.value)} className="h-12" />
+            <CashTender dueCents={Math.max(0, cashPart)} received={received} onReceived={setReceived} />
+            <p className="rounded-xl bg-surface-hover p-4 text-base">
+              Key <strong>{formatCents(Math.max(0, cardPart))}</strong> into your card machine. Record both parts after the card is approved.
+            </p>
+          </div>
+        )
+      ) : null}
       {isCard ? (
         <div className="flex flex-col items-center gap-1.5 rounded-lg border border-border bg-surface-hover px-5 py-6 text-center">
           <span className="text-label font-semibold text-muted-foreground">
@@ -327,18 +343,18 @@ export function TenderForm({
       ) : (
         <div className="flex flex-col gap-2">
           <Label htmlFor="reference">
-            {isCard ? "Last 4 digits or approval code (optional)" : "Reference (optional)"}
+            {isCard || isSplit ? "Last 4 digits or approval code (optional)" : "Reference (optional)"}
           </Label>
           <Input
             id="reference"
             value={reference}
             onChange={(event) => setReference(event.target.value)}
-            placeholder={isCard ? "e.g. 4242" : "Check #, reference…"}
+            placeholder={isCard || isSplit ? "e.g. 4242" : "Check #, reference…"}
             className="h-12"
             // A card sale is usually just "Approved": leave the focus on the
             // confirm button so Enter finishes it, and nobody has to tab past
             // a field they were never going to fill.
-            autoFocus={!isCard}
+            autoFocus={!isCard && !isSplit}
             maxLength={200}
           />
         </div>
