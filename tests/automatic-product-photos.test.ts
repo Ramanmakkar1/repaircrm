@@ -63,6 +63,8 @@ describe("automatic catalogue photos and persistent cache", () => {
     name = "Data Recovery — Level 1";
     handlers["product.findFirst"] = () => ({ id: "product_a", name, category: "Labour", attachments: [], automaticPhoto: null });
     expect(await getAutomaticProductPhoto("product_a", session)).toMatchObject({ status: "skipped", imageUrl: null });
+    handlers["product.findFirst"] = () => ({ id: "product_a", name: "Data Recovery", category: null, attachments: [], automaticPhoto: null });
+    expect(await getAutomaticProductPhoto("product_a", session)).toMatchObject({ status: "skipped", imageUrl: null });
     expect(external.searchCommonsPhoto).not.toHaveBeenCalled();
     expect(storage.storeUpload).not.toHaveBeenCalled();
   });

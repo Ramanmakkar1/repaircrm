@@ -4,12 +4,17 @@ import { db } from "@/lib/db";
 
 function requestHostOrigin(request: Request, fallbackProtocol: string): string | null {
   const rawHost = (request.headers.get("x-forwarded-host") ?? request.headers.get("host"))?.split(",")[0]?.trim();
-  if (!rawHost) return null;
-  const rawProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
-  const protocol = rawProto === "http" || rawProto === "https" ? `${rawProto}:` : fallbackProtocol;
+  if (!rawHost || /[\s/\\@?#]/.test(rawHost)) return null;
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+  if (forwardedProto && forwardedProto !== "http" && forwardedProto !== "https") return null;
+  const protocol = forwardedProto ? `${forwardedProto}:` : fallbackProtocol;
   try {
     const parsed = new URL(`${protocol}//${rawHost}`);
-    return parsed.host === rawHost ? parsed.origin : null;
+    const defaultPort = protocol === "https:" ? ":443" : protocol === "http:" ? ":80" : "";
+    const normalized = rawHost.toLowerCase().endsWith(defaultPort) && defaultPort
+      ? rawHost.toLowerCase().slice(0, -defaultPort.length)
+      : rawHost.toLowerCase();
+    return parsed.host === normalized ? parsed.origin : null;
   } catch {
     return null;
   }

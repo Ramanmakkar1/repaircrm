@@ -260,4 +260,9 @@ describe("opening a shared ?open= repair link without a hydration mismatch", () 
     const img = readFileSync(new URL("../components/inventory/product-image.tsx", import.meta.url), "utf8");
     expect(img).toContain('source.kind === "service"');
   });
+
+  it("hides the secondary Make invoice item in the repair page More menu when counter POS is off", () => {
+    const page = readFileSync(new URL("../app/(app)/tickets/[id]/page.tsx", import.meta.url), "utf8");
+    expect(page).toContain('hideWhenPosOff={actionPair.primary === "till"}');
+  });
 });

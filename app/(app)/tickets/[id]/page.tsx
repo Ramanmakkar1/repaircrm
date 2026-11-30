@@ -714,7 +714,11 @@ export default async function TicketDetailPage({
       </Button>
       <SummarizeTicketButton ticketId={ticket.id} />
       {showInvoice && showMoney ? (
-        <MakeInvoiceButton {...invoiceProps} trigger={{ variant: "outline", size: "default" }} />
+        <MakeInvoiceButton
+          {...invoiceProps}
+          trigger={{ variant: "outline", size: "default" }}
+          hideWhenPosOff={actionPair.primary === "till"}
+        />
       ) : null}
       <EditTicketDialog
         ticketId={ticket.id}

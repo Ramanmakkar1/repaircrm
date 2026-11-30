@@ -593,7 +593,9 @@ function analyze(input: CatalogInput): Analysis {
 
   // Service: work done on a thing, unless the item itself says repair.
   const sellable = nameTokens.some((word) => SELLABLE_WORDS.has(word)) || categoryTokens.some((word) => SELLABLE_WORDS.has(word));
-  const nameService = nameTokens.some((word) => SERVICE_WORDS.has(word) && !consumed.has(word));
+  const nameService =
+    nameTokens.some((word) => SERVICE_WORDS.has(word) && !consumed.has(word)) ||
+    hasSequence(nameTokens, ["data", "recovery"]);
   const categoryService = categoryTokens.some((word) => word === "service" || word === "labour" || word === "labor" || word === "diagnostic") || (categoryTokens.length === 1 && categoryTokens[0] === "repair");
   const service = !sellable && (nameService || categoryService);
   const repairish = nameTokens.some((word) => REPAIR_WORDS.has(word) && !consumed.has(word)) || (categoryTokens.length === 1 && categoryTokens[0] === "repair");

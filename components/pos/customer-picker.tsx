@@ -123,7 +123,13 @@ export function CustomerPicker({
       }
       if (confirmDuplicate) formData.set("confirmDuplicate", confirmDuplicate);
 
-      const result = await createCustomerAction(undefined, formData);
+      let result: CustomerFormState;
+      try {
+        result = await createCustomerAction(undefined, formData);
+      } catch {
+        setCreateError("Could not save this customer. Try again.");
+        return;
+      }
       if (result?.duplicates?.length) {
         setDuplicateState({ duplicates: result.duplicates, duplicateCheck: result.duplicateCheck });
         setCreateError(result.error ?? "This phone number already belongs to a customer.");

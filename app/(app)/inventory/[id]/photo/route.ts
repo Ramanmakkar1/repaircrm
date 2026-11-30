@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 
 import { getSession, passwordVersion } from "@/lib/auth";
-import { appOrigin } from "@/lib/comms/config";
 import { db } from "@/lib/db";
+import { automaticPhotoSameOrigin } from "@/lib/inventory/automatic-photo-session";
 import { PRODUCT_PHOTO_MAX_BYTES, validateProductPhoto } from "@/lib/inventory/product-images";
 import { removeUpload, storeUpload } from "@/lib/storage";
 
@@ -15,9 +15,7 @@ function fail(error: string, status: number) {
 }
 
 function sameOrigin(request: Request) {
-  if (request.headers.get("sec-fetch-site") === "cross-site") return false;
-  const origin = request.headers.get("origin");
-  return !origin || origin === appOrigin(request.url) || origin === new URL(request.url).origin;
+  return automaticPhotoSameOrigin(request);
 }
 
 function refreshProduct(id: string) {

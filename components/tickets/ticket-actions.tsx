@@ -36,6 +36,7 @@ import {
 import { EMPTY_STATE, type ActionState } from "./action-state";
 import type { Option, WarrantyOption } from "./ticket-form";
 import { PRIORITIES, PRIORITY_META } from "./ticket-meta";
+import { useShopProfile } from "@/components/shop-profile/shop-profile-provider";
 
 // ---------------------------------------------------------------------------
 
@@ -356,6 +357,7 @@ export function MakeInvoiceButton({
   trigger,
   label,
   triggerNode,
+  hideWhenPosOff = false,
 }: {
   ticketId: string;
   chargeCount: number;
@@ -375,7 +377,10 @@ export function MakeInvoiceButton({
    * It replaces the default button; the dialog it opens is the same.
    */
   triggerNode?: React.ReactNode;
+  /** Hide this secondary entry when counter POS is switched off (the big button already shows Make invoice). */
+  hideWhenPosOff?: boolean;
 }) {
+  const shopProfile = useShopProfile();
   const [open, setOpen] = React.useState(false);
   const [includeTime, setIncludeTime] = React.useState(!hasFlatLabour);
 
@@ -390,6 +395,10 @@ export function MakeInvoiceButton({
     },
     EMPTY_STATE,
   );
+
+  if (hideWhenPosOff && shopProfile?.profile.enabledModules.counter_pos === false) {
+    return null;
+  }
 
   const nothingToBill = chargeCount === 0 && unbilledTimeCount === 0;
   const billable = chargeCount + (includeTime ? unbilledTimeCount : 0);

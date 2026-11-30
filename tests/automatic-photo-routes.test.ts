@@ -61,10 +61,18 @@ describe("automatic photo endpoint authorization", () => {
   it("allows same-origin requests from a host alias or forwarded host (e.g. desk.localhost)", async () => {
     const alias = await POST(request("POST", { origin: "http://desk.localhost:3027", host: "desk.localhost:3027", "sec-fetch-site": "same-origin" }), ctx);
     expect(alias.status).toBe(200);
+    const upperAlias = await POST(request("POST", { origin: "http://desk.localhost:3027", host: "DESK.LOCALHOST:3027" }), ctx);
+    expect(upperAlias.status).toBe(200);
     const forwarded = await POST(request("POST", { origin: "https://shop.example.com", "x-forwarded-host": "shop.example.com", "x-forwarded-proto": "https" }), ctx);
     expect(forwarded.status).toBe(200);
+    const defaultPort = await POST(request("POST", { origin: "https://shop.example.com", "x-forwarded-host": "shop.example.com:443", "x-forwarded-proto": "https" }), ctx);
+    expect(defaultPort.status).toBe(200);
     const wrongProto = await POST(request("POST", { origin: "http://shop.example.com", "x-forwarded-host": "shop.example.com", "x-forwarded-proto": "https" }), ctx);
     expect(wrongProto.status).toBe(403);
+    const invalidProto = await POST(request("POST", { origin: "http://shop.example.com", "x-forwarded-host": "shop.example.com", "x-forwarded-proto": "javascript" }), ctx);
+    expect(invalidProto.status).toBe(403);
+    const malformedHost = await POST(request("POST", { origin: "http://shop.example.com", host: "evil.com@shop.example.com" }), ctx);
+    expect(malformedHost.status).toBe(403);
   });
 
   it("allows staff to dismiss an automatic image without deleting manual photo rows", async () => {
