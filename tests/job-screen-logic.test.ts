@@ -144,8 +144,11 @@ describe("jobActions: the one big button by status", () => {
       expect(pick("Ready for Pickup", { invoice: { status: "DRAFT" } })).toEqual({ primary: "payment", secondary: "handover-anyway" });
     });
 
-    it("makes the invoice first when there is work nobody has billed", () => {
-      expect(pick("Ready for Pickup", { unbilled: true })).toEqual({ primary: "invoice", secondary: "handover-anyway" });
+    it("sends work nobody has billed to the till (bill, pay and hand over in one place), with the hand-over beside it", () => {
+      expect(pick("Ready for Pickup", { unbilled: true })).toEqual({ primary: "till", secondary: "handover-anyway" });
+      expect(pick("Ready for Pickup", { money: { kind: "unbilled", dueCents: 0 } })).toEqual({ primary: "till", secondary: "handover-anyway" });
+      // A technician never gets a money button, the till included.
+      expect(pick("Ready for Pickup", { unbilled: true, seesMoney: false })).toEqual({ primary: null, secondary: null });
     });
 
     it("hands the device over when nothing is left to pay", () => {
@@ -221,6 +224,10 @@ describe("jobActionCopy", () => {
     expect(jobActionCopy("resume").label).toBe("Resume repair");
     expect(jobActionCopy("payment", { invoiceNumber: 1014 })).toEqual({ label: "Take payment", hint: "Opens invoice #1014." });
     expect(jobActionCopy("invoice").label).toBe("Make invoice");
+    expect(jobActionCopy("till")).toEqual({
+      label: "Take payment at the till",
+      hint: "Opens Sell with this repair on the bill, deposit already off.",
+    });
     expect(jobActionCopy("handover").label).toBe("Hand over to customer");
     expect(jobActionCopy("view-invoice", { invoiceNumber: 7 }).label).toBe("View invoice #7");
     expect(jobActionCopy("view-invoice").label).toBe("View invoice");

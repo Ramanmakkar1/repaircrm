@@ -191,28 +191,18 @@ export default async function TicketsPage({
   // The one request-time clock as a number, for every date in the render.
   const now = requestNow.getTime();
 
-  // The Board/List switch and the one New repair button, the same in every
-  // header so switching views never moves them. `quiet`: the empty state below
-  // carries the big "Check in your first repair" button, so this one steps back
-  // to an outline and the screen still has one primary.
-  const viewActions = (current: "board" | "list", quiet = false) => (
-    <>
-      <RepairsViewSwitch
-        view={current}
-        // The board shows every open repair, so it drops a status lens; the
-        // list keeps everything the board was filtered by.
-        boardHref={ticketsHref({ ...filters, status: "open", view: "board" }, 1)}
-        listHref={ticketsHref({ ...filters, view: "list" }, 1)}
-        easy={simple}
-      />
-      {/* Full width on a phone, under the switch. */}
-      <Button asChild size={simple ? "xl" : "default"} variant={quiet ? "outline" : "default"} className="flex-1 sm:flex-none">
-        <Link href="/tickets/new">
-          <ACTIONS.add />
-          New repair
-        </Link>
-      </Button>
-    </>
+  // The Board/List switch, the same in every header so switching views never
+  // moves it. New repair is not repeated here: it is in the till's top bar on
+  // every screen (components/shell/workspace-controls.tsx).
+  const viewActions = (current: "board" | "list") => (
+    <RepairsViewSwitch
+      view={current}
+      // The board shows every open repair, so it drops a status lens; the
+      // list keeps everything the board was filtered by.
+      boardHref={ticketsHref({ ...filters, status: "open", view: "board" }, 1)}
+      listHref={ticketsHref({ ...filters, view: "list" }, 1)}
+      easy={simple}
+    />
   );
 
   // ------------------------------------------------------------- board ---
@@ -277,7 +267,7 @@ export default async function TicketsPage({
         <PageHeader
           title={<AreaName href="/tickets" fallback="Repairs" />}
           description={boardSummary({ open: counts.open, ready, late: lateCount })}
-          actions={viewActions("board", boardEmpty?.action === "new")}
+          actions={viewActions("board")}
         />
 
         <div className="flex flex-col gap-3">
@@ -514,8 +504,6 @@ export default async function TicketsPage({
       : empty.action === "search"
         ? filterHref({ q: "" })
         : filterHref({ q: "", status: "open", tech: "all", problemType: "all", due: "all" });
-  // The welcome's big button is the screen's one primary while the list is empty.
-  const quietHeader = tickets.length === 0 && empty.action === "new";
   // A Full-view tab's number. A due filter (set from Filters) replaces the
   // status a tab picks, so under one the per-status numbers would not be what
   // the tab opens: then the tabs carry none.
@@ -612,7 +600,7 @@ export default async function TicketsPage({
         <PageHeader
           title={<AreaName href="/tickets" fallback="Repairs" />}
           description="Every job, from check-in to pickup."
-          actions={viewActions("list", quietHeader)}
+          actions={viewActions("list")}
         />
 
         <div className="flex flex-col gap-3">
@@ -669,7 +657,7 @@ export default async function TicketsPage({
       <PageHeader
         title={<AreaName href="/tickets" fallback="Repairs" />}
         description="Track repair jobs from intake to pickup."
-        actions={viewActions("list", quietHeader)}
+        actions={viewActions("list")}
       />
 
       <div className="flex flex-col gap-3">

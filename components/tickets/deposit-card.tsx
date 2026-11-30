@@ -259,14 +259,17 @@ function DepositLine({
   );
 }
 
-function TakeDepositDialog({
+export function TakeDepositDialog({
   ticketId,
   ticketNumber,
   customerName,
+  trigger,
 }: {
   ticketId: string;
   ticketNumber: number;
   customerName: string;
+  /** A different opener (the check-in hand-off's big tile). One button element. */
+  trigger?: React.ReactElement;
 }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
@@ -312,10 +315,12 @@ function TakeDepositDialog({
       }}
     >
       <DialogTrigger asChild>
-        <Button type="button" size="sm" variant="outline" className="w-full">
-          <HandCoins className="size-4" />
-          Take deposit
-        </Button>
+        {trigger ?? (
+          <Button type="button" size="sm" variant="outline" className="w-full">
+            <HandCoins className="size-4" />
+            Take deposit
+          </Button>
+        )}
       </DialogTrigger>
 
       <DialogContent className="max-w-sm">

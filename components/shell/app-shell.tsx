@@ -19,6 +19,18 @@ import { AppSidebar } from "./app-sidebar";
 import { AttentionProvider } from "./attention-provider";
 import { BackTrailRecorder } from "./back-button";
 import { NavigationProgress } from "./navigation-progress";
+import { usePathname } from "next/navigation";
+import { cn } from "@/components/ui/cn";
+import type { OpenDrawer } from "@/components/pos/drawer-types";
+
+/**
+ * Screens drawn as a till: full-bleed, one fixed screen from `md`, the bill (or
+ * "This repair") on the right. Check-in is one only in Easy mode; Full view keeps
+ * its one-page form.
+ */
+export function isTillScreen(path: string | null, simple = true): boolean {
+  return path === "/pos" || (simple && path === "/tickets/new");
+}
 
 /**
  * Easy mode's touch rules (48px targets, 16px fields) live in globals.css under
@@ -64,6 +76,7 @@ export function AppShell({
   currentLocationId,
   prefs,
   assistant,
+  drawer,
   children,
 }: {
   user: CurrentUser;
@@ -75,12 +88,18 @@ export function AppShell({
   /** Per-device display preferences, read from the cookie on the server. */
   prefs: UiPrefs;
   assistant: { enabled: boolean; cloud: boolean };
+  /** The open cash drawer for the top bar's light; null when closed, undefined for a technician. */
+  drawer?: OpenDrawer | null;
   children: React.ReactNode;
 }) {
   // The shell owns palette state so both the Search button and the global ⌘K
   // handler inside CommandPalette drive the same dialog.
   const [searchOpen, setSearchOpen] = React.useState(false);
   useTouchRoot(prefs.simple);
+  // The register is a full-bleed screen of its own (products, bill, Pay): no
+  // page gutter, no page scroll. Only its lists scroll.
+  const path = usePathname();
+  const till = isTillScreen(path, prefs.simple);
 
   return (
     <InstallProvider><TooltipProvider delayDuration={400}><AttentionProvider>
@@ -98,14 +117,20 @@ export function AppShell({
         >
           <div className="flex min-h-0 flex-1 overflow-hidden">
             {/* One navigation in both modes: a labelled rail on an iPad in portrait, the sidebar from lg; the bottom tab bar on a phone. */}
-            <AppSidebar role={user.role} collapsed={prefs.railCollapsed} />
+            <AppSidebar role={user.role} collapsed={prefs.railCollapsed} userName={user.name} />
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-              <div className="rf-gutter shrink-0 border-b border-border bg-surface pb-1.5 pt-[max(.375rem,env(safe-area-inset-top))] print:hidden"><div className="mx-auto w-full max-w-[1440px]">
-                <WorkspaceControls user={user} locations={locations} currentLocationId={currentLocationId} prefs={prefs} onSearch={() => setSearchOpen(true)} />
-              </div></div>
+              <div className="rf-gutter shrink-0 border-b border-border bg-surface pb-1.5 pt-[max(.375rem,env(safe-area-inset-top))] print:hidden">
+                <WorkspaceControls user={user} locations={locations} currentLocationId={currentLocationId} prefs={prefs} drawer={drawer} onSearch={() => setSearchOpen(true)} />
+              </div>
               {/* Bottom padding (--rf-dock-space, globals.css) leaves room under the last row and a page's Save button. */}
-              <main className="rf-main min-h-0 flex-1 overflow-y-auto overscroll-y-contain pt-3.5 sm:pt-4">
-                <div className="rf-gutter mx-auto w-full max-w-[1440px]">
+              <main
+                data-till={till ? "true" : undefined}
+                className={cn(
+                  "min-h-0 flex-1 overscroll-y-contain",
+                  till ? "overflow-y-auto md:overflow-hidden" : "rf-main overflow-y-auto pt-3.5 sm:pt-4",
+                )}
+              >
+                <div className={cn("w-full", till ? "md:h-full" : "rf-gutter mx-auto max-w-[1440px]")}>
                   {children}
                 </div>
               </main>

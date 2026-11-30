@@ -109,6 +109,10 @@ export const TOUCH_WORKSPACES: Record<string, Workspace> = {
     title: "More tools", description: "Everything else your shop needs, grouped in one place.", route: "/settings",
     steps: [],
     actions: [
+      // The till rail holds the counter's everyday places; these two, which the old sidebar
+      // listed under "More", now head the More screen so nothing is further away than before.
+      { label: "Appointments", description: "The calendar and today's bookings.", href: "/appointments", photo: "diary", count: "appointments-today" },
+      { label: "Invoices", description: "Bills sent, part-paid and paid.", href: "/invoices", photo: "card-terminal", money: true },
       { label: "Shop settings", description: "Staff, printing and shop preferences.", href: "/settings", photo: "gears" },
       { label: "Reports", description: "Review your shop’s performance.", href: "/reports", photo: "report-chart" },
       { label: "Marketing", description: "Manage customer campaigns.", href: "/marketing", photo: "megaphone" },

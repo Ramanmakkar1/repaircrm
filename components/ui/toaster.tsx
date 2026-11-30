@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { Toaster, toast } from "sonner";
 import type { ExternalToast } from "sonner";
 
@@ -79,9 +80,13 @@ export function makeErrorsSticky(target: { error: ErrorFn } = toast as unknown a
 makeErrorsSticky();
 
 export function AppToaster({ theme = "system" }: { theme?: "system" | "light" | "dark" }) {
+  // On the till the bottom-right corner is the bill's big button (Pay, Hand over,
+  // New sale): messages rise from the bottom of the work area instead.
+  const path = usePathname();
+  const till = path === "/pos" || path === "/tickets/new";
   return (
     <Toaster
-      position="bottom-right"
+      position={till ? "bottom-center" : "bottom-right"}
       offset={TOAST_OFFSET}
       mobileOffset={TOAST_MOBILE_OFFSET}
       theme={theme}

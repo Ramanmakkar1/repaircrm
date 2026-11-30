@@ -299,9 +299,14 @@ export function IssueLines({ messages }: { messages: string[] }) {
  * The step's main button. On a phone the sticky bar carries "Next", so this one
  * only shows from the large layout up, where the summary sits to the side.
  */
+/**
+ * A step's own Next, beside its fields on a wide screen. The till's check-in
+ * hides it (its big Next is at the foot of "This repair"; see checkin.tsx), so it
+ * carries a marker the till can find; the invoice builder still shows it.
+ */
 export function NextButton({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
   return (
-    <div className="hidden lg:block">
+    <div data-inline-next className="hidden lg:block">
       <Button type="button" onClick={onClick} className="h-14 px-8 text-base">{children}</Button>
     </div>
   );

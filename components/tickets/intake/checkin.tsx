@@ -2,7 +2,9 @@
 
 import * as React from "react";
 import { useActionState } from "react";
+import Link from "next/link";
 import { AlertCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 import { createTicketAction } from "@/app/(app)/tickets/actions";
 import { EMPTY_STATE } from "../action-state";
@@ -187,13 +189,27 @@ export function EasyCheckIn({
   const rows = summaryRows(state, ctx);
 
   return (
-    <form action={formAction} noValidate onSubmit={onSubmit} onKeyDown={onKeyDown} onReset={(event) => event.preventDefault()} className="flex flex-col gap-5">
+    // The till frame: the questions on the left, "This repair" on the right where the bill
+    // sits on the Sell screen, and the one big button (Next, then Check in) at its foot.
+    <form
+      action={formAction}
+      noValidate
+      onSubmit={onSubmit}
+      onKeyDown={onKeyDown}
+      onReset={(event) => event.preventDefault()}
+      className="grid w-full grid-cols-1 md:h-full md:grid-cols-[minmax(0,1fr)_minmax(0,360px)] md:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,420px)]"
+    >
       {Object.entries(values).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
 
-      <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_17rem] md:gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div ref={leftRef} className="flex min-w-0 flex-col gap-5">
+        <div ref={leftRef} className="flex min-w-0 flex-col gap-5 p-3 pb-32 sm:p-4 sm:pb-32 md:min-h-0 md:overflow-y-auto md:p-5 [&_[data-inline-next]]:hidden">
+          <div className="flex min-h-11 items-center justify-between gap-3">
+            <h1 className="text-[24px] font-extrabold tracking-tight">New repair</h1>
+            <Button asChild variant="outline" className="h-11 rounded-xl">
+              <Link href="/counter">Cancel</Link>
+            </Button>
+          </div>
           <div ref={stepperRef}>
             <Stepper step={step} statuses={statuses} onStep={goTo} />
           </div>
@@ -207,7 +223,7 @@ export function EasyCheckIn({
 
           <section aria-labelledby="ci-heading" className="flex flex-col gap-5">
             <div>
-              <h2 id="ci-heading" ref={headingRef} tabIndex={-1} className="text-2xl font-semibold tracking-tight outline-none">
+              <h2 id="ci-heading" ref={headingRef} tabIndex={-1} className="text-[26px] font-extrabold tracking-tight outline-none">
                 {STEPS[step].title}
               </h2>
               <p className="text-base text-muted-foreground">{STEPS[step].hint}</p>
@@ -229,10 +245,18 @@ export function EasyCheckIn({
           ) : null}
         </div>
 
-        <aside aria-label="This repair" className="hidden md:sticky md:top-2 md:block">
-          <SummaryPanel rows={rows} onChange={goTo} reason={reason} pending={pending} />
+        <aside aria-label="This repair" className="hidden min-h-0 border-l border-border bg-surface md:flex md:flex-col">
+          <SummaryPanel
+            till
+            rows={rows}
+            onChange={goTo}
+            reason={reason}
+            pending={pending}
+            step={step}
+            onNext={goNext}
+            onBack={() => goTo(step - 1)}
+          />
         </aside>
-      </div>
 
       <MobileBar step={step} line={summaryLine(state, ctx)} reason={reason} warning={stepMessage(issues, step)} pending={pending} onNext={goNext} />
     </form>

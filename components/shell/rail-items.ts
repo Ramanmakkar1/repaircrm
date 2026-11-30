@@ -1,4 +1,4 @@
-import { Home, RefreshCw, Sparkles, Truck, Wrench } from "lucide-react";
+import { Home, LayoutGrid, RefreshCw, Sparkles, Truck, Wrench } from "lucide-react";
 import { ICONS, type LucideIcon } from "@/components/ui/icons";
 import {
   getShopTypePreset,
@@ -214,4 +214,41 @@ export function tailoredRail(
     more,
     settings: { label: "Settings", href: "/settings", icon: ICONS.settings },
   };
+}
+
+/**
+ * The till rail: the counter's own places, in the order a counter uses them.
+ *
+ * Built from `tailoredRail` (so a shop type's names, its switched-off modules
+ * and the technician's money filter all still apply), then reshaped for a POS:
+ * there is no separate Home, because the first place IS home (Sell, or Repairs
+ * where nothing is sold at the counter); Reports always has a place; and "More"
+ * is the way to every other tool.
+ */
+export function tillRail(
+  role: string,
+  shopType: ShopTypeId = "phone_tablet",
+  enabledModules?: Partial<EnabledModules>,
+): { items: RailItem[]; settings: RailItem } {
+  const { core, settings } = tailoredRail(role, shopType, enabledModules);
+  const places = core.filter((item) => item.href !== "/counter");
+  const sell = places.find((item) => item.href === "/pos");
+  const items: RailItem[] = sell
+    ? [{ ...sell, also: [...new Set([...(sell.also ?? []), "/invoices", "/estimates"])] }, ...places.filter((item) => item !== sell)]
+    : [...places];
+  if (!items.some((item) => item.href === "/reports")) {
+    items.push({ label: "Reports", href: "/reports", icon: ICONS.reports, also: ["/dashboard"] });
+  }
+  items.push({ label: "More", href: "/counter/tools", icon: LayoutGrid, also: ["/counter"] });
+  return { items, settings };
+}
+
+/**
+ * Where "home" is for this person: the register for whoever takes money at a
+ * shop that sells at the counter, otherwise the repairs queue. A technician
+ * never lands on a till they cannot use.
+ */
+export function tillHomeHref(role: string, enabledModules?: Partial<EnabledModules>): "/pos" | "/tickets" {
+  if (role === "TECH") return "/tickets";
+  return enabledModules?.counter_pos === false ? "/tickets" : "/pos";
 }

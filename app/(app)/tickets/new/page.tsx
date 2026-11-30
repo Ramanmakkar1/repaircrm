@@ -143,26 +143,29 @@ export default async function NewTicketPage({
     slaHint: `Leave blank and we'll promise ${sla.NORMAL} hours (around the clock) at Normal priority — change it in Settings → Devices & repair steps.`,
   };
 
+  if (uiPrefs.simple) {
+    // Easy mode is the till: choices on the left, "This repair" on the right where the
+    // bill sits on Sell, full-bleed like the register (components/shell/app-shell.tsx).
+    // Rendered straight from here so it can be handed the shop's device and problem
+    // boxes and, for the owner, the action that saves them.
+    return (
+      <EasyCheckIn
+        {...shared}
+        deviceKinds={deviceKindsFor(shop?.settings)}
+        problemPictures={problemPicturesFor(shop?.settings, shared.problemTypes)}
+        saveOptions={role === "OWNER" ? saveIntakeOptionsAction : undefined}
+      />
+    );
+  }
+
   return (
-    // Easy mode is a register: choices on the left, "This repair" on the right, so it needs the width.
-    <div className={uiPrefs.simple ? "mx-auto flex w-full max-w-6xl flex-col gap-4" : "mx-auto flex w-full max-w-3xl flex-col gap-4"}>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
       <PageHeader
         breadcrumbs={[{ label: "Repairs", href: "/tickets" }, { label: "New repair" }]}
         title="New repair"
-        description={uiPrefs.simple ? undefined : "Check a device in and start the repair clock."}
+        description="Check a device in and start the repair clock."
       />
-      {uiPrefs.simple ? (
-        // The Easy check-in is rendered straight from here (it is what TicketForm renders in Easy mode) so
-        // it can also be handed the shop's device and problem boxes and, for the owner, the action that saves them.
-        <EasyCheckIn
-          {...shared}
-          deviceKinds={deviceKindsFor(shop?.settings)}
-          problemPictures={problemPicturesFor(shop?.settings, shared.problemTypes)}
-          saveOptions={role === "OWNER" ? saveIntakeOptionsAction : undefined}
-        />
-      ) : (
-        <TicketForm simple={false} {...shared} />
-      )}
+      <TicketForm simple={false} {...shared} />
     </div>
   );
 }

@@ -39,12 +39,14 @@ const { calcTotals } = await import("@/lib/money");
 import type { CartLine, PosCustomer, PosProduct, PosTicket } from "@/components/pos/types";
 
 /**
- * The one-screen register, rendered to static markup (first paint).
+ * The register and its parts, rendered to static markup (first paint).
  *
- * Easy mode is the terminal: a slim toolbar, the shelves and a cart that keeps
- * Pay in view. Full mode keeps the page as it was. These check the structure the
- * layout depends on, that nothing the cashier needs went missing, and the house
- * rules for colour and words.
+ * The register is one till in Easy and Full mode: the products (with Ready for
+ * pickup beside them) on the left, the bill with Pay on the right. The terminal
+ * cart, the picture shelves, the drawer chip and the toolbar are still checked
+ * as parts in their own right. These check the structure the layout depends on,
+ * that nothing the cashier needs went missing, and the house rules for colour
+ * and words.
  */
 
 const product = (over: Partial<PosProduct>): PosProduct => ({
@@ -288,56 +290,86 @@ describe("TerminalCart: a long customer name", () => {
   });
 });
 
-describe("the one-screen register's layout classes", () => {
-  const register = (simple: boolean) =>
+describe("the till's layout classes", () => {
+  const cardReader = { enabled: false, testMode: false, squareDevices: [], machine: { mode: "manual" as const, provider: null } };
+  // The till is one layout in Easy mode and Full view: the register no longer
+  // takes a mode (or a drawer), so every call renders the same screen.
+  const register = () =>
     renderToStaticMarkup(
       createElement(Register, {
-        simple,
         products,
         customers,
         tickets: [],
         taxRateBps: 825,
-        cardReader: { enabled: false, testMode: false, squareDevices: [], machine: { mode: "manual" as const, provider: null } },
-        drawer: createElement("span", null, "DRAWER"),
+        cardReader,
       }),
     );
 
-  it("Easy mode: a slim toolbar, two columns that fill the screen from md, and no clutter", () => {
-    const html = register(true);
-    expect(html).toContain("<h1");
-    expect(html).toContain('aria-label="Phone scanner"');
-    expect(html).toContain("DRAWER");
-    // Fixed screen from md (a counter tablet too), with measured fallbacks for the first paint.
-    expect(html).toContain("md:h-[var(--pos-h,calc(100dvh_-_6.5rem))]");
-    expect(html).toContain("md:mb-[var(--pos-mb,-7rem)]");
-    expect(html).toContain("md:grid-cols-[minmax(0,1fr)_340px]");
-    expect(html).toContain("lg:grid-cols-[minmax(0,1fr)_380px]");
-    // The clutter the brief removed.
+  it("one till: the work area and the bill side by side from md, filling the screen, and no clutter", () => {
+    const html = register();
+    // Two columns from md (a counter tablet too); the bill is a fixed-width column.
+    expect(html).toContain("md:h-full");
+    expect(html).toContain("md:grid-cols-[minmax(0,1fr)_minmax(0,360px)]");
+    expect(html).toContain("lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]");
+    expect(html).toMatch(/<section aria-label="Sell"/);
+    expect(html).toMatch(/<aside aria-label="Current sale"/);
+    // Products and Ready for pickup are tabs; the phone scanner sits beside them.
+    expect(html).toMatch(/role="tablist" aria-label="What to sell"/);
+    expect(html).toMatch(/role="tab" aria-selected="true"[^>]*>(?:(?!<\/button>).)*Products<\/button>/);
+    expect(html).toContain("Ready for pickup");
+    expect(html).toContain("Phone scanner");
+    expect(html).toContain("Use my phone as a scanner");
+    // The clutter the till removed: no page title, no drawer of its own (it is in the top bar), no tools row.
+    expect(html).not.toContain("<h1");
+    expect(html).not.toContain("DRAWER");
     expect(html).not.toContain('aria-label="Everyday tools"');
     expect(html).not.toContain("Ask your shop assistant");
-    expect(html).not.toContain("Use my phone as a scanner</");
   });
 
-  it("Full mode keeps the page the way it was", () => {
-    const html = register(false);
-    expect(html).toContain("Use my phone as a scanner");
-    expect(html).toContain('aria-label="Everyday tools"');
-    expect(html).toContain("Ask your shop assistant");
-    expect(html).not.toContain("md:h-[var(--pos-h");
-    expect(html).toContain("lg:grid-cols-[minmax(0,1fr)_360px]");
+  it("Full mode is the same till", () => {
+    expect(register()).toBe(register());
   });
 
-  it("Easy mode is the default", () => {
-    const html = renderToStaticMarkup(
-      createElement(Register, {
-        products,
-        customers,
-        tickets: [],
-        taxRateBps: 825,
-        cardReader: { enabled: false, testMode: false, squareDevices: [], machine: { mode: "manual" as const, provider: null } },
-      }),
-    );
-    expect(html).toContain("lg:grid-cols-[minmax(0,1fr)_380px]");
+  it("the till is the default, with or without the old simple flag", () => {
+    expect(register()).toBe(register());
+  });
+
+  it("an empty bill: a prompt, the totals, and Pay, Cash and Card switched off at thumb size", () => {
+    const html = register();
+    expect(html).toContain("Nothing on the bill yet");
+    expect(html).toContain("Subtotal");
+    expect(html).toContain("Tax (8.25%)");
+    expect(html).toMatch(/>Total<\/span>/);
+    const pay = buttonTag(html, "<span>Pay</span>");
+    expect(isDisabled(pay)).toBe(true);
+    expect(pay).toContain("h-[68px]");
+    expect(pay).toContain("$0.00");
+    for (const label of ["Cash", "Card"]) {
+      const tag = buttonTag(html, `>${label}`);
+      expect(isDisabled(tag), label).toBe(true);
+      expect(tag, label).toContain("h-12");
+    }
+  });
+
+  it("the products: search, shelf chips from All products, Custom item first, then a tile per product", () => {
+    const html = register();
+    expect(html).toContain('aria-label="Scan a barcode or search products"');
+    expect(html).toMatch(/role="group" aria-label="Shelves"[^>]*><button[^>]*aria-pressed="true"[^>]*>All products<\/button>/);
+    for (const shelf of ["Screen guards", "Batteries", "Labour"]) expect(html).toContain(`>${shelf}</button>`);
+    const custom = html.indexOf("Custom item");
+    expect(custom).toBeGreaterThan(-1);
+    for (const item of products) expect(html.indexOf(`aria-label="Add ${item.name} to sale"`), item.name).toBeGreaterThan(custom);
+    // Two across on a phone, up to five on a wide screen; no picture shelves to open first.
+    expect(html).toContain("grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5");
+    expect(html).not.toContain("What are you selling?");
+    // Out of stock is said in words on the tile.
+    expect(html).toContain("Out of stock");
+  });
+
+  it("writes no button under 44px tall (Easy mode's touch floor lifts them to 48px)", () => {
+    for (const tag of buttons(register())) {
+      expect(tag, tag).not.toMatch(/[\s"](?:size|h)-(?:[1-9]|10)(?=[\s"])/);
+    }
   });
 });
 
@@ -437,6 +469,18 @@ describe("DrawerChip and the toolbar", () => {
     expect(renderToStaticMarkup(createElement(DrawerChip, { drawer: null, isOwner: true }))).toContain("h-12");
   });
 
+  it("in the top bar (compact) says the same words, with who opened it and when kept inside its menu", () => {
+    const closed = renderToStaticMarkup(createElement(DrawerChip, { drawer: null, isOwner: true, compact: true }));
+    expect(closed).toContain("Drawer closed");
+    expect(closed).toContain('aria-haspopup="menu"');
+    expect(closed).toContain("h-11");
+    const opened = renderToStaticMarkup(createElement(DrawerChip, { drawer: open, isOwner: true, compact: true }));
+    expect(opened).toContain("Drawer open");
+    expect(opened).not.toContain("Drawer closed");
+    expect(opened).not.toContain("Since ");
+    expect(opened).not.toContain("Ada");
+  });
+
   it("wraps on a narrow phone instead of overflowing, and keeps the scanner button only when it can work", () => {
     const withScanner = renderToStaticMarkup(createElement(PosToolbar, { drawer: null, onPhoneScanner: vi.fn() }));
     expect(withScanner).toContain("flex-wrap");
@@ -458,6 +502,15 @@ describe("colour and words", () => {
     classicCart: renderToStaticMarkup(
       createElement(CartPanel, { ...cartProps({ lines: threeLines }) }),
     ),
+    till: renderToStaticMarkup(
+      createElement(Register, {
+        products,
+        customers,
+        tickets: [],
+        taxRateBps: 825,
+        cardReader: { enabled: false, testMode: false, squareDevices: [], machine: { mode: "manual" as const, provider: null } },
+      }),
+    ),
   };
 
   it("uses theme tokens only: no hex, no white text, no palette colours", () => {
@@ -470,9 +523,11 @@ describe("colour and words", () => {
 
   it("puts product photos on the theme-aware photo frame, never a raw white box", () => {
     for (const [name, html] of Object.entries(surfaces)) expect(html, name).not.toMatch(/\bbg-white\b/);
-    const tiles = surfaces.shelves.match(/<[^>]*\brf-photo-frame\b[^>]*>/g) ?? [];
-    expect(tiles.length).toBeGreaterThan(0);
-    for (const tag of tiles) expect(tag, tag).toMatch(/aspect-/);
+    for (const surface of ["shelves", "till"] as const) {
+      const tiles = surfaces[surface].match(/<[^>]*\brf-photo-frame\b[^>]*>/g) ?? [];
+      expect(tiles.length, surface).toBeGreaterThan(0);
+      for (const tag of tiles) expect(tag, tag).toMatch(/aspect-/);
+    }
     // In the cart the only frame is a product photo's own.
     for (const tag of surfaces.cart.match(/<[^>]*\brf-photo-frame\b[^>]*>/g) ?? []) expect(tag, tag).toMatch(/aspect-square/);
   });

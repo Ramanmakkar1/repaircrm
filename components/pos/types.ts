@@ -100,6 +100,35 @@ export type PosTicket = {
   depositCents: number;
 };
 
+/**
+ * A repair that is ready to collect, as the register's "Ready for pickup" tab
+ * shows it. What the counter does with it depends on its money:
+ *
+ *   bill  — charges nobody has invoiced yet: "Add to bill" puts the repair on
+ *           this sale (the deposit comes off), then Pay, then Hand over.
+ *   owed  — already invoiced and not settled: take the money on that invoice.
+ *   paid  — nothing owed: just hand the device over.
+ *   none  — nothing billed and no charges: open the repair to add the work.
+ */
+export type PosPickup = {
+  id: string;
+  number: number;
+  customerLabel: string;
+  /** What was fixed: the repair's title ("iPhone 13 — Cracked screen"). */
+  subject: string;
+  /** "Ready since 1:40 PM" / "Ready since Sat", in the shop's own time. */
+  readyLabel: string;
+  kind: "bill" | "owed" | "paid" | "none";
+  /** bill: an estimate of what is left after the deposit; owed: the balance. */
+  dueCents: number;
+  /** Deposit held against the repair (bill only). */
+  depositCents: number;
+  /** The invoice to take the balance on (owed only). */
+  invoiceId: string | null;
+  /** none only: the price quoted at check-in, which the till can put on the bill in one tap. */
+  quotedCents?: number | null;
+};
+
 export type PosTicketCharge = {
   id: string;
   description: string;

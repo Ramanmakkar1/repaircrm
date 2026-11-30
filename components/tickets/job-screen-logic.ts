@@ -181,6 +181,7 @@ export type JobActionKind =
   | "resume"
   | "payment"
   | "invoice"
+  | "till"
   | "charge"
   | "handover"
   | "handover-anyway"
@@ -260,7 +261,8 @@ export function jobActions(input: JobActionInput): JobActionPair {
     // A technician cannot see whether it is paid, so the counter decides when it goes home.
     if (!seesMoney) return { primary: null, secondary: null };
     if (money.kind === "due") return { primary: "payment", secondary: "handover-anyway" };
-    if (unbilled || money.kind === "unbilled") return { primary: "invoice", secondary: "handover-anyway" };
+    // Collected at the counter: the till bills it, takes the money and hands it over in one place.
+    if (unbilled || money.kind === "unbilled") return { primary: "till", secondary: "handover-anyway" };
     if (money.kind === "paid") return { primary: "handover", secondary: invoice ? "view-invoice" : null };
     // Nothing billed at all.
     if (input.warranty) return { primary: "handover", secondary: "charge" };
@@ -309,6 +311,8 @@ export function jobActionCopy(
       };
     case "invoice":
       return { label: "Make invoice", hint: "Then take payment on the invoice." };
+    case "till":
+      return { label: "Take payment at the till", hint: "Opens Sell with this repair on the bill, deposit already off." };
     case "charge":
       return { label: "Add a charge", hint: "Nothing is billed on this repair yet." };
     case "handover":

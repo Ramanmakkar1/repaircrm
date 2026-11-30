@@ -2,18 +2,18 @@ import { formatInZone } from "@/lib/shop-time";
 
 import { db } from "@/lib/db";
 import { requireMoneyUser } from "@/lib/money-guard";
-import { readUiPrefs } from "@/lib/prefs";
-import { newRecordLocationId } from "@/lib/location";
+import { locationWhere, newRecordLocationId } from "@/lib/location";
 import { paymentsLive, readTerminalLocationId, stripeTestMode } from "@/lib/payments";
 import { readCardMachine } from "@/lib/payments/card-machine";
 import { listSquareDevices, squareConnectionStatus } from "@/lib/payments/square";
-import { DrawerChip } from "@/components/pos/drawer-chip";
-import { DrawerStrip } from "@/components/pos/drawer-strip";
 import { Register } from "@/components/pos/register";
 import { customerLabel } from "@/components/billing/queries";
-import { RESOLVED_STATUS } from "@/components/tickets/ticket-meta";
-import type { PosProduct, PosTicket } from "@/components/pos/types";
+import { READY_FOR_PICKUP_STATUS, RESOLVED_STATUS } from "@/components/tickets/ticket-meta";
+import { loadPickupCards } from "@/components/tickets/pickup-data";
+import type { PosPickup, PosProduct, PosTicket } from "@/components/pos/types";
 import { resolveTaxRate } from "@/lib/tax";
+import { calcTotals } from "@/lib/money";
+import { quotedPriceCents } from "@/lib/ticket-quote";
 
 export const metadata = { title: "Sell · Repairs helper" };
 
@@ -27,11 +27,14 @@ export const dynamic = "force-dynamic";
  * client component: a walk-in sale should never wait on a round-trip to draw a
  * product tile. The only server round-trip in a sale is the checkout itself.
  */
-export default async function PosPage() {
-  const [{ shopId, userId, role }, prefs] = await Promise.all([requireMoneyUser(), readUiPrefs()]);
-  // Easy mode is the one-screen register with a drawer chip in its toolbar;
-  // Full mode keeps the page and the drawer strip as they were.
-  const simple = prefs.simple;
+export default async function PosPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
+} = {}) {
+  const [{ shopId, userId }, query] = await Promise.all([requireMoneyUser(), searchParams ?? Promise.resolve({} as Record<string, string | string[] | undefined>)]);
+  // ?ticket=<id>: "Take payment at the till" on a repair opens the till with it on the bill.
+  const ticketParam = Array.isArray(query.ticket) ? query.ticket[0] : query.ticket;
   // The branch this till is standing in. Resolved before the queries because
   // the drawer session is scoped to it.
   const drawerLocationId = await newRecordLocationId(shopId, userId);
@@ -164,6 +167,43 @@ export default async function PosPage() {
   const squareDevices = square.connected ? await listSquareDevices(shopId) : [];
 
   const shopTax = { taxRateBps: shop?.taxRateBps ?? 0, taxRates };
+  const zone = shop?.timezone ?? "UTC";
+
+  // The "Ready for pickup" tab: every repair waiting at the counter, with what
+  // the customer still owes on it (the same money rules as the Repairs list's
+  // pickup counter, components/tickets/pickup-card-facts.ts).
+  // The branch on screen, the same filter the Repairs board uses, so the two
+  // never disagree about what is waiting at this counter.
+  const branch = await locationWhere();
+  const readyRows = await db.ticket.findMany({
+    where: { shopId, ...branch, status: READY_FOR_PICKUP_STATUS, pickedUpAt: null },
+    orderBy: { updatedAt: "desc" },
+    take: 30,
+    select: {
+      id: true,
+      number: true,
+      subject: true,
+      updatedAt: true,
+      customFields: true,
+      customerId: true,
+      customer: { select: { firstName: true, lastName: true, businessName: true } },
+      charges: {
+        where: { invoiceId: null },
+        orderBy: { createdAt: "asc" },
+        select: { id: true, description: true, quantity: true, unitPriceCents: true, taxable: true },
+      },
+      deposits: {
+        where: { appliedInvoiceId: null, refundedAt: null },
+        select: { amountCents: true },
+      },
+    },
+  });
+  const readyCards = await loadPickupCards({ shopId, tickets: readyRows, readyStatus: READY_FOR_PICKUP_STATUS });
+  // A ready repair with work still to bill must be addable even when it is not
+  // among the 50 most recently touched open repairs above.
+  for (const row of readyRows) {
+    if (row.charges.length > 0 && !ticketRows.some((ticket) => ticket.id === row.id)) ticketRows.push(row);
+  }
 
   const tickets: PosTicket[] = ticketRows.map((ticket) => ({
     id: ticket.id,
@@ -182,6 +222,32 @@ export default async function PosPage() {
     ),
   }));
 
+  const todayKey = formatInZone(new Date(), "yyyy-MM-dd", zone);
+  const pickups: PosPickup[] = readyCards.map((card) => {
+    const row = readyRows.find((ready) => ready.id === card.id);
+    const depositCents = (row?.deposits ?? []).reduce((sum, deposit) => sum + deposit.amountCents, 0);
+    const since = card.readySince ?? row?.updatedAt ?? null;
+    const sinceLabel = since
+      ? formatInZone(since, formatInZone(since, "yyyy-MM-dd", zone) === todayKey ? "h:mm a" : "EEE d MMM", zone)
+      : "";
+    const unbilled = row?.charges ?? [];
+    const kind: PosPickup["kind"] =
+      unbilled.length > 0 ? "bill" : card.money.kind === "due" ? "owed" : card.money.kind === "none" ? "none" : "paid";
+    const billDue = Math.max(0, calcTotals(unbilled, shop?.taxRateBps ?? 0).totalCents - depositCents);
+    return {
+      id: card.id,
+      number: card.number,
+      customerLabel: customerLabel({ ...card.customer, businessName: card.customer.businessName ?? null }),
+      subject: card.subject,
+      readyLabel: sinceLabel ? `Ready since ${sinceLabel}` : "Ready",
+      kind,
+      dueCents: kind === "bill" ? billDue : kind === "owed" ? card.money.dueCents : 0,
+      depositCents: kind === "bill" ? depositCents : 0,
+      invoiceId: kind === "owed" ? card.money.invoiceId : null,
+      quotedCents: kind === "none" ? quotedPriceCents(row?.customFields ?? null) : null,
+    };
+  });
+
   const posProducts: PosProduct[] = products.map(({ attachments, ...product }) => ({
     ...product,
     imageUrl: attachments[0] ? `/files/${attachments[0].id}` : null,
@@ -196,11 +262,11 @@ export default async function PosPage() {
         openingCents: drawer.openingCents,
       }
     : null;
-  const DrawerView = simple ? DrawerChip : DrawerStrip;
 
   return (
+    // One till in both Easy mode and Full view; the drawer light lives in the
+    // app's top bar (app/(app)/layout.tsx), so the register draws none.
     <Register
-      simple={simple}
       products={posProducts}
       customers={customerRows.map((c) => {
         // The rate each customer resolves to, so attaching them at the counter
@@ -233,12 +299,10 @@ export default async function PosPage() {
         })),
       }}
       tickets={tickets}
+      pickups={pickups}
+      drawerOpen={Boolean(openDrawer)}
+      initialTicketId={ticketParam && tickets.some((ticket) => ticket.id === ticketParam) ? ticketParam : null}
       taxRateBps={shop?.taxRateBps ?? 0}
-      drawer={
-        // Keyed because this element crosses the server/client boundary as a
-        // prop: React re-validates it on the client and warns without one.
-        <DrawerView key="drawer" isOwner={role === "OWNER"} drawer={openDrawer} />
-      }
     />
   );
 }

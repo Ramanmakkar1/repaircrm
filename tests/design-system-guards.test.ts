@@ -95,9 +95,10 @@ describe("design guards", () => {
     }
   });
 
-  it("keeps toasts bottom-right", () => {
+  it("keeps toasts bottom-right, except bottom-center on the till (Sell and check-in)", () => {
     const toaster = readFileSync(path.join(root, "components/ui/toaster.tsx"), "utf8");
-    expect(toaster).toContain('position="bottom-right"');
+    expect(toaster).toContain('position={till ? "bottom-center" : "bottom-right"}');
+    expect(toaster).toContain('const till = path === "/pos" || path === "/tickets/new";');
     expect(toaster).not.toContain("top-center");
   });
 

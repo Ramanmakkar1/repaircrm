@@ -26,6 +26,7 @@ import {
 } from "@/components/tickets/attachments-card";
 import { ChargesCard } from "@/components/tickets/charges-card";
 import { CheckedInHandoff } from "@/components/tickets/checked-in-handoff";
+import { QuoteToBill } from "@/components/tickets/quote-to-bill";
 import { ChecklistCard } from "@/components/tickets/checklist-card";
 import { TicketLocation } from "@/components/tickets/ticket-location";
 import { CustomFieldsCard } from "@/components/tickets/custom-fields-card";
@@ -430,12 +431,17 @@ export default async function TicketDetailPage({
   // status it moved to) and where it is now: skipped steps say so in both views.
   // Just checked in (?checkedIn=1): the hand-off, once.
   const checkedIn = (Array.isArray(query.checkedIn) ? query.checkedIn[0] : query.checkedIn) === "1";
-  const handoff = checkedIn ? (
+  // Only while the repair is still where check-in left it: once it is started, the
+  // hand-off has done its job and would only push the repair down the page.
+  const handoff = checkedIn && ticket.status.trim().toLowerCase() === "new" ? (
     <CheckedInHandoff
       ticketId={ticket.id}
       ticketNumber={ticket.number}
       customerName={firstName}
       canText={ticket.customer.smsOptIn && Boolean(ticket.customer.mobile?.trim()) && smsDriverName() !== "log"}
+      canTakeDeposit={showMoney}
+      depositCents={ticket.deposits.filter((deposit) => deposit.refundedAt === null).reduce((sum, deposit) => sum + deposit.amountCents, 0)}
+      summary={[ticket.subject, ticket.dueDate ? `Promised ${format(ticket.dueDate, "EEE d MMM, h:mm a")}` : null].filter(Boolean).join(" · ")}
       doneHref={`/tickets/${ticket.id}`}
     />
   ) : null;
@@ -847,6 +853,9 @@ export default async function TicketDetailPage({
                         total={ticket.charges.length > 0 ? formatCents(chargeTotals.totalCents) : null}
                         unbilledTime={unbilledTimeWords}
                       />
+                    ) : null}
+                    {showMoney && quoted !== null && quoted > 0 && ticket.charges.length === 0 ? (
+                      <QuoteToBill ticketId={ticket.id} quotedCents={quoted} description={ticket.subject} />
                     ) : null}
                     {partsCard}
                     {checklistCard}

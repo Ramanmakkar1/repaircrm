@@ -7,11 +7,13 @@ import { callsTo, handlers, resetDb, whereOf } from "./helpers/db-mock";
 /**
  * The /pos page, called as the async function it is and rendered to markup.
  *
- *  - Easy mode (the default) is the one-screen register with the drawer as a
- *    small chip in the toolbar.
- *  - Full mode keeps the page and the drawer strip as they were.
- *  - Every query is still scoped to the session's shop (and the till to this
- *    branch), whichever layout is drawn.
+ *  - /pos is one till in Easy and Full mode alike: the products (or the repairs
+ *    ready for pickup) on the left, the bill with Pay on the right. No page
+ *    header, no drawer strip and no "Everyday tools" row.
+ *  - The drawer light lives in the app's top bar (the layout loads it), so the
+ *    register draws no drawer of its own.
+ *  - Every query is still scoped to the session's shop (the till, and the
+ *    repairs waiting for pickup, to this branch too), whichever mode is on.
  */
 
 vi.mock("@/lib/db", async () => {
@@ -27,7 +29,12 @@ vi.mock("@/lib/auth", () => ({
 
 const prefs = { simple: true, density: "comfortable", theme: "light", railCollapsed: false };
 vi.mock("@/lib/prefs", () => ({ readUiPrefs: vi.fn(async () => prefs) }));
-vi.mock("@/lib/location", () => ({ newRecordLocationId: vi.fn(async () => "loc_1") }));
+/** The branch on screen: one branch, or {} for the combined "All shops" view. */
+const branch = vi.hoisted(() => ({ where: { locationId: "loc_1" } as { locationId?: string } }));
+vi.mock("@/lib/location", () => ({
+  newRecordLocationId: vi.fn(async () => "loc_1"),
+  locationWhere: vi.fn(async () => branch.where),
+}));
 vi.mock("@/lib/payments", () => ({
   paymentsLive: () => false,
   readTerminalLocationId: () => null,
@@ -65,7 +72,9 @@ vi.mock("next/image", () => ({
 
 const { default: PosPage } = await import("@/app/(app)/pos/page");
 
-const render = async () => renderToStaticMarkup(await (PosPage as () => Promise<React.ReactElement>)());
+type PageProps = { searchParams?: Promise<Record<string, string>> };
+const render = async (props?: PageProps) =>
+  renderToStaticMarkup(await (PosPage as (props?: PageProps) => Promise<React.ReactElement>)(props));
 
 function seed(drawer: unknown = null) {
   handlers["product.findMany"] = () => [
@@ -91,6 +100,32 @@ function seed(drawer: unknown = null) {
   handlers["cashDrawerSession.findFirst"] = () => drawer;
 }
 
+/** A repair waiting at the counter with nothing left to bill. */
+const readyTicket = {
+  id: "t9",
+  number: 1042,
+  subject: "iPhone 13 screen",
+  updatedAt: new Date("2026-10-03T15:00:00Z"),
+  customFields: null,
+  customerId: "c9",
+  customer: { firstName: "Sam", lastName: "Carter", businessName: null },
+  charges: [],
+  deposits: [],
+};
+
+/** One repair ready for pickup: the ready-list query returns it, the cards' detail query its (empty) money. */
+function seedReady() {
+  handlers["ticket.findMany"] = (args) => {
+    const where = args.where as { status?: unknown; id?: unknown };
+    if (where.status === "Ready for Pickup") return [readyTicket];
+    if (where.id) return [{ id: "t9", customer: { phone: null, mobile: null }, comments: [], invoices: [], _count: { charges: 0 } }];
+    return [];
+  };
+}
+
+/** Every ticket.findMany `where`, in order. */
+const ticketWheres = () => callsTo("ticket.findMany").map((call) => call.args.where as Record<string, unknown>);
+
 const openSession = {
   id: "d1",
   openedAt: new Date("2026-10-03T16:14:00Z"),
@@ -102,68 +137,98 @@ beforeEach(() => {
   resetDb();
   prefs.simple = true;
   session.role = "OWNER";
+  branch.where = { locationId: "loc_1" };
 });
 
-describe("/pos in Easy mode", () => {
-  it("draws the one-screen register with the drawer as a chip in the toolbar", async () => {
+describe("/pos is one till in Easy and Full mode", () => {
+  it("draws the till: tabs and products on the left, the bill with Pay on the right, and no page header or tools row", async () => {
     seed();
-    const html = await render();
+    const easy = await render();
 
-    expect(html).toContain("lg:grid-cols-[minmax(0,1fr)_380px]");
-    expect(html).toContain("Drawer closed");
-    expect(html).toContain('aria-haspopup="menu"');
-    // The strip's sentence and button live in the full page, not here.
-    expect(html).not.toContain("Open it with the float in the till before taking cash.");
-    expect(html).not.toContain('aria-label="Everyday tools"');
-  });
+    expect(easy).toContain("md:grid-cols-[minmax(0,1fr)_minmax(0,360px)]");
+    expect(easy).toContain("lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]");
+    expect(easy).toMatch(/<button[^>]*role="tab" aria-selected="true"[^>]*>(?:(?!<\/button>).)*Products<\/button>/);
+    expect(easy).toMatch(/<button[^>]*role="tab" aria-selected="false"[^>]*>(?:(?!<\/button>).)*Ready for pickup<\/button>/);
+    expect(easy).toContain("Use my phone as a scanner");
+    expect(easy).toContain('aria-label="Current sale"');
+    expect(easy).toMatch(/<span>Pay<\/span><span[^>]*>\$0\.00<\/span>/);
+    // The clutter the till removed: the page title, the drawer strip, the tools row.
+    expect(easy).not.toContain("<h1");
+    expect(easy).not.toContain("Open it with the float in the till before taking cash.");
+    expect(easy).not.toContain('aria-label="Everyday tools"');
+    expect(easy).not.toContain("Ask your shop assistant");
 
-  it("says Drawer open when a till is open, and keeps the details inside the chip's menu", async () => {
-    seed(openSession);
-    const html = await render();
-
-    expect(html).toContain("Drawer open");
-    expect(html).not.toContain("Drawer closed");
-    expect(html).not.toContain("Since ");
-  });
-
-  it("shows the shelves and the cart's prompt on first paint", async () => {
-    seed();
-    const html = await render();
-
-    expect(html).toContain("What are you selling?");
-    expect(html).toContain("Screen guards");
-    expect(html).toContain("Nothing here yet");
-  });
-});
-
-describe("/pos in Full mode", () => {
-  it("keeps the header, the drawer strip and the everyday tools row", async () => {
+    // Full mode is the same till.
+    resetDb();
     prefs.simple = false;
     seed();
-    const html = await render();
-
-    expect(html).toContain("Use my phone as a scanner");
-    expect(html).toContain("Open it with the float in the till before taking cash.");
-    expect(html).toContain("Open drawer");
-    expect(html).toContain('aria-label="Everyday tools"');
-    expect(html).toContain("Ask your shop assistant");
-    expect(html).not.toContain("lg:h-[var(--pos-h");
+    expect(await render()).toBe(easy);
   });
 
-  it("shows who opened the till on the strip", async () => {
-    prefs.simple = false;
-    seed(openSession);
+  it("draws no drawer of its own, open or closed: the drawer light is in the app's top bar", async () => {
+    for (const drawer of [null, openSession]) {
+      for (const simple of [true, false]) {
+        resetDb();
+        prefs.simple = simple;
+        seed(drawer);
+        const html = await render();
+        const at = `simple=${simple}, drawer=${drawer ? "open" : "closed"}`;
+        expect(html, at).not.toContain("Drawer open");
+        expect(html, at).not.toContain("Drawer closed");
+        expect(html, at).not.toContain("Since ");
+        expect(html, at).not.toContain("Ada Lovelace");
+      }
+    }
+  });
+
+  it("shows the search, the shelves as chips, Custom item first, the products and the bill's prompt on first paint", async () => {
+    seed();
     const html = await render();
 
-    expect(html).toContain("Drawer open");
-    expect(html).toContain("Since ");
-    expect(html).toContain("$150.00");
-    expect(html).toContain("Ada Lovelace");
+    expect(html).toContain('aria-label="Scan a barcode or search products"');
+    expect(html).toMatch(/role="group" aria-label="Shelves"[^>]*><button[^>]*aria-pressed="true"[^>]*>All products<\/button>/);
+    expect(html).toContain(">Screen guards</button>");
+    const custom = html.indexOf("Custom item");
+    expect(custom).toBeGreaterThan(-1);
+    expect(custom).toBeLessThan(html.indexOf('aria-label="Add Tempered Glass Protector to sale"'));
+    expect(html).toContain("Nothing on the bill yet");
+    expect(html).toContain("Tap a product or scan a barcode.");
+    // No "What are you selling?" boxes: the till opens on every product.
+    expect(html).not.toContain("What are you selling?");
+  });
+
+  it("counts the repairs waiting for pickup on their tab", async () => {
+    seed();
+    seedReady();
+    const html = await render();
+    expect(html).toMatch(/Ready for pickup<span[^>]*>1<\/span><\/button>/);
+  });
+
+  it("opens with a repair (?ticket=) only when it is one of this shop's billable repairs", async () => {
+    const selected = (html: string, tab: string) =>
+      new RegExp(`<button[^>]*role="tab" aria-selected="true"[^>]*>(?:(?!</button>).)*${tab}</button>`).test(html);
+    seed();
+    const billable = {
+      id: "t1",
+      number: 1014,
+      subject: "Galaxy Tab A8",
+      customerId: "c1",
+      customer: { firstName: "Tomas", lastName: "Rivera", businessName: null },
+      charges: [{ id: "ch1", description: "Digitizer", quantity: 1, unitPriceCents: 11900, taxable: true }],
+      deposits: [],
+    };
+    handlers["ticket.findMany"] = (args) => ((args.where as { status?: unknown }).status === "Ready for Pickup" ? [] : [billable]);
+    // One of this shop's repairs: the till opens on the repairs side, ready to bill it.
+    expect(selected(await render({ searchParams: Promise.resolve({ ticket: "t1" }) }), "Ready for pickup")).toBe(true);
+    // An id that is not in the shop-scoped list is ignored: the till opens on Products, nothing on the bill.
+    const html = await render({ searchParams: Promise.resolve({ ticket: "t_other_shop" }) });
+    expect(selected(html, "Products")).toBe(true);
+    expect(html).toContain("Nothing on the bill yet");
   });
 });
 
 describe("/pos queries", () => {
-  it("stay scoped to this shop, and the till to this branch, in either layout", async () => {
+  it("stay scoped to this shop, and the till and the pickup list to this branch, in either mode", async () => {
     for (const simple of [true, false]) {
       resetDb();
       prefs.simple = simple;
@@ -179,6 +244,28 @@ describe("/pos queries", () => {
         closedAt: null,
       });
       expect(callsTo("taxRate.findMany")[0].args.where).toMatchObject({ shopId: "shop_1" });
+      // The "Ready for pickup" tab: this shop, the branch on screen, not yet collected.
+      const ready = ticketWheres().find((where) => where.status === "Ready for Pickup");
+      expect(ready).toMatchObject({ shopId: "shop_1", locationId: "loc_1", status: "Ready for Pickup", pickedUpAt: null });
+      // Every ticket query carries the shop.
+      for (const where of ticketWheres()) expect(where).toMatchObject({ shopId: "shop_1" });
     }
+  });
+
+  it("the pickup list spans every branch only in the combined view, and stays in this shop", async () => {
+    branch.where = {};
+    seed();
+    await render();
+    const ready = ticketWheres().find((where) => where.status === "Ready for Pickup");
+    expect(ready).toMatchObject({ shopId: "shop_1", pickedUpAt: null });
+    expect(ready).not.toHaveProperty("locationId");
+  });
+
+  it("the pickup cards' money and contact query is scoped to this shop and the ready repairs' ids", async () => {
+    seed();
+    seedReady();
+    await render();
+    const details = ticketWheres().find((where) => where.id);
+    expect(details).toMatchObject({ shopId: "shop_1", id: { in: ["t9"] } });
   });
 });

@@ -35,10 +35,13 @@ const ITEM = "min-h-12 px-3 text-body";
 export function DrawerChip({
   drawer,
   isOwner,
+  compact = false,
 }: {
   /** The open session, or null when the till is closed. */
   drawer: OpenDrawer | null;
   isOwner: boolean;
+  /** The top bar size (44px) rather than the register toolbar size (48px). */
+  compact?: boolean;
 }) {
   const router = useRouter();
   const [dialog, setDialog] = React.useState<"open" | "close" | null>(null);
@@ -74,7 +77,9 @@ export function DrawerChip({
             type="button"
             aria-label={`${info.label}. Drawer actions`}
             className={cn(
-              "inline-flex h-12 items-center gap-2 rounded-xl border border-border-strong bg-surface px-3.5 text-[14px] font-semibold text-foreground",
+              compact
+                ? "inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-[13.5px] font-bold text-muted-foreground"
+                : "inline-flex h-12 items-center gap-2 rounded-xl border border-border-strong bg-surface px-3.5 text-[14px] font-semibold text-foreground",
               "transition-colors hover:bg-surface-hover data-[state=open]:bg-surface-hover",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             )}
@@ -125,7 +130,15 @@ export function DrawerChip({
           drawerId={drawer.id}
           open={dialog === "close"}
           onOpenChange={setCloseDialog}
-          onClosed={() => refresh("Drawer closed.")}
+          onClosed={() => {
+            // The end-of-day report is one tap away the moment the count is saved.
+            const closedId = drawer.id;
+            toast.success("Drawer closed.", {
+              duration: 15000,
+              action: { label: "Print report", onClick: () => window.open(`/print/drawers/${closedId}`, "_blank", "noopener") },
+            });
+            router.refresh();
+          }}
         />
       ) : null}
     </>

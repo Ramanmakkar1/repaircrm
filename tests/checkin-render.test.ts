@@ -14,9 +14,11 @@ import { ProblemStep } from "@/components/tickets/intake/step-problem";
 import { Stepper } from "@/components/tickets/intake/stepper";
 import { MobileBar, SummaryPanel } from "@/components/tickets/intake/summary";
 import {
+  LAST_STEP,
   NEW,
   initialState,
   stepStatus,
+  submitBlocker,
   summaryRows,
   withDeviceKind,
   withMake,
@@ -84,12 +86,39 @@ describe("Easy-mode check-in, first paint", () => {
     expect(side.match(/aria-label="Change (customer|device|problem|price|promised)"/g)).toHaveLength(5);
   });
 
-  it("explains why it can't check in yet, and the button says so to assistive technology", () => {
-    expect(text(html)).toContain("Choose a customer first.");
-    const button = html.match(/<button[^>]*type="submit"[^>]*>/)?.[0] ?? "";
+  it("leads with Next: Device on step 1 (no Check in, no reason, no Back yet); on the last step it explains why it can't check in, and the button says so to assistive technology", () => {
+    // First paint: the page's own header, and the till panel's one big button is Next.
+    expect(html).toMatch(/<h1[^>]*>New repair<\/h1>/);
+    expect(html).toMatch(/<a[^>]*href="\/counter"[^>]*>Cancel<\/a>/);
+    const side = html.slice(html.indexOf('<aside aria-label="This repair"'));
+    expect(text(side)).toContain("Next: Device");
+    expect(html).not.toMatch(/type="submit"/);
+    expect(html).not.toContain("ci-reason");
+    expect(text(side)).not.toContain("Back to");
+
+    // The last step: the same panel with what is still missing on this (empty) check-in.
+    const state = initialState();
+    const reason = submitBlocker(state, ctx)?.message ?? null;
+    expect(reason).toBe("Choose a customer first.");
+    const panel = (at: number) =>
+      renderToStaticMarkup(createElement(SummaryPanel, { till: true, rows: summaryRows(state, ctx), onChange: noop, reason, pending: false, step: at, onNext: noop, onBack: noop }));
+    const last = panel(LAST_STEP);
+    expect(text(last)).toContain("Choose a customer first.");
+    expect(last).toContain('id="ci-reason"');
+    const button = last.match(/<button[^>]*type="submit"[^>]*>/)?.[0] ?? "";
     expect(button).toContain('aria-disabled="true"');
     expect(button).toContain('aria-describedby="ci-reason"');
-    expect(text(html)).toContain("Check in repair");
+    expect(button).toContain("h-[68px]");
+    expect(text(last)).toContain("Check in repair");
+    expect(text(last)).toContain("Back to Problem");
+    expect(text(last)).not.toContain("Next:");
+
+    // On the way through the reason waits: Next and Back only.
+    const second = panel(1);
+    expect(text(second)).toContain("Next: Problem");
+    expect(text(second)).toContain("Back to Customer");
+    expect(second).not.toContain("ci-reason");
+    expect(second).not.toMatch(/type="submit"/);
   });
 
   it("is a no-validate form, with the pre-built Enter handling, and drops the old one-screen toggle", () => {

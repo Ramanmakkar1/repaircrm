@@ -1,0 +1,253 @@
+"use client";
+
+import * as React from "react";
+import { ArrowLeft, Banknote, CreditCard, Delete, Ellipsis, ReceiptText, Split, Wallet } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
+import { formatCents, parseCents } from "@/lib/money";
+import { cashChange } from "./tender-pieces";
+import type { TenderMethod } from "./types";
+
+/**
+ * Notes a customer is likely to hand over for this amount: the next round $5,
+ * $10, $20, $50 and $100 above it, without repeats. $115.51 → $120, $150, $200.
+ */
+export function cashSuggestions(dueCents: number, count = 3): number[] {
+  const due = Math.max(0, Math.round(dueCents));
+  const out: number[] = [];
+  for (const step of [500, 1000, 2000, 5000, 10000]) {
+    const next = Math.ceil((due + 1) / step) * step;
+    if (next > due && !out.includes(next)) out.push(next);
+    if (out.length === count) break;
+  }
+  return out;
+}
+
+/**
+ * Cash on the till: what was handed over (type it, tap a note, or use the
+ * pad), and the change, live, in green. The text is owned by the tender form
+ * so the sale posts exactly what is on screen.
+ *
+ * The first key after the amount was filled in starts a fresh number: the
+ * screen opens on the exact amount, and a cashier typing "120" means $120,
+ * not $115.51120.
+ */
+export function CashPad({
+  dueCents,
+  received,
+  onReceived,
+}: {
+  dueCents: number;
+  received: string;
+  onReceived: (next: string) => void;
+}) {
+  const fresh = React.useRef(true);
+  const { changeCents, short } = cashChange(received, dueCents);
+  const set = (value: string, startFresh: boolean) => {
+    fresh.current = startFresh;
+    onReceived(value);
+  };
+  const press = (key: string) => {
+    const current = fresh.current ? "" : received;
+    if (key === "back") {
+      set(current.slice(0, -1), false);
+      return;
+    }
+    if (key === ".") {
+      if (current.includes(".")) return;
+      set(`${current || "0"}.`, false);
+      return;
+    }
+    const [, decimals = null] = current.split(".");
+    if (decimals !== null && decimals.length >= 2) return;
+    if (current.replace(".", "").length >= 7) return;
+    set(current === "0" ? key : `${current}${key}`, false);
+  };
+  const quick = cashSuggestions(dueCents);
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <label className="flex h-[72px] shrink-0 items-center justify-between gap-3 rounded-xl border-2 border-accent bg-surface px-4">
+        <span className="text-caption font-extrabold uppercase tracking-wider text-faint-foreground">Cash received</span>
+        <input
+          value={received}
+          onChange={(event) => set(event.target.value, false)}
+          onFocus={(event) => event.target.select()}
+          inputMode="decimal"
+          aria-label="Cash received"
+          autoComplete="off"
+          className="w-40 min-w-0 bg-transparent text-right text-[34px] font-extrabold tabular-nums tracking-tight text-foreground outline-none"
+        />
+      </label>
+
+      <div className="grid shrink-0 grid-cols-4 gap-2">
+        <QuickNote label="Exact" pressed={parseCents(received) === dueCents} onClick={() => set((dueCents / 100).toFixed(2), true)} />
+        {quick.map((cents) => (
+          <QuickNote
+            key={cents}
+            label={formatCents(cents).replace(/\.00$/, "")}
+            pressed={parseCents(received) === cents}
+            onClick={() => set((cents / 100).toFixed(2), true)}
+          />
+        ))}
+      </div>
+
+      <div className="grid min-h-0 flex-1 grid-cols-3 gap-2 [grid-auto-rows:minmax(52px,1fr)]">
+        {["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0"].map((key) => (
+          <PadKey key={key} label={key} onClick={() => press(key)} />
+        ))}
+        <PadKey label={<Delete className="size-7" aria-hidden />} aria="Delete the last digit" onClick={() => press("back")} />
+      </div>
+
+      <div
+        role="status"
+        className={cn(
+          "flex h-16 shrink-0 items-center justify-between gap-4 rounded-xl px-4",
+          short ? "bg-destructive-soft text-destructive" : "bg-status-resolved-bg text-status-resolved-fg",
+        )}
+      >
+        <span className="text-[16px] font-extrabold">{short ? "Still owing" : "Change due"}</span>
+        <span className="text-[30px] font-extrabold tabular-nums tracking-tight">{formatCents(Math.abs(changeCents))}</span>
+      </div>
+    </div>
+  );
+}
+
+function QuickNote({ label, pressed, onClick }: { label: string; pressed: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={pressed}
+      className={cn(
+        "h-12 rounded-xl border text-[16px] font-extrabold tabular-nums transition-colors",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+        pressed ? "border-foreground bg-foreground text-background" : "border-border-strong bg-surface text-foreground hover:bg-surface-hover",
+      )}
+    >
+      {label}
+    </button>
+  );
+}
+
+function PadKey({ label, aria, onClick }: { label: React.ReactNode; aria?: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={aria}
+      className="flex items-center justify-center rounded-xl border border-border bg-surface-hover text-[26px] font-extrabold tabular-nums text-foreground transition-colors hover:bg-border/60 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+    >
+      {label}
+    </button>
+  );
+}
+
+type MethodTile = { method: TenderMethod; label: string; hint: string; icon: React.ComponentType<{ className?: string }>; disabled?: boolean };
+
+/**
+ * "Take payment": the left of the screen while the bill on the right is being
+ * paid. The amount, every way to pay at once (nothing hidden behind "More"),
+ * and the chosen tender's own panel (cash pad, card machine, reference).
+ */
+export function PaymentWork({
+  dueCents,
+  summary,
+  method,
+  onMethod,
+  creditCents,
+  customerName,
+  hasCardMachine,
+  onBack,
+  pending,
+  children,
+}: {
+  dueCents: number;
+  /** "Sam Carter · Repair #1043 and 1 item" */
+  summary: string;
+  method: TenderMethod;
+  onMethod: (method: TenderMethod) => void;
+  creditCents: number;
+  customerName: string | null;
+  hasCardMachine: boolean;
+  onBack: () => void;
+  pending: boolean;
+  /** The chosen tender's panel. */
+  children: React.ReactNode;
+}) {
+  const methods: MethodTile[] = [
+    { method: "CASH", label: "Cash", hint: "Notes and coins", icon: Banknote },
+    { method: "CARD", label: "Card", hint: hasCardMachine ? "Card machine or typed in" : "Your card machine", icon: CreditCard },
+    { method: "SPLIT", label: "Cash + card", hint: "Part each way", icon: Split },
+    { method: "CHECK", label: "Check", hint: "Add a reference", icon: ReceiptText },
+    {
+      method: "CREDIT",
+      label: "Store credit",
+      hint: creditCents > 0 ? `${formatCents(creditCents)} available` : customerName ? `${customerName} has none` : "Add a customer with credit",
+      icon: Wallet,
+      disabled: creditCents <= 0,
+    },
+    { method: "OTHER", label: "Other", hint: "Add a reference", icon: Ellipsis },
+  ];
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
+      <div className="flex h-11 shrink-0 items-center justify-between gap-3">
+        <h1 className="text-[24px] font-extrabold tracking-tight">Take payment</h1>
+        <Button variant="outline" onClick={onBack} disabled={pending} className="h-11 rounded-xl">
+          <ArrowLeft aria-hidden />
+          Back to sale
+        </Button>
+      </div>
+
+      <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+        <div className="flex min-h-0 flex-col gap-4">
+          <section className="flex flex-col justify-center gap-1 rounded-2xl border border-border bg-surface p-5 lg:flex-1">
+            <span className="text-caption font-extrabold uppercase tracking-wider text-faint-foreground">To pay</span>
+            <span className="text-[56px] font-extrabold leading-[1.05] tabular-nums tracking-tight text-foreground xl:text-[80px]" data-testid="pay-due">
+              {formatCents(dueCents)}
+            </span>
+            <span className="text-[15px] font-semibold text-muted-foreground">{summary}</span>
+          </section>
+
+          <section aria-label="How are they paying?" className="flex shrink-0 flex-col gap-3 rounded-2xl border border-border bg-surface p-5">
+            <span className="text-caption font-extrabold uppercase tracking-wider text-faint-foreground">How are they paying?</span>
+            <div role="radiogroup" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              {methods.map((tile) => {
+                const Icon = tile.icon;
+                const on = method === tile.method;
+                return (
+                  <button
+                    key={tile.method}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    disabled={tile.disabled || pending}
+                    onClick={() => onMethod(tile.method)}
+                    className={cn(
+                      "flex min-h-[88px] flex-col justify-center gap-1.5 rounded-xl border px-3.5 text-left transition-colors",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      on
+                        ? "border-2 border-accent bg-accent-soft px-[13px] text-accent-soft-foreground"
+                        : "border-border-strong bg-surface text-foreground hover:bg-surface-hover",
+                      "disabled:cursor-not-allowed disabled:border-dashed disabled:bg-surface-hover/60 disabled:text-faint-foreground",
+                    )}
+                  >
+                    <Icon className="size-6" aria-hidden />
+                    <span className="text-[15.5px] font-extrabold leading-tight">{tile.label}</span>
+                    <span className={cn("text-caption font-semibold leading-tight", on ? "" : "text-faint-foreground")}>{tile.hint}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+
+        <section aria-label="Payment details" className="flex min-h-0 flex-col gap-3 overflow-y-auto rounded-2xl border border-border bg-surface p-5">
+          {children}
+        </section>
+      </div>
+    </div>
+  );
+}

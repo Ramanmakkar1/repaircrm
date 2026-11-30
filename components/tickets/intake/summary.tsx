@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
-import { LAST_STEP, type SummaryRow } from "./flow";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { LAST_STEP, STEPS, type SummaryRow } from "./flow";
 
 /**
  * "This repair": what has been chosen so far, one row each with a Change that
@@ -18,6 +19,10 @@ export function SummaryPanel({
   pending,
   showActions = true,
   className,
+  till = false,
+  step = LAST_STEP,
+  onNext,
+  onBack,
 }: {
   rows: SummaryRow[];
   onChange: (step: number) => void;
@@ -27,7 +32,78 @@ export function SummaryPanel({
   /** Off where the phone's bar carries the button instead. */
   showActions?: boolean;
   className?: string;
+  /**
+   * The till's right-hand panel: full height like the Sell screen's bill, the rows
+   * in the middle, and the one big button at the foot: Next on the way through,
+   * Check in repair on the last step, with Back (or Cancel) under it.
+   */
+  till?: boolean;
+  step?: number;
+  onNext?: () => void;
+  onBack?: () => void;
 }) {
+  if (till) {
+    const last = step === LAST_STEP;
+    return (
+      <div className={cn("flex min-h-0 flex-1 flex-col", className)}>
+        <div className="flex h-[60px] shrink-0 items-center justify-between gap-3 border-b border-border px-5">
+          <h2 className="text-[18px] font-extrabold tracking-tight">This repair</h2>
+          <span className="rounded-md bg-surface-hover px-2.5 py-1 text-label font-bold text-muted-foreground">Not saved yet</span>
+        </div>
+        <dl className="min-h-0 flex-1 divide-y divide-border overflow-y-auto px-5">
+          {rows.map((row) => {
+            const current = row.step === step;
+            return (
+              <div key={row.label} className="flex min-h-[72px] items-center gap-3 py-2">
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <dt className={cn("text-caption font-extrabold uppercase tracking-wider", current ? "text-accent-soft-foreground" : "text-faint-foreground")}>{row.label}</dt>
+                  <dd className="min-w-0 break-words text-[16px] font-bold leading-snug">
+                    {row.value || <span className="font-semibold text-faint-foreground">{row.empty}</span>}
+                  </dd>
+                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="h-11 shrink-0 px-3 text-label font-bold"
+                  aria-label={`Change ${row.label.toLowerCase()}`}
+                  onClick={() => onChange(row.step)}
+                >
+                  Change
+                </Button>
+              </div>
+            );
+          })}
+        </dl>
+        <div className="flex shrink-0 flex-col gap-2.5 border-t border-border px-5 pb-5 pt-4">
+          {last && reason ? (
+            <p id="ci-reason" role="status" className="text-[14px] font-semibold text-muted-foreground">{reason}</p>
+          ) : null}
+          {last ? (
+            <Button
+              type="submit"
+              disabled={pending}
+              aria-disabled={reason ? true : undefined}
+              aria-describedby={reason ? "ci-reason" : undefined}
+              className={cn("h-[68px] w-full rounded-2xl text-[19px] font-extrabold", reason && "opacity-60")}
+            >
+              {pending ? "Checking in…" : "Check in repair"}
+            </Button>
+          ) : (
+            <Button type="button" onClick={onNext} className="h-[68px] w-full rounded-2xl text-[19px] font-extrabold">
+              Next: {STEPS[step + 1]?.label}
+              <ArrowRight aria-hidden className="size-5" />
+            </Button>
+          )}
+          {step > 0 && onBack ? (
+            <Button type="button" variant="outline" onClick={onBack} className="h-12 w-full rounded-xl text-[15px] font-bold">
+              <ArrowLeft aria-hidden className="size-5" />
+              Back to {STEPS[step - 1]?.label}
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className={cn("flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4", className)}>
       <h2 className="text-lg font-semibold">This repair</h2>

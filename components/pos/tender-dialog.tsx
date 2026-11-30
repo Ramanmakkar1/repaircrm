@@ -27,6 +27,8 @@ import { TerminalPanel } from "@/components/payments/terminal-panel";
 import { useStripeTerminal } from "@/components/payments/use-stripe-terminal";
 import { formatCents, parseCents } from "@/lib/money";
 import type { CardFlow } from "@/lib/payments/card-machine";
+import { createPortal } from "react-dom";
+import { CashPad } from "./payment-screen";
 import { CashTender, cashChange } from "./tender-pieces";
 import { METHOD_LABELS, type TenderMethod } from "./types";
 
@@ -143,7 +145,14 @@ export function TenderDialog({
   );
 }
 
-function TenderForm({
+/**
+ * One tender's form. In the dialog (Full mode, and anything that still opens a
+ * modal) it carries Cancel and its own confirm. On the till it is `inline`: it
+ * fills the right of the payment screen, cash gets the number pad, and the
+ * confirm button is drawn at the foot of the bill (`submitSlot`), where the big
+ * button always is. The button submits this form through its `form` attribute.
+ */
+export function TenderForm({
   method,
   totalCents,
   customerCredit,
@@ -154,6 +163,7 @@ function TenderForm({
   cardFlow,
   onClose,
   onConfirm,
+  inline,
 }: {
   method: TenderMethod;
   totalCents: number;
@@ -165,6 +175,7 @@ function TenderForm({
   cardFlow: CardFlow;
   onClose: () => void;
   onConfirm: (input: TenderConfirm) => void;
+  inline?: { formId: string; submitSlot: HTMLElement | null };
 }) {
   const isSplit = method === "SPLIT";
   const isCash = method === "CASH";
@@ -237,8 +248,29 @@ function TenderForm({
     );
   }
 
+  const confirmLabel = pending
+    ? "Finishing…"
+    : isSplit
+      ? "Card approved — record cash + card"
+      : isCard
+        ? `Approved — finish ${formatCents(totalCents)}`
+        : isCash
+          ? `Take ${formatCents(receivedCents)} cash`
+          : `Take ${formatCents(totalCents)}`;
+  const inlineSubmit = inline ? (
+    <Button
+      type="submit"
+      form={inline.formId}
+      disabled={blocked}
+      className="h-[68px] w-full rounded-2xl text-[19px] font-extrabold"
+    >
+      {pending ? <Loader2 className="animate-spin" /> : <ACTIONS.save />}
+      {confirmLabel}
+    </Button>
+  ) : null;
+
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
+    <form id={inline?.formId} onSubmit={submit} className={cn("flex flex-col gap-4", inline && "min-h-0 flex-1")}>
       {error ? (
         <div
           role="alert"
@@ -273,7 +305,11 @@ function TenderForm({
       ) : null}
 
       {isCash ? (
-        <CashTender dueCents={totalCents} received={received} onReceived={setReceived} />
+        inline ? (
+          <CashPad dueCents={totalCents} received={received} onReceived={setReceived} />
+        ) : (
+          <CashTender dueCents={totalCents} received={received} onReceived={setReceived} />
+        )
       ) : method === "CREDIT" ? (
         <p
           className={cn(
@@ -317,9 +353,12 @@ function TenderForm({
         />
       ) : null}
 
-      {/* Stacked on a phone, with the confirm on top under the thumb: at
+      {inline ? (
+        inline.submitSlot ? createPortal(inlineSubmit, inline.submitSlot) : inlineSubmit
+      ) : (
+      /* Stacked on a phone, with the confirm on top under the thumb: at
           390px two full-size buttons side by side put "Take $1,284.50" one
-          careless tap away from "Cancel". */}
+          careless tap away from "Cancel". */
       <DialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:gap-2.5">
         <Button
           type="button"
@@ -352,6 +391,7 @@ function TenderForm({
           )}
         </Button>
       </DialogFooter>
+      )}
     </form>
   );
 }

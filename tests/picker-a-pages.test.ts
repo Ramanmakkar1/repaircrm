@@ -23,7 +23,7 @@ vi.mock("@/lib/auth", () => ({
 const prefs = { simple: true, density: "comfortable", theme: "light", railCollapsed: false };
 vi.mock("@/lib/prefs", () => ({ readUiPrefs: vi.fn(async () => prefs) }));
 vi.mock("@/lib/ai", () => ({ aiEnabled: () => false, sttEnabled: () => false }));
-vi.mock("@/lib/location", () => ({ newRecordLocationId: vi.fn(async () => "loc_1") }));
+vi.mock("@/lib/location", () => ({ newRecordLocationId: vi.fn(async () => "loc_1"), locationWhere: vi.fn(async () => ({ locationId: "loc_1" })) }));
 vi.mock("@/lib/payments", () => ({ paymentsLive: () => false, readTerminalLocationId: () => null, stripeTestMode: () => true }));
 vi.mock("@/lib/payments/square", () => ({ squareConnectionStatus: vi.fn(async () => ({ connected: false })), listSquareDevices: vi.fn(async () => []) }));
 vi.mock("@/components/billing/queries", () => ({
@@ -132,13 +132,21 @@ describe("Sell page", () => {
     expect(callsTo("product.findMany")[0].args.select).toMatchObject({ catalogImage: true });
   });
 
-  it("the shelf box shows the chosen picture in Easy and Full mode", async () => {
-    const chosen = catalogEntryByKey("wall-charger")!.image;
+  it("the till's product tile is handed the chosen picture in Easy and Full mode (shelves are chips, with no photos)", async () => {
+    expect(catalogEntryByKey("wall-charger")?.image).toBeTruthy();
     for (const simple of [true, false]) {
       prefs.simple = simple;
       resetDb();
       seedSell("wall-charger");
-      expect(await renderSell(), `simple=${simple}`).toContain(`src="${chosen}"`);
+      const html = await renderSell();
+      expect(catalogOf(html), `simple=${simple}`).toBe("wall-charger");
+      expect(html, `simple=${simple}`).toContain(`aria-label="Add ${NAME} to sale"`);
+      expect(html, `simple=${simple}`).toContain(">Zorblax shelf</button>");
+      expect(html, `simple=${simple}`).not.toContain("What are you selling?");
     }
+    // A product with no chosen picture hands on none.
+    resetDb();
+    seedSell(null);
+    expect(catalogOf(await renderSell())).toBe("none");
   });
 });

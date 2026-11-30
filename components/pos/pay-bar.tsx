@@ -28,6 +28,7 @@ export function PayBar({
   itemCount,
   dueCents,
   tendersRef,
+  onTender,
   disabled,
   className,
 }: {
@@ -58,6 +59,13 @@ export function PayBar({
   if (itemCount === 0 || tendersVisible) return null;
 
   const pay = () => {
+    // The till: Pay opens the payment screen, the same as the bill's own Pay.
+    if (onTender) {
+      onTender("CASH");
+      window.scrollTo({ top: 0 });
+      document.querySelector("main")?.scrollTo({ top: 0 });
+      return;
+    }
     const row = tendersRef.current;
     if (!row) return;
     row.scrollIntoView({ behavior: "smooth", block: "end" });

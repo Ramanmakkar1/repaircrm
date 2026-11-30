@@ -391,7 +391,7 @@ function MoreTenders({
  * than a number field: at a counter "one more of those" is a thumb, not a
  * keyboard. Stepping to zero removes the line.
  */
-function TerminalLine({
+export function TerminalLine({
   line,
   product,
   disabled,

@@ -53,11 +53,19 @@ describe("the shell renders on the server in both modes", () => {
     expect(html).toContain("rf-main");
   });
 
-  it("shows one Home button instead of two when Back would only go Home", () => {
-    const html = shell("/customers");
+  it("shows one Home button instead of two when Back would only go Home (a screen off the rail, like Invoices)", () => {
+    const html = shell("/invoices");
     expect(html).toContain('aria-label="Back to Home"');
     // Phone keeps the arrow; from sm up the single Home button is the outline one.
     expect(html).toMatch(/<a[^>]*href="\/counter"[^>]*aria-label="Back to Home"[^>]*>/);
+  });
+
+  it("a rail place (Customers) is a top level: the shop's name, no Back", () => {
+    const html = shell("/customers");
+    expect(html).not.toContain("Back to");
+    expect(html).toContain('data-shop-name="true"');
+    // One level down, Back returns to the list.
+    expect(shell("/customers/c1")).toContain('aria-label="Back to Customers"');
   });
 
   it("shows Back on a guided entry screen too (it used to hide at tablet width)", () => {

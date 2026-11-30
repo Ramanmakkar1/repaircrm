@@ -259,10 +259,22 @@ describe("JobPrimaryAction", () => {
     expect(out).toContain("Hand over anyway");
   });
 
-  it("makes the invoice when there is unbilled work, with the same dialog as before", () => {
+  it("sends unbilled work at the pickup shelf to the till with this repair on the bill, the hand-over beside it", () => {
     const out = render("Ready for Pickup", { unbilled: true });
-    expect(out).toContain("Make invoice");
-    expect(out).toContain('aria-haspopup="dialog"');
+    expect(out).toContain("Take payment at the till");
+    expect(out).toContain("Opens Sell with this repair on the bill, deposit already off.");
+    expect(out).toMatch(/<a[^>]*href="\/pos\?ticket=t1"[^>]*>[\s\S]*?Take payment at the till<\/a>/);
+    expect(out).toMatch(/<a[^>]*class="[^"]*\bh-14\b[^"]*"[^>]*href="\/pos\?ticket=t1"|<a[^>]*href="\/pos\?ticket=t1"[^>]*class="[^"]*\bh-14\b/);
+    expect(out).toContain("Hand over anyway");
+    expect(out).not.toContain("Make invoice");
+  });
+
+  it("still makes the invoice, with the same dialog as before, for unbilled work on a repair that is done", () => {
+    for (const out of [render("Resolved", { unbilled: true }), render("Resolved", { unbilled: true, pickedUp: true })]) {
+      expect(out).toContain("Make invoice");
+      expect(out).toContain('aria-haspopup="dialog"');
+      expect(out).not.toContain("/pos?ticket=");
+    }
   });
 
   it("views the invoice on a Resolved repair and offers to reopen", () => {

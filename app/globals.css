@@ -131,6 +131,10 @@
 /* Moving between areas: a calm 200ms fade (app/(app)/template.tsx). Opacity only. */
 @keyframes rf-page-enter { from { opacity: 0; } to { opacity: 1; } }
 .rf-page-enter { animation: rf-page-enter 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/* The till is one fixed screen from md (app-shell.tsx `isTillScreen`): the page wrapper fills it so only its lists scroll. */
+@media (min-width: 48rem) {
+  main[data-till="true"] .rf-page-enter { height: 100%; }
+}
 @media (prefers-reduced-motion: reduce) {
   .rf-page-enter { animation: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
@@ -265,6 +269,11 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
   /* surfaces — white cards and rail on a whisper-slate canvas; hairlines do the separating */
   --background: #f8fafc; /* app canvas: a breath of slate, so white cards read as cards */
   --sidebar-bg: #ffffff; /* the rail, divided from the page by its border */
+  /* The till rail: dark ink in both themes, so the working screen reads as a counter terminal. */
+  --rail-bg: #0f172a;
+  --rail-hover: #1e293b;
+  --rail-foreground: #cbd5e1; /* 11.6:1 on rail-bg */
+  --rail-foreground-strong: #ffffff;
   --surface: #ffffff; /* cards, topbar, popovers */
   --surface-hover: #f1f5f9; /* hovers, chips, table header bands */
   --overlay: rgb(15 23 42 / 0.45);
@@ -410,6 +419,10 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
 
   --color-background: var(--background);
   --color-sidebar-bg: var(--sidebar-bg);
+  --color-rail-bg: var(--rail-bg);
+  --color-rail-hover: var(--rail-hover);
+  --color-rail-foreground: var(--rail-foreground);
+  --color-rail-foreground-strong: var(--rail-foreground-strong);
   --color-surface: var(--surface);
   --color-surface-hover: var(--surface-hover);
   --color-overlay: var(--overlay);
@@ -469,6 +482,10 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
   :root:not([data-theme="light"]) {
     --background: #0b1120; /* canvas sits BELOW the rail and cards (homepage night navy) */
     --sidebar-bg: #0e1526;
+    --rail-bg: #050a17;
+    --rail-hover: #16213a;
+    --rail-foreground: #b4c0d3;
+    --rail-foreground-strong: #ffffff;
     --surface: #111827;
     --surface-hover: #1a2436;
     --overlay: rgb(2 6 23 / 0.65);
@@ -529,6 +546,10 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
 [data-theme="dark"] {
   --background: #0b1120; /* canvas sits BELOW the rail and cards (homepage night navy) */
   --sidebar-bg: #0e1526;
+  --rail-bg: #050a17;
+  --rail-hover: #16213a;
+  --rail-foreground: #b4c0d3;
+  --rail-foreground-strong: #ffffff;
   --surface: #111827;
   --surface-hover: #1a2436;
   --overlay: rgb(2 6 23 / 0.65);

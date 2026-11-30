@@ -184,6 +184,15 @@ function ActionButton({
           </Link>
         </Button>
       ) : null;
+    case "till":
+      return (
+        <Button asChild variant={variant} className={size}>
+          <Link href={`/pos?ticket=${encodeURIComponent(ticketId)}`}>
+            <ACTIONS.pay aria-hidden />
+            {copy.label}
+          </Link>
+        </Button>
+      );
     case "invoice":
       return (
         <MakeInvoiceButton

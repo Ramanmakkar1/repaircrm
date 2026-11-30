@@ -91,9 +91,12 @@ const render = async (params: Record<string, string> = {}) =>
 const ticketQueries = () => calls.filter((call) => call.path.startsWith("ticket."));
 
 describe("Repairs list, Easy mode", () => {
-  it("shows one New repair button, the day-to-day tabs with counts, one big search, and a card per repair", async () => {
+  it("keeps the Board/List switch but no New repair of its own (it is in the top bar), the day-to-day tabs with counts, one big search, and a card per repair", async () => {
     const html = await render({ view: "list" });
-    expect(html.match(/New repair/g)).toHaveLength(1);
+    expect(html).not.toContain("New repair");
+    expect(html).not.toContain('href="/tickets/new"');
+    expect(html).toContain('aria-label="Show repairs as"');
+    expect(html).toMatch(/aria-current="page"[^>]*>(?:<svg.*?<\/svg>)?List</);
     for (const label of ["Open jobs", "Ready for pickup", "Needs reply", "Overdue", "All", "In Progress", "Waiting for Parts", "Resolved"]) {
       expect(html).toContain(label);
     }
@@ -256,7 +259,7 @@ describe("Repairs board (the default view)", () => {
     handlers["cannedResponse.findMany"] = () => [];
   });
 
-  it("opens on four fixed columns, each counted once in its header, with no list tabs", async () => {
+  it("opens on four fixed columns, each counted once in its header, with no list tabs and no New repair of its own", async () => {
     const html = await render();
     const columns = [...html.matchAll(/<h2 id="board-[a-z-]+"[^>]*><span[^>]*>([^<]+)<\/span><span[^>]*>(\d+)<\/span><\/h2>/g)].map((match) => [match[1], match[2]]);
     expect(columns).toEqual([
@@ -267,7 +270,11 @@ describe("Repairs board (the default view)", () => {
     ]);
     expect(html).not.toContain("Open jobs");
     expect(html).not.toContain("#1006");
-    expect(html.match(/New repair/g)).toHaveLength(1);
+    // New repair lives in the top bar on every screen; the header keeps the Board/List switch.
+    expect(html).not.toContain("New repair");
+    expect(html).not.toContain('href="/tickets/new"');
+    expect(html).toContain('aria-label="Show repairs as"');
+    expect(html).toMatch(/aria-current="page"[^>]*>(?:<svg.*?<\/svg>)?Board</);
     expect(html).toContain('aria-label="Search repairs"');
   });
 
@@ -280,8 +287,9 @@ describe("Repairs board (the default view)", () => {
     expect(html).toContain('href="/tickets/new">Check in your first repair</a>');
     expect(html).not.toContain("Nothing here");
     expect(html).not.toContain('aria-label="Repairs board"');
-    // One primary: the header's New repair steps back to an outline.
-    expect(html).toMatch(/border-border-strong[^"]*"[^>]*href="\/tickets\/new">.*?New repair/);
+    // One primary: the welcome's button is the page's only way to /tickets/new (New repair is in the top bar).
+    expect(html.match(/href="\/tickets\/new"/g)).toHaveLength(1);
+    expect(html).not.toContain("New repair");
   });
 
   it("names a search that finds no open repair, with a way to clear it", async () => {
@@ -362,14 +370,16 @@ describe("Repairs board (the default view)", () => {
     expect(findElement(element, RepairSheet)).toBeNull();
   });
 
-  it("shows the front desk the bill and the money step in the panel", async () => {
+  it("shows the front desk the bill and the money step in the panel: the till, with this repair on the bill", async () => {
     const element = await TicketsPage({ searchParams: Promise.resolve({ open: "t_1" }) });
     const panel = renderToStaticMarkup(findElement(element, RepairSheet)?.props.children as React.ReactElement);
     expect(panel).toContain("Screen replacement");
     expect(panel).toContain("$189.00");
     // 5% tax on the taxable line.
     expect(panel).toContain("$198.45");
-    expect(panel).toContain("Make invoice");
+    // Ready for pickup with unbilled work: the money step is the till, not an invoice.
+    expect(panel).toContain("Take payment at the till");
+    expect(panel).toContain('href="/pos?ticket=t_1"');
     expect(panel).toContain('href="tel:7805550142"');
     expect(panel).toContain('href="sms:7805550142"');
     expect(panel).toContain('href="/tickets/t_1"');

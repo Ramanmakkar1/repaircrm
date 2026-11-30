@@ -2,24 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AudioLines, Home, type LucideIcon } from "lucide-react";
+import { AudioLines, type LucideIcon } from "lucide-react";
 import { OPEN_SHOP_ASSISTANT } from "@/components/assistant/assistant-events";
 import { useShopProfile } from "@/components/shop-profile/shop-profile-provider";
 import { cn } from "@/components/ui/cn";
 import type { EnabledModules, ShopTypeId } from "@/lib/shop-profile-ui";
-import { activeCoreHref, tailoredRail } from "./rail-items";
+import { activeCoreHref, tillRail } from "./rail-items";
 
 type Tab = { key: string; label: string; href: string; Icon: LucideIcon; /** Other areas that live under this tab. */ also?: readonly string[] };
 
 /**
  * Which tab a screen belongs to. Every screen lights exactly one tab, so the
  * person always knows where they are: a tab's own pages first, then the areas
- * it carries (Sell carries Invoices and Quotes), and anything else (Reports,
- * Settings, Home's hubs) lights Home.
+ * it carries (Sell carries Invoices and Quotes; More carries Stock, Reports and
+ * Settings), and anything else lights the first tab, which is home.
  */
 export function activeTab(tabs: readonly Tab[], path: string): string {
   const href = activeCoreHref(tabs, path);
-  return tabs.find((tab) => tab.href === href)?.key ?? "home";
+  return tabs.find((tab) => tab.href === href)?.key ?? tabs[0]?.key ?? "home";
 }
 
 const TAB_KEY: Record<string, string> = {
@@ -30,34 +30,36 @@ const TAB_KEY: Record<string, string> = {
   "/estimates": "quotes",
   "/invoices": "invoices",
   "/inventory": "stock",
+  "/counter/tools": "more",
 };
 
 /**
- * The phone tab bar: four places and Ask, taken from the same tailored list as
- * the rail (tailoredRail), so the names always match: Home, Repairs (or Bench),
- * Customers, then the shop's money place (Sell, Quotes or Invoices). A
- * technician has no money place, so their fourth tab is Stock (or Parts).
- * Stock is always one tap away on Home.
+ * The phone tab bar: four places and Ask, from the same till list as the rail
+ * (tillRail), so the names always match. The first three places (Sell, Repairs,
+ * Customers for the counter; Repairs, Customers and the next place for a
+ * technician), then More, which holds Stock, Reports and every other tool.
+ * There is no Home tab: the first place is home.
  */
 export function phoneTabs(
   role: string,
   shopType?: ShopTypeId,
   enabledModules?: Partial<EnabledModules>,
 ): Tab[] {
-  const core = tailoredRail(role, shopType ?? "phone_tablet", enabledModules).core;
-  const tab = (item: (typeof core)[number]): Tab => ({
+  const { items } = tillRail(role, shopType ?? "phone_tablet", enabledModules);
+  const tab = (item: (typeof items)[number]): Tab => ({
     key: TAB_KEY[item.href] ?? item.href,
     label: item.shortLabel ?? item.label,
     href: item.href,
-    Icon: item.href === "/counter" ? Home : item.icon,
+    Icon: item.icon,
     also: item.also,
   });
-  const pick = (href: string) => core.find((item) => item.href === href);
-  const money = core.find((item) => item.money);
-  const fourth = money ?? pick("/inventory") ?? core.find((item) => !["/counter", "/tickets", "/customers"].includes(item.href));
-  return [pick("/counter"), pick("/tickets"), pick("/customers"), fourth]
-    .filter((item): item is (typeof core)[number] => Boolean(item))
-    .map(tab);
+  const more = items.find((item) => item.href === "/counter/tools");
+  const places = items.filter((item) => item !== more).slice(0, 3);
+  // More carries the rail places that have no tab of their own (Stock, Reports),
+  // and Settings, so those screens light More rather than the first tab.
+  const carried = items.filter((item) => item !== more && !places.includes(item)).flatMap((item) => [item.href, ...(item.also ?? [])]);
+  const moreTab = more ? { ...more, also: [...new Set([...(more.also ?? []), ...carried, "/settings"])] } : null;
+  return [...places, ...(moreTab ? [moreTab] : [])].map(tab);
 }
 
 /**
