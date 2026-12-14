@@ -154,7 +154,7 @@
   text-decoration: none;
 }
 
-.rh-footer :is(a):focus-visible {
+.rh-footer.rh-footer :is(a):focus-visible {
   outline: 2px solid #93c5fd;
   outline-offset: 3px;
   border-radius: 6px;

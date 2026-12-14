@@ -139,7 +139,7 @@
   font-size: 1rem;
 }
 
-.site-nav-bar :is(a, button):focus-visible {
+.site-nav-bar.site-nav-bar :is(a, button):focus-visible {
   outline: 2px solid var(--nav-accent);
   outline-offset: 2px;
 }

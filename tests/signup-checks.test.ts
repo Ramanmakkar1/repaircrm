@@ -25,3 +25,12 @@ describe("create-a-shop checks", () => {
     expect(fieldForServerError("Something else")).toBeUndefined();
   });
 });
+
+describe("sign-in checks", async () => {
+  const { checkLogin } = await import("@/app/(auth)/login/login-form");
+  it("says what is missing under the field", () => {
+    expect(checkLogin("", "")).toEqual({ email: "Enter the email you signed up with.", password: "Enter your password." });
+    expect(checkLogin("alex@shop", "x").email).toMatch(/incomplete/);
+    expect(checkLogin("alex@shop.com", "x")).toEqual({});
+  });
+});

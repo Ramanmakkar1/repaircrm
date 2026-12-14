@@ -31,7 +31,7 @@ export async function loginAction(
     String(formData.get("password") ?? "")
   );
 
-  if (result.status === "error") return { error: result.error };
+  if (result.status === "error") return { error: result.error, values: { email: String(formData.get("email") ?? "") } };
   if (result.status === "shop-deletion-pending") return { error: result.error, shopDeletionPending: true };
 
   // redirect() throws — keep it out of any try/catch.
