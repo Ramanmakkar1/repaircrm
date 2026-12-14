@@ -7,10 +7,11 @@ import { signupAction, type AuthFormState } from "../actions";
 import { ErrorBanner, Field, SubmitButton } from "../form-parts";
 import { checkSignup, fieldForServerError, type SignupErrors, type SignupField } from "./signup-checks";
 
-const ORDER: SignupField[] = ["shopName", "name", "email", "password"];
+const ORDER: SignupField[] = ["shopName", "email", "password"];
 
 /**
- * Create a shop. Mistakes are explained in words under the field they belong
+ * Create a shop: shop name, email and password, nothing more (your own name
+ * and the shop's details are asked in setup afterwards). Mistakes are explained in words under the field they belong
  * to (never as a browser bubble), checked when Create shop is pressed and
  * then again as each field is left, and the cursor goes to the first one to
  * fix. A refusal from the server (an email already in use) lands under its
@@ -32,7 +33,6 @@ export function SignupForm({ email }: { email?: string }) {
     const data = new FormData(form);
     return {
       shopName: String(data.get("shopName") ?? ""),
-      name: String(data.get("name") ?? ""),
       email: String(data.get("email") ?? ""),
       password: String(data.get("password") ?? ""),
     };
@@ -75,14 +75,6 @@ export function SignupForm({ email }: { email?: string }) {
         placeholder="e.g. Downtown Device Repair"
         defaultValue={values?.shopName}
         error={shown.shopName}
-      />
-      <Field
-        label="Your name"
-        name="name"
-        autoComplete="name"
-        placeholder="e.g. Alex Rivera"
-        defaultValue={values?.name}
-        error={shown.name}
       />
       <Field
         label="Email"

@@ -55,6 +55,7 @@ export type WizardData = {
   completed: StepKey[];
   skipped: StepKey[];
   shop: {
+    ownerName: string;
     name: string;
     phone: string;
     address1: string;
@@ -438,6 +439,9 @@ function ShopStep({ data, onDone, onSkip, nextTitle }: StepProps) {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Shop name" htmlFor="setup-name">
             <Input id="setup-name" {...field("name")} maxLength={120} className={BOX} />
+          </Field>
+          <Field label="Your name" htmlFor="setup-owner">
+            <Input id="setup-owner" {...field("ownerName")} maxLength={120} autoComplete="name" className={BOX} />
           </Field>
           <Field label="Phone" htmlFor="setup-phone">
             <Input id="setup-phone" {...field("phone")} maxLength={40} inputMode="tel" className={BOX} />

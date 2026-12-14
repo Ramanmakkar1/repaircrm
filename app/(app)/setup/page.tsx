@@ -35,7 +35,7 @@ export default async function SetupPage({
   const [session, params] = await Promise.all([requireUser(), searchParams]);
   if (session.role !== "OWNER") redirect("/counter");
 
-  const [shop, teamCount, productCount, sampleTicket] = await Promise.all([
+  const [shop, teamCount, productCount, sampleTicket, owner] = await Promise.all([
     db.shop.findUnique({
       where: { id: session.shopId },
       select: {
@@ -60,6 +60,7 @@ export default async function SetupPage({
       orderBy: { createdAt: "desc" },
       select: { id: true, number: true },
     }),
+    db.user.findUnique({ where: { id: session.userId }, select: { name: true } }),
   ]);
 
   if (!shop) redirect("/counter");
@@ -74,6 +75,7 @@ export default async function SetupPage({
     completed: state.completed ?? [],
     skipped: state.skipped ?? [],
     shop: {
+      ownerName: owner?.name ?? "",
       name: shop.name,
       phone: shop.phone ?? "",
       address1: shop.address1 ?? "",

@@ -50,7 +50,6 @@ export async function signupAction(
 ): Promise<AuthFormState> {
   const typed = {
     shopName: String(formData.get("shopName") ?? ""),
-    name: String(formData.get("name") ?? ""),
     email: String(formData.get("email") ?? ""),
   };
   const result = await signup({ ...typed, password: String(formData.get("password") ?? "") });
