@@ -7,7 +7,7 @@ import { loadDocumentFormData } from "@/components/billing/queries";
 import { loadOpenRepairs, loadRecentCustomerIds } from "@/components/billing/bill/server";
 import { createEstimateAction } from "../actions";
 
-export const metadata = { title: "New estimate · Repairs helper" };
+export const metadata = { title: "New quote · Repairs helper" };
 
 export default async function NewEstimatePage({
   searchParams,
@@ -53,8 +53,8 @@ export default async function NewEstimatePage({
   // "This estimate" can start at the very top of the page. Full mode keeps it above the form.
   const header = (
     <PageHeader
-      breadcrumbs={uiPrefs.simple ? [{ label: "Estimates", href: "/estimates" }, { label: "New estimate" }] : undefined}
-      title="New estimate"
+      breadcrumbs={uiPrefs.simple ? [{ label: "Quotes", href: "/estimates" }, { label: "New quote" }] : undefined}
+      title="New quote"
       description={uiPrefs.simple ? undefined : "Quote the job first — an approved estimate becomes an invoice in one click."}
     />
   );

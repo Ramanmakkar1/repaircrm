@@ -21,10 +21,10 @@ const APP = [...files("app/(app)"), ...files("components")].filter(
 );
 
 describe("one name per area, the same in the rail, the tab bar and the title", () => {
-  it("says Bench and Parts for a computer shop, Repairs and Stock for a phone shop", () => {
-    expect(areaLabel("computer_laptop", "/tickets", "Repairs")).toBe("Bench");
-    expect(areaLabel("computer_laptop", "/inventory", "Stock")).toBe("Parts");
-    expect(areaLabel("console_microsoldering", "/inventory", "Stock")).toBe("Parts");
+  it("says Repairs and Stock in every shop type", () => {
+    expect(areaLabel("computer_laptop", "/tickets", "Repairs")).toBe("Repairs");
+    expect(areaLabel("computer_laptop", "/inventory", "Stock")).toBe("Stock");
+    expect(areaLabel("console_microsoldering", "/inventory", "Stock")).toBe("Stock");
     expect(areaLabel("phone_tablet", "/tickets?status=Ready", "Repairs")).toBe("Repairs");
     expect(areaLabel("phone_tablet", "/reports", "Reports")).toBe("Reports");
   });

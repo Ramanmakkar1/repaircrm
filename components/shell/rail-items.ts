@@ -156,7 +156,7 @@ export function tailoredRail(
       continue;
     }
 
-    // If Parts Stock is turned off, swap the 5th core slot to Appointments (or Enquiries).
+    // If Stock is turned off, swap the 5th core slot to Appointments (or Enquiries).
     if (
       item.href === "/inventory" &&
       enabledModules &&
@@ -166,7 +166,7 @@ export function tailoredRail(
       if (enabledModules.appointments !== false && !hasAppointments) {
         core.push({
           label: "Appointments",
-          shortLabel: "Booking",
+          shortLabel: "Appointments",
           href: "/appointments",
           icon: ICONS.appointment,
         });
@@ -186,7 +186,7 @@ export function tailoredRail(
       if (item.money && role === "TECH") {
         core.push({
           label: "Appointments",
-          shortLabel: "Booking",
+          shortLabel: "Appointments",
           href: "/appointments",
           icon: ICONS.appointment,
         });

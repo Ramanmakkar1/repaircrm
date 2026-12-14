@@ -49,7 +49,7 @@ export const TYPE_LABEL: Record<SearchType, string> = {
   customer: "Customers",
   ticket: "Repairs",
   invoice: "Invoices",
-  estimate: "Estimates",
+  estimate: "Quotes",
   product: "Products",
   serial: "Serial numbers",
   lead: "Enquiries",

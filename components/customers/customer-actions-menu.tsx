@@ -131,7 +131,7 @@ export function CustomerActionsMenu({
               <DropdownMenuItem asChild className="min-h-9 text-[14px] pointer-coarse:min-h-12">
                 <Link href={`/estimates/new?customerId=${customerId}`}>
                   <ICONS.estimate className="size-4 text-muted-foreground" />
-                  New estimate
+                  New quote
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild className="min-h-9 text-[14px] pointer-coarse:min-h-12">

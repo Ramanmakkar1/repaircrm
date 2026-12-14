@@ -27,8 +27,8 @@ export default async function NewLeadPage() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
       <PageHeader
-        breadcrumbs={[{ label: "Leads", href: "/leads" }, { label: "New lead" }]}
-        title="New lead"
+        breadcrumbs={[{ label: "Enquiries", href: "/leads" }, { label: "New enquiry" }]}
+        title="New enquiry"
         description="Someone rang about a repair. Take a name and a way to reach them — everything else can wait."
       />
 

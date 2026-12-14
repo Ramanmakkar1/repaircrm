@@ -41,15 +41,18 @@ describe("4 repair shop type presets", () => {
     expect(demoNames.size).toBe(4);
   });
 
-  it("enables Counter POS by default for every shop type, with POS on the rail in each type's own words", () => {
+  it("enables Counter POS by default for every shop type, with the same names on the rail in every type", () => {
     for (const id of SHOP_TYPE_IDS) {
       expect(defaultModulesForShopType(id).counter_pos, id).toBe(true);
       const nav = getShopTypePreset(id).coreNav;
       expect(nav, id).toHaveLength(5);
       expect(nav[3], id).toMatchObject({ key: "sales", label: "POS", href: "/pos" });
     }
-    // Each type keeps its own words for the other places.
-    expect(getShopTypePreset("computer_laptop").coreNav.map((n) => n.label)).toEqual(["Home", "Bench", "Customers", "POS", "Parts"]);
+    // One name per area in every shop type.
+    for (const id of SHOP_TYPE_IDS) {
+      expect(getShopTypePreset(id).coreNav.map((n) => n.label), id).toEqual(["Home", "Repairs", "Customers", "POS", "Stock"]);
+      expect(getShopTypePreset(id).coreNav.every((n) => n.shortLabel === n.label), id).toBe(true);
+    }
   });
 
   it("validates shop type ids safely", () => {
@@ -219,10 +222,10 @@ describe("uncluttered tailored sidebar & strict TECH privacy", () => {
       }
       expect(allHrefs).toContain("/tickets");
       expect(allHrefs).toContain("/counter");
-      // Short labels fit cleanly on the slim 96px rail without truncating "Appointments".
+      // One name per area: Appointments is Appointments on the rail too.
       const apptItem = rail.core.find((i) => i.href === "/appointments");
       if (apptItem) {
-        expect(apptItem.shortLabel).toBe("Booking");
+        expect(apptItem.shortLabel).toBe("Appointments");
       }
     },
   );

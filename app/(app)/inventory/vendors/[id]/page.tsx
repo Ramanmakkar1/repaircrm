@@ -127,7 +127,7 @@ export default async function VendorPage({
         <Breadcrumbs
           className="pb-1.5"
           items={[
-            { label: "Inventory", href: "/inventory" },
+            { label: "Stock", href: "/inventory" },
             { label: "Vendors", href: "/inventory/vendors" },
             { label: vendor.name },
           ]}

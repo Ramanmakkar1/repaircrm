@@ -83,7 +83,7 @@ export default async function EditProductPage({
       {simple ? (
         <PageHeader
           breadcrumbs={[
-            { label: "Inventory", href: "/inventory" },
+            { label: "Stock", href: "/inventory" },
             { label: product.name, href: `/inventory/${product.id}` },
             { label: "Edit" },
           ]}

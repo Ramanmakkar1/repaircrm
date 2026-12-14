@@ -228,7 +228,7 @@ export default async function LeadDetailPage({
           `ObjectHeader` promotes the title into the top slot instead, so the
           page still opens exactly like a ticket or a customer does. */}
       <ObjectHeader
-          back={{ label: "Leads", href: "/leads" }}
+          back={{ label: "Enquiries", href: "/leads" }}
           title={lead.name}
           status={<StatusPill tone={meta.tone} label={meta.label} />}
           id={<CopyableId value={lead.id} label="lead id" />}
