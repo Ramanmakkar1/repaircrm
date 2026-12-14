@@ -7,5 +7,5 @@ import { vi } from "vitest";
  */
 vi.mock("next/font/google", () => {
   const font = () => ({ className: "font-mock", variable: "font-mock-var", style: { fontFamily: "mock" } });
-  return { Manrope: font };
+  return { Manrope: font, Roboto: font };
 });

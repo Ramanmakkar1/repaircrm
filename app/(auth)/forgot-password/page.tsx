@@ -4,8 +4,6 @@ import type { Metadata } from "next";
 
 import { getSession } from "@/lib/auth";
 
-import { Button } from "@/components/ui/button";
-
 import { AUTH_LINK } from "../auth-link";
 import { ForgotForm } from "./forgot-form";
 
@@ -29,11 +27,14 @@ export default async function ForgotPasswordPage() {
       </div>
 
       <ForgotForm />
-      <Button asChild size="lg" variant="outline" className="mt-3 h-12 min-h-12 w-full text-body">
-        <Link href="/email-code?purpose=reset">Use a 6-digit email code instead</Link>
-      </Button>
 
-      <p className="mt-6 text-center text-body text-muted-foreground">
+      <p className="mt-4 text-center text-body">
+        <Link href="/email-code?purpose=reset" className={AUTH_LINK}>
+          Use a 6-digit email code instead
+        </Link>
+      </p>
+
+      <p className="mt-6 border-t border-border pt-5 text-center text-body text-muted-foreground">
         Remembered it?{" "}
         <Link href="/login" className={AUTH_LINK}>
           Back to sign in

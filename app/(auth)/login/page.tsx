@@ -13,8 +13,6 @@ import {
   GoogleNoticeBanner,
 } from "@/components/auth/google-button";
 
-import { Button } from "@/components/ui/button";
-
 import { AUTH_LINK } from "../auth-link";
 import { LoginForm } from "./login-form";
 
@@ -53,7 +51,7 @@ export default async function LoginPage({
           Sign in
         </h1>
         <p className="text-body text-muted-foreground">
-          Welcome back. Enter your details to continue.
+          Welcome back to your shop.
         </p>
       </div>
 
@@ -76,26 +74,23 @@ export default async function LoginPage({
       </GoogleNoticeBanner>
 
       {/* Absent entirely when GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET are
-          unset — a button that can only fail is worse than no button. */}
+          unset: a button that can only fail is worse than no button. */}
       {googleOn ? (
         <>
           <GoogleButton intent="signin" next={redirectTo} className="rounded-full" />
-          <AuthDivider />
+          <AuthDivider label="or sign in with email" />
         </>
       ) : null}
 
       <LoginForm redirectTo={redirectTo} />
-      <Button asChild size="lg" variant="outline" className="mt-3 h-12 min-h-12 w-full text-body">
-        <Link href="/email-code">Email me a sign-in code instead</Link>
-      </Button>
 
-      <p className="mt-6 text-center text-body">
-        <Link href="/forgot-password" className={AUTH_LINK}>
-          Forgot password?
+      <p className="mt-4 text-center text-body">
+        <Link href="/email-code" className={AUTH_LINK}>
+          Email me a sign-in code instead
         </Link>
       </p>
 
-      <p className="mt-5 text-center text-body text-muted-foreground">
+      <p className="mt-6 border-t border-border pt-5 text-center text-body text-muted-foreground">
         New here?{" "}
         <Link href="/signup" className={AUTH_LINK}>
           Create a shop
@@ -107,7 +102,7 @@ export default async function LoginPage({
         their repair ends up — /portal already points people the other way, and
         without the return leg they have nowhere to go but the back button.
       */}
-      <p className="mt-6 border-t border-border pt-5 text-center text-body text-muted-foreground">
+      <p className="mt-3 text-center text-body text-muted-foreground">
         Had a device repaired?{" "}
         <Link href="/portal" className={AUTH_LINK}>
           Check your repair here

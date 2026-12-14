@@ -34,7 +34,7 @@ export const FOOTER_GROUPS = [
     { label: "Compare repair software", href: "/compare" },
     { label: "Guides", href: "/guides" },
     { label: "Report an issue or idea", href: "/feedback" },
-    { label: SUPPORT_EMAIL, href: `mailto:${SUPPORT_EMAIL}` },
+    { label: "Email support", href: `mailto:${SUPPORT_EMAIL}` },
   ] },
   { title: "Account", links: [
     { label: "Start free", href: "/signup" },

@@ -72,6 +72,14 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
         autoComplete="current-password"
         placeholder="••••••••"
         error={errors.password}
+        labelAside={
+          <Link
+            href="/forgot-password"
+            className="-my-3 inline-flex min-h-11 items-center rounded-md px-1 text-label font-semibold text-accent-soft-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Forgot password?
+          </Link>
+        }
       />
 
       <SubmitButton pendingLabel="Signing in…">Sign in</SubmitButton>

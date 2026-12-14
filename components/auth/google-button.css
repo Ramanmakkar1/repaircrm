@@ -1,0 +1,70 @@
+/*
+ * "Continue with Google", per Google's sign-in branding guidelines
+ * (developers.google.com/identity/branding-guidelines): white fill, a 1px
+ * #747775 border, #1F1F1F Roboto Medium label, the unmodified four-colour G,
+ * 12px padding before the mark and 10px between mark and label. Dark theme
+ * uses Google's dark variant. In the components layer, so a call site can
+ * still size it (the pill on the sign-in screens, the small Connect in
+ * settings). Pill and rectangle are both allowed by Google.
+ */
+@layer components {
+  .gsi-button {
+    display: inline-flex;
+    width: 100%;
+    height: 48px;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 12px;
+    border: 1px solid #747775;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #1f1f1f;
+    font-size: 15px;
+    line-height: 20px;
+    letter-spacing: 0.25px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .gsi-button:hover {
+    background: #f8f9fa;
+    box-shadow: 0 1px 2px 0 rgb(60 64 67 / 0.3), 0 1px 3px 1px rgb(60 64 67 / 0.15);
+  }
+  .gsi-button:active {
+    background: #f1f3f4;
+  }
+  .gsi-button:focus-visible {
+    outline: 2px solid #0b57d0;
+    outline-offset: 2px;
+  }
+  .gsi-button-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :root[data-theme="dark"] .gsi-button {
+    border-color: #8e918f;
+    background: #131314;
+    color: #e3e3e3;
+  }
+  :root[data-theme="dark"] .gsi-button:hover {
+    background: #1f1f20;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .gsi-button {
+      border-color: #8e918f;
+      background: #131314;
+      color: #e3e3e3;
+    }
+    :root:not([data-theme="light"]) .gsi-button:hover {
+      background: #1f1f20;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gsi-button {
+      transition: none;
+    }
+  }
+}

@@ -1,6 +1,12 @@
 import Link from "next/link";
+import { Roboto } from "next/font/google";
 
 import { cn } from "@/components/ui/cn";
+
+import "./google-button.css";
+
+/** Google asks for Roboto Medium on its button label; self-hosted, only this weight. */
+const roboto = Roboto({ subsets: ["latin"], weight: "500", display: "swap", preload: false });
 
 /**
  * "Continue with Google", to Google's branding guidance.
@@ -46,16 +52,14 @@ export function GoogleMark({ className }: { className?: string }) {
 
 /**
  * Google's palette is fixed, so the button carries its own colours rather than
- * the app's theme tokens — this is the one control on the page that is not
- * allowed to be re-skinned.
+ * the app's theme tokens: this is the one control on the page that is not
+ * allowed to be re-skinned. Google's 2024 sign-in branding: light theme is a
+ * white fill, a 1px #747775 border, #1F1F1F Roboto Medium label, the mark at
+ * 20px with 12px before it and 10px after it; dark theme is #131314 with a
+ * #8E918F border and #E3E3E3 label (google-button.css). 48px tall here so it
+ * is a comfortable touch target next to the 48px fields below it.
  */
-const GOOGLE_BUTTON = [
-  "inline-flex w-full items-center justify-center gap-3 rounded-md",
-  "h-12 px-4 text-body font-semibold",
-  "border border-[#dadce0] bg-white text-[#3c4043]",
-  "transition-colors hover:bg-[#f8f9fa] active:bg-[#f1f3f4]",
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285f4] focus-visible:ring-offset-2",
-].join(" ");
+const GOOGLE_BUTTON = "gsi-button";
 
 export type GoogleButtonProps = {
   /** `signin` | `signup` | `link` | `invite:<token>` — see lib/google/oidc.ts. */
@@ -80,10 +84,10 @@ export function GoogleButton({
     <Link
       href={`/api/auth/google/start?${params.toString()}`}
       prefetch={false}
-      className={cn(GOOGLE_BUTTON, className)}
+      className={cn(GOOGLE_BUTTON, roboto.className, className)}
     >
-      <GoogleMark />
-      {label}
+      <GoogleMark className="size-5" />
+      <span className="gsi-button-label">{label}</span>
     </Link>
   );
 }
@@ -91,11 +95,9 @@ export function GoogleButton({
 /** The hairline "or" between the Google button and the email form. */
 export function AuthDivider({ label = "or" }: { label?: string }) {
   return (
-    <div className="my-5 flex items-center gap-3" aria-hidden="true">
+    <div className="my-6 flex items-center gap-4" aria-hidden="true">
       <span className="h-px flex-1 bg-border" />
-      <span className="text-label font-semibold uppercase tracking-wide text-muted-foreground">
-        {label}
-      </span>
+      <span className="text-label font-medium text-muted-foreground">{label}</span>
       <span className="h-px flex-1 bg-border" />
     </div>
   );

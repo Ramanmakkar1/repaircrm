@@ -186,3 +186,34 @@
     transform: none;
   }
 }
+
+/*
+ * The sign-in family follows the visitor's light/dark setting, so its light
+ * header has a dark twin there (the home and marketing pages stay light).
+ */
+:root[data-theme="dark"] .public-site .site-nav-bar[data-tone="light"] {
+  --nav-ink: #f8fafc;
+  --nav-muted: #cbd5e1;
+  --nav-hover: rgb(255 255 255 / 0.08);
+  --nav-accent: #93c5fd;
+  --nav-bg: rgb(7 11 22 / 0.86);
+  --nav-line: rgb(148 163 184 / 0.14);
+  --nav-panel: #0d1424;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .public-site .site-nav-bar[data-tone="light"] {
+    --nav-ink: #f8fafc;
+    --nav-muted: #cbd5e1;
+    --nav-hover: rgb(255 255 255 / 0.08);
+    --nav-accent: #93c5fd;
+    --nav-bg: rgb(7 11 22 / 0.86);
+    --nav-line: rgb(148 163 184 / 0.14);
+    --nav-panel: #0d1424;
+  }
+  :root:not([data-theme="light"]) .public-site .site-nav-bar[data-tone="light"] .site-nav-wordmark-accent {
+    color: #60a5fa;
+  }
+}
+:root[data-theme="dark"] .public-site .site-nav-bar[data-tone="light"] .site-nav-wordmark-accent {
+  color: #60a5fa;
+}
