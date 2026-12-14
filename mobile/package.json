@@ -7,7 +7,7 @@
     "sync": "cap sync",
     "sync:ios": "cap sync ios",
     "sync:android": "cap sync android",
-    "assets": "npx --yes @capacitor/assets@3 generate --ios --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#0b0c0e' --splashBackgroundColor '#ffffff' --splashBackgroundColorDark '#0b0c0e'",
+    "assets": "node scripts/generate-assets.mjs",
     "open:ios": "cap open ios",
     "open:android": "cap open android"
   },
@@ -27,6 +27,7 @@
     "@capacitor/status-bar": "^8.0.4"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.6.0"
+    "@capacitor/cli": "^8.6.0",
+    "sharp": "^0.35.4"
   }
 }

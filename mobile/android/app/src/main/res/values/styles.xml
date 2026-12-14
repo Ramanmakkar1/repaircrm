@@ -16,7 +16,14 @@
     </style>
 
 
+    <!-- Launch screen (androidx core-splashscreen, used by @capacitor/splash-screen
+         on every Android version): the husky from scripts/generate-assets.mjs on
+         white, or near-black in dark mode, rather than the launcher icon in a
+         circle on the system grey. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>
