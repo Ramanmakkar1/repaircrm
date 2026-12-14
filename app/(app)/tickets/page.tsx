@@ -12,8 +12,9 @@ import { canSeeMoney } from "@/lib/money-access";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { HOME_ART } from "@/components/counter/home-art";
 import { FilterTabs } from "@/components/ui/filter-tabs";
-import { ACTIONS, ICONS } from "@/components/ui/icons";
+import { ACTIONS } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { RecordGrid } from "@/components/ui/record-card";
 import { TicketCard } from "@/components/tickets/ticket-card";
@@ -296,7 +297,7 @@ export default async function TicketsPage({
           <Card className="rounded-xl shadow-none">
             {boardEmpty.action === "new" ? (
               <EmptyState
-                icon={ICONS.ticket}
+                picture={HOME_ART.emptyTray}
                 title={boardEmpty.title}
                 hint={boardEmpty.hint}
                 actionLabel={boardEmpty.label}
@@ -304,7 +305,7 @@ export default async function TicketsPage({
               />
             ) : (
               <EmptyState
-                icon={ICONS.ticket}
+                picture={HOME_ART.emptyTray}
                 // The board holds open repairs only; the link above searches the rest.
                 title={boardEmpty.action === "search" ? `No open repairs match “${q}”` : boardEmpty.title}
                 hint={boardEmpty.hint}
@@ -871,10 +872,10 @@ function loadToolbarLookups(shopId: string) {
  */
 function RepairListEmpty({ empty, href, big = false }: { empty: RepairEmpty; href: string; big?: boolean }) {
   return empty.action === "new" ? (
-    <EmptyState icon={ICONS.ticket} title={empty.title} hint={empty.hint} actionLabel={empty.label} actionHref={href} />
+    <EmptyState picture={HOME_ART.emptyTray} title={empty.title} hint={empty.hint} actionLabel={empty.label} actionHref={href} />
   ) : (
     <EmptyState
-      icon={ICONS.ticket}
+      picture={HOME_ART.emptyTray}
       title={empty.title}
       hint={empty.hint}
       action={

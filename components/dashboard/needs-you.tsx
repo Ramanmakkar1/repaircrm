@@ -6,7 +6,7 @@ import { MetaChip } from "@/components/ui/record-card";
 import type { NeedsYouRow } from "@/lib/dashboard/logic";
 import { SectionTitle } from "./panel";
 import { RowVisual } from "./thumbs";
-import { ArtIcon } from "@/components/ui/art";
+import { HOME_ART } from "@/components/counter/home-art";
 
 /**
  * "Needs you now": the few things most worth doing right now, ranked, each one
@@ -53,7 +53,8 @@ export function NeedsYouList({ rows }: { rows: readonly NeedsYouRow[] }) {
 export function AllCaughtUp() {
   return (
     <div className="flex flex-col items-center gap-4 rounded-xl border border-border bg-surface px-5 py-5 text-center sm:flex-row sm:text-left">
-      <ArtIcon art="pickup-bag" size="lg" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- a tiny pre-sized WebP, decorative */}
+      <img src={HOME_ART.allClear} alt="" width={64} height={64} decoding="async" className="size-16 shrink-0 object-contain" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="text-[15px] font-semibold">You are all caught up</p>
         <p className="text-[14px] text-muted-foreground">Nothing is late, waiting for a reply, unpaid or running out. A good moment to check in the next device.</p>

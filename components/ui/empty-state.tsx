@@ -16,9 +16,11 @@ import { artIcon } from "./art";
  *     actionHref="/tickets"
  *   />
  *
+ * `picture` takes a path to one of the glossy 3D pictures (Home's set,
+ * components/counter/home-art.ts) and draws it at 72px, decorative.
  * `photo` takes a picture name from components/ui/art.tsx (old picture paths
- * still resolve) and draws it as a soft blue icon tile, the same family as the
- * Home tiles. `icon` takes any Lucide icon directly. `action` still takes any
+ * still resolve) and draws it as a soft icon tile. `icon` takes any Lucide
+ * icon directly. `action` still takes any
  * node, but one primary action is the rule.
  *
  * Sized for the inside of a card (docs/ui-sizing.md): a 40px icon chip, a 15px
@@ -27,6 +29,7 @@ import { artIcon } from "./art";
  */
 export function EmptyState({
   icon: Icon,
+  picture,
   photo,
   title,
   hint,
@@ -36,6 +39,8 @@ export function EmptyState({
   className,
 }: {
   icon?: React.ComponentType<{ className?: string }>;
+  /** A 3D picture path under /public (decorative). Wins over `photo` and `icon`. */
+  picture?: string;
   /** A picture name (components/ui/art.tsx), drawn as an icon tile. */
   photo?: string;
   title: string;
@@ -53,7 +58,10 @@ export function EmptyState({
         className,
       )}
     >
-      {photo || Icon ? (
+      {picture ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a tiny pre-sized WebP; no optimizer round trip
+        <img src={picture} alt="" width={72} height={72} loading="lazy" decoding="async" className="mb-0.5 size-[72px] object-contain" />
+      ) : photo || Icon ? (
         <IconChip icon={Icon ?? artIcon(photo)} size="lg" tone="accent" className="mb-0.5" />
       ) : null}
       <div className="flex max-w-md flex-col gap-1">

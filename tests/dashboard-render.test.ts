@@ -317,9 +317,9 @@ describe("Needs you now", () => {
     expect(text(markup)).toContain("You are all caught up");
     expect(links(markup)).toEqual(["/tickets/new"]);
     expect(text(markup)).toContain("New repair");
-    // A picture, decorative: an icon hidden from screen readers.
-    expect(markup).toContain("lucide-shopping-bag");
-    expect(markup).toContain('aria-hidden="true"');
+    // A picture, decorative: the 3D "all clear" badge with empty alt text.
+    expect(markup).toContain("/images/home3d/empty-clear.webp");
+    expect(markup).toContain('alt=""');
   });
 
   it("shows each thing as a picture, one sentence and one button", () => {
