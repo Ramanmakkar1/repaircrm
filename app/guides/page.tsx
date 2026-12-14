@@ -1,8 +1,6 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-
 import { GUIDES } from "@/components/marketing/content/guides";
-import { Band, ClosingCta, PageHero, Related } from "@/components/marketing/parts";
+import { Band, ClosingCta, PageHero, PictureCard, Related } from "@/components/marketing/parts";
+import { GUIDE_VISUALS, PAGE_VISUALS } from "@/components/marketing/visuals";
 import { COMPARE_LINK, PRICING_LINK } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -24,6 +22,7 @@ export default function GuidesIndexPage() {
     <MarketingShell>
       <JsonLd data={breadcrumbSchema(TRAIL)} />
       <PageHero
+        visual={PAGE_VISUALS.guides}
         trail={TRAIL}
         eyebrow="Guides"
         title="Guides for running a repair shop"
@@ -39,19 +38,17 @@ export default function GuidesIndexPage() {
         <ul className="grid gap-4 md:grid-cols-2">
           {GUIDES.map((guide) => (
             <li key={guide.slug}>
-              <Link
+              <PictureCard
                 href={`/guides/${guide.slug}`}
-                className="group flex h-full flex-col rounded-2xl bg-white p-6 transition-shadow hover:shadow-md"
-              >
-                <h3 className="flex items-center gap-2 text-[19px] font-semibold tracking-tight text-neutral-900">
-                  {guide.name}
-                  <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                </h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-neutral-700">{guide.summary}</p>
-                <p className="mt-3 text-[13px] text-neutral-600">
-                  Updated <time dateTime={guide.updated}>{formatLongDate(guide.updated)}</time>
-                </p>
-              </Link>
+                title={guide.name}
+                body={guide.summary}
+                visual={GUIDE_VISUALS[guide.slug]}
+                meta={
+                  <>
+                    Updated <time dateTime={guide.updated}>{formatLongDate(guide.updated)}</time>
+                  </>
+                }
+              />
             </li>
           ))}
         </ul>

@@ -4,29 +4,37 @@ import type { ReactNode } from "react";
 import { ArrowRight, ChevronRight, Plus } from "lucide-react";
 
 import { DarkCta } from "@/components/landing/ui";
+import { SCENES, SceneImage } from "@/components/stage/scene";
+import { OBJECTS } from "@/components/stage/objects";
+import { Sprite, StageFloor, StageParallax } from "@/components/stage/stage";
 import { cn } from "@/components/ui/cn";
+import type { PageVisual } from "./visuals";
 import type { Crumb, Faq } from "@/lib/seo/schema";
 
 /** Content column width shared by every marketing section. */
 const WRAP = "mx-auto w-full max-w-[1184px] px-5 sm:px-8";
 
 /** Visible breadcrumb trail; the BreadcrumbList JSON-LD mirrors it. */
-export function Breadcrumbs({ trail }: { trail: Crumb[] }) {
+export function Breadcrumbs({ trail, tone = "light" }: { trail: Crumb[]; tone?: "light" | "stage" }) {
   const items = [{ name: "Home", path: "/" }, ...trail];
+  const stage = tone === "stage";
   return (
-    <nav aria-label="Breadcrumb" className="text-label text-neutral-600">
+    <nav aria-label="Breadcrumb" className={cn("text-label", stage ? "text-[#a8b4c7]" : "text-neutral-600")}>
       <ol className="flex flex-wrap items-center gap-1">
         {items.map((item, i) => {
           const last = i === items.length - 1;
           return (
             <li key={item.path} className="flex items-center gap-1">
               {last ? (
-                <span aria-current="page" className="text-neutral-900">
+                <span aria-current="page" className={stage ? "text-white" : "text-neutral-900"}>
                   {item.name}
                 </span>
               ) : (
                 <>
-                  <Link href={item.path} className="hover:text-neutral-900 hover:underline">
+                  <Link
+                    href={item.path}
+                    className={cn("inline-flex min-h-11 items-center hover:underline", stage ? "hover:text-white" : "hover:text-neutral-900")}
+                  >
                     {item.name}
                   </Link>
                   <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
@@ -40,33 +48,66 @@ export function Breadcrumbs({ trail }: { trail: Crumb[] }) {
   );
 }
 
-/** The top of a page: breadcrumbs, the page's single h1 and its lede. */
+/** The big 3D picture beside a page's headline: a floating object or a scene melting into the stage. */
+function HeroVisual({ visual }: { visual: PageVisual }) {
+  if ("scene" in visual) {
+    return (
+      <SceneImage
+        name={visual.scene}
+        variant="fade"
+        priority
+        className="mx-auto w-full max-w-[300px] sm:max-w-[420px] lg:max-w-none"
+        sizes="(min-width: 1024px) 520px, 420px"
+      />
+    );
+  }
+  return (
+    <div className="relative mx-auto aspect-[5/4] w-full max-w-[220px] sm:max-w-[300px] lg:max-w-[380px]">
+      <Sprite name={visual.object} priority depth={0.6} className="inset-x-[12%] top-[2%] w-[76%]" sizes="(min-width: 1024px) 300px, 240px" />
+    </div>
+  );
+}
+
+/**
+ * The top of a page, on the 3D stage: breadcrumbs, the page's single h1, its
+ * lede and actions on the left, the page's own 3D picture on the right (under
+ * the words on a phone), so no half of the first screen is left empty.
+ */
 export function PageHero({
   trail,
   eyebrow,
   title,
   lede,
   children,
+  visual = { object: "toolbox" },
 }: {
   trail: Crumb[];
   eyebrow: string;
   title: string;
   lede: ReactNode;
   children?: ReactNode;
+  visual?: PageVisual;
 }) {
   return (
-    <section className={cn(WRAP, "pb-12 pt-8 sm:pb-16 sm:pt-12")} aria-labelledby="page-title">
-      <Breadcrumbs trail={trail} />
-      <p className="mt-8 text-label font-semibold text-(--site-accent-ink)">{eyebrow}</p>
-      <h1
-        id="page-title"
-        className="mt-3 max-w-[22ch] text-[clamp(2.25rem,5vw,3.75rem)] font-bold leading-[1.08] tracking-[-0.045em] text-neutral-900 [text-wrap:balance]"
-      >
-        {title}
-      </h1>
-      <div className="site-lede mt-6 max-w-[62ch]">{lede}</div>
-      {children ? <div className="mt-8 flex flex-wrap items-center gap-3">{children}</div> : null}
-    </section>
+    <StageParallax as="section" className="site-page-hero" aria-labelledby="page-title">
+      <StageFloor />
+      <Sprite name="screws" depth={0.45} delay={2} className="hidden lg:block lg:bottom-[10%] lg:right-[3%] lg:w-[54px]" sizes="54px" />
+      <div className={cn(WRAP, "relative z-10 grid items-center gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12")}>
+        <div className="min-w-0">
+          <Breadcrumbs trail={trail} tone="stage" />
+          <p className="mt-6 text-label font-semibold uppercase tracking-[0.08em] text-[#93c5fd]">{eyebrow}</p>
+          <h1
+            id="page-title"
+            className="site-page-title rh-stage-title mt-3 max-w-[22ch] text-[clamp(2.1rem,4.6vw,3.6rem)] leading-[1.06]"
+          >
+            {title}
+          </h1>
+          <div className="site-lede rh-stage-lede mt-5 max-w-[60ch]">{lede}</div>
+          {children ? <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">{children}</div> : null}
+        </div>
+        <HeroVisual visual={visual} />
+      </div>
+    </StageParallax>
   );
 }
 
@@ -226,6 +267,56 @@ export function FaqSection({ faqs, title = "Common questions" }: { faqs: readonl
   );
 }
 
+/** The small 3D picture on a list card: an object on a dark tile, or a cropped scene. */
+function CardArt({ visual }: { visual: PageVisual }) {
+  if ("scene" in visual) {
+    const scene = SCENES[visual.scene];
+    return (
+      <span className="relative block size-20 shrink-0 overflow-hidden rounded-xl bg-[#0b1120] sm:size-24">
+        <Image src={scene.src} alt="" fill sizes="96px" className="object-cover" />
+      </span>
+    );
+  }
+  const o = OBJECTS[visual.object];
+  return (
+    <span className="relative flex size-20 shrink-0 items-center justify-center rounded-xl bg-[radial-gradient(60%_70%_at_50%_60%,rgb(37_99_235/0.35),transparent_70%),#0b1120] sm:size-24">
+      <Image src={o.src} alt="" width={o.w} height={o.h} sizes="96px" className="h-[72%] w-auto max-w-[80%] object-contain" />
+    </span>
+  );
+}
+
+/** A link card with its page's 3D picture: features, shop types, guides. */
+export function PictureCard({
+  href,
+  title,
+  body,
+  visual,
+  meta,
+}: {
+  href: string;
+  title: string;
+  body: ReactNode;
+  visual?: PageVisual;
+  meta?: ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className="group flex h-full items-start gap-4 rounded-2xl border border-neutral-200 bg-white p-4 transition-[box-shadow,border-color] hover:border-neutral-300 hover:shadow-md sm:gap-5 sm:p-5"
+    >
+      {visual ? <CardArt visual={visual} /> : null}
+      <span className="block min-w-0">
+        <h3 className="flex items-center gap-2 text-[18px] font-semibold tracking-tight text-neutral-900">
+          {title}
+          <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+        </h3>
+        <span className="mt-1.5 block text-[15px] leading-relaxed text-neutral-700">{body}</span>
+        {meta ? <span className="mt-2 block text-[13px] text-neutral-600">{meta}</span> : null}
+      </span>
+    </Link>
+  );
+}
+
 export type RelatedLink = { href: string; title: string; body: string };
 
 /** Descriptive internal links to neighbouring pages. */
@@ -260,18 +351,21 @@ export function Related({ links, title = "Keep reading" }: { links: readonly Rel
 /** Closing call to action. */
 export function ClosingCta({ title, body }: { title: string; body: string }) {
   return (
-    <section aria-labelledby="closing-title" className="bg-(--site-tray) py-16 text-center sm:py-24">
-      <div className={WRAP}>
-        <h2 id="closing-title" className="site-h2 mx-auto max-w-3xl">
+    <StageParallax as="section" aria-labelledby="closing-title" className="site-stage-cta py-16 text-center sm:py-24">
+      <StageFloor />
+      <Sprite name="screwdriver" depth={0.5} rotate={-20} className="left-[-20px] top-[14%] w-[72px] sm:left-[6%] sm:w-[104px]" sizes="104px" />
+      <Sprite name="phoneOpen" depth={0.6} delay={2} rotate={10} className="bottom-[-8px] right-[-14px] w-[84px] sm:bottom-[12%] sm:right-[7%] sm:w-[128px]" sizes="128px" />
+      <div className={cn(WRAP, "relative z-10")}>
+        <h2 id="closing-title" className="site-h2 rh-stage-title mx-auto max-w-3xl">
           {title}
         </h2>
-        <p className="site-lede mx-auto mt-5 max-w-xl">{body}</p>
+        <p className="site-lede rh-stage-lede mx-auto mt-5 max-w-xl">{body}</p>
         <div className="mt-8 flex flex-col items-center gap-3">
           <DarkCta href="/signup">Create your shop</DarkCta>
-          <p className="text-label text-neutral-600">Free during early access · No credit card</p>
+          <p className="text-label text-[#a8b4c7]">Free during early access · No credit card</p>
         </div>
       </div>
-    </section>
+    </StageParallax>
   );
 }
 

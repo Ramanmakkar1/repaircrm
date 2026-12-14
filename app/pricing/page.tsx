@@ -7,6 +7,7 @@ import {
   PointGrid,
   Related,
 } from "@/components/marketing/parts";
+import { PAGE_VISUALS } from "@/components/marketing/visuals";
 import { COMPARE_LINK, CONTACT_LINK } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -75,6 +76,7 @@ export default function PricingPage() {
       <PageHero
         trail={TRAIL}
         eyebrow="Pricing"
+        visual={PAGE_VISUALS.pricing}
         title="Repair shop software pricing"
         lede={
           <p>

@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { OBJECTS, type ObjectName } from "@/components/stage/stage";
+import { OBJECTS, type ObjectName } from "@/components/stage/objects";
 import { DEVICE_CATEGORIES } from "./data";
 
 const PICTURES: Record<(typeof DEVICE_CATEGORIES)[number]["id"], ObjectName> = {

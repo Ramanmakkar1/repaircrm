@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Mail } from "lucide-react";
 
 import { Band, ClosingCta, FaqSection, PageHero, Related } from "@/components/marketing/parts";
+import { PAGE_VISUALS } from "@/components/marketing/visuals";
 import { COMPARE_LINK, PRICING_LINK } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -61,6 +62,7 @@ export default function ContactPage() {
     <MarketingShell>
       <JsonLd data={[breadcrumbSchema(TRAIL), organizationSchema(), faqSchema(FAQS)]} />
       <PageHero
+        visual={PAGE_VISUALS.contact}
         trail={TRAIL}
         eyebrow="Contact"
         title="Contact Repairs helper"

@@ -220,7 +220,7 @@
   text-decoration-color: #ffffff;
 }
 
-.rh-stage :is(a, button, input, summary):focus-visible {
+.rh-stage.rh-stage :is(a, button, input, summary):focus-visible {
   outline: 2px solid #93c5fd;
   outline-offset: 3px;
 }
@@ -231,8 +231,8 @@
 
 /* A scene picture (dark stage render) that melts into whatever dark it sits on. */
 .rh-scene-fade {
-  -webkit-mask-image: radial-gradient(75% 75% at 50% 50%, #000 55%, transparent 100%);
-  mask-image: radial-gradient(75% 75% at 50% 50%, #000 55%, transparent 100%);
+  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
 }
 
 /* A scene picture shown as a framed card on a light section. */

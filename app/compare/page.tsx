@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 import { COMPARE_PAGES } from "@/components/marketing/content/compare";
 import { Band, ClosingCta, FaqSection, HeroActions, Note, PageHero, PointGrid, Related } from "@/components/marketing/parts";
+import { PAGE_VISUALS } from "@/components/marketing/visuals";
 import { CONTACT_LINK, PRICING_LINK } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -59,6 +60,7 @@ export default function CompareIndexPage() {
     <MarketingShell>
       <JsonLd data={[breadcrumbSchema(TRAIL), faqSchema(FAQS)]} />
       <PageHero
+        visual={PAGE_VISUALS.compare}
         trail={TRAIL}
         eyebrow="Compare"
         title="Repair shop software, compared side by side"
