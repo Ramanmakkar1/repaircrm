@@ -47,9 +47,9 @@ describe("Counter entry routes", () => {
     state.login.mockResolvedValue({ status: "2fa" });
     await expect(loginAction(undefined, form())).rejects.toThrow("redirect:/login/verify?next=%2Fcounter");
   });
-  it("keeps a failed sign-in on its form", async () => {
+  it("keeps a failed sign-in on its form, with the email still filled in", async () => {
     state.login.mockResolvedValue({ status: "error", error: "Invalid credentials" });
-    expect(await loginAction(undefined, form())).toEqual({ error: "Invalid credentials" });
+    expect(await loginAction(undefined, form())).toMatchObject({ error: "Invalid credentials", values: { email: expect.any(String) } });
     expect(state.redirect).not.toHaveBeenCalled();
   });
 });
