@@ -39,7 +39,7 @@ export function NeedsYouList({ rows }: { rows: readonly NeedsYouRow[] }) {
           <RowVisual visual={row.visual} className="size-11" />
           <div className="flex min-w-0 flex-col items-start gap-1">
             <MetaChip>{row.tag}</MetaChip>
-            <p className="text-[14px] font-medium leading-snug">{row.sentence}</p>
+            <p className="text-sm font-medium leading-snug">{row.sentence}</p>
           </div>
           <Button asChild size="xl" variant="outline" className="col-span-2 min-w-20 sm:col-span-1">
             {row.action.call ? <a href={row.action.href}>{row.action.label}</a> : <Link href={row.action.href}>{row.action.label}</Link>}
@@ -56,10 +56,10 @@ export function AllCaughtUp() {
       {/* eslint-disable-next-line @next/next/no-img-element -- a tiny pre-sized WebP, decorative */}
       <img src={HOME_ART.allClear} alt="" width={64} height={64} decoding="async" className="size-16 shrink-0 object-contain" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="text-[15px] font-semibold">You are all caught up</p>
-        <p className="text-[14px] text-muted-foreground">Nothing is late, waiting for a reply, unpaid or running out. A good moment to check in the next device.</p>
+        <p className="text-body font-semibold">You are all caught up</p>
+        <p className="text-sm text-muted-foreground">Nothing is late, waiting for a reply, unpaid or running out. A good moment to check in the next device.</p>
       </div>
-      <Button asChild size="xl">
+      <Button asChild size="xl" variant="outline">
         <Link href="/tickets/new">
           <Plus aria-hidden />
           New repair

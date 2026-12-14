@@ -81,10 +81,10 @@ describe("the header", () => {
     expect(text(header)).toContain("Shop overview · Demo Repair Shop · Downtown · Saturday, October 3");
   });
 
-  it("has New repair first and New sale second, as big links", () => {
-    expect(links(header)).toEqual(["/tickets/new", "/pos"]);
-    expect(text(header).indexOf("New repair")).toBeLessThan(text(header).indexOf("New sale"));
-    expect(header.match(/data-touch-control/g)).toHaveLength(2);
+  it("has New sale as one quiet link; New repair stays in the top bar only", () => {
+    expect(links(header)).toEqual(["/pos"]);
+    expect(text(header)).not.toContain("New repair");
+    expect(header.match(/data-touch-control/g)).toHaveLength(1);
   });
 
   it("drops the name and the branch when it has none", () => {
