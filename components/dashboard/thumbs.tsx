@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { deviceArt } from "@/components/counter/home-art";
 import { Package, Settings2, Wrench } from "lucide-react";
 
 import { cn } from "@/components/ui/cn";
@@ -30,7 +31,7 @@ export function DeviceThumb({ device, className }: { device: DeviceRef | null; c
   }
   return (
     <span aria-hidden className={cn(FRAME, className ?? "size-14")}>
-      <Image src={source.src} alt="" fill sizes="64px" className="object-contain p-1" />
+      <Image src={deviceArt(source.src) ?? source.src} alt="" fill sizes="64px" className="object-contain p-1" />
     </span>
   );
 }

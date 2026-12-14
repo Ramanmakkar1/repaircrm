@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Laptop, Monitor, Smartphone, Tablet, Wrench } from "lucide-react";
 import { deviceImageSource } from "@/lib/inventory/product-images";
+import { deviceArt } from "@/components/counter/home-art";
 import { cn } from "@/components/ui/cn";
 
 /** Smaller than this and an uploaded image is treated as missing. */
@@ -13,7 +14,7 @@ const MIN_PHOTO_SIDE = 64;
  * so a Repairs card and a Stock card line up.
  *
  * In order of preference: the real intake photo, the device-family picture
- * (laptop, phone, console... chosen from the words, never an exact model), then
+ * (the 3D laptop, phone, console... chosen from the words, never an exact model), then
  * a plain icon. Intake photographs are session-gated and cannot use the image
  * optimizer, so they are a plain <img>; if one fails to load it quietly gives
  * way to the next choice.
@@ -23,7 +24,8 @@ export function DeviceVisual({ label, type, photoId, className }: { label: strin
   const category = deviceImageSource(`${type} ${label}`);
   const actual = photoId ? `/files/${photoId}` : null;
   // The intake photo first, then the device family's photo (on the light frame in both themes).
-  const source = actual && !failedSources.includes(actual) ? actual : category?.src ?? null;
+  const family = category ? deviceArt(category.src) ?? category.src : null;
+  const source = actual && !failedSources.includes(actual) ? actual : family;
   const kind = `${type} ${label}`.toLowerCase();
   const device = /ipad|tablet/.test(kind) ? { Icon: Tablet, name: "Tablet" }
     : /iphone|galaxy|pixel|phone|smartphone|mobile/.test(kind) ? { Icon: Smartphone, name: "Phone" }

@@ -40,7 +40,8 @@ export function HomeTile({ href, title, detail, picture, alert, mark: Mark, pref
     >
       <span className="rf-tile-stage relative block aspect-[16/10] w-full">
         {/*
-          `unoptimized`: the pictures are already 512px WebPs of a few KB each,
+          `unoptimized`: the pictures are already 768px WebPs (sharp at 2x up to
+          the 384px a tile ever draws them),
           and Next's optimizer wedges a URL for the life of the server once a
           request for it is aborted mid-resize (a tap away from Home while
           tiles load). Served as-is, they cannot.
@@ -60,11 +61,11 @@ export function HomeTile({ href, title, detail, picture, alert, mark: Mark, pref
         ) : null}
       </span>
       <span className="flex flex-1 flex-col gap-0.5 border-t border-border px-3 pb-3 pt-2.5 sm:px-4 sm:pb-3.5">
-        <span className="text-base font-semibold leading-tight sm:text-[17px]">{title}</span>
-        {detail ? <span className="text-[13px] leading-snug text-muted-foreground sm:text-sm">{detail}</span> : null}
+        <span className="text-body font-semibold sm:text-lead">{title}</span>
+        {detail ? <span className="text-label text-muted-foreground">{detail}</span> : null}
       </span>
       {alert ? (
-        <span className="absolute left-2.5 top-2.5 rounded-full bg-destructive px-2.5 py-0.5 text-sm font-semibold text-destructive-foreground shadow-sm">
+        <span className="absolute left-2.5 top-2.5 rounded-full bg-destructive px-2.5 py-0.5 text-label font-semibold text-destructive-foreground shadow-sm">
           {alert}
         </span>
       ) : null}

@@ -66,6 +66,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { catalogEntryByKey } from "@/lib/catalog/match";
+import { deviceArt } from "@/components/counter/home-art";
 import { cn } from "./cn";
 import { IconChip, type IconChipSize, type IconTone } from "./chip";
 
@@ -219,9 +220,12 @@ const HOME_PICTURES = new Set([
 export function pictureSrc(src: string | null | undefined): string | null {
   const value = src?.trim();
   if (!value) return null;
+  // Device families come from the 3D set; everything else keeps its picture.
+  const device = deviceArt(value);
+  if (device) return device;
   if (value.startsWith("/")) return value;
   const entry = catalogEntryByKey(value);
-  if (entry) return entry.image;
+  if (entry) return deviceArt(entry.image) ?? entry.image;
   return HOME_PICTURES.has(value) ? `/images/home/${value}.webp` : null;
 }
 
