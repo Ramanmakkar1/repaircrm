@@ -20,6 +20,19 @@ export const NATIVE_APP_ID = "com.repairshelper.app";
 export const NATIVE_URL_SCHEME = "com.repairshelper.app";
 
 /**
+ * The scheme the Windows / macOS desktop app registers (desktop/, its
+ * electron-builder.yml `protocols`). Google sign-in in the desktop app runs in
+ * the system browser, like the phone apps, and comes back through
+ * `repairshelper://google-auth?…`; the same hand-off rules apply
+ * (lib/google/native-handoff.ts). Other `repairshelper://` links only open a
+ * screen of the app and never carry anything usable on their own.
+ */
+export const DESKTOP_URL_SCHEME = "repairshelper";
+
+/** Which app started a hand-off: the phone apps, or the desktop app. */
+export type NativeApp = "mobile" | "desktop";
+
+/**
  * TODO(owner): the 10-character Team ID from developer.apple.com → Membership.
  * While it still starts with "TODO", /.well-known/apple-app-site-association
  * answers 404 rather than publishing a file that names nobody's app.

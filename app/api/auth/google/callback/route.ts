@@ -29,6 +29,7 @@ import {
   sealHandoff,
   type HandoffCookie,
 } from "@/lib/google/native-handoff";
+import type { NativeApp } from "@/lib/native-app";
 
 /**
  * GET /api/auth/google/callback — step two, and the only place a Google
@@ -67,7 +68,7 @@ export async function GET(request: Request): Promise<Response> {
    * From then on every outcome goes back to the app instead of staying in the
    * system browser tab (lib/google/native-handoff.ts).
    */
-  const app: { challenge?: string } = {};
+  const app: { challenge?: string; nativeApp?: NativeApp } = {};
 
   /** Where a code lands, which depends on the button that was pressed. */
   const back = (intent: GoogleIntent | null, code: string): Response => {
@@ -82,7 +83,9 @@ export async function GET(request: Request): Promise<Response> {
     const target = new URL(path, origin);
     target.searchParams.set("google", code);
     if (app.challenge) {
-      return nativeReturnPage(nativeReturnUrl({ next: `${target.pathname}${target.search}` }));
+      return nativeReturnPage(
+        nativeReturnUrl({ next: `${target.pathname}${target.search}`, app: app.nativeApp }),
+      );
     }
     return NextResponse.redirect(target);
   };
@@ -107,7 +110,7 @@ export async function GET(request: Request): Promise<Response> {
       maxAge: 0,
     });
     const handoff = await sealHandoff({ challenge: app.challenge, cookies: carried, next: path });
-    return nativeReturnPage(nativeReturnUrl({ handoff, next: path }));
+    return nativeReturnPage(nativeReturnUrl({ handoff, next: path, app: app.nativeApp }));
   };
 
   if (!googleConfigured()) return back(null, "not-configured");
@@ -125,6 +128,7 @@ export async function GET(request: Request): Promise<Response> {
   // 2. The signed state. Read before anything else is believed.
   const state = await verifyState(url.searchParams.get("state"));
   app.challenge = state?.native;
+  app.nativeApp = state?.nativeApp;
 
   // The person pressed Cancel on Google's account chooser. Not an error, but
   // the flow cookie should not be left lying around either.

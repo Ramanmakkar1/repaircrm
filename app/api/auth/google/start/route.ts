@@ -27,6 +27,9 @@ import { validChallenge } from "@/lib/google/native-handoff";
  *   ?next=/some/path                                  (same-origin paths only)
  *   ?native=<S256 challenge>                          (the iOS / Android app only;
  *                                                      see lib/google/native-handoff.ts)
+ *   ?app=desktop                                      (with `native`: the desktop app
+ *                                                      started it; it returns through
+ *                                                      repairshelper:// instead)
  */
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -69,7 +72,9 @@ export async function GET(request: Request): Promise<NextResponse> {
   const nativeRaw = url.searchParams.get("native");
   const native = intent.kind !== "link" && validChallenge(nativeRaw) ? nativeRaw : undefined;
 
-  const flow = await startFlow({ intent, next, native });
+  const nativeApp = native && url.searchParams.get("app") === "desktop" ? "desktop" : undefined;
+
+  const flow = await startFlow({ intent, next, native, nativeApp });
 
   const response = NextResponse.redirect(flow.authorizeUrl);
   response.cookies.set(GOOGLE_FLOW_COOKIE, flow.flowToken, flowCookieOptions());

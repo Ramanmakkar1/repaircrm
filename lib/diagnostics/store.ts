@@ -271,6 +271,15 @@ export async function searchTickets(shopId: string, query: string): Promise<Tick
   return rows.map(toPick);
 }
 
+/**
+ * One repair by id, for the PC app opening diagnostics straight from a repair
+ * page (/tickets/[id]). Shop-scoped: another shop's id reads as not found.
+ */
+export async function ticketPickById(shopId: string, id: string): Promise<TicketPick | null> {
+  const row = await db.ticket.findFirst({ where: { id, shopId }, select: PICK_SELECT });
+  return row ? toPick(row) : null;
+}
+
 export type CustomerPick = { id: string; name: string; phone: string | null; email: string | null };
 
 export async function searchCustomers(shopId: string, query: string): Promise<CustomerPick[]> {

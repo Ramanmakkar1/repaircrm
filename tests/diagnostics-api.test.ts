@@ -283,6 +283,30 @@ describe("/api/desktop/tickets", () => {
     expect(callsTo("ticket.create")[0].args.data).toMatchObject({ shopId: SHOP, customerId: "c_new", assetId: "a_new", number: 1042, source: "staff" });
   });
 
+  it("reads one repair by id for diagnostics opened from its page, only in the token's shop", async () => {
+    handlers["ticket.findFirst"] = (args) =>
+      (args.where as { shopId: string }).shopId === SHOP && (args.where as { id: string }).id === "t_1042"
+        ? {
+            id: "t_1042",
+            number: 1042,
+            subject: "Battery swap",
+            status: "In Progress",
+            updatedAt: NOW,
+            customer: { firstName: "Maria", lastName: "Lopez", businessName: null },
+            asset: { make: "Apple", model: "iPhone 13", type: "Phone" },
+          }
+        : null;
+    const found = await searchTicketsRoute(req("/api/desktop/tickets?id=t_1042"), undefined);
+    expect(found.status).toBe(200);
+    expect((await found.json()).data).toMatchObject({ id: "t_1042", number: 1042, customerName: "Maria Lopez", device: "Apple iPhone 13" });
+    expect(callsTo("ticket.findFirst")[0].args.where).toEqual({ id: "t_1042", shopId: SHOP });
+
+    expect((await searchTicketsRoute(req("/api/desktop/tickets?id=t_other"), undefined)).status).toBe(404);
+    const bad = await searchTicketsRoute(req("/api/desktop/tickets?id=..%2Fx"), undefined);
+    expect(bad.status).toBe(400);
+    expect(callsTo("ticket.findFirst")).toHaveLength(2);
+  });
+
   it("refuses an existing customer from another shop", async () => {
     handlers["customer.findFirst"] = () => null;
     const response = await createTicketRoute(req("/api/desktop/tickets", { body: { customerId: "c_other", subject: "x" } }), undefined);
