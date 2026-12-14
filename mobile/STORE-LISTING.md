@@ -1,6 +1,6 @@
 # Store listing drafts: Repairs helper
 
-Draft text for App Store Connect and the Google Play Console. Everything here is based on what the code does on 2026-10-29. Re-check the privacy answers whenever a feature starts collecting something new.
+Draft text for App Store Connect and the Google Play Console. Everything here is based on what the code does on 2026-12-14 (app 1.0.0, Android versionCode 10000). Re-check the privacy answers whenever a feature starts collecting something new.
 
 Character limits are in brackets. Counts include spaces.
 
@@ -124,6 +124,19 @@ repair shop,repair tickets,phone repair,computer repair,work order,invoice,pos,i
 
 **Not collected:** Health & Fitness, Location, Sensitive Info, Contacts (the address book is never read), Browsing History, Search History, Usage Data, Diagnostics, Other Data.
 
+**Privacy manifest:** `ios/App/App/PrivacyInfo.xcprivacy` declares the same 13 data types (linked, not tracking, App Functionality), `NSPrivacyTracking = false`, no tracking domains, and UserDefaults with reason CA92.1. Capacitor and its plugins bring their own manifests. If you change the label above, change the manifest in the same commit, or App Store Connect shows a mismatch warning.
+
+**Permission prompts (Info.plist):**
+
+| Key | Text the person sees |
+| --- | --- |
+| `NSCameraUsageDescription` | Repairs helper uses the camera to scan barcodes and to take photos of devices for your repair tickets. |
+| `NSMicrophoneUsageDescription` | Repairs helper uses the microphone when you talk to the voice assistant or dictate notes. |
+| `NSPhotoLibraryUsageDescription` | Repairs helper lets you choose photos to attach to repair tickets. |
+| `NSPhotoLibraryAddUsageDescription` | Repairs helper can save photos you take of a repair to your library. |
+
+The photo-library strings are there because the camera plugin links the Photos framework; App Review rejects a build that links it without them. The app itself never saves to the library (`saveToGallery: false`).
+
 > Judgement calls for the owner: (1) Server logs record IP addresses and security events. Apple counts data the *app* collects, and logs kept only for security are often left off the label. If you want to be conservative, add "Diagnostics → Other Diagnostic Data" for App Functionality. (2) If you ever add crash reporting or analytics to the app, update the label first.
 
 ### Screenshots (exact sizes)
@@ -137,6 +150,8 @@ Upload PNG or JPEG, RGB, no transparency, 1 to 10 per device size.
 | iPhone 6.5" | Optional | 1284 × 2778 or 1242 × 2688 | Only if you want different art there |
 
 App icon: 1024 × 1024 PNG with no alpha channel. Xcode supplies it from `ios/App/App/Assets.xcassets/AppIcon.appiconset` (already 1024 × 1024 and opaque).
+
+Draft captures (Android emulator at iPhone/iPad sizes, demo shop) are in `D:\Website\repaircrm-design-refs\mobile\ios-*-draft\`. They show an Android status bar, so use them to pick screens and retake the final set in the iOS Simulator.
 
 Suggested set, signed in to the reviewer shop: (1) Home / counter, (2) ticket list, (3) a ticket with photos, (4) check-in, (5) invoice / take payment, (6) inventory, (7) reports. Take them in the iOS Simulator (iPhone 16 Pro Max = 6.9", iPad Pro 13" (M4)) with File → Save Screen.
 
@@ -167,6 +182,32 @@ Suggested set, signed in to the reviewer shop: (1) Home / counter, (2) ticket li
 | 10" tablet screenshots | Optional, up to 8. Recommended **1600 × 2560** | Same rules |
 
 Note that a 1080 × 2400 phone capture (20:9) is wider than 2:1 and gets rejected. Crop or pad it to 1080 × 1920.
+
+**Ready-made screenshots** (Android emulator, local demo shop from `npm run db:seed`, clean 9:41 status bar), in `D:\Website\repaircrm-design-refs\mobile\`:
+
+| Folder | Size | Use for |
+| --- | --- | --- |
+| `play-phone-1080x1920` | 1080 × 1920 | Phone screenshots |
+| `play-tablet7-1200x1920` | 1200 × 1920 | 7" tablet screenshots |
+| `play-tablet10-1600x2560` | 1600 × 2560 | 10" tablet screenshots |
+
+Each has the same 8 screens: 01 point of sale, 02 repairs board, 03 repair ticket, 04 check-in, 05 invoice, 06 stock, 07 customers, 08 reports. The demo data says "Demo Repair Shop"; retake them from the reviewer shop if you prefer its name. The web UI is being redesigned, so retake after that ships (same sizes: in the emulator, `adb shell wm size 1080x1920` and `adb shell wm density 420`; tablets 1200x1920 and 1600x2560 at density 320).
+
+### Target API level and permissions
+
+- `targetSdkVersion` 36 (Android 16), `compileSdkVersion` 36, `minSdkVersion` 24 (`android/variables.gradle`). Play has required API 36 for new apps and updates since 31 August 2026.
+- Permissions in the built app (merged manifest), and why:
+
+| Permission | Why | Asked at runtime? |
+| --- | --- | --- |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | The app is the website in a WebView; knowing when the network is back | No |
+| `CAMERA` | Ticket photos and barcode scanning | Yes, the first time "Add photo" or Scan is used |
+| `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS` | The voice assistant and dictation (WebView microphone) | Yes, the first time the microphone is used |
+| `POST_NOTIFICATIONS` | Shop alerts (Android 13+) | Yes, after sign-in, only once push is set up (Firebase) |
+| `VIBRATE` | A tick when a scan succeeds | No |
+| `WAKE_LOCK`, `com.google.android.c2dm.permission.RECEIVE` | Added by Firebase Cloud Messaging to deliver push | No |
+
+No storage, media, contacts, location, phone-state or background permissions. Downloads go through the system download manager, which needs none. So no Photo and video permissions declaration, no foreground-service or exact-alarm declarations.
 
 ### App content declarations
 
