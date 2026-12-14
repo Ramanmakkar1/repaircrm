@@ -152,29 +152,6 @@
   color: var(--lp-accent-fg);
 }
 
-.lp-nav-link {
-  color: var(--lp-muted);
-  transition:
-    color 150ms ease-out,
-    background-color 150ms ease-out;
-}
-
-.lp-nav-link:hover,
-.lp-nav-link:focus-visible {
-  color: var(--lp-ink);
-  background-color: var(--lp-surface);
-}
-
-.lp-nav-signin {
-  color: var(--lp-ink);
-  transition: background-color 150ms ease-out;
-}
-
-.lp-nav-signin:hover,
-.lp-nav-signin:focus-visible {
-  background-color: var(--lp-surface);
-}
-
 .lp-theme-icon-btn {
   background-color: var(--lp-card);
   border-color: var(--lp-border);
@@ -201,51 +178,7 @@
   transition: color 200ms ease-out;
 }
 
-.lp-footer-link {
-  color: var(--lp-muted);
-  transition: color 150ms ease-out;
-}
-
-.lp-footer-link:hover,
-.lp-footer-link:focus-visible {
-  color: var(--lp-ink);
-}
-
-.lp-input::placeholder {
-  color: var(--lp-faint);
-  opacity: 1;
-}
-
 /* Redesigned Repair Workflow Stage & Timeline */
-.lp-stage-backdrop {
-  background-color: var(--lp-stage-bg);
-  background-image: radial-gradient(var(--lp-stage-dot) 1.25px, transparent 1.25px);
-  background-size: 18px 18px;
-  border: 1px solid var(--lp-stage-border);
-  transition:
-    background-color 200ms ease-out,
-    border-color 200ms ease-out;
-}
-
-.lp-stage-shot {
-  opacity: 0;
-  transform: translateY(10px);
-  z-index: 0;
-  pointer-events: none;
-  will-change: opacity, transform;
-}
-
-.lp-stage-shot[data-prev="true"] {
-  opacity: 1;
-  transform: translateY(0);
-  z-index: 1;
-}
-
-.lp-stage-shot[data-active="true"] {
-  opacity: 1;
-  transform: translateY(0);
-  z-index: 2;
-}
 
 @keyframes lp-shot-glide-in {
   from {
@@ -256,56 +189,6 @@
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-.lp-stage-shot[data-active="true"][data-animate="true"] {
-  animation: lp-shot-glide-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.lp-timeline-fill {
-  transform-origin: top center;
-  transition: transform 90ms linear;
-  will-change: transform;
-}
-
-.lp-timeline-step {
-  background-color: transparent;
-  border: 1px solid transparent;
-  opacity: 0.7;
-  transition:
-    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 220ms ease-out,
-    border-color 220ms ease-out,
-    box-shadow 220ms ease-out;
-}
-
-.lp-timeline-step:hover {
-  opacity: 0.94;
-  background-color: var(--lp-card-hover);
-}
-
-.lp-timeline-step[data-active="true"] {
-  opacity: 1;
-  background-color: var(--lp-card);
-  border-color: var(--lp-border);
-  box-shadow: var(--lp-shadow-card);
-}
-
-.lp-timeline-step[data-active="true"]:hover {
-  background-color: var(--lp-card);
-}
-
-.lp-ai-prompt {
-  transition:
-    background-color 160ms ease-out,
-    border-color 160ms ease-out,
-    color 160ms ease-out;
-}
-
-.lp-ai-prompt[data-active="false"]:hover {
-  background-color: var(--lp-card-hover) !important;
-  border-color: var(--lp-border-strong) !important;
-  color: var(--lp-ink) !important;
 }
 
 .lp-nums {
@@ -383,61 +266,9 @@
   transform: translateY(0);
 }
 
-.lp-btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 46px;
-  padding: 0 1.35rem;
-  border-radius: var(--lp-radius-btn);
-  background-color: var(--lp-card);
-  color: var(--lp-ink);
-  border: 1px solid var(--lp-border-strong);
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 160ms ease-out,
-    border-color 160ms ease-out,
-    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.lp-btn-secondary:hover {
-  background-color: var(--lp-surface);
-  border-color: var(--lp-faint);
-  transform: translateY(-1px);
-}
-
 /* Sticky Navbar */
-.lp-navbar {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background-color: transparent;
-  border-bottom: 1px solid transparent;
-  transition:
-    background-color 200ms ease-out,
-    border-color 200ms ease-out,
-    box-shadow 200ms ease-out,
-    backdrop-filter 200ms ease-out;
-}
-
-.lp-navbar[data-scrolled="true"] {
-  background-color: var(--lp-nav-bg);
-  border-bottom-color: var(--lp-border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: var(--lp-nav-shadow);
-}
 
 /* Hero subtle ambient backdrop */
-.lp-hero-bg {
-  background-image:
-    radial-gradient(64% 48% at 50% 0%, color-mix(in srgb, var(--lp-accent) 7%, transparent) 0%, transparent 72%);
-}
 
 /* Staggered entrance animations */
 @keyframes lp-rise {
@@ -467,10 +298,6 @@
   animation-delay: 250ms;
 }
 
-.lp-delay-4 {
-  animation-delay: 340ms;
-}
-
 /* Very gentle float for overlapping hero cards */
 @keyframes lp-float-a {
   0%,
@@ -492,46 +319,9 @@
   }
 }
 
-.lp-float-phone {
-  animation: lp-float-a 6.8s ease-in-out 650ms infinite;
-}
-
-.lp-float-ticket {
-  animation: lp-float-b 5.8s ease-in-out 900ms infinite;
-}
-
 /* Tab panel & AI response transitions */
-@keyframes lp-panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.lp-panel-in {
-  animation: lp-panel-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
 
 /* AI Assistant pulsing mic */
-@keyframes lp-mic-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgb(59 130 246 / 0.45);
-  }
-  70% {
-    box-shadow: 0 0 0 12px rgb(59 130 246 / 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgb(59 130 246 / 0);
-  }
-}
-
-.lp-mic-pulse {
-  animation: lp-mic-pulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
 
 /* Smooth accordion expand/collapse */
 .lp-accordion-body {
@@ -985,22 +775,4 @@
 }
 
 /* Device tiles: a small dark stage behind each glossy object. */
-.lp-device-art {
-  border-radius: 12px;
-  background: radial-gradient(60% 70% at 50% 60%, rgb(37 99 235 / 0.35), transparent 70%), #0b1120;
-}
 
-.lp-device-art img {
-  filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.45));
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.lp-device-tile:hover .lp-device-art img {
-  transform: translateY(-3px) scale(1.04);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lp-device-tile:hover .lp-device-art img {
-    transform: none;
-  }
-}
