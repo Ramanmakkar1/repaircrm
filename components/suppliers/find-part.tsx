@@ -204,7 +204,7 @@ function ResultCard({
       <div className="flex min-w-0 flex-col gap-1.5">
         <p className="text-[15px] font-semibold leading-snug text-foreground">
           {offer.url ? (
-            <a href={offer.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+            <a href={offer.url} target="_blank" rel="noopener noreferrer" className="hover:underline pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center">
               {offer.name}
             </a>
           ) : (
@@ -220,7 +220,7 @@ function ResultCard({
         <div className="flex flex-wrap items-center gap-2">
           <StockPill inStock={offer.inStock} stockQty={offer.stockQty} />
           {result.product ? (
-            <Link href={`/inventory/${result.product.id}`} className="text-[13px] font-medium text-accent-soft-foreground hover:underline">
+            <Link href={`/inventory/${result.product.id}`} className="inline-flex items-center text-[13px] font-medium text-accent-soft-foreground hover:underline pointer-coarse:min-h-11">
               You have {result.product.stockQty} on the shelf
             </Link>
           ) : null}
@@ -234,7 +234,8 @@ function ResultCard({
         ) : null}
         <div className="flex flex-wrap gap-2 md:justify-end">
           {primary ? (
-            <Button onClick={() => onAction(primary.mode)}>
+            // Outline: the search button is this screen's one primary (DESIGN.md).
+            <Button variant="outline" className="font-semibold" onClick={() => onAction(primary.mode)}>
               <ACTIONS.add />
               {primary.label}
             </Button>

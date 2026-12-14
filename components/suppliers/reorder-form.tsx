@@ -13,20 +13,25 @@ import { Input } from "@/components/ui/input";
 import { formatCents } from "@/lib/money";
 import { groupReorder, type ReorderItem, type ReorderOption } from "@/lib/suppliers/reorder";
 
-import { SELECT_CLASS } from "./supplier-ui";
+import { SELECT_CLASS, StockPill } from "./supplier-ui";
 
+function ChosenStock({ option }: { option: ReorderOption | null }) {
+  if (!option) return null;
+  if (option.source === "on-file") {
+    return <p className="text-[13px] text-muted-foreground">Usual supplier, no price list match</p>;
+  }
+  return (
+    <span className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
+      <StockPill inStock={option.inStock} stockQty={option.stockQty} />
+      {option.supplierSku ? <span className="font-mono">SKU {option.supplierSku}</span> : null}
+    </span>
+  );
+}
+
+/** Short enough not to be cut off in the select; stock is shown under it as a pill. */
 function optionWords(option: ReorderOption): string {
-  const stock =
-    option.source === "on-file"
-      ? "usual supplier, cost on file"
-      : option.inStock === true
-        ? option.stockQty !== null
-          ? `${option.stockQty} in stock`
-          : "in stock"
-        : option.inStock === false
-          ? "out of stock"
-          : "stock not listed";
-  return `${option.vendorName} · ${formatCents(option.unitCostCents)} · ${stock}`;
+  const tail = option.inStock === false ? " (out of stock)" : "";
+  return `${option.vendorName} · ${formatCents(option.unitCostCents)}${tail}`;
 }
 
 /**
@@ -94,18 +99,19 @@ export function ReorderForm({ items }: { items: ReorderItem[] }) {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
       <Card>
-        <CardHeader icon={ICONS.product} title="Running low" description="Pick who to buy each one from. The cheapest supplier with it in stock is picked for you." />
-        <ul className="divide-y divide-border">
+        <CardHeader icon={ICONS.product} title="Running low" description="Pick who to buy each one from. Your usual supplier is picked unless it is out, then the cheapest one that has it." />
+        {/* Rows follow the list's own width: the summary panel narrows it on laptops. */}
+        <ul className="@container divide-y divide-border">
           {items.map((item) => {
             const choice = choices.get(item.productId);
             return (
-              <li key={item.productId} className="grid grid-cols-1 gap-3 px-4 py-3 md:grid-cols-[minmax(0,1fr)_6rem_minmax(0,18rem)] md:items-center">
-                <div className="min-w-0">
+              <li key={item.productId} className="grid grid-cols-1 gap-3 px-4 py-3 @lg:grid-cols-[6rem_minmax(0,1fr)] @2xl:grid-cols-[minmax(0,1fr)_6rem_minmax(0,20rem)] @2xl:items-center">
+                <div className="min-w-0 @lg:col-span-2 @2xl:col-span-1">
                   <p className="text-[15px] font-semibold leading-snug text-foreground">{item.name}</p>
                   <p className="text-[13px] text-muted-foreground">{item.stockQty} on the shelf</p>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label htmlFor={`qty-${item.productId}`} className="text-[13px] font-medium text-muted-foreground md:sr-only">
+                  <label htmlFor={`qty-${item.productId}`} className="text-[13px] font-medium text-muted-foreground @2xl:sr-only">
                     Quantity
                   </label>
                   <Input
@@ -121,30 +127,33 @@ export function ReorderForm({ items }: { items: ReorderItem[] }) {
                   />
                 </div>
                 <div className="flex min-w-0 flex-col gap-1">
-                  <label htmlFor={`supplier-${item.productId}`} className="text-[13px] font-medium text-muted-foreground md:sr-only">
+                  <label htmlFor={`supplier-${item.productId}`} className="text-[13px] font-medium text-muted-foreground @2xl:sr-only">
                     Supplier
                   </label>
                   {item.options.length === 0 ? (
                     <p className="text-[13px] text-muted-foreground">
                       No supplier lists it.{" "}
-                      <Link href={`/inventory/find-part?productId=${item.productId}`} className="font-medium text-accent-soft-foreground hover:underline">
+                      <Link href={`/inventory/find-part?productId=${item.productId}`} className="inline-flex items-center font-medium text-accent-soft-foreground hover:underline pointer-coarse:min-h-11">
                         Find it
                       </Link>
                     </p>
                   ) : (
-                    <select
-                      id={`supplier-${item.productId}`}
-                      className={SELECT_CLASS}
-                      value={choice?.vendorId ?? ""}
-                      onChange={(event) => set(item.productId, { vendorId: event.target.value || null })}
-                    >
-                      <option value="">Don&apos;t order now</option>
-                      {item.options.map((option) => (
-                        <option key={option.vendorId} value={option.vendorId}>
-                          {optionWords(option)}
-                        </option>
-                      ))}
-                    </select>
+                    <>
+                      <select
+                        id={`supplier-${item.productId}`}
+                        className={SELECT_CLASS}
+                        value={choice?.vendorId ?? ""}
+                        onChange={(event) => set(item.productId, { vendorId: event.target.value || null })}
+                      >
+                        <option value="">Don&apos;t order now</option>
+                        {item.options.map((option) => (
+                          <option key={option.vendorId} value={option.vendorId}>
+                            {optionWords(option)}
+                          </option>
+                        ))}
+                      </select>
+                      <ChosenStock option={item.options.find((option) => option.vendorId === choice?.vendorId) ?? null} />
+                    </>
                   )}
                 </div>
               </li>
