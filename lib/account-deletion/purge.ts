@@ -120,6 +120,9 @@ export async function purgeShop(shopId: string, now: Date = new Date()): Promise
       await run("pushSubscription", tx.pushSubscription.deleteMany({ where: byShop }));
       await run("nativePushDevice", tx.nativePushDevice.deleteMany({ where: byShop }));
       await run("savedView", tx.savedView.deleteMany({ where: byShop }));
+      // USB phone health reports and the counter PCs that sent them.
+      await run("deviceDiagnostic", tx.deviceDiagnostic.deleteMany({ where: byShop }));
+      await run("desktopDevice", tx.desktopDevice.deleteMany({ where: byShop }));
 
       // Money and stock movements.
       await run("refund", tx.refund.deleteMany({ where: byShop }));

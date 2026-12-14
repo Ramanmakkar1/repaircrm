@@ -195,10 +195,16 @@ describe("deleting your own login", () => {
       handlers[`${path}.deleteMany`] = () => ({ count: 1 });
     }
     handlers["productFeedback.updateMany"] = () => ({ count: 0 });
+    handlers["desktopDevice.updateMany"] = () => ({ count: 1 });
     handlers["auditLog.create"] = () => ({});
     handlers["$executeRaw"] = () => 3;
 
     await expect(anonymiseUser({ userId: "user_tech", shopId: SHOP })).resolves.toBe(true);
+
+    // Their counter PCs are switched off with the login, in their own shop only.
+    const pcs = callsTo("desktopDevice.updateMany")[0].args;
+    expect(pcs.where).toEqual({ userId: "user_tech", shopId: SHOP, revokedAt: null });
+    expect(pcs.data).toMatchObject({ tokenHash: null, pairCodeHash: null });
 
     const update = callsTo("user.updateMany")[0].args;
     expect(update.where).toEqual({ id: "user_tech", shopId: SHOP });

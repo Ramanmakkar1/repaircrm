@@ -80,6 +80,8 @@ import { Timeline } from "@/components/tickets/timeline";
 import { TimerCard, type TimeEntryRow } from "@/components/tickets/timer-card";
 import { quotedPriceCents, shopCustomFields } from "@/lib/ticket-quote";
 import { UpdateComposer } from "@/components/tickets/update-composer";
+import { DiagnosticsCard } from "@/components/diagnostics/diagnostics-card";
+import { listTicketDiagnostics } from "@/lib/diagnostics/store";
 import {
   assetLabel,
   customerLabel,
@@ -324,6 +326,7 @@ export default async function TicketDetailPage({
     checklistTemplates,
     warranties,
     vendors,
+    diagnostics,
   ] = await Promise.all([
     // The shop row, the canned replies and the next step of this repair: the
     // same loader the side panel on the Repairs board uses, so the two never
@@ -365,6 +368,8 @@ export default async function TicketDetailPage({
       orderBy: { name: "asc" },
       select: { id: true, name: true },
     }),
+    // USB health checks from the counter PC app (components/diagnostics).
+    listTicketDiagnostics(shopId, ticket.id),
   ]);
   const { shop, cannedResponses } = job;
 
@@ -658,6 +663,16 @@ export default async function TicketDetailPage({
     />
   );
 
+  const diagnosticsCard = (
+    <DiagnosticsCard
+      rows={diagnostics.map((row) => ({
+        ...row,
+        when: format(row.createdAt, "MMM d, yyyy h:mm a"),
+        by: row.createdBy?.name ?? null,
+      }))}
+    />
+  );
+
   const timelineCard = (
     <Timeline now={now} statuses={statuses} entries={timelineEntries} easy={easy} timeZone={timeZone} />
   );
@@ -865,6 +880,7 @@ export default async function TicketDetailPage({
                     ) : null}
                     {partsCard}
                     {checklistCard}
+                    {diagnosticsCard}
                     {timerCard}
                   </>
                 ) : null}
@@ -1111,6 +1127,8 @@ export default async function TicketDetailPage({
             {chargesCard}
 
             {checklistCard}
+
+            {diagnosticsCard}
 
             {partsCard}
 

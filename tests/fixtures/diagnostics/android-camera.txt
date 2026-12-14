@@ -1,0 +1,7 @@
+== Service global info: ==
+
+Number of camera devices: 3
+Number of normal camera devices: 3
+Number of public camera devices visible to API1: 2
+    Device 0 maps to "0"
+    Device 1 maps to "1"

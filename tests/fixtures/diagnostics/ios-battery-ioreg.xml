@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IORegistry</key>
+	<dict>
+		<key>AppleRawCurrentCapacity</key>
+		<integer>2072</integer>
+		<key>AppleRawMaxCapacity</key>
+		<integer>2731</integer>
+		<key>BatteryData</key>
+		<dict>
+			<key>CycleCount</key>
+			<integer>612</integer>
+			<key>DesignCapacity</key>
+			<integer>3227</integer>
+			<key>Serial</key>
+			<string>F5D1234ABCD</string>
+		</dict>
+		<key>BatteryInstalled</key>
+		<true/>
+		<key>CurrentCapacity</key>
+		<integer>76</integer>
+		<key>CycleCount</key>
+		<integer>612</integer>
+		<key>DesignCapacity</key>
+		<integer>3227</integer>
+		<key>ExternalConnected</key>
+		<true/>
+		<key>InstantAmperage</key>
+		<integer>18446744073709551000</integer>
+		<key>IsCharging</key>
+		<true/>
+		<key>MaxCapacity</key>
+		<integer>100</integer>
+		<key>NominalChargeCapacity</key>
+		<integer>2710</integer>
+		<key>Serial</key>
+		<string>F5D1234ABCD</string>
+		<key>Temperature</key>
+		<integer>3012</integer>
+		<key>Voltage</key>
+		<integer>4112</integer>
+	</dict>
+</dict>
+</plist>

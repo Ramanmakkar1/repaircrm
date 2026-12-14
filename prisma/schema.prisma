@@ -128,6 +128,8 @@ model Shop {
   pushPrivateKey         String?
   pushSubscriptions      PushSubscription[]
   nativePushDevices      NativePushDevice[]
+  desktopDevices         DesktopDevice[]
+  deviceDiagnostics      DeviceDiagnostic[]
   timezone               String                  @default("America/Edmonton")
   /// Default sales tax in basis points (825 = 8.25%)
   taxRateBps             Int                     @default(0)
@@ -217,6 +219,8 @@ model User {
   pinVersion         String?
   pushSubscriptions  PushSubscription[]
   nativePushDevices  NativePushDevice[]
+  desktopDevices     DesktopDevice[]
+  deviceDiagnostics  DeviceDiagnostic[]
   lastLoginAt        DateTime?
   /// Sessions issued before this instant are refused by the (app) layout.
   passwordChangedAt  DateTime?
@@ -329,6 +333,7 @@ model Customer {
   creditAdjustments CreditAdjustment[]
   leads             Lead[]
   appointments      Appointment[]
+  deviceDiagnostics DeviceDiagnostic[]
 
   @@index([shopId, lastName])
   @@index([shopId, createdAt])
@@ -443,6 +448,7 @@ model Ticket {
   leads             Lead[]
   appointments      Appointment[]
   partOrders        PartOrder[]
+  deviceDiagnostics DeviceDiagnostic[]
 
   @@unique([shopId, number])
   @@index([shopId, status])
@@ -1684,4 +1690,80 @@ model ProductFeedback {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([status, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// USB phone diagnostics (desktop/ PC app)
+// ---------------------------------------------------------------------------
+
+/// A shop-counter PC paired to one staff login (lib/desktop/pairing.ts).
+/// Pairing: a signed-in person makes a short one-time code on the web
+/// (pairCodeHash + pairExpiresAt), types it into the PC app, and the PC gets a
+/// long-lived `rhd_` token (stored only as tokenHash). The token acts as that
+/// person: when their login is deactivated the token stops working too.
+model DesktopDevice {
+  id            String    @id @default(cuid())
+  shopId        String
+  userId        String
+  name          String
+  pairCodeHash  String?   @unique
+  pairExpiresAt DateTime?
+  tokenHash     String?   @unique
+  /// First 8 hex characters of the token, to tell PCs apart on screen.
+  tokenPrefix   String?
+  pairedAt      DateTime?
+  lastUsedAt    DateTime?
+  revokedAt     DateTime?
+  appVersion    String?
+  createdAt     DateTime  @default(now())
+
+  shop        Shop               @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  diagnostics DeviceDiagnostic[]
+
+  @@index([shopId, userId])
+}
+
+/// One USB health check of a customer's phone. `readings` is what the PC read
+/// (lib/diagnostics/types.ts DeviceReadings); `checks` is what the SERVER
+/// evaluated from it (lib/diagnostics/evaluate.ts), never the client's verdict.
+/// serial / imei are staff-only: the customer portal shows them masked.
+model DeviceDiagnostic {
+  id               String   @id @default(cuid())
+  shopId           String
+  ticketId         String?
+  customerId       String?
+  createdById      String?
+  desktopDeviceId  String?
+  /// "ios" | "android"
+  platform         String
+  make             String?
+  model            String?
+  modelCode        String?
+  osVersion        String?
+  serial           String?
+  imei             String?
+  batteryHealthPct Int?
+  readings         Json
+  /// DiagnosticCheck[]
+  checks           Json
+  /// StaffCheck[] — the manual checks ticked in the PC app.
+  staffChecks      Json?
+  passCount        Int      @default(0)
+  warnCount        Int      @default(0)
+  failCount        Int      @default(0)
+  unknownCount     Int      @default(0)
+  notes            String?
+  appVersion       String?
+  createdAt        DateTime @default(now())
+
+  shop          Shop           @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  ticket        Ticket?        @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  customer      Customer?      @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  createdBy     User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  desktopDevice DesktopDevice? @relation(fields: [desktopDeviceId], references: [id], onDelete: SetNull)
+
+  @@index([shopId, createdAt])
+  @@index([shopId, ticketId])
+  @@index([shopId, customerId])
 }

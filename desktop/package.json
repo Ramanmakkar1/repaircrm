@@ -1,0 +1,25 @@
+{
+  "name": "repairs-helper-desktop",
+  "productName": "Repairs helper",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Repairs helper PC app for the shop counter: USB phone diagnostics, and later the whole platform.",
+  "main": "dist/main/main.js",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "dev": "node build.mjs && electron .",
+    "dev:mock": "node build.mjs && electron . --mock=both --mock-server",
+    "smoke": "node build.mjs && electron . --mock=both --mock-server --smoke",
+    "fetch-tools": "node scripts/fetch-tools.mjs",
+    "package": "node build.mjs && electron-builder --win --x64",
+    "package:dir": "node build.mjs && electron-builder --win --x64 --dir"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  }
+}

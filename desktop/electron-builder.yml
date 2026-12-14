@@ -1,0 +1,31 @@
+# Windows installer for the shop-counter PC app. `npm run package` -> release/.
+appId: com.repairshelper.desktop
+productName: Repairs helper
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**
+  - package.json
+# The USB tools are shipped next to the app, not inside the asar archive, so
+# they can be executed. Fetch them first: npm run fetch-tools.
+extraResources:
+  - from: vendor/android
+    to: tools/android
+    filter: ["**/*"]
+  - from: vendor/ios
+    to: tools/ios
+    filter: ["**/*"]
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  # Code signing: set CSC_LINK (path or base64 of the .pfx) and
+  # CSC_KEY_PASSWORD in the environment, or use Azure Trusted Signing via
+  # `azureSignOptions`. Unsigned builds work but SmartScreen warns.
+  signAndEditExecutable: true
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true

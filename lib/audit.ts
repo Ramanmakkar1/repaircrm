@@ -48,6 +48,9 @@ export type AuditAction =
   | "settings.updated"
   | "api_key.created"
   | "api_key.revoked"
+  // The shop-counter PC app (desktop/): paired to a login, or switched off.
+  | "desktop.paired"
+  | "desktop.revoked"
   | "ticket.deleted"
   | "customer.deleted"
   | "invoice.voided"
@@ -60,6 +63,7 @@ export type AuditEntity =
   | "user"
   | "settings"
   | "api_key"
+  | "desktop"
   | "ticket"
   | "customer"
   | "invoice"

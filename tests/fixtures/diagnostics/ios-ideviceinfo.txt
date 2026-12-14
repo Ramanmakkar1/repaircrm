@@ -1,0 +1,19 @@
+ActivationState: Activated
+ActivationStateAcknowledged: true
+BasebandStatus: BBInfoAvailable
+BuildVersion: 22D72
+CPUArchitecture: arm64e
+DeviceClass: iPhone
+DeviceColor: 1
+DeviceName: Sam's iPhone
+HardwareModel: D17AP
+InternationalMobileEquipmentIdentity: 356789012345678
+ModelNumber: MLPF3
+PasswordProtected: true
+ProductName: iPhone OS
+ProductType: iPhone14,5
+ProductVersion: 18.3.1
+RegionInfo: LL/A
+SerialNumber: F2LXK1ABCD12
+TimeZone: America/Edmonton
+UniqueDeviceID: 00008110-001A2B3C4D5E6F70

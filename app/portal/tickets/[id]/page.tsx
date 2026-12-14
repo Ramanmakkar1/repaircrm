@@ -14,6 +14,10 @@ import { cn } from "@/components/ui/cn";
 import { IconVisual, MetaChip, RecordCard } from "@/components/ui/record-card";
 import { refundAwareTotals } from "@/components/billing/refund-math";
 import { db } from "@/lib/db";
+import { maskIdentifier, overallStatus } from "@/lib/diagnostics/evaluate";
+import { loadPortalDiagnostics, readChecks, readStaffChecks } from "@/lib/diagnostics/store";
+import { PortalDiagnosticReport, type PortalReport } from "@/components/diagnostics/portal-diagnostics";
+import { deviceTitle } from "@/components/diagnostics/diagnostic-meta";
 import { calcTotals, formatCents } from "@/lib/money";
 import { requestNow } from "@/lib/now";
 import {
@@ -114,7 +118,7 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
 
   // The price of this repair: its sent estimates and bills, through the same
   // cookie scope (a draft is not the customer's business yet).
-  const [estimates, invoices] = await Promise.all([
+  const [estimates, invoices, diagnostics] = await Promise.all([
     db.estimate.findMany({
       where: { ...scope, ticketId: ticket.id, status: { not: "DRAFT" } },
       orderBy: { createdAt: "desc" },
@@ -140,6 +144,9 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
         refunds: { select: { amountCents: true, status: true } },
       },
     }),
+    // USB health checks the shop ran on this phone. Serial and IMEI are
+    // masked below before anything renders; staff notes are not selected.
+    loadPortalDiagnostics(scope, ticket.id),
   ]);
 
   const now = requestNow();
@@ -171,6 +178,21 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
         nowMs: now,
         zone,
       }),
+    };
+  });
+  const healthReports: PortalReport[] = diagnostics.map((row) => {
+    const counts = { pass: row.passCount, warn: row.warnCount, fail: row.failCount, unknown: row.unknownCount };
+    return {
+      id: row.id,
+      title: deviceTitle(row),
+      when: whenWords(row.createdAt, now, zone),
+      overall: overallStatus(counts),
+      serialMasked: maskIdentifier(row.serial),
+      imeiMasked: maskIdentifier(row.imei),
+      osLabel: row.osVersion ? `${row.platform === "ios" ? "iOS" : "Android"} ${row.osVersion}` : null,
+      checks: readChecks(row.checks),
+      staffChecks: readStaffChecks(row.staffChecks),
+      counts,
     };
   });
   const quoteToAnswer = quotes.find((quote) => quote.status === "SENT");
@@ -257,6 +279,21 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
                 </li>
               ))}
             </ul>
+          </section>
+        ) : null}
+
+        {/* ---------------------------------------------- device health -- */}
+        {healthReports.length > 0 ? (
+          <section aria-labelledby="health-title" data-portal-health="" className="flex flex-col gap-3">
+            <div>
+              <h2 id="health-title" className="text-xl font-semibold">Device health check</h2>
+              <p className="text-body text-muted-foreground">What {shop.name} found when they checked your phone.</p>
+            </div>
+            {healthReports.map((report, index) => (
+              <PortalCard key={report.id} className="overflow-hidden">
+                <PortalDiagnosticReport report={report} open={index === 0} />
+              </PortalCard>
+            ))}
           </section>
         ) : null}
 

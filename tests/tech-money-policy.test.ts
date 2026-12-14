@@ -232,6 +232,8 @@ describe("repair data for a technician carries no money", () => {
     handlers["asset.findMany"] = () => [];
     handlers["checklistTemplate.findMany"] = () => [];
     handlers["vendor.findMany"] = () => [];
+    // USB health reports carry no prices, so the panel shows for every role.
+    handlers["deviceDiagnostic.findMany"] = () => [];
   });
 
   it.each([true, false])("the repair page (easy %s) never loads charges, invoices, deposits or prices", async (simple) => {

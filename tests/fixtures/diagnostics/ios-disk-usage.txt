@@ -1,0 +1,9 @@
+AmountDataAvailable: 23456789504
+AmountDataReserved: 209715200
+CalculateDiskUsage: OkilyDokily
+NANDInfo: AAAA
+TotalDataAvailable: 23666504704
+TotalDataCapacity: 113683779584
+TotalDiskCapacity: 128000000000
+TotalSystemAvailable: 0
+TotalSystemCapacity: 14316220416

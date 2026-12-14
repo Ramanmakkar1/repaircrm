@@ -111,6 +111,11 @@ export async function anonymiseUser(user: { userId: string; shopId: string }): P
     });
     await tx.pushSubscription.deleteMany({ where: { userId, shopId } });
     await tx.nativePushDevice.deleteMany({ where: { userId, shopId } });
+    // Their counter PCs stop working with the login (lib/desktop/auth.ts).
+    await tx.desktopDevice.updateMany({
+      where: { userId, shopId, revokedAt: null },
+      data: { revokedAt: new Date(), tokenHash: null, pairCodeHash: null },
+    });
     await tx.savedView.deleteMany({ where: { userId, shopId } });
     await tx.scanSession.deleteMany({ where: { userId, shopId } });
     await tx.passwordResetToken.deleteMany({ where: { userId } });

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+release/
+# Downloaded tool binaries (npm run fetch-tools); only the README is tracked.
+vendor/*
+!vendor/README.md

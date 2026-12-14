@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // The native app shells: generated Capacitor projects and their own deps.
     "mobile/**",
+    // The shop-counter PC app (Electron): its own package, build and lint.
+    "desktop/**",
   ]),
 ]);
 
