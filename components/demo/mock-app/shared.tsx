@@ -220,14 +220,28 @@ export function ScreenHeader({
   subtitle,
   back,
   right,
+  sticky = false,
 }: {
   title: string;
   subtitle?: string;
   back?: { label: string; onClick: () => void; coach?: React.HTMLAttributes<HTMLButtonElement> };
   right?: React.ReactNode;
+  /**
+   * Pin the header to the top of the screen while the body scrolls, so the
+   * guide moving to the next button never pushes the ticket's title off.
+   */
+  sticky?: boolean;
 }) {
   return (
-    <div className="mb-5 flex items-start justify-between gap-3">
+    <div
+      data-sticky-head={sticky ? "true" : undefined}
+      className={
+        sticky
+          ? "sticky -top-5 z-10 -mx-4 -mt-5 mb-4 flex items-start justify-between gap-3 border-b px-4 pb-3 pt-5 @[640px]/app:-mx-7 @[640px]/app:px-7"
+          : "mb-5 flex items-start justify-between gap-3"
+      }
+      style={sticky ? { backgroundColor: "var(--lp-bg)", borderColor: "var(--lp-border)" } : undefined}
+    >
       <div className="min-w-0">
         {back ? (
           <button

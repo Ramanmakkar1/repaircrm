@@ -457,3 +457,10 @@
     display: none;
   }
 }
+
+/* Short laptop screens: the iPad may shrink further so the page does not scroll. */
+@media (min-width: 1024px) and (max-height: 640px) {
+  .demo-ipad-sizer {
+    --ipad-h: clamp(340px, min(calc(100dvh - 108px), calc(100cqw - 24px)), 760px);
+  }
+}

@@ -121,8 +121,11 @@ export function useCoachEffects(
         const a = area.getBoundingClientRect();
         const r = el.getBoundingClientRect();
         const margin = 28;
-        if (r.top < a.top + margin) {
-          area.scrollTo({ top: area.scrollTop - (a.top + margin - r.top), behavior: "smooth" });
+        // A pinned screen header (the ticket's title) covers the top of the area.
+        const head = el.closest("[data-sticky-head]") ? null : area.querySelector<HTMLElement>("[data-sticky-head]");
+        const top = a.top + (head ? head.getBoundingClientRect().height : 0);
+        if (r.top < top + margin) {
+          area.scrollTo({ top: area.scrollTop - (top + margin - r.top), behavior: "smooth" });
         } else if (r.bottom > a.bottom - margin) {
           area.scrollTo({ top: area.scrollTop + (r.bottom - (a.bottom - margin)), behavior: "smooth" });
         }

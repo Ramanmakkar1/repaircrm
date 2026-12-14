@@ -133,6 +133,7 @@ function RepairBody({
         title={`#${repair.number} · ${repair.device}`}
         subtitle={`${repair.customer} · ${repair.problem}`}
         right={<StagePill stage={stage} className="mt-6" />}
+        sticky
       />
 
       {showTimeSkip ? (
