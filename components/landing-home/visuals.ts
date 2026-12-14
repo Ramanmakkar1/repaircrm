@@ -1,13 +1,13 @@
 /**
  * The home page's pictures, all made for it: real app screens inside glossy
- * 3D device frames rendered with Codex (public/marketing/3d/screens, built by
+ * 3D device frames rendered with Codex (public/marketing/3d/app-screens, built by
  * compositing the live app's screenshots into the frames' displays), and
  * photographs of technicians at work generated with Codex
  * (public/marketing/photos). Width and height are the files' own.
  */
 export type Picture = { src: string; w: number; h: number; alt: string };
 
-const SCREEN = "/marketing/3d/screens";
+const SCREEN = "/marketing/3d/app-screens";
 const tablet = (name: string, alt: string): Picture => ({ src: `${SCREEN}/${name}-tablet.webp`, w: 1343, h: 978, alt });
 const phone = (name: string, alt: string): Picture => ({ src: `${SCREEN}/${name}-phone.webp`, w: 637, h: 1284, alt });
 

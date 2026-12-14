@@ -20,10 +20,10 @@ export function HeroSection() {
         <Sprite name="laptop" priority depth={0.45} delay={3} className="right-[-46px] top-[84px] w-[132px] sm:right-[1%] sm:top-[12%] sm:w-[150px] lg:w-[190px] xl:right-[3%] xl:w-[250px]" sizes="(min-width: 1280px) 250px, 190px" />
         <Sprite name="controller" depth={0.8} delay={2} rotate={-10} className="bottom-[14px] left-[-30px] w-[124px] sm:bottom-[6%] sm:left-[2%] sm:w-[150px] lg:w-[190px] xl:left-[5%] xl:w-[230px]" sizes="(min-width: 1280px) 230px, 190px" />
         <Sprite name="tablet" depth={0.7} delay={4} rotate={6} className="bottom-[10px] right-[-34px] w-[124px] sm:bottom-[5%] sm:right-[2%] sm:w-[150px] lg:w-[190px] xl:right-[4%] xl:w-[240px]" sizes="(min-width: 1280px) 240px, 190px" />
-        <Sprite name="screwdriver" depth={0.35} delay={5} rotate={-24} className="lp-hero-minor hidden md:block md:left-[17%] md:top-[50%] md:w-[96px] lg:w-[110px]" sizes="110px" />
-        <Sprite name="chip" depth={0.3} delay={2.5} className="lp-hero-minor hidden md:block md:right-[19%] md:top-[44%] md:w-[70px] lg:w-[84px]" sizes="84px" />
-        <Sprite name="battery" depth={0.25} delay={6} rotate={18} className="lp-hero-minor hidden lg:block lg:left-[21%] lg:top-[14%] lg:w-[84px]" sizes="84px" />
-        <Sprite name="screws" depth={0.4} delay={1.5} className="hidden md:block md:bottom-[20%] md:right-[22%] md:w-[60px] lg:w-[70px]" sizes="70px" />
+        <Sprite name="screwdriver" depth={0.35} delay={5} rotate={-24} className="lp-hero-minor hidden xl:block xl:left-[17%] xl:top-[50%] xl:w-[110px]" sizes="110px" />
+        <Sprite name="chip" depth={0.3} delay={2.5} className="lp-hero-minor hidden xl:block xl:right-[19%] xl:top-[44%] xl:w-[84px]" sizes="84px" />
+        <Sprite name="battery" depth={0.25} delay={6} rotate={18} className="lp-hero-minor hidden xl:block xl:left-[21%] xl:top-[14%] xl:w-[84px]" sizes="84px" />
+        <Sprite name="screws" depth={0.4} delay={1.5} className="hidden xl:block xl:bottom-[20%] xl:right-[22%] xl:w-[70px]" sizes="70px" />
         <Sprite name="watch" depth={0.2} delay={3.5} rotate={12} className="hidden xl:block xl:right-[21%] xl:top-[13%] xl:w-[72px]" sizes="72px" />
 
         <div className="lp-hero-copy lp-container relative z-10 mx-auto flex max-w-[920px] flex-col items-center text-center">
