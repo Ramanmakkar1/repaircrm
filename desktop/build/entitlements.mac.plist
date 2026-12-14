@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Hardened-runtime entitlements for the macOS build (electron-builder.yml → mac). -->
+<plist version="1.0">
+  <dict>
+    <!-- Electron's V8 needs these under the hardened runtime. -->
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+    <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+    <true/>
+    <!-- The web app's camera (device photos, barcode scanning) and microphone (dictation). -->
+    <key>com.apple.security.device.camera</key>
+    <true/>
+    <key>com.apple.security.device.audio-input</key>
+    <true/>
+    <!-- The shop's Repairs helper, updates. -->
+    <key>com.apple.security.network.client</key>
+    <true/>
+  </dict>
+</plist>

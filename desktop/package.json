@@ -1,25 +1,47 @@
 {
   "name": "repairs-helper-desktop",
   "productName": "Repairs helper",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Repairs helper PC app for the shop counter: USB phone diagnostics, and later the whole platform.",
+  "description": "Repairs helper for Windows and macOS: the whole platform in a desktop window, with USB phone diagnostics, counter printing, cash drawer, tray and auto-update.",
   "main": "dist/main/main.js",
   "scripts": {
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint && npm test",
     "dev": "node build.mjs && electron .",
+    "dev:local": "node build.mjs && electron . --server=http://localhost:3020",
     "dev:mock": "node build.mjs && electron . --mock=both --mock-server",
     "smoke": "node build.mjs && electron . --mock=both --mock-server --smoke",
+    "screenshots": "node build.mjs && electron . --mock=both --mock-server --screenshots=../../repaircrm-design-refs/desktop-app",
     "fetch-tools": "node scripts/fetch-tools.mjs",
-    "package": "node build.mjs && electron-builder --win --x64",
-    "package:dir": "node build.mjs && electron-builder --win --x64 --dir"
+    "icons": "python scripts/make-icons.py",
+    "package": "node build.mjs && electron-builder --win --x64 --publish never",
+    "package:dir": "node build.mjs && electron-builder --win --x64 --dir --publish never",
+    "package:mac": "node build.mjs && electron-builder --mac --publish never",
+    "release": "node build.mjs && electron-builder --win --x64 --publish always"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/js-yaml": "^4.0.9",
     "@types/node": "^22.20.8",
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
-    "typescript": "^5.9.3"
-  }
+    "eslint": "^9.39.5",
+    "js-yaml": "^4.3.3",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "author": {
+    "name": "Repairs helper",
+    "email": "support@repairshelper.com"
+  },
+  "homepage": "https://repairshelper.com"
 }

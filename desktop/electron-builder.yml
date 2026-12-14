@@ -1,11 +1,16 @@
-# Windows installer for the shop-counter PC app. `npm run package` -> release/.
+# Repairs helper desktop app: Windows installer (and macOS dmg) for shops.
+#   npm run package        -> release/Repairs-helper-Setup-<version>.exe (NSIS, x64), never published
+#   npm run package:mac    -> release/*.dmg + *.zip (build on a Mac; see README → macOS)
+#   npm run release        -> builds and uploads a DRAFT GitHub release (needs GH_TOKEN)
 appId: com.repairshelper.desktop
 productName: Repairs helper
+copyright: Copyright © 2026 Repairs helper
 directories:
   output: release
   buildResources: build
 files:
   - dist/**
+  - "!dist/**/*.map"
   - package.json
 # The USB tools are shipped next to the app, not inside the asar archive, so
 # they can be executed. Fetch them first: npm run fetch-tools.
@@ -16,16 +21,76 @@ extraResources:
   - from: vendor/ios
     to: tools/ios
     filter: ["**/*"]
+
+# repairshelper:// links (Google sign-in hand-off, "open this repair", tray
+# actions). The installer registers the scheme; the app also claims it at start.
+protocols:
+  - name: Repairs helper
+    schemes: [repairshelper]
+
+# Auto-update feed (src/main/update-config.ts says the same; a test checks).
+# `--publish never` in the package scripts: nothing is uploaded unless
+# `npm run release` is run with GH_TOKEN set, and even then as a draft.
+publish:
+  - provider: github
+    owner: Ramanmakkar1
+    repo: repaircrm
+    releaseType: draft
+
 win:
+  icon: build/icon.ico
   target:
     - target: nsis
       arch: [x64]
-  # Code signing: set CSC_LINK (path or base64 of the .pfx) and
-  # CSC_KEY_PASSWORD in the environment, or use Azure Trusted Signing via
-  # `azureSignOptions`. Unsigned builds work but SmartScreen warns.
+  artifactName: Repairs-helper-Setup-${version}.${ext}
+  # Code signing (stops the SmartScreen "unknown publisher" warning):
+  #  - a .pfx: set CSC_LINK (path or base64) and CSC_KEY_PASSWORD, or
+  #  - Azure Trusted Signing: uncomment and fill azureSignOptions (with
+  #    AZURE_TENANT_ID / AZURE_CLIENT_ID / AZURE_CLIENT_SECRET in the environment).
+  # Unsigned builds work; SmartScreen warns until the app is signed.
   signAndEditExecutable: true
+  # azureSignOptions:
+  #   publisherName: "Your Company Ltd"
+  #   endpoint: https://eus.codesigning.azure.net
+  #   certificateProfileName: repairs-helper
+  #   codeSigningAccountName: your-account
+  requestedExecutionLevel: asInvoker
+
 nsis:
   oneClick: false
   perMachine: false
+  allowElevation: true
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Repairs helper
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+
+mac:
+  icon: build/icon.icns
+  category: public.app-category.business
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+    # The zip is what electron-updater downloads on a Mac.
+    - target: zip
+      arch: [arm64, x64]
+  artifactName: Repairs-helper-${version}-${arch}.${ext}
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  # Camera (photos, barcode scanning) and microphone (dictation) in the web app.
+  extendInfo:
+    NSCameraUsageDescription: Repairs helper uses the camera to photograph devices and scan barcodes.
+    NSMicrophoneUsageDescription: Repairs helper uses the microphone when you dictate notes.
+  # Notarization needs APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD and APPLE_TEAM_ID
+  # (or APPLE_API_KEY / APPLE_API_KEY_ID / APPLE_API_ISSUER) in the environment.
+  notarize: false
+
+dmg:
+  title: Repairs helper ${version}

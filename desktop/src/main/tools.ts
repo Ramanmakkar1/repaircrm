@@ -12,7 +12,7 @@ import { delimiter, join } from "node:path";
  *            from "Apple Devices" / iTunes, which must be installed.
  *
  * Search order: the copy shipped with the installer (resources/tools/...),
- * then desktop/vendor/... in development, then PATH.
+ * then desktop/vendor/... in development, then PATH (and Homebrew on a Mac).
  */
 
 const exe = (name: string) => (process.platform === "win32" ? `${name}.exe` : name);
@@ -23,6 +23,9 @@ function candidateDirs(kind: "android" | "ios"): string[] {
   dirs.push(join(app.getAppPath(), "vendor", kind));
   if (kind === "android") dirs.push(join(app.getAppPath(), "vendor", "android", "platform-tools"));
   for (const dir of (process.env.PATH ?? "").split(delimiter)) if (dir) dirs.push(dir);
+  // A Mac app opened from Finder gets a bare PATH: look where Homebrew puts
+  // `brew install libimobiledevice android-platform-tools`.
+  if (process.platform === "darwin") dirs.push("/opt/homebrew/bin", "/usr/local/bin");
   return dirs;
 }
 

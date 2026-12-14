@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" />
+    <title>Repairs helper</title>
+    <link rel="stylesheet" href="./shell.css" />
+  </head>
+  <body class="overlay-page">
+    <main class="overlay" id="splash" aria-live="polite">
+      <img src="./assets/husky-mark.png" alt="" />
+      <h1>Repairs helper</h1>
+      <p class="muted">Opening your shop…</p>
+      <div class="loader" role="progressbar" aria-label="Loading"></div>
+    </main>
+    <main class="overlay" id="offline" hidden aria-live="polite">
+      <img src="./assets/husky-mark.png" alt="" />
+      <h1>Can’t reach Repairs helper</h1>
+      <p class="muted" id="reason">Check the internet connection.</p>
+      <p class="muted" id="countdown"></p>
+      <div class="row">
+        <button class="btn primary big" id="retry">Try again</button>
+        <button class="btn outline big" id="diagnose">Diagnose a phone</button>
+      </div>
+      <p class="faint address" id="address"></p>
+    </main>
+    <script src="./overlay.js"></script>
+  </body>
+</html>
