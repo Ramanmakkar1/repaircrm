@@ -3,6 +3,7 @@ import nodemailer from "nodemailer";
 /** Hostinger SMTP on the VPS. TLS verification is never disabled. */
 export async function deliverSmtp(message: {
   to: string; subject: string; text: string; html: string; from?: string;
+  attachments?: { filename: string; contentType: string; content: Uint8Array | string }[];
 }): Promise<string> {
   const host = process.env.SMTP_HOST?.trim();
   const welcome = Boolean(message.from && message.from === process.env.EMAIL_WELCOME_FROM?.trim());
@@ -22,6 +23,11 @@ export async function deliverSmtp(message: {
     const result = await transport.sendMail({
       from, to: message.to, subject: message.subject, text: message.text, html: message.html,
       replyTo: process.env.EMAIL_REPLY_TO?.trim() || undefined,
+      attachments: message.attachments?.map((file) => ({
+        filename: file.filename,
+        contentType: file.contentType,
+        content: typeof file.content === "string" ? file.content : Buffer.from(file.content),
+      })),
     });
     return result.accepted.length ? "sent" : "failed: SMTP recipient was not accepted";
   } catch {

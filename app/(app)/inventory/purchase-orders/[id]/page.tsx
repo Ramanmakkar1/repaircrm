@@ -23,7 +23,7 @@ import {
 import { Chip } from "@/components/ui/chip";
 import { CopyableId } from "@/components/ui/copyable-id";
 import { cn } from "@/components/ui/cn";
-import { ICONS } from "@/components/ui/icons";
+import { ACTIONS, ICONS } from "@/components/ui/icons";
 import { ObjectHeader } from "@/components/ui/object-header";
 import { TBody, Table, Td, Th, THead, Tr } from "@/components/ui/table";
 import { requireRole } from "@/lib/auth";
@@ -80,6 +80,8 @@ export default async function PurchaseOrderPage({
       orderedAt: true,
       expectedAt: true,
       receivedAt: true,
+      sentAt: true,
+      sentVia: true,
       createdBy: { select: { name: true } },
       vendor: {
         select: { id: true, name: true, email: true, phone: true, accountNumber: true },
@@ -155,6 +157,10 @@ export default async function PurchaseOrderPage({
       label: "Expected",
       value: order.expectedAt ? formatDay(order.expectedAt) : "—",
     },
+    // Parts suppliers (lib/suppliers): when the order last went to the supplier.
+    ...(order.sentAt
+      ? [{ label: "Sent", value: `${formatInstantDay(order.sentAt, zone)}${order.sentVia === "api" ? " (online)" : " (email)"}` }]
+      : []),
     { label: "Account", value: order.vendor.accountNumber ?? "—" },
   ];
   const poLines = order.lines.map((line) => ({
@@ -215,6 +221,12 @@ export default async function PurchaseOrderPage({
                   Print
                 </Link>
               </Button>
+              <Button variant="outline" asChild className="h-10 px-4 text-[14px] pointer-coarse:h-12 pointer-coarse:px-5">
+                <a href={`/inventory/purchase-orders/${order.id}/supplier-file?format=pdf`} target="_blank" rel="noopener">
+                  <ACTIONS.download />
+                  PDF
+                </a>
+              </Button>
             </PurchaseOrderActions>
           }
         />
@@ -234,6 +246,18 @@ export default async function PurchaseOrderPage({
                   <ICONS.print />
                   Print
                 </Link>
+              </Button>
+              <Button variant="outline" size="sm" asChild>
+                <a href={`/inventory/purchase-orders/${order.id}/supplier-file?format=pdf`} target="_blank" rel="noopener">
+                  <ACTIONS.download />
+                  PDF
+                </a>
+              </Button>
+              <Button variant="outline" size="sm" asChild>
+                <a href={`/inventory/purchase-orders/${order.id}/supplier-file?format=csv`}>
+                  <ACTIONS.download />
+                  CSV
+                </a>
               </Button>
               <PurchaseOrderActions
                 size="sm"

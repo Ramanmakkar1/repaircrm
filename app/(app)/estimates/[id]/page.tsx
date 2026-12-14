@@ -277,6 +277,15 @@ export default async function EstimateDetailPage({
             </Button>
           ) : null}
 
+          {canEdit ? (
+            // Parts suppliers (lib/suppliers): add a supplier part as a line.
+            <Button variant="outline" size="sm" asChild>
+              <Link href={`/inventory/find-part?estimateId=${estimate.id}`}>
+                <ACTIONS.search /> Find a part
+              </Link>
+            </Button>
+          ) : null}
+
           {canApprove ? (
             <>
               <ActionForm

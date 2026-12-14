@@ -10,14 +10,12 @@ import {
   RECEIVABLE_PO_STATUSES,
   asPoStatus,
   poStatusAfterReceipt,
-  poTotals,
 } from "@/components/inventory/purchasing";
 import { planLowStockOrders } from "@/components/inventory/restock";
 import { requireUser } from "@/lib/auth";
-import { deliverEmail } from "@/lib/comms/drivers";
 import { db } from "@/lib/db";
-import { formatDay, parseDayInput } from "@/lib/inventory/dates";
-import { formatCents } from "@/lib/money";
+import { sendPurchaseOrder } from "@/lib/suppliers/service";
+import { parseDayInput } from "@/lib/inventory/dates";
 import {
   SerialError,
   parseSerialList,
@@ -609,6 +607,11 @@ async function closeCoveredPartOrders(
 /**
  * Sends the order to the vendor.
  *
+ * Goes through the vendor's parts-supplier driver (lib/suppliers): an API
+ * order where the supplier has one, otherwise an email to the supplier's
+ * order desk (or the vendor's email) with the order attached as a PDF and a
+ * CSV. Stamps `sentAt`; placing the order stays its own explicit step.
+ *
  * Deliberately NOT logged to CommunicationLog: that table is the customer's
  * conversation history, and a vendor is staff-side correspondence. It goes
  * straight through the mail driver, which in development prints the message to
@@ -618,103 +621,10 @@ export async function emailPurchaseOrderAction(poId: string): Promise<PoActionSt
   const { shopId, role } = await requireUser();
   if (role !== "OWNER") return { error: OWNER_ONLY };
 
-  const order = await db.purchaseOrder.findFirst({
-    where: { id: poId, shopId },
-    select: {
-      id: true,
-      number: true,
-      notes: true,
-      shippingCents: true,
-      expectedAt: true,
-      vendor: { select: { name: true, email: true, accountNumber: true } },
-      lines: {
-        orderBy: { sortOrder: "asc" },
-        select: {
-          description: true,
-          quantity: true,
-          unitCostCents: true,
-          product: { select: { vendorSku: true, sku: true } },
-        },
-      },
-    },
-  });
-  if (!order) return { error: "Purchase order not found." };
-  if (!order.vendor.email) {
-    return { error: `${order.vendor.name} has no email address on file.` };
-  }
-
-  const shop = await db.shop.findUnique({
-    where: { id: shopId },
-    select: { name: true, email: true, phone: true },
-  });
-
-  const totals = poTotals(order.lines, order.shippingCents);
-  const rows = order.lines.map((line) => ({
-    sku: line.product?.vendorSku ?? line.product?.sku ?? "",
-    description: line.description,
-    quantity: line.quantity,
-    amount: line.quantity * line.unitCostCents,
-    unit: line.unitCostCents,
-  }));
-
-  const heading = `Purchase Order #${order.number} — ${shop?.name ?? "Repairs helper"}`;
-  const textBody = [
-    heading,
-    order.vendor.accountNumber ? `Account: ${order.vendor.accountNumber}` : null,
-    order.expectedAt ? `Needed by: ${formatDay(order.expectedAt)}` : null,
-    "",
-    ...rows.map(
-      (row) =>
-        `${row.quantity} × ${row.description}${row.sku ? ` [${row.sku}]` : ""} @ ${formatCents(row.unit)} = ${formatCents(row.amount)}`,
-    ),
-    "",
-    `Subtotal: ${formatCents(totals.subtotalCents)}`,
-    `Shipping: ${formatCents(totals.shippingCents)}`,
-    `Total: ${formatCents(totals.totalCents)}`,
-    order.notes ? `\nNotes: ${order.notes}` : null,
-    "",
-    [shop?.name, shop?.phone, shop?.email].filter(Boolean).join(" · "),
-  ]
-    .filter((line) => line !== null)
-    .join("\n");
-
-  const html = [
-    `<h2 style="font:600 18px system-ui,sans-serif;margin:0 0 12px">${escapeHtml(heading)}</h2>`,
-    order.vendor.accountNumber
-      ? `<p style="font:14px system-ui,sans-serif;margin:0 0 12px">Account ${escapeHtml(order.vendor.accountNumber)}</p>`
-      : "",
-    '<table cellpadding="6" cellspacing="0" style="border-collapse:collapse;font:14px system-ui,sans-serif">',
-    '<tr style="background:#f1f5f9"><th align="left">Item</th><th align="left">SKU</th><th align="right">Qty</th><th align="right">Unit</th><th align="right">Amount</th></tr>',
-    ...rows.map(
-      (row) =>
-        `<tr style="border-top:1px solid #e2e8f0"><td>${escapeHtml(row.description)}</td><td>${escapeHtml(row.sku)}</td><td align="right">${row.quantity}</td><td align="right">${formatCents(row.unit)}</td><td align="right">${formatCents(row.amount)}</td></tr>`,
-    ),
-    `<tr><td colspan="4" align="right"><strong>Total</strong></td><td align="right"><strong>${formatCents(totals.totalCents)}</strong></td></tr>`,
-    "</table>",
-    order.notes
-      ? `<p style="font:14px system-ui,sans-serif;margin:16px 0 0">${escapeHtml(order.notes)}</p>`
-      : "",
-  ].join("");
-
-  const status = await deliverEmail({
-    to: order.vendor.email,
-    subject: heading,
-    text: textBody,
-    html,
-  });
-
-  if (status.startsWith("failed")) {
-    return { error: `Could not send: ${status.slice("failed: ".length)}` };
-  }
+  const outcome = await sendPurchaseOrder(shopId, poId);
+  if (!outcome.ok) return { error: outcome.error };
+  revalidatePo(poId);
   return { ok: true };
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 }
 
 // ---------------------------------------------------------------------------

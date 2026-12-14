@@ -106,6 +106,8 @@ model Shop {
   checklistTemplates     ChecklistTemplate[]
   integrationConnections IntegrationConnection[]
   integrationLinks       IntegrationLink[]
+  supplierConnections    SupplierConnection[]
+  supplierParts          SupplierPart[]
   deposits               Deposit[]
   timeClockEntries       TimeClockEntry[]
   cashDrawerSessions     CashDrawerSession[]
@@ -1263,6 +1265,8 @@ model Vendor {
   products       Product[]
   purchaseOrders PurchaseOrder[]
   partOrders     PartOrder[]
+  /// Set when this vendor is plugged into a parts-supplier driver (lib/suppliers).
+  supplierConnection SupplierConnection?
 
   @@index([shopId, name])
 }
@@ -1288,6 +1292,11 @@ model PurchaseOrder {
   expectedAt    DateTime?
   receivedAt    DateTime?
   createdById   String?
+  /// When the order last went to the supplier, and how ("email" | "api").
+  sentAt           DateTime?
+  sentVia          String?
+  /// The supplier's own order number, when their system gave one back.
+  supplierOrderRef String?
   createdAt     DateTime            @default(now())
   updatedAt     DateTime            @updatedAt
   shop          Shop                @relation(fields: [shopId], references: [id], onDelete: Cascade)
@@ -1310,6 +1319,9 @@ model PurchaseOrderLine {
   receivedQty     Int           @default(0)
   unitCostCents   Int           @default(0)
   sortOrder       Int           @default(0)
+  /// The supplier's own part number for this line, when it came from a
+  /// supplier catalogue. Wins over Product.vendorSku on the order sent out.
+  supplierSku     String?
   purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
   product         Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
 
@@ -1421,6 +1433,64 @@ model IntegrationConnection {
   shop             Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
 
   @@unique([shopId, provider])
+}
+
+/// A vendor plugged into a parts-supplier driver (lib/suppliers/registry.ts):
+/// a supplier API, a catalogue (price list) import, and email ordering.
+/// One per vendor. Everything a shop sees about a supplier hangs off this row.
+model SupplierConnection {
+  id          String         @id @default(cuid())
+  shopId      String
+  vendorId    String         @unique
+  /// "mobilesentrix" | "injuredgadgets" | "generic" (lib/suppliers/registry.ts)
+  driver      String
+  /// "connected" | "error" | "disconnected"
+  status      String         @default("connected")
+  /// Sealed JSON (lib/suppliers/secrets.ts, A256GCM). SERVER ONLY: never
+  /// selected into anything a client sees.
+  credentials String?
+  /// Driver settings that are not secret: column mapping, order email, format.
+  settings    Json?
+  lastSyncAt  DateTime?
+  lastError   String?
+  /// Rows in SupplierPart after the last catalogue sync.
+  partCount   Int            @default(0)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  shop        Shop           @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  vendor      Vendor         @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  parts       SupplierPart[]
+
+  @@index([shopId, status])
+}
+
+/// One line of a supplier's catalogue as the supplier last described it:
+/// imported from a price list, or remembered from a live API search.
+model SupplierPart {
+  id           String             @id @default(cuid())
+  shopId       String
+  connectionId String
+  supplierSku  String
+  name         String
+  brand        String?
+  category     String?
+  /// What the shop pays, in minor units. Null = the supplier did not list one.
+  priceCents   Int?
+  /// Units the supplier says it has. Null = not said (see inStock).
+  stockQty     Int?
+  inStock      Boolean?
+  upc          String?
+  url          String?
+  imageUrl     String?
+  /// When the supplier last told us this price and stock.
+  seenAt       DateTime           @default(now())
+  createdAt    DateTime           @default(now())
+  shop         Shop               @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  connection   SupplierConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@unique([connectionId, supplierSku])
+  @@index([shopId, name])
+  @@index([shopId, supplierSku])
 }
 
 /// Maps a local row to its remote id in an accounting provider.

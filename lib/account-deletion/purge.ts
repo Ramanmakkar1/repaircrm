@@ -162,6 +162,8 @@ export async function purgeShop(shopId: string, now: Date = new Date()): Promise
 
       // Catalogue and configuration.
       await run("product", tx.product.deleteMany({ where: byShop }));
+      await run("supplierPart", tx.supplierPart.deleteMany({ where: byShop }));
+      await run("supplierConnection", tx.supplierConnection.deleteMany({ where: byShop }));
       await run("vendor", tx.vendor.deleteMany({ where: byShop }));
       await run("taxRate", tx.taxRate.deleteMany({ where: byShop }));
       await run("checklistTemplate", tx.checklistTemplate.deleteMany({ where: byShop }));
