@@ -131,10 +131,11 @@ function Place({ item, active }: { item: RailItem; active: boolean }) {
       title={item.label}
       className={cn(
         "flex w-full items-center rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        // Tablet rail: an icon over its name in a 60px block.
-        "h-[60px] flex-col justify-center gap-1 px-1 text-center text-caption font-semibold",
+        // Tablet rail: an icon over its name in a 60px block. Slightly tight
+        // tracking so the longest name ("Appointments") fits without an ellipsis.
+        "h-[60px] flex-col justify-center gap-1 px-1 text-center text-caption font-semibold tracking-tight",
         // Computer sidebar: icon and name on one 40px row.
-        "xl:h-10 xl:flex-row xl:justify-start xl:gap-3 xl:rounded-lg xl:px-3 xl:text-left xl:text-sm xl:font-medium",
+        "xl:h-10 xl:flex-row xl:justify-start xl:gap-3 xl:rounded-lg xl:px-3 xl:text-left xl:text-sm xl:font-medium xl:tracking-normal",
         active ? "bg-accent text-accent-foreground" : "text-rail-foreground hover:bg-rail-hover hover:text-rail-foreground-strong",
       )}
     >
