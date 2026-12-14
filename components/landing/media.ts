@@ -8,8 +8,10 @@
  * whenever that screen changes; keep the file name.
  *
  * /marketing/* is served with a one-year immutable cache (next.config.ts).
- * After re-capturing a file under the same name, add or bump a `?v=` suffix on
- * its src below so browsers fetch the new one.
+ * After re-capturing a file under the same name, purge /marketing/app/* from the
+ * CDN on deploy, or give the file a new name. (A `?v=` suffix no longer works on
+ * its own: Next 16 refuses local image sources with a query string unless
+ * images.localPatterns allows it.)
  */
 
 const app = "/marketing/app";
@@ -17,23 +19,23 @@ const app = "/marketing/app";
 export const SHOTS = {
   home: {
     src: `${app}/home-tablet.webp`,
-    alt: "The Home screen on a counter tablet: big New repair and New sale buttons, a Needs attention list, and picture tiles for Repairs, Pickup and pay, Take payment, Add customer, Find customer and Book appointment.",
+    alt: "The Home screen on a counter tablet: big New repair and New sale buttons, a Needs you list with counts, and 3D picture tiles for Repairs, Pickup and pay, Take payment, Add customer, Find customer and Appointments.",
   },
   homePhone: {
     src: `${app}/home-phone.webp`,
-    alt: "The same Home screen on a phone: New repair and New sale side by side, the Needs attention counts, and tabs for Counter, Stock and Shop.",
+    alt: "The same Home screen on a phone: New repair and New sale side by side, the Needs you counts, today's takings, and tabs for Counter, Stock and Shop.",
   },
   newRepair: {
     src: `${app}/new-repair-tablet.webp`,
-    alt: "Checking a device in, step two of four: picture boxes for Phone, Tablet, Laptop, Computer, Game console, TV, Watch and Other, with a This repair summary on the right.",
+    alt: "Checking a device in, step one of four: find the customer by name or phone, or tap a recent one, with a This repair summary on the right.",
   },
   job: {
     src: `${app}/job-tablet.webp`,
-    alt: "A repair job on a tablet: the device, the customer with Call and Text buttons, the status steps, and a big Start repair button beside Add part, Add photo, Message customer, Add note and Print.",
+    alt: "A repair job on a tablet: the device, the customer with Call and Text buttons, the status steps, and a big Resume repair button beside Add part, Add photo, Message customer, Add note, Make invoice and Print.",
   },
   jobPhone: {
     src: `${app}/job-phone.webp`,
-    alt: "The same repair job on a phone, with a big Start repair button pinned above the tab bar.",
+    alt: "The same repair job on a phone, with a big Resume repair button pinned above the tab bar.",
   },
   pickup: {
     src: `${app}/pickup-tablet.webp`,
@@ -41,7 +43,7 @@ export const SHOTS = {
   },
   sell: {
     src: `${app}/pos-tablet.webp`,
-    alt: "The Sell screen: product pictures to tap on the left, and the current sale with a total and Cash, Card and More buttons on the right.",
+    alt: "The POS screen: product pictures to tap on the left, and the current sale with a total and Cash, Card and Split buttons on the right.",
   },
   invoicePhone: {
     src: `${app}/invoice-phone.webp`,
@@ -53,7 +55,11 @@ export const SHOTS = {
   },
   stock: {
     src: `${app}/inventory-tablet.webp`,
-    alt: "The Stock screen: big picture groups such as Screen guards, Screens and Batteries, each with how many are in stock.",
+    alt: "The Stock screen: groups such as Screen guards, Screens and Batteries, each with how many are in stock, plus Running low, Orders and Suppliers.",
+  },
+  stockDesktop: {
+    src: `${app}/inventory-desktop.webp`,
+    alt: "The Stock screen on a desktop at the front desk: groups of parts with counts on hand, Running low, Orders and Suppliers, and an Add product button.",
   },
   assistant: {
     src: `${app}/assistant-husky-tablet.webp`,
