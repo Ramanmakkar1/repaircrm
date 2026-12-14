@@ -66,7 +66,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { catalogEntryByKey } from "@/lib/catalog/match";
-import { deviceArt } from "@/components/counter/home-art";
+import { deviceArt } from "@/lib/dashboard/device-art";
 import { cn } from "./cn";
 import { IconChip, type IconChipSize, type IconTone } from "./chip";
 

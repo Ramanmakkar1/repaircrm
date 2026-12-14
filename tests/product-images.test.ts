@@ -44,7 +44,7 @@ describe("product image choices", () => {
     expect(productImageSource({ name: "TV replacement LCD panel", category: "Parts" }).src).toBe("/images/catalog/tv-panel.webp");
     expect(productImageSource({ name: "PS5 motherboard", category: "Parts" }).src).toBeNull();
     expect(productImageSource({ name: "Laser printer" }).src).toBe("/images/catalog/printer.webp");
-    expect(deviceImageSource("Drone DJI Mavic")?.src).toBe("/images/products/drone.webp");
+    expect(deviceImageSource("Drone DJI Mavic")?.src).toBe("/images/home3d/devices/drone.webp");
   });
 });
 
@@ -160,8 +160,8 @@ describe("devices that used to show only an icon", () => {
   it("reads watches before phones (Galaxy Watch is not a Galaxy phone)", () => {
     expect(deviceImageSource("Galaxy Watch 6")?.kind).toBe("watch");
     expect(deviceImageSource("Galaxy S23")?.kind).toBe("phone");
-    expect(deviceImageSource("Laptop Dell XPS 13 9310")?.src).toBe("/images/products/laptop.webp");
-    expect(deviceImageSource("Computer Custom Build Ryzen 5600 / RTX 3060")?.src).toBe("/images/products/desktop-computer.webp");
+    expect(deviceImageSource("Laptop Dell XPS 13 9310")?.src).toBe("/images/home3d/devices/laptop.webp");
+    expect(deviceImageSource("Computer Custom Build Ryzen 5600 / RTX 3060")?.src).toBe("/images/home3d/devices/desktop-computer.webp");
   });
 });
 
