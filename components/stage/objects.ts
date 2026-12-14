@@ -16,7 +16,6 @@ export const OBJECTS = {
   watch: { src: "/marketing/3d/watch.webp", w: 520, h: 640 },
   tv: { src: "/marketing/3d/tv.webp", w: 640, h: 504 },
   soldering: { src: "/marketing/3d/soldering.webp", w: 627, h: 640 },
-  drone: { src: "/marketing/3d/drone.webp", w: 640, h: 389 },
   giftTag: { src: "/marketing/3d/pricing.webp", w: 546, h: 720 },
   toolbox: { src: "/marketing/3d/signup.webp", w: 685, h: 720 },
   mendedPhone: { src: "/marketing/3d/notfound.webp", w: 486, h: 720 },
