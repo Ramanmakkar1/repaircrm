@@ -45,7 +45,7 @@ export function TodayStripView({ data, className }: { data: TodayStripData; clas
               className="flex h-full min-h-14 flex-col justify-center rounded-xl px-2.5 py-1.5 leading-tight hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3"
             >
               {/* A label may wrap to two lines on a phone; a figure is never cut. */}
-              <span className="text-[13px] font-medium leading-tight text-muted-foreground">{stat.label}</span>
+              <span className="text-label font-medium leading-tight text-muted-foreground">{stat.label}</span>
               <span className="rf-num whitespace-nowrap text-base font-semibold sm:text-xl">{stat.value}</span>
             </Link>
           </li>
@@ -54,7 +54,7 @@ export function TodayStripView({ data, className }: { data: TodayStripData; clas
       <Link
         href="/dashboard"
         data-touch-control
-        className="flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl px-4 text-[15px] font-semibold text-accent-soft-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-auto"
+        className="flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl px-4 text-body font-semibold text-accent-soft-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-auto"
       >
         Shop overview
         <ArrowRight className="size-4" aria-hidden />

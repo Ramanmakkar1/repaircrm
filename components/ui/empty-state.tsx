@@ -60,23 +60,23 @@ export function EmptyState({
     >
       {picture ? (
         // eslint-disable-next-line @next/next/no-img-element -- a tiny pre-sized WebP; no optimizer round trip
-        <img src={picture} alt="" width={72} height={72} loading="lazy" decoding="async" className="mb-0.5 size-[72px] object-contain" />
+        <img src={picture} alt="" width={72} height={72} loading="lazy" decoding="async" className="mb-0.5 size-18 object-contain" />
       ) : photo || Icon ? (
         <IconChip icon={Icon ?? artIcon(photo)} size="lg" tone="accent" className="mb-0.5" />
       ) : null}
       <div className="flex max-w-md flex-col gap-1">
-        <p className="text-[15px] font-semibold leading-snug text-foreground">
+        <p className="text-body font-semibold leading-snug text-foreground">
           {title}
         </p>
         {hint ? (
-          <p className="text-balance text-[14px] leading-relaxed text-muted-foreground">{hint}</p>
+          <p className="text-balance text-sm leading-relaxed text-muted-foreground">{hint}</p>
         ) : null}
       </div>
       {actionLabel && actionHref ? (
         <Link
           href={actionHref}
           data-touch-control
-          className="mt-1 inline-flex min-h-10 items-center justify-center rounded-lg bg-accent px-4 text-[14px] font-semibold text-accent-foreground shadow-xs transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-coarse:min-h-12"
+          className="mt-1 inline-flex min-h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-accent-foreground shadow-xs transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-coarse:min-h-12"
         >
           {actionLabel}
         </Link>

@@ -79,7 +79,7 @@ export default async function CounterPage({ searchParams }: { searchParams: Prom
       <div className="grid gap-5 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[19rem_minmax(0,1fr)]">
         <aside className="flex min-w-0 flex-col gap-4">
           <div>
-            <h1 className="text-[26px] font-semibold leading-9 tracking-tight">{firstName ? `Hello, ${firstName}` : "Your shop"}</h1>
+            <h1 className="text-title font-semibold">{firstName ? `Hello, ${firstName}` : "Your shop"}</h1>
             <p className="text-base text-muted-foreground">Tap a box to get started.</p>
           </div>
           <StartButtons canSell={canSeeMoney(role)} />

@@ -26,14 +26,14 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 const html = (node: ReturnType<typeof createElement>) => renderToStaticMarkup(node);
 
 describe("EmptyState: a picture, plain words, one action", () => {
-  it("draws the picture as a 40px icon chip, a 15px card-size title and the one primary button", () => {
+  it("draws the picture as a 40px icon chip, a body-size title and the one primary button", () => {
     const out = html(createElement(EmptyState, { photo: "pickup-bag", title: "Nothing ready for pickup", hint: "Repairs marked Ready show up here.", actionLabel: "See all repairs", actionHref: "/tickets" }));
     expect(out).toContain("lucide-shopping-bag");
     expect(out).not.toContain("<img");
     // IconChip "lg", not the old 64px square, and a card-title size line.
     expect(out).toContain("size-10 rounded-lg");
     expect(out).not.toContain("size-16");
-    expect(out).toContain("text-[15px] font-semibold");
+    expect(out).toContain("text-body font-semibold");
     // An old picture path still resolves to the same icon.
     expect(html(createElement(EmptyState, { photo: "/images/home/pickup-bag.webp", title: "x" }))).toContain("lucide-shopping-bag");
     // 40px with a mouse, 48px under a finger.
@@ -112,8 +112,8 @@ describe("phone tab bar", () => {
   it("has Home, the next two places and More: Sell second for the counter, no money place for a technician", () => {
     expect(phoneTabs("OWNER").map((tab) => tab.label)).toEqual(["Home", "POS", "Repairs", "More"]);
     expect(phoneTabs("FRONT_DESK").map((tab) => tab.label)).toEqual(["Home", "POS", "Repairs", "More"]);
-    // Every shop type sells at the counter by default, in its own words.
-    expect(phoneTabs("FRONT_DESK", "computer_laptop").map((tab) => tab.label)).toEqual(["Home", "POS", "Bench", "More"]);
+    // Every shop type sells at the counter by default, with the same names.
+    expect(phoneTabs("FRONT_DESK", "computer_laptop").map((tab) => tab.label)).toEqual(["Home", "POS", "Repairs", "More"]);
     expect(phoneTabs("TECH").map((tab) => tab.label)).toEqual(["Home", "Repairs", "Customers", "More"]);
     expect(phoneTabs("TECH").map((tab) => tab.href)).toEqual(["/counter", "/tickets", "/customers", "/counter/tools"]);
     expect(phoneTabs("TECH").some((tab) => ["/pos", "/invoices", "/estimates"].includes(tab.href))).toBe(false);

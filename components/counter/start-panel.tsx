@@ -106,7 +106,7 @@ function StartButton({ action, primary = false }: { action: PrimaryActionDef; pr
         <Icon className="size-6" aria-hidden />
       </span>
       <span className="min-w-0">
-        <span className="block text-lg font-semibold leading-tight sm:text-xl">{action.label}</span>
+        <span className="block text-lead font-semibold sm:text-heading">{action.label}</span>
         <span className={cn("mt-0.5 block text-sm leading-snug", primary ? "opacity-85" : "text-muted-foreground")}>
           <span className="sm:hidden">{action.shortSubtitle}</span>
           <span className="hidden sm:inline">{action.subtitle}</span>
@@ -126,7 +126,7 @@ export function AttentionList({ items }: { items: AttentionItem[] }) {
   const open = items.filter((item) => item.count > 0);
   return (
     <nav aria-labelledby="home-needs-you" className="flex flex-col gap-2">
-      <h2 id="home-needs-you" className="text-[15px] font-semibold text-muted-foreground">
+      <h2 id="home-needs-you" className="text-body font-semibold text-muted-foreground">
         Needs you
       </h2>
       {open.length === 0 ? (

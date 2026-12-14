@@ -67,7 +67,7 @@ export function AppSidebar({
           <RepairPilotMark className="size-10 xl:size-8" />
         </span>
         {/* The product's own brand (the husky and the Repairs helper wordmark), the same in every shop. */}
-        <span className="hidden min-w-0 truncate text-[17px] leading-tight tracking-tight text-rail-foreground-strong xl:inline">
+        <span className="hidden min-w-0 truncate text-lead leading-tight tracking-tight text-rail-foreground-strong xl:inline">
           <span className="font-medium">Repairs </span>
           <span className="font-bold text-rail-brand">helper</span>
         </span>
@@ -94,17 +94,17 @@ export function AppSidebar({
           data-touch-control
           className={cn(
             "flex w-full items-center rounded-xl text-rail-foreground transition-colors hover:bg-rail-hover hover:text-rail-foreground-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            "h-[60px] flex-col justify-center gap-1 text-[12px] font-semibold",
+            "h-[60px] flex-col justify-center gap-1 text-caption font-semibold",
             "xl:mt-2 xl:h-12 xl:flex-row xl:justify-start xl:gap-3 xl:rounded-lg xl:px-2 xl:text-left",
           )}
         >
-          <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-rail-hover text-[11px] font-bold text-rail-foreground-strong xl:size-8 xl:text-[12px]">
+          <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-rail-hover text-caption font-bold text-rail-foreground-strong xl:size-8">
             {initials(userName)}
           </span>
           <span className="xl:hidden">Switch</span>
           <span className="hidden min-w-0 flex-1 flex-col xl:flex">
-            <span className="truncate text-[13.5px] font-semibold leading-tight text-rail-foreground-strong">{userName || "Signed in"}</span>
-            <span className="truncate text-[12px] font-normal leading-tight">Switch staff</span>
+            <span className="truncate text-label font-semibold leading-tight text-rail-foreground-strong">{userName || "Signed in"}</span>
+            <span className="truncate text-caption font-normal leading-tight">Switch staff</span>
           </span>
         </Link>
       </div>
@@ -132,13 +132,13 @@ function Place({ item, active }: { item: RailItem; active: boolean }) {
       className={cn(
         "flex w-full items-center rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         // Tablet rail: an icon over its name in a 60px block.
-        "h-[60px] flex-col justify-center gap-1 px-1 text-center text-[12px] font-semibold",
+        "h-[60px] flex-col justify-center gap-1 px-1 text-center text-caption font-semibold",
         // Computer sidebar: icon and name on one 40px row.
-        "xl:h-10 xl:flex-row xl:justify-start xl:gap-3 xl:rounded-lg xl:px-3 xl:text-left xl:text-[14px] xl:font-medium",
+        "xl:h-10 xl:flex-row xl:justify-start xl:gap-3 xl:rounded-lg xl:px-3 xl:text-left xl:text-sm xl:font-medium",
         active ? "bg-accent text-accent-foreground" : "text-rail-foreground hover:bg-rail-hover hover:text-rail-foreground-strong",
       )}
     >
-      <Icon className="size-[22px] shrink-0 xl:size-[19px]" strokeWidth={1.9} aria-hidden />
+      <Icon className="size-5.5 shrink-0 xl:size-5" strokeWidth={1.9} aria-hidden />
       {short === item.label ? (
         <span className="max-w-full truncate">{item.label}</span>
       ) : (
