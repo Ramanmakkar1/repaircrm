@@ -1,23 +1,98 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { Boxes, LayoutGrid, Store } from "lucide-react";
 import { requireUser } from "@/lib/auth";
-import { GoHome } from "@/components/shell/go-home";
+import { db } from "@/lib/db";
+import { locationWhere } from "@/lib/location";
+import { requestNow } from "@/lib/now";
+import { reportDays } from "@/lib/dashboard/logic";
+import { loadShopZone } from "@/lib/dashboard/shop-zone";
+import { canSeeMoney } from "@/lib/money-access";
+import { RESOLVED_STATUS } from "@/components/tickets/ticket-meta";
+import { attentionItems } from "@/components/counter/attention";
+import { loadAttentionCounts } from "@/components/counter/attention-data";
+import { SetupChecklist } from "@/components/onboarding/setup-checklist";
+import { TodayStrip } from "@/components/dashboard/today-strip";
+import { HomeTabs, type HomeTab } from "@/components/counter/home-tabs";
+import { asHomeTab, HOME_TAB_COOKIE } from "@/components/counter/home-tab-cookie";
+import { HomeTile } from "@/components/counter/home-tile";
+import { homeTiles, tileAllowed, type HomeTileDef } from "@/components/counter/home-tiles";
+import { AttentionList, SettingsLink, StartButtons } from "@/components/counter/start-panel";
 
-export const metadata: Metadata = { title: "Repairs helper" };
+export const metadata: Metadata = { title: "Home · Repairs helper" };
 export const dynamic = "force-dynamic";
 
 /**
- * "Home" is not a page of its own any more: the till is home.
- *
- * Every link, redirect and Back button that says /counter lands here and is
- * sent on to the place this person works from — the register for whoever takes
- * money at a shop that sells at the counter, the repairs queue for everyone
- * else. A technician is sent on the server; the counter roles wait one tick for
- * the shop's own setup (kept on this device), which says whether the shop sells
- * at the counter at all.
+ * Home works like a register: the two jobs that happen all day are pinned,
+ * what needs a person sits under them, and everything else is one tab away,
+ * grouped the way the shop thinks (the counter, the stock room, the office).
+ * Every tile has a picture, a plain name and one line of live detail.
+ * Nothing is removed - the long tail lives under "More tools". The till
+ * (/pos) is the New sale button, the rail's Sell and the phone bar's Sell.
  */
-export default async function CounterPage() {
-  const user = await requireUser();
-  if (user.role === "TECH") redirect("/tickets");
-  return <GoHome role={user.role} />;
+export default async function CounterPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const [{ shopId, role, name }, branch, params, jar] = await Promise.all([requireUser(), locationWhere(), searchParams, cookies()]);
+  const nowMs = requestNow();
+  // "Booked today" is the shop's own day (Shop.timezone), not the server's.
+  const [today] = reportDays(nowMs, await loadShopZone(shopId), 1);
+  const [open, booked, counts] = await Promise.all([
+    db.ticket.count({ where: { shopId, ...branch, NOT: { status: RESOLVED_STATUS } } }),
+    db.appointment.count({ where: { shopId, ...branch, startsAt: { gte: new Date(today.from), lt: new Date(today.toExclusive) }, status: { not: "CANCELED" } } }),
+    // The same numbers as the bell in the controls row and the phone tab bar.
+    loadAttentionCounts({ shopId, role }, branch, new Date(nowMs)),
+  ]);
+  const { ready, unpaid, low } = counts;
+  const groups = homeTiles({ open, ready, unpaid, low, booked });
+
+  // Only the counter's everyday tiles are prefetched; the rest load on tap.
+  const render = (tiles: HomeTileDef[], prefetch = false) => (
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+      {tiles
+        .filter((tile) => tileAllowed(tile, role))
+        .map((tile) => (
+          <li key={tile.title}>
+            <HomeTile
+              href={tile.href}
+              title={tile.title}
+              detail={tile.detail}
+              picture={tile.picture}
+              alert={tile.alert}
+              mark={tile.mark}
+              prefetch={prefetch && tile.prefetch !== false}
+            />
+          </li>
+        ))}
+    </ul>
+  );
+
+  const tabs: HomeTab[] = [
+    { key: "counter", label: "Counter", short: "Counter", icon: <Store className="size-5" />, badge: ready, content: render(groups.counter, true) },
+    { key: "stock", label: "Stock & purchasing", short: "Stock", icon: <Boxes className="size-5" />, badge: low, content: render(groups.stock) },
+    { key: "shop", label: "Shop management", short: "Shop", icon: <LayoutGrid className="size-5" />, content: render(groups.shop) },
+  ];
+
+  const firstName = name.trim().split(/\s+/)[0];
+  const initial = asHomeTab(params.tab) ?? asHomeTab(jar.get(HOME_TAB_COOKIE)?.value) ?? "counter";
+
+  return (
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 pb-4">
+      <div className="grid gap-5 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[19rem_minmax(0,1fr)]">
+        <aside className="flex min-w-0 flex-col gap-4">
+          <div>
+            <h1 className="text-[26px] font-semibold leading-9 tracking-tight">{firstName ? `Hello, ${firstName}` : "Your shop"}</h1>
+            <p className="text-base text-muted-foreground">Tap a box to get started.</p>
+          </div>
+          <StartButtons canSell={canSeeMoney(role)} />
+          {/* Ready, replies, overdue, new enquiries, unpaid, low stock: one list for Home, the bell and the tab bar. */}
+          <AttentionList items={attentionItems(counts, role)} />
+        </aside>
+        <div className="flex min-w-0 flex-col gap-4">
+          <TodayStrip />
+          <HomeTabs tabs={tabs} initial={initial} />
+        </div>
+      </div>
+      <SettingsLink className="md:hidden" />
+      <SetupChecklist />
+    </div>
+  );
 }
