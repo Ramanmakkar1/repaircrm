@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/landing/footer";
 import { Navbar } from "@/components/landing/hero/navbar";
 import { AiAssistantSection } from "./ai-assistant-section";
 import { CustomerShowcase } from "./customer-showcase";
-import { DeviceStrip } from "./device-strip";
+import { BenchSection } from "./bench-section";
 import { FaqCtaFooter } from "./faq-cta-footer";
 import { HeroSection } from "./hero-section";
 import { ScreenExplorer } from "./screen-explorer";
@@ -35,7 +35,7 @@ export function LandingHomeClient({ year }: { year: number }) {
 
       <main id="main">
         <HeroSection />
-        <DeviceStrip />
+        <BenchSection />
         <TwoModeShowcase />
         <ScreenExplorer />
         <CustomerShowcase />

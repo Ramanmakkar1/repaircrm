@@ -5,6 +5,7 @@ import { ArrowRight, ChevronRight, Plus } from "lucide-react";
 
 import { DarkCta } from "@/components/landing/ui";
 import { SCENES, SceneImage } from "@/components/stage/scene";
+import { PHOTOS } from "@/components/stage/photos";
 import { OBJECTS } from "@/components/stage/objects";
 import { Sprite, StageFloor, StageParallax } from "@/components/stage/stage";
 import { cn } from "@/components/ui/cn";
@@ -50,6 +51,14 @@ export function Breadcrumbs({ trail, tone = "light" }: { trail: Crumb[]; tone?: 
 
 /** The big 3D picture beside a page's headline: a floating object or a scene melting into the stage. */
 function HeroVisual({ visual }: { visual: PageVisual }) {
+  if ("photo" in visual) {
+    const photo = PHOTOS[visual.photo];
+    return (
+      <div className="site-hero-photo mx-auto w-full max-w-[420px] overflow-hidden rounded-[20px] lg:max-w-none">
+        <Image src={photo.src} alt={photo.alt} width={photo.w} height={photo.h} priority sizes="(min-width: 1024px) 520px, 420px" className="block h-auto w-full" />
+      </div>
+    );
+  }
   if ("scene" in visual) {
     return (
       <SceneImage
@@ -269,6 +278,13 @@ export function FaqSection({ faqs, title = "Common questions" }: { faqs: readonl
 
 /** The small 3D picture on a list card: an object on a dark tile, or a cropped scene. */
 function CardArt({ visual }: { visual: PageVisual }) {
+  if ("photo" in visual) {
+    return (
+      <span className="relative block size-20 shrink-0 overflow-hidden rounded-xl bg-[#0b1120] sm:size-24">
+        <Image src={PHOTOS[visual.photo].src} alt="" fill sizes="96px" className="object-cover" />
+      </span>
+    );
+  }
   if ("scene" in visual) {
     const scene = SCENES[visual.scene];
     return (

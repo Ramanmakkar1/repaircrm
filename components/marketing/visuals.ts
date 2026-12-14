@@ -1,11 +1,12 @@
 import type { ObjectName } from "@/components/stage/objects";
 import type { SceneName } from "@/components/stage/scene";
+import type { PhotoName } from "@/components/stage/photos";
 
 /**
  * Which 3D picture stands beside each marketing page's headline (PageHero)
  * and on its card in a list. One place, so a page and its card always match.
  */
-export type PageVisual = { object: ObjectName } | { scene: SceneName };
+export type PageVisual = { object: ObjectName } | { scene: SceneName } | { photo: PhotoName };
 
 export const PAGE_VISUALS = {
   features: { scene: "features" },
@@ -13,7 +14,7 @@ export const PAGE_VISUALS = {
   free: { object: "giftTag" },
   compare: { object: "toolbox" },
   guides: { scene: "bench" },
-  contact: { scene: "updates" },
+  contact: { photo: "counter" },
 } satisfies Record<string, PageVisual>;
 
 export const FEATURE_VISUALS: Record<string, PageVisual> = {
@@ -27,10 +28,10 @@ export const FEATURE_VISUALS: Record<string, PageVisual> = {
 };
 
 export const SOFTWARE_VISUALS: Record<string, PageVisual> = {
-  "phone-repair-shop-software": { object: "phoneOpen" },
-  "computer-repair-shop-software": { object: "laptop" },
+  "phone-repair-shop-software": { photo: "phone" },
+  "computer-repair-shop-software": { photo: "laptop" },
   "electronics-repair-shop-software": { object: "tv" },
-  "game-console-repair-software": { object: "controller" },
+  "game-console-repair-software": { photo: "console" },
 };
 
 export const GUIDE_VISUALS: Record<string, PageVisual> = {

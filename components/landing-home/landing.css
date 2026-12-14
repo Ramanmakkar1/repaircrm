@@ -695,15 +695,292 @@
 }
 
 /* The real counter rises out of the stage into the page. */
+/* The real app rising out of the stage: a tablet with a phone in front. */
 .lp-peek {
-  padding-bottom: 72px;
-  background: linear-gradient(180deg, #0a1226 0, #0a1226 120px, var(--lp-bg) 120px);
+  padding: 0 0 40px;
+  background: linear-gradient(180deg, #0a1226 0, #0a1226 34%, var(--lp-bg) 34%);
 }
-
+.lp-peek-stage {
+  margin-top: -8px;
+}
+.lp-peek-tablet {
+  filter: drop-shadow(0 40px 60px rgb(2 6 23 / 0.45)) drop-shadow(0 8px 18px rgb(2 6 23 / 0.25));
+}
+.lp-peek-phone {
+  right: -1%;
+  bottom: -9%;
+  width: 23%;
+  filter: drop-shadow(0 30px 40px rgb(2 6 23 / 0.5));
+}
 @media (min-width: 1024px) {
   .lp-peek {
-    padding-bottom: 96px;
-    background: linear-gradient(180deg, #0a1226 0, #0a1226 180px, var(--lp-bg) 180px);
+    padding-bottom: 48px;
+  }
+  .lp-peek-phone {
+    right: -6%;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Section rhythm: dark 3D bands and clean white ones take turns.          */
+/* ---------------------------------------------------------------------- */
+.lp-band {
+  position: relative;
+  overflow: hidden;
+  padding-block: 80px;
+}
+@media (min-width: 1024px) {
+  .lp-band {
+    padding-block: 112px;
+  }
+}
+.lp-band[data-band="light"] {
+  background: var(--lp-bg);
+  color: var(--lp-ink);
+}
+.lp-band[data-band="tint"] {
+  background: var(--lp-surface);
+  color: var(--lp-ink);
+}
+.lp-band[data-band="dark"] {
+  --lp-band-muted: #b9c5d6;
+  background:
+    radial-gradient(60% 50% at 50% 0%, rgb(37 99 235 / 0.28), transparent 70%),
+    radial-gradient(40% 40% at 90% 100%, rgb(56 189 248 / 0.1), transparent 70%),
+    linear-gradient(180deg, #070b16 0%, #0a1226 100%);
+  color: #f8fafc;
+}
+.lp-band[data-band="dark"]::after {
+  /* the stage's faint grid floor, fading out toward the top */
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 45%;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(96 165 250 / 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(96 165 250 / 0.08) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 80%);
+  mask-image: linear-gradient(180deg, transparent, #000 80%);
+}
+.lp-band > .lp-container {
+  z-index: 1;
+}
+.lp-band-eyebrow {
+  margin-bottom: 12px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lp-accent);
+}
+.lp-band[data-band="dark"] .lp-band-eyebrow {
+  color: #93c5fd;
+}
+.lp-band-title {
+  font-size: clamp(1.9rem, 3.6vw, 2.85rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.lp-band-lede {
+  margin-top: 16px;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--lp-muted);
+}
+.lp-band[data-band="dark"] .lp-band-lede,
+.lp-band[data-band="dark"] .lp-band-muted {
+  color: var(--lp-band-muted);
+}
+.lp-band-muted {
+  color: var(--lp-muted);
+}
+
+/* Scroll reveal: only content still below the fold waits for its entrance. */
+.lp-reveal[data-reveal="wait"] {
+  opacity: 0;
+  transform: translateY(24px);
+}
+.lp-reveal[data-reveal="in"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+/* Built for every bench: four photographs, captions on a soft scrim. */
+.lp-bench-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 640px) {
+  .lp-bench-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+.lp-bench-card {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border-radius: 20px;
+  box-shadow: 0 24px 48px -28px rgb(15 23 42 / 0.45);
+}
+.lp-bench-card img {
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lp-bench-card:hover img {
+  transform: scale(1.03);
+}
+.lp-bench-caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 48px 20px 18px;
+  color: #fff;
+  background: linear-gradient(180deg, transparent, rgb(2 6 23 / 0.78));
+}
+.lp-bench-caption p {
+  margin-top: 2px;
+  color: rgb(255 255 255 / 0.85);
+}
+@media (max-width: 639.98px) {
+  .lp-bench-card {
+    aspect-ratio: 4 / 5;
+    border-radius: 16px;
+  }
+  .lp-bench-caption {
+    padding: 36px 12px 12px;
+  }
+  .lp-bench-caption h3 {
+    font-size: 0.9375rem;
+    line-height: 1.25;
+  }
+  .lp-bench-caption p {
+    display: none;
+  }
+}
+.lp-device-chip {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px 6px 8px;
+  border: 1px solid var(--lp-border);
+  border-radius: 999px;
+  background: var(--lp-card);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--lp-ink);
+}
+
+/* Two modes: the real screens on glossy devices. */
+.lp-mode img {
+  filter: drop-shadow(0 34px 50px rgb(0 0 0 / 0.5));
+}
+
+/* The repair tour: a row of steps, then the big screen. */
+.lp-explorer-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px;
+  margin: 0 -4px;
+  scrollbar-width: none;
+  justify-content: flex-start;
+}
+@media (min-width: 1024px) {
+  .lp-explorer-tabs {
+    justify-content: center;
+  }
+}
+.lp-explorer-tabs::-webkit-scrollbar {
+  display: none;
+}
+.lp-explorer-tab {
+  display: inline-flex;
+  flex-shrink: 0;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 1px solid var(--lp-border);
+  border-radius: 999px;
+  background: var(--lp-card);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--lp-muted);
+  cursor: pointer;
+  transition: background-color 150ms, color 150ms, border-color 150ms;
+}
+.lp-explorer-tab:hover {
+  color: var(--lp-ink);
+}
+.lp-explorer-tab[aria-selected="true"] {
+  border-color: var(--lp-accent);
+  background: var(--lp-accent);
+  color: #fff;
+}
+.lp-explorer-num {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+.lp-explorer-panel img {
+  filter: drop-shadow(0 30px 44px rgb(15 23 42 / 0.28));
+}
+
+/* Customer steps on the dark band. */
+.lp-step-card {
+  overflow: hidden;
+  border: 1px solid rgb(148 163 184 / 0.16);
+  border-radius: 20px;
+  background: rgb(15 23 42 / 0.6);
+  box-shadow: 0 24px 50px -30px rgb(0 0 0 / 0.8);
+}
+
+/* The assistant's sample questions. */
+.lp-ask {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border: 1px solid var(--lp-border);
+  border-radius: 14px;
+  background: var(--lp-card);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--lp-ink);
+}
+.lp-ask svg {
+  color: var(--lp-accent);
+}
+
+/* Trust promises on the dark band, each with its glossy object. */
+.lp-trust-card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border: 1px solid rgb(148 163 184 / 0.16);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgb(30 41 59 / 0.55), rgb(15 23 42 / 0.55));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-reveal[data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .lp-bench-card img {
+    transition: none;
+  }
+  .lp-bench-card:hover img {
+    transform: none;
   }
 }
 

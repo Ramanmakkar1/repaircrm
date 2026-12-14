@@ -853,3 +853,9 @@ body:has(.site) {
 .site .site-stage-cta .site-lede {
   color: var(--stage-muted);
 }
+
+/* A photograph beside a page's headline, lifted off the dark stage. */
+.site .site-hero-photo {
+  border: 1px solid rgb(148 163 184 / 0.2);
+  box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.9), 0 0 0 6px rgb(37 99 235 / 0.08);
+}
