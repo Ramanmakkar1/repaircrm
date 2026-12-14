@@ -217,13 +217,14 @@ export function tailoredRail(
 }
 
 /**
- * The till rail: the counter's own places, in the order a counter uses them.
+ * The rail: Home first (the register-style Home page at /counter, with its
+ * start buttons, Needs you and the tile tabs), then the counter's own places
+ * in the order a counter uses them.
  *
  * Built from `tailoredRail` (so a shop type's names, its switched-off modules
- * and the technician's money filter all still apply), then reshaped for a POS:
- * there is no separate Home, because the first place IS home (POS, or Repairs
- * where nothing is sold at the counter); Reports always has a place; and "More"
- * is the way to every other tool.
+ * and the technician's money filter all still apply), then reshaped: Sell
+ * (POS) leads the places where the shop sells at the counter, Reports always
+ * has a place, and "More" is the way to every other tool.
  */
 export function tillRail(
   role: string,
@@ -233,22 +234,16 @@ export function tillRail(
   const { core, settings } = tailoredRail(role, shopType, enabledModules);
   const places = core.filter((item) => item.href !== "/counter");
   const sell = places.find((item) => item.href === "/pos");
-  const items: RailItem[] = sell
-    ? [{ ...sell, also: [...new Set([...(sell.also ?? []), "/invoices", "/estimates"])] }, ...places.filter((item) => item !== sell)]
-    : [...places];
+  const items: RailItem[] = [
+    HOME_ITEM,
+    ...(sell ? [{ ...sell, also: [...new Set([...(sell.also ?? []), "/invoices", "/estimates"])] }, ...places.filter((item) => item !== sell)] : places),
+  ];
   if (!items.some((item) => item.href === "/reports")) {
     items.push({ label: "Reports", href: "/reports", icon: ICONS.reports, also: ["/dashboard"] });
   }
-  items.push({ label: "More", href: "/counter/tools", icon: LayoutGrid, also: ["/counter"] });
+  items.push({ label: "More", href: "/counter/tools", icon: LayoutGrid });
   return { items, settings };
 }
 
-/**
- * Where "home" is for this person: the register for whoever takes money at a
- * shop that sells at the counter, otherwise the repairs queue. A technician
- * never lands on a till they cannot use.
- */
-export function tillHomeHref(role: string, enabledModules?: Partial<EnabledModules>): "/pos" | "/tickets" {
-  if (role === "TECH") return "/tickets";
-  return enabledModules?.counter_pos === false ? "/tickets" : "/pos";
-}
+/** Home: the register-style Home page. Every signed-in person starts here. */
+export const HOME_ITEM: RailItem = { label: "Home", href: "/counter", icon: Home };

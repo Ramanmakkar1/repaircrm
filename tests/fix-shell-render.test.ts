@@ -87,39 +87,36 @@ describe("page headers: one system", () => {
 });
 
 describe("phone tab bar", () => {
-  it("lights exactly one tab on every screen, money screens under Sell, Home's hub under More", () => {
+  it("lights exactly one tab on every screen: Home, money screens under Sell, the rest under More", () => {
     const tabs = phoneTabs("OWNER");
     const keys = tabs.map((tab) => tab.key);
+    expect(activeTab(tabs, "/counter")).toBe("home");
     expect(activeTab(tabs, "/pos")).toBe("sell");
     expect(activeTab(tabs, "/invoices/i1")).toBe("sell");
     expect(activeTab(tabs, "/estimates")).toBe("sell");
     expect(activeTab(tabs, "/appointments")).toBe("repairs");
-    expect(activeTab(tabs, "/customers/c1")).toBe("customers");
-    expect(activeTab(tabs, "/leads/l1")).toBe("customers");
-    expect(activeTab(tabs, "/counter")).toBe("more");
     expect(activeTab(tabs, "/counter/tools")).toBe("more");
-    // More carries the rail places without a tab (Stock, Reports) and Settings.
+    // More carries the rail places without a tab (Customers, Stock, Reports) and Settings.
+    expect(activeTab(tabs, "/customers/c1")).toBe("more");
     expect(activeTab(tabs, "/settings")).toBe("more");
     expect(activeTab(tabs, "/inventory/vendors")).toBe("more");
     expect(activeTab(tabs, "/reports")).toBe("more");
     expect(activeTab(tabs, "/dashboard")).toBe("more");
-    for (const at of ["/settings", "/inventory/vendors", "/reports", "/pos/drawers"]) expect(keys).toContain(activeTab(tabs, at));
+    for (const at of ["/settings", "/inventory/vendors", "/reports", "/pos/drawers", "/leads/l1"]) expect(keys).toContain(activeTab(tabs, at));
     const tech = phoneTabs("TECH");
+    expect(activeTab(tech, "/counter")).toBe("home");
     expect(activeTab(tech, "/leads/l1")).toBe("customers");
     expect(activeTab(tech, "/inventory/p1")).toBe("more");
-    expect(activeTab(tech, "/appointments")).toBe(tech[2].key);
   });
 
-  it("has the till's first three places and More: Sell first for the counter, no money place for a technician", () => {
-    expect(phoneTabs("OWNER").map((tab) => tab.label)).toEqual(["POS", "Repairs", "Customers", "More"]);
-    expect(phoneTabs("FRONT_DESK").map((tab) => tab.label)).toEqual(["POS", "Repairs", "Customers", "More"]);
+  it("has Home, the next two places and More: Sell second for the counter, no money place for a technician", () => {
+    expect(phoneTabs("OWNER").map((tab) => tab.label)).toEqual(["Home", "POS", "Repairs", "More"]);
+    expect(phoneTabs("FRONT_DESK").map((tab) => tab.label)).toEqual(["Home", "POS", "Repairs", "More"]);
     // Every shop type sells at the counter by default, in its own words.
-    expect(phoneTabs("FRONT_DESK", "computer_laptop").map((tab) => tab.label)).toEqual(["POS", "Bench", "Customers", "More"]);
-    expect(phoneTabs("TECH").map((tab) => tab.label)).toEqual(["Repairs", "Customers", "Booking", "More"]);
-    expect(phoneTabs("TECH").map((tab) => tab.href)).toEqual(["/tickets", "/customers", "/appointments", "/counter/tools"]);
+    expect(phoneTabs("FRONT_DESK", "computer_laptop").map((tab) => tab.label)).toEqual(["Home", "POS", "Bench", "More"]);
+    expect(phoneTabs("TECH").map((tab) => tab.label)).toEqual(["Home", "Repairs", "Customers", "More"]);
+    expect(phoneTabs("TECH").map((tab) => tab.href)).toEqual(["/counter", "/tickets", "/customers", "/counter/tools"]);
     expect(phoneTabs("TECH").some((tab) => ["/pos", "/invoices", "/estimates"].includes(tab.href))).toBe(false);
-    // No Home tab any more: the first place is home.
-    expect(phoneTabs("OWNER").some((tab) => tab.href === "/counter")).toBe(false);
   });
 
   it("calls the assistant Ask, labels at 12.5px, and still renders without the shell's provider", () => {

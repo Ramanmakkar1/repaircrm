@@ -21,8 +21,10 @@ import { UserMenu, type CurrentUser } from "./user-menu";
  *   customer, a phone number, a repair #) · the branch · New repair · Ask ·
  *   the bell · who is signed in.
  *
- * New repair is the one filled button, on every screen, because a customer
- * walking in with a broken phone is the one job that can start from anywhere.
+ * New repair is the one filled button on every screen but Home, because a
+ * customer walking in with a broken phone is the one job that can start from
+ * anywhere. Home has its own big New repair button, so the bar leaves it out
+ * there: one primary action per screen.
  * Everything else is quiet (no outlines), so the bar reads as one line rather
  * than a row of boxes. Cash drawers live in More, not up here.
  */
@@ -83,7 +85,7 @@ export function WorkspaceControls({ user, locations, currentLocationId, prefs, o
         >
           <Search aria-hidden className="size-5" />
         </button>
-        <Link
+        {path === "/counter" ? null : <Link
           href="/tickets/new"
           aria-current={checkingIn ? "page" : undefined}
           data-touch-control
@@ -98,7 +100,7 @@ export function WorkspaceControls({ user, locations, currentLocationId, prefs, o
           <Plus aria-hidden className="size-4" strokeWidth={2.5} />
           <span className="hidden sm:inline">New repair</span>
           <span className="sr-only sm:hidden">New repair</span>
-        </Link>
+        </Link>}
         {/* Ask: a quiet button, not a bar over the page. On a phone it is a tab in the bottom bar. */}
         <button
           type="button"

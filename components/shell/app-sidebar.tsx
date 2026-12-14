@@ -9,18 +9,17 @@ import { cn } from "@/components/ui/cn";
 import type { LucideIcon } from "@/components/ui/icons";
 import { railCurrent } from "./app-rail";
 import { LocationSwitcher, type SwitcherLocation } from "./location-switcher";
-import { activeCoreHref, tillHomeHref, tillRail, type RailItem } from "./rail-items";
+import { activeCoreHref, tillRail, type RailItem } from "./rail-items";
 
 /**
- * The till's navigation: the app's one menu from `md` (a phone has the bottom
- * tab bar instead).
+ * The app's one menu from `md` (a phone has the bottom tab bar instead).
  *
- * A dark strip down the left. On a computer screen (from `xl`, 1280px) it is a
- * 240px sidebar: the shop's name at the top, each place as an icon and its
- * name on one 40px row, and the branch, Settings and who is signed in at the
- * foot, the way a shop's POS lays it out. On a counter tablet (`md` to `xl`)
- * it folds to a 104px rail, each place an icon over its name. The place you
- * are on is the one blue row.
+ * A white strip down the left, divided from the page by its hairline. On a
+ * computer screen (from `xl`, 1280px) it is a 240px sidebar: the brand at the
+ * top, Home and each place as an icon and its name on one 40px row, and the
+ * branch, Settings and who is signed in at the foot. On a counter tablet
+ * (`md` to `xl`) it folds to a 104px rail, each place an icon over its name.
+ * The place you are on is the one black row.
  *
  * No count badges on places: counts live where the work is (the Ready for
  * pickup tab, the Repairs tabs) and the bell. TECH never gets a money place
@@ -46,17 +45,17 @@ export function AppSidebar({
   const shop = useShopProfile();
   const modules = shop?.profile.enabledModules;
   const { items, settings } = tillRail(role, shop?.profile.shopType ?? "phone_tablet", modules);
-  const home = tillHomeHref(role, modules);
+  const home = "/counter";
 
   // A place's own pages light it first; anything else falls back to the place
-  // that borrows it (/invoices lights POS, /dashboard lights Reports).
+  // that borrows it (/invoices lights POS, /dashboard lights Reports), then Home.
   const own = railCurrent([...items, settings], path);
   const current = own ?? activeCoreHref(items, path);
 
   return (
     <nav
       aria-label="Main"
-      className="hidden w-[104px] shrink-0 flex-col gap-1 overflow-y-auto bg-rail-bg px-2.5 pb-3 pt-[max(.75rem,env(safe-area-inset-top))] md:flex xl:w-60 xl:px-3 xl:pt-[max(.5rem,env(safe-area-inset-top))] print:hidden"
+      className="hidden w-[104px] shrink-0 flex-col gap-1 overflow-y-auto border-r border-border bg-rail-bg px-2.5 pb-3 pt-[max(.75rem,env(safe-area-inset-top))] md:flex xl:w-60 xl:px-3 xl:pt-[max(.5rem,env(safe-area-inset-top))] print:hidden"
     >
       <Link
         href={home}

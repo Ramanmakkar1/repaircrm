@@ -18,7 +18,7 @@ import {
   toggleWorkspaceModule,
   updateShopTypeForScope,
 } from "@/lib/shop-profile-ui";
-import { tailoredRail } from "@/components/shell/rail-items";
+import { tailoredRail, tillRail } from "@/components/shell/rail-items";
 import { railCurrent } from "@/components/shell/app-rail";
 import { phoneTabs } from "@/components/shell/mobile-navigation";
 import { DemoBar } from "@/components/shell/demo-bar";
@@ -298,7 +298,8 @@ describe("uncluttered tailored sidebar & strict TECH privacy", () => {
     expect(consoleTabs.map((t) => t.href)).not.toContain("/estimates");
     const consolePosOff = phoneTabs("OWNER", "console_microsoldering", { ...defaultModulesForShopType("console_microsoldering"), counter_pos: false });
     expect(consolePosOff.map((t) => t.href)).not.toContain("/pos");
-    expect(consolePosOff.map((t) => t.href)).toContain("/estimates");
+    // Quotes takes the till's place in the rail; on a phone it is carried by More (Home, then two places).
+    expect(tillRail("OWNER", "console_microsoldering", { ...defaultModulesForShopType("console_microsoldering"), counter_pos: false }).items.map((t) => t.href)).toContain("/estimates");
 
     const techTabs = phoneTabs("TECH", "phone_tablet", defaultModulesForShopType("phone_tablet"));
     expect(techTabs.map((t) => t.href)).not.toContain("/pos");
