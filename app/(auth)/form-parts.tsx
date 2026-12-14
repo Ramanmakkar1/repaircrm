@@ -30,6 +30,8 @@ export function Field({
   defaultValue,
   minLength,
   fineAutoFocus = false,
+  error,
+  hint,
 }: {
   label: string;
   name: string;
@@ -41,6 +43,10 @@ export function Field({
   minLength?: number;
   /** Take the cursor on arrival with a mouse (not on a phone, where it would pop the keyboard). */
   fineAutoFocus?: boolean;
+  /** What is wrong with this field, shown under it in words (not a browser bubble). */
+  error?: string;
+  /** A short line under the field that stays visible (what a good value looks like). */
+  hint?: string;
 }) {
   const ref = useFineAutoFocus<HTMLInputElement>(fineAutoFocus && type !== "password");
   if (type === "password") {
@@ -52,6 +58,8 @@ export function Field({
         placeholder={placeholder}
         required={required}
         minLength={minLength}
+        error={error}
+        hint={hint}
       />
     );
   }
@@ -70,9 +78,38 @@ export function Field({
         required={required}
         minLength={minLength}
         defaultValue={defaultValue}
-        className={AUTH_CONTROL}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(name, error, hint)}
+        className={error ? `${AUTH_CONTROL} ${INVALID}` : AUTH_CONTROL}
       />
+      <FieldMessage name={name} error={error} hint={hint} />
     </div>
+  );
+}
+
+const INVALID = "border-destructive focus-visible:ring-destructive";
+
+function describedBy(name: string, error?: string, hint?: string): string | undefined {
+  const ids = [error ? `${name}-error` : null, hint ? `${name}-hint` : null].filter(Boolean);
+  return ids.length ? ids.join(" ") : undefined;
+}
+
+/** The words under a field: what went wrong (red, with an icon) and the standing hint. */
+function FieldMessage({ name, error, hint }: { name: string; error?: string; hint?: string }) {
+  return (
+    <>
+      {error ? (
+        <p id={`${name}-error`} className="flex items-start gap-1.5 text-label font-medium text-destructive">
+          <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+          <span>{error}</span>
+        </p>
+      ) : null}
+      {hint ? (
+        <p id={`${name}-hint`} className="text-label text-muted-foreground">
+          {hint}
+        </p>
+      ) : null}
+    </>
   );
 }
 
@@ -84,6 +121,8 @@ export function PasswordField({
   placeholder,
   required = true,
   minLength,
+  error,
+  hint,
 }: {
   label: string;
   name: string;
@@ -91,6 +130,8 @@ export function PasswordField({
   placeholder?: string;
   required?: boolean;
   minLength?: number;
+  error?: string;
+  hint?: string;
 }) {
   const [shown, setShown] = React.useState(false);
   return (
@@ -107,7 +148,9 @@ export function PasswordField({
           placeholder={placeholder}
           required={required}
           minLength={minLength}
-          className={`${AUTH_CONTROL} pr-24`}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(name, error, hint)}
+          className={`${AUTH_CONTROL} pr-24${error ? ` ${INVALID}` : ""}`}
         />
         <button
           type="button"
@@ -120,6 +163,7 @@ export function PasswordField({
           {shown ? "Hide" : "Show"}
         </button>
       </div>
+      <FieldMessage name={name} error={error} hint={hint} />
     </div>
   );
 }

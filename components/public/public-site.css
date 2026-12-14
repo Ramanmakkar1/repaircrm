@@ -71,3 +71,49 @@
 .public-site .public-inline-link:hover {
   color: var(--site-ink);
 }
+
+/*
+ * The website's brand blue for the primary button and links in the sign-in
+ * family, the legal pages and the 404, whatever the signed-in app's own
+ * accent is: these pages sit between the home page and sign-up, so their
+ * "Create shop" and "Sign in" match the home page's "Start free".
+ */
+.rf-landing.public-site {
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-foreground: #ffffff;
+  --accent-soft: #eff6ff;
+  --accent-soft-foreground: #1d4ed8;
+  --ring: #2563eb;
+}
+:root[data-theme="dark"] .rf-landing.public-site {
+  --accent-soft: rgb(59 130 246 / 0.16);
+  --accent-soft-foreground: #93c5fd;
+  --ring: #60a5fa;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .rf-landing.public-site {
+    --accent-soft: rgb(59 130 246 / 0.16);
+    --accent-soft-foreground: #93c5fd;
+    --ring: #60a5fa;
+  }
+}
+
+/* A page that opens on the 3D stage (the 404) slides under the 64px header. */
+.public-site .public-stage {
+  margin-top: -64px;
+  padding: calc(64px + 40px) 0 64px;
+  min-height: min(78vh, 720px);
+}
+@media (max-height: 640px) {
+  .public-site .public-stage {
+    padding: calc(64px + 20px) 0 40px;
+    min-height: 0;
+  }
+}
+
+/* Create a shop: what the shop gets, on a small stage beside the form. */
+.public-site .auth-stage {
+  border-radius: 28px;
+  padding: 40px 36px 36px;
+}
