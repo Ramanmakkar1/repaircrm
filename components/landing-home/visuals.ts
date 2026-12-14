@@ -18,6 +18,7 @@ export const SCREENS = {
   stockTablet: tablet("stock", "Repairs helper Stock on a tablet: parts grouped with pictures and live counts on hand."),
   checkinTablet: tablet("checkin", "The guided check-in on a tablet: pick the kind of device, then the fault, then the customer."),
   overviewTablet: tablet("overview", "The Repairs helper Shop overview: today's and this week's takings, money owed and repairs on the bench by status."),
+  stockLaptop: { src: `${SCREEN}/stock-laptop.webp`, w: 1400, h: 829, alt: "Repairs helper Stock on a laptop: groups of parts with counts on hand, running low, orders and suppliers." },
   counterPhone: phone("counter", "Repairs helper Home on a phone."),
   jobPhone: phone("job", "A repair open on a phone, with Call and Text buttons and the status steps."),
   portalPhone: phone("portal", "An invoice on a phone, ready to pay."),
