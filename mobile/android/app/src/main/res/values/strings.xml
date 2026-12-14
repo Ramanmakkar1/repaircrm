@@ -4,4 +4,7 @@
     <string name="title_activity_main">Repairs helper</string>
     <string name="package_name">com.repairshelper.app</string>
     <string name="custom_url_scheme">com.repairshelper.app</string>
+    <string name="download_started">Downloading %1$s…</string>
+    <string name="download_failed">That file could not be downloaded. Try again, or open it on repairshelper.com.</string>
+    <string name="download_unsupported">Saving this file works on repairshelper.com in a web browser.</string>
 </resources>
