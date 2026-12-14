@@ -597,3 +597,133 @@
     transition: background-color 140ms ease, border-color 140ms ease;
   }
 }
+
+/* ---------------------------------------------------------------------- */
+/* The 3D stage hero (hero-section.tsx, components/stage)                  */
+/* ---------------------------------------------------------------------- */
+
+/* The shared header is sticky and 64px tall; the stage slides under it. */
+.lp-hero-stage {
+  margin-top: -64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: min(100svh, 880px);
+  padding: calc(64px + 132px) 0 150px;
+}
+
+@media (min-width: 640px) {
+  .lp-hero-stage {
+    padding: calc(64px + 96px) 0 150px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .lp-hero-stage {
+    padding: calc(64px + 64px) 0 150px;
+  }
+}
+
+.lp-hero-copy {
+  max-width: 920px;
+}
+
+.lp-hero-h1 {
+  margin-top: 18px;
+  font-size: clamp(2.35rem, 6.2vw, 4.5rem);
+  line-height: 1.04;
+}
+
+.lp-hero-lede {
+  margin-top: 18px;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+@media (min-width: 640px) {
+  .lp-hero-lede {
+    font-size: 1.1875rem;
+  }
+}
+
+.lp-hero-form {
+  margin-top: 28px;
+}
+
+.lp-hero-secondary {
+  margin-top: 14px;
+}
+
+/*
+ * Short laptop screens (1280x550 and the like): the headline, the prompt bar
+ * and its button all fit above the fold, with the objects tucked to the sides.
+ */
+@media (min-width: 768px) and (max-height: 760px) {
+  .lp-hero-stage {
+    min-height: 0;
+    padding: calc(64px + 36px) 0 72px;
+  }
+  .lp-hero-h1 {
+    margin-top: 12px;
+    font-size: clamp(2.3rem, 4.6vw, 3.4rem);
+  }
+  .lp-hero-lede {
+    margin-top: 12px;
+    font-size: 1.0625rem;
+  }
+  .lp-hero-form {
+    margin-top: 18px;
+  }
+  .lp-hero-secondary {
+    margin-top: 8px;
+  }
+}
+
+@media (min-width: 768px) and (max-height: 760px) {
+  .lp-hero-stage .lp-hero-minor {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-height: 600px) {
+  .lp-hero-stage {
+    padding-top: calc(64px + 24px);
+  }
+  .lp-hero-h1 {
+    font-size: clamp(2.2rem, 4.2vw, 3.1rem);
+  }
+}
+
+/* The real counter rises out of the stage into the page. */
+.lp-peek {
+  padding-bottom: 72px;
+  background: linear-gradient(180deg, #0a1226 0, #0a1226 120px, var(--lp-bg) 120px);
+}
+
+@media (min-width: 1024px) {
+  .lp-peek {
+    padding-bottom: 96px;
+    background: linear-gradient(180deg, #0a1226 0, #0a1226 180px, var(--lp-bg) 180px);
+  }
+}
+
+/* Device tiles: a small dark stage behind each glossy object. */
+.lp-device-art {
+  border-radius: 12px;
+  background: radial-gradient(60% 70% at 50% 60%, rgb(37 99 235 / 0.35), transparent 70%), #0b1120;
+}
+
+.lp-device-art img {
+  filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.45));
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lp-device-tile:hover .lp-device-art img {
+  transform: translateY(-3px) scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-device-tile:hover .lp-device-art img {
+    transform: none;
+  }
+}

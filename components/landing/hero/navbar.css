@@ -1,0 +1,188 @@
+/*
+ * The one website header (navbar.tsx). Plain CSS so it reads the same inside
+ * the home page (.lp-root), the marketing pages (.site) and the sign-in family
+ * (.public-site) without leaning on any of their scoped tokens.
+ */
+.site-nav-bar {
+  --nav-ink: #0f172a;
+  --nav-muted: #334155;
+  --nav-hover: rgb(15 23 42 / 0.06);
+  --nav-accent: #1d4ed8;
+  --nav-bg: rgb(255 255 255 / 0.86);
+  --nav-line: rgb(15 23 42 / 0.08);
+  --nav-panel: #ffffff;
+  font-family: var(--site-font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--nav-line);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+  transition:
+    background-color 200ms ease-out,
+    border-color 200ms ease-out,
+    box-shadow 200ms ease-out;
+}
+
+.site-nav-bar[data-tone="stage"] {
+  --nav-ink: #f8fafc;
+  --nav-muted: #cbd5e1;
+  --nav-hover: rgb(255 255 255 / 0.08);
+  --nav-accent: #93c5fd;
+  --nav-panel: #0d1424;
+  background: transparent;
+  border-bottom-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.site-nav-bar[data-tone="stage"][data-scrolled="true"] {
+  background: rgb(7 11 22 / 0.82);
+  border-bottom-color: rgb(148 163 184 / 0.14);
+  box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.8);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+}
+
+.site-nav-bar[data-tone="light"][data-scrolled="true"] {
+  box-shadow: 0 8px 24px -18px rgb(15 23 42 / 0.35);
+}
+
+.site-nav-brand {
+  color: var(--nav-ink);
+}
+
+.site-nav-bar[data-tone="stage"] .site-nav-wordmark-accent {
+  color: #60a5fa;
+}
+
+.site-nav-link,
+.site-nav-signin,
+.site-nav-panel-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 10px;
+  padding-inline: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--nav-muted);
+  transition:
+    color 150ms ease-out,
+    background-color 150ms ease-out;
+}
+
+.site-nav-link:hover,
+.site-nav-signin:hover,
+.site-nav-panel-link:hover {
+  color: var(--nav-ink);
+  background: var(--nav-hover);
+}
+
+.site-nav-link[aria-current="page"],
+.site-nav-panel-link[aria-current="page"] {
+  color: var(--nav-ink);
+  font-weight: 650;
+  box-shadow: inset 0 -2px 0 var(--nav-accent);
+  border-radius: 10px 10px 2px 2px;
+}
+
+.site-nav-signin {
+  font-weight: 600;
+  color: var(--nav-ink);
+}
+
+.site-nav-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding-inline: 1rem;
+  border-radius: 12px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 8px 22px -10px rgb(37 99 235 / 0.75);
+  transition:
+    background-color 150ms ease-out,
+    transform 150ms ease-out;
+}
+
+.site-nav-cta:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.site-nav-menu {
+  color: var(--nav-ink);
+}
+
+.site-nav-menu:hover {
+  background: var(--nav-hover);
+}
+
+.site-nav-panel {
+  background: var(--nav-panel);
+  border: 1px solid var(--nav-line);
+  box-shadow: 0 24px 48px -20px rgb(0 0 0 / 0.45);
+}
+
+.site-nav-bar[data-tone="stage"] .site-nav-panel {
+  border-color: rgb(148 163 184 / 0.18);
+}
+
+.site-nav-panel-link {
+  width: 100%;
+  min-height: 48px;
+  font-size: 1rem;
+}
+
+.site-nav-bar :is(a, button):focus-visible {
+  outline: 2px solid var(--nav-accent);
+  outline-offset: 2px;
+}
+
+/* Under 400px the arrow goes and the buttons tighten, so brand, Sign in, Start free and Menu share one row. */
+.site-nav-signin,
+.site-nav-cta {
+  white-space: nowrap;
+}
+
+@media (max-width: 419px) {
+  .site-nav-bar {
+    padding-inline: 8px;
+  }
+  .site-nav-cta-icon {
+    display: none;
+  }
+  .site-nav-cta {
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+  }
+  .site-nav-signin {
+    padding-inline: 0.45rem;
+    font-size: 0.875rem;
+  }
+  .site-nav-brand {
+    gap: 6px;
+  }
+  .site-nav-brand img {
+    width: 32px;
+    height: 32px;
+  }
+  .site-nav-brand .text-lg {
+    font-size: 0.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-nav-bar,
+  .site-nav-cta {
+    transition: none;
+  }
+  .site-nav-cta:hover {
+    transform: none;
+  }
+}

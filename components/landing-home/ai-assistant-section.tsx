@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Mic, ShieldCheck, Sparkles } from "lucide-react";
 
+import { SceneImage } from "@/components/stage/scene";
 import { AI_PROMPT_DEMOS } from "./data";
 
 function statusToneVars(tone: "red" | "green" | "amber") {
@@ -70,6 +71,7 @@ export function AiAssistantSection() {
           <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Left column: headline + mic + clickable prompts */}
             <div className="lg:col-span-5">
+              <SceneImage name="assistant" className="mb-7 aspect-[16/9] max-w-[420px] [&_img]:h-full [&_img]:object-cover" sizes="(min-width: 1024px) 420px, 90vw" />
               <div className="flex items-center gap-3.5">
                 <button
                   type="button"

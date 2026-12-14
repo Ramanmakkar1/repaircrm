@@ -80,12 +80,6 @@ body:has(.site) {
 .site .site-skip:focus {
   top: 16px;
 }
-.site .site-nav-cta {
-  padding-inline: 20px;
-}
-.site .site-nav-brand {
-  margin-right: auto;
-}
 .site .site-hero-layout {
   text-align: center;
 }
@@ -521,9 +515,6 @@ body:has(.site) {
     color 180ms ease-out;
 }
 @media (max-width: 1023px) {
-  .site .site-nav-brand {
-    margin-right: 0;
-  }
   .site .site-product-panel:not([hidden]) {
     gap: 32px;
     grid-template-columns: 0.9fr 1.2fr;
@@ -680,26 +671,8 @@ body:has(.site) {
     padding-inline: 16px;
     gap: 8px;
   }
-  .site .site-nav-brand {
-    gap: 6px;
-  }
-  .site .site-nav-brand > span {
-    font-size: 15px;
-  }
-  .site .site-nav-cta {
-    padding-inline: 14px;
-  }
-  .site .site-nav-cta-icon {
-    display: none;
-  }
 }
 @media (max-width: 359px) {
-  .site .site-nav-cta {
-    display: none;
-  }
-  .site .site-nav-brand > span {
-    white-space: nowrap;
-  }
   .site .site-hero-actions > a {
     width: 100%;
     font-size: 13px;

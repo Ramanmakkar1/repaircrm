@@ -1,5 +1,7 @@
 import { CheckCircle2, CreditCard, QrCode, Smartphone } from "lucide-react";
 
+import { SceneImage } from "@/components/stage/scene";
+
 export function CustomerShowcase() {
   return (
     <section
@@ -32,7 +34,8 @@ export function CustomerShowcase() {
         {/* 3 clean visual steps */}
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
           {/* Step 1 */}
-          <article className="lp-card lp-card-hover flex flex-col justify-between p-6">
+          <article className="lp-card lp-card-hover flex flex-col justify-between overflow-hidden p-6">
+            <SceneImage name="checkin" variant="bare" className="-mx-6 -mt-6 mb-5 aspect-[16/9] overflow-hidden bg-[#0b1120] [&_img]:h-full [&_img]:object-cover" />
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span
@@ -106,7 +109,8 @@ export function CustomerShowcase() {
           </article>
 
           {/* Step 2 */}
-          <article className="lp-card lp-card-hover flex flex-col justify-between p-6">
+          <article className="lp-card lp-card-hover flex flex-col justify-between overflow-hidden p-6">
+            <SceneImage name="updates" variant="bare" className="-mx-6 -mt-6 mb-5 aspect-[16/9] overflow-hidden bg-[#0b1120] [&_img]:h-full [&_img]:object-cover" />
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span
@@ -172,7 +176,8 @@ export function CustomerShowcase() {
           </article>
 
           {/* Step 3 */}
-          <article className="lp-card lp-card-hover flex flex-col justify-between p-6">
+          <article className="lp-card lp-card-hover flex flex-col justify-between overflow-hidden p-6">
+            <SceneImage name="pickup" variant="bare" className="-mx-6 -mt-6 mb-5 aspect-[16/9] overflow-hidden bg-[#0b1120] [&_img]:h-full [&_img]:object-cover" />
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span

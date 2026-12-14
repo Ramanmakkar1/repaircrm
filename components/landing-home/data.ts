@@ -1,21 +1,5 @@
 export type PreviewTheme = "light" | "dark";
 
-export const THEME_OPTIONS: {
-  id: PreviewTheme;
-  label: string;
-}[] = [
-  { id: "light", label: "Light" },
-  { id: "dark", label: "Dark" },
-];
-
-export const NAV_LINKS = [
-  { label: "Features", href: "#features" },
-  { label: "Counter", href: "#modes" },
-  { label: "Pricing", href: "#pricing" },
-  { label: "Guides", href: "/guides" },
-  { label: "Contact", href: "/contact" },
-] as const;
-
 export const HERO_TRUST_POINTS = [
   "$0 early access",
   "No setup fees",
@@ -520,46 +504,5 @@ export const FAQ_ITEMS = [
     id: "early-access",
     q: "Is early access really $0 with no credit card?",
     a: "Yes. There is no billing prompt during early access—just create your shop and start booking repairs. When paid plans arrive later, we will give plenty of notice well in advance, and you always keep full access to export your records.",
-  },
-] as const;
-
-export const FOOTER_COLUMNS = [
-  {
-    title: "Product",
-    links: [
-      { label: "Features", href: "/features" },
-      { label: "Pricing", href: "/pricing" },
-      { label: "Counter & Desk", href: "#modes" },
-      { label: "Workflow Timeline", href: "#explorer" },
-      { label: "AI Assistant", href: "#assistant" },
-    ],
-  },
-  {
-    title: "Repair Shops",
-    links: [
-      { label: "Phone repair shops", href: "/software/phone-repair-shop-software" },
-      { label: "Computer repair shops", href: "/software/computer-repair-shop-software" },
-      { label: "Electronics repair", href: "/software/electronics-repair-shop-software" },
-      { label: "Game console repair", href: "/software/game-console-repair-software" },
-    ],
-  },
-  {
-    title: "Resources",
-    links: [
-      { label: "Guides", href: "/guides" },
-      { label: "Compare software", href: "/compare" },
-      { label: "Common questions", href: "#faq" },
-      { label: "Contact support", href: "/contact" },
-    ],
-  },
-  {
-    title: "Account",
-    links: [
-      { label: "Start free", href: "/signup" },
-      { label: "Sign in", href: "/login" },
-      { label: "Customer portal", href: "/portal" },
-      { label: "Privacy policy", href: "/privacy" },
-      { label: "Terms of service", href: "/terms" },
-    ],
   },
 ] as const;

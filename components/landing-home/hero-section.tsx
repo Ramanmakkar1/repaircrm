@@ -14,6 +14,7 @@ import {
   Wrench,
 } from "lucide-react";
 
+import { Sprite, StageFloor, StageParallax } from "@/components/stage/stage";
 import { HERO_COUNTER_ROWS, HERO_TRUST_POINTS } from "./data";
 
 function statusVars(tone: "green" | "amber" | "violet" | "blue") {
@@ -31,70 +32,76 @@ function statusVars(tone: "green" | "amber" | "violet" | "blue") {
 
 export function HeroSection() {
   return (
-    <section
-      id="top"
-      className="lp-hero-bg relative pb-16 pt-12 sm:pb-24 sm:pt-16 lg:pb-28 lg:pt-20"
-    >
-      <div className="lp-container">
-        {/* Copy block */}
-        <div className="mx-auto max-w-[780px] text-center">
-          <h1
-            className="lp-rise font-extrabold tracking-[-0.038em]"
-            style={{
-              fontSize: "clamp(2.45rem, 5.4vw, 4.15rem)",
-              lineHeight: 1.06,
-              color: "var(--lp-ink)",
-            }}
-          >
+    <>
+      <StageParallax as="section" id="top" aria-labelledby="hero-title" className="lp-hero-stage">
+        <StageFloor />
+
+        {/* Glossy repair objects at different depths, around the words (never under them). */}
+        <Sprite name="phoneOpen" priority depth={0.55} delay={1} rotate={-8} className="left-[-30px] top-[76px] w-[92px] sm:left-[2%] sm:top-[13%] sm:w-[118px] lg:w-[140px] xl:left-[4%] xl:w-[170px]" sizes="(min-width: 1280px) 170px, 140px" />
+        <Sprite name="laptop" priority depth={0.45} delay={3} className="right-[-46px] top-[84px] w-[132px] sm:right-[1%] sm:top-[12%] sm:w-[150px] lg:w-[190px] xl:right-[3%] xl:w-[250px]" sizes="(min-width: 1280px) 250px, 190px" />
+        <Sprite name="controller" depth={0.8} delay={2} rotate={-10} className="bottom-[14px] left-[-30px] w-[124px] sm:bottom-[6%] sm:left-[2%] sm:w-[150px] lg:w-[190px] xl:left-[5%] xl:w-[230px]" sizes="(min-width: 1280px) 230px, 190px" />
+        <Sprite name="tablet" depth={0.7} delay={4} rotate={6} className="bottom-[10px] right-[-34px] w-[124px] sm:bottom-[5%] sm:right-[2%] sm:w-[150px] lg:w-[190px] xl:right-[4%] xl:w-[240px]" sizes="(min-width: 1280px) 240px, 190px" />
+        <Sprite name="screwdriver" depth={0.35} delay={5} rotate={-24} className="lp-hero-minor hidden md:block md:left-[17%] md:top-[50%] md:w-[96px] lg:w-[110px]" sizes="110px" />
+        <Sprite name="chip" depth={0.3} delay={2.5} className="lp-hero-minor hidden md:block md:right-[19%] md:top-[44%] md:w-[70px] lg:w-[84px]" sizes="84px" />
+        <Sprite name="battery" depth={0.25} delay={6} rotate={18} className="lp-hero-minor hidden lg:block lg:left-[21%] lg:top-[14%] lg:w-[84px]" sizes="84px" />
+        <Sprite name="screws" depth={0.4} delay={1.5} className="hidden md:block md:bottom-[20%] md:right-[22%] md:w-[60px] lg:w-[70px]" sizes="70px" />
+        <Sprite name="watch" depth={0.2} delay={3.5} rotate={12} className="hidden xl:block xl:right-[21%] xl:top-[13%] xl:w-[72px]" sizes="72px" />
+
+        <div className="lp-hero-copy lp-container relative z-10 mx-auto flex max-w-[920px] flex-col items-center text-center">
+          <p className="rh-stage-pill lp-rise">Free during early access · No credit card</p>
+          <h1 id="hero-title" className="lp-hero-h1 rh-stage-title lp-rise lp-delay-1">
             Run your repair counter on one clean system.
           </h1>
-
-          <p
-            className="lp-rise lp-delay-1 mx-auto mt-5 max-w-[610px] text-lead leading-[1.6] sm:text-lead"
-            style={{ color: "var(--lp-muted)" }}
-          >
+          <p className="lp-hero-lede rh-stage-lede lp-rise lp-delay-2 mx-auto max-w-[600px]">
             Check in devices in seconds, track every part on the bench, and let
             customers approve quotes and pay right from their phone.
           </p>
 
-          {/* CTA row */}
-          <div className="lp-rise lp-delay-2 mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link href="/signup" className="lp-btn-primary w-full sm:w-auto">
+          {/* The prompt bar: the shop's email opens sign-up with it filled in. */}
+          <form action="/signup" method="get" className="lp-hero-form rh-prompt lp-rise lp-delay-2 mx-auto max-w-[520px]">
+            <label htmlFor="hero-email" className="sr-only">
+              Your shop email
+            </label>
+            <input
+              id="hero-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="Your shop email"
+              className="rh-prompt-input"
+            />
+            <button type="submit" className="rh-stage-btn">
               Start free
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link href="/demo" className="lp-btn-secondary w-full sm:w-auto">
+            </button>
+          </form>
+
+          <div className="lp-hero-secondary lp-rise lp-delay-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
+            <Link href="/demo" className="rh-stage-link">
               <Play className="h-4 w-4" aria-hidden="true" />
-              Try live demo
+              Try the live demo
             </Link>
+            <ul aria-label="Key product highlights" className="lp-hero-trust flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-label font-medium" style={{ color: "var(--stage-faint)" }}>
+              {HERO_TRUST_POINTS.slice(1).map((point) => (
+                <li key={point} className="inline-flex items-center gap-1.5">
+                  <Check className="h-4 w-4 shrink-0 text-[#93c5fd]" aria-hidden="true" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-
-          {/* 4 inline trust points */}
-          <ul
-            aria-label="Key product highlights"
-            className="lp-rise lp-delay-3 mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[14.5px] font-medium"
-            style={{ color: "var(--lp-muted)" }}
-          >
-            {HERO_TRUST_POINTS.map((point) => (
-              <li key={point} className="inline-flex items-center gap-1.5">
-                <Check
-                  className="h-4 w-4 shrink-0"
-                  style={{ color: "var(--lp-accent)" }}
-                  aria-hidden="true"
-                />
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
         </div>
+      </StageParallax>
 
-        {/* Layered Visual Stack (CoreHub-inspired) */}
-        <div className="mx-auto mt-14 max-w-[1160px] lg:mt-16 lg:pb-32 xl:pb-28">
+      {/* The real counter, rising out of the stage into the page. */}
+      <section aria-label="The Counter screen" className="lp-peek relative">
+        <div className="lp-container relative">
+        <div className="mx-auto max-w-[1160px]">
           {/* Tablet + anchored floating cards wrapper so overlap stays exact from 1024px to 1440px+ */}
           <div className="relative mx-auto max-w-[820px] lg:max-w-[604px] xl:max-w-[700px]">
             {/* Center: Tablet mockup of /counter */}
             <div
-              className="lp-rise lp-delay-2 relative rounded-[26px] border-[6px] p-1 sm:rounded-[30px] sm:border-[8px]"
+              className="relative rounded-[26px] border-[6px] p-1 sm:rounded-[30px] sm:border-[8px]"
               style={{
                 backgroundColor: "var(--lp-bezel)",
                 borderColor: "var(--lp-bezel-border)",
@@ -324,7 +331,7 @@ export function HeroSection() {
           {/* Floating cards wrapper: anchored to tablet bottom corners on lg+, clean 2-col grid below tablet on smaller screens */}
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:pointer-events-none lg:static lg:mt-0 lg:block">
             {/* Overlapping Phone Mockup: Customer Portal (Quote Approved) */}
-            <div className="lp-rise lp-delay-3 lg:pointer-events-auto lg:absolute lg:-bottom-[116px] lg:-left-[186px] lg:z-20 lg:w-[220px] xl:-bottom-[112px] xl:-left-[218px] xl:w-[244px]">
+            <div className="lg:pointer-events-auto lg:absolute lg:-bottom-10 lg:-left-[170px] lg:z-20 lg:w-[220px] xl:-left-[200px] xl:w-[244px]">
               <div
                 className="lp-float-phone rounded-[26px] border-[5px] p-1"
                 style={{
@@ -408,7 +415,7 @@ export function HeroSection() {
             </div>
 
             {/* Floating Mini Receipt / Ticket Card */}
-            <div className="lp-rise lp-delay-4 lg:pointer-events-auto lg:absolute lg:-bottom-[98px] lg:-right-[186px] lg:z-20 lg:w-[224px] xl:-bottom-[88px] xl:-right-[218px] xl:w-[252px]">
+            <div className="lg:pointer-events-auto lg:absolute lg:-bottom-8 lg:-right-[170px] lg:z-20 lg:w-[224px] xl:-right-[200px] xl:w-[252px]">
               <div
                 className="lp-float-ticket rounded-[18px] border p-3.5 text-left xl:p-4"
                 style={{
@@ -472,7 +479,8 @@ export function HeroSection() {
           </div>
           </div>
         </div>
-      </div>
-    </section>
+        </div>
+      </section>
+    </>
   );
 }

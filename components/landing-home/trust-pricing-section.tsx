@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -111,9 +112,17 @@ export function TrustPricingSection() {
               </div>
 
               <div
-                className="mt-7 flex items-baseline gap-2.5 border-y py-6"
+                className="relative mt-7 flex items-baseline gap-2.5 border-y py-6 pr-24 sm:pr-32"
                 style={{ borderColor: "var(--lp-border)" }}
               >
+                <Image
+                  src="/marketing/3d/pricing.webp"
+                  alt=""
+                  width={546}
+                  height={720}
+                  sizes="120px"
+                  className="pointer-events-none absolute right-0 top-1/2 h-auto w-[84px] -translate-y-1/2 drop-shadow-[0_16px_20px_rgb(15_23_42/0.25)] sm:w-[112px]"
+                />
                 <span
                   className="lp-nums font-extrabold leading-none tracking-[-0.04em]"
                   style={{

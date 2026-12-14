@@ -1,0 +1,161 @@
+/*
+ * The one website footer (footer.tsx): the dark stage colour the heroes open
+ * on, so every public page is bookended the same way. Plain CSS so it reads
+ * the same inside .lp-root, .site and .public-site.
+ */
+.rh-footer {
+  font-family: var(--site-font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background:
+    radial-gradient(60% 80% at 85% 0%, rgb(37 99 235 / 0.16), transparent 70%),
+    #070b16;
+  color: #cbd5e1;
+  border-top: 1px solid rgb(148 163 184 / 0.14);
+  margin-top: auto;
+}
+
+.rh-footer-inner {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: 56px 20px 28px;
+}
+
+@media (min-width: 640px) {
+  .rh-footer-inner {
+    padding: 72px 32px 32px;
+  }
+}
+
+.rh-footer-top {
+  display: grid;
+  gap: 44px;
+}
+
+@media (min-width: 1024px) {
+  .rh-footer-top {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 2fr);
+    gap: 64px;
+  }
+}
+
+.rh-footer-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  color: #f8fafc;
+  border-radius: 12px;
+}
+
+.rh-footer-accent {
+  color: #60a5fa;
+}
+
+.rh-footer-tagline {
+  margin-top: 18px;
+  font-size: 1.25rem;
+  line-height: 1.35;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: #f8fafc;
+}
+
+.rh-footer-about {
+  margin-top: 10px;
+  max-width: 36ch;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: #a8b4c7;
+}
+
+.rh-footer-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 12px;
+  font-weight: 650;
+  color: #93c5fd;
+}
+
+.rh-footer-cta:hover {
+  color: #ffffff;
+}
+
+.rh-footer-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 20px;
+}
+
+@media (min-width: 768px) {
+  .rh-footer-links {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.rh-footer-links h2 {
+  margin-bottom: 8px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #f8fafc;
+}
+
+.rh-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 0.9375rem;
+  color: #a8b4c7;
+  overflow-wrap: anywhere;
+  transition: color 150ms ease-out;
+}
+
+@media (pointer: coarse) {
+  .rh-footer-links a {
+    min-height: 44px;
+  }
+}
+
+.rh-footer-links a:hover {
+  color: #ffffff;
+}
+
+.rh-footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid rgb(148 163 184 / 0.16);
+  font-size: 0.8125rem;
+  color: #94a3b8;
+}
+
+.rh-footer-bottom a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #cbd5e1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rh-footer-bottom a:hover {
+  color: #ffffff;
+}
+
+.rh-footer .rh-footer-top-link {
+  gap: 6px;
+  margin-left: auto;
+  text-decoration: none;
+}
+
+.rh-footer :is(a):focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 3px;
+  border-radius: 6px;
+}

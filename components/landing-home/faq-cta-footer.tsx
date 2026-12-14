@@ -1,79 +1,24 @@
 "use client";
 
-import { useRef, useState } from "react";
-import Link from "next/link";
-import { ArrowRight, Moon, Plus, Sun } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Plus } from "lucide-react";
 
-import { HomeBrandLogo } from "./brand-logo";
-import {
-  FAQ_ITEMS,
-  FOOTER_COLUMNS,
-  THEME_OPTIONS,
-  type PreviewTheme,
-} from "./data";
+import { Sprite, StageFloor, StageParallax } from "@/components/stage/stage";
+import { FAQ_ITEMS } from "./data";
 
-export function FaqCtaFooter({
-  year,
-  theme,
-  onThemeChange,
-}: {
-  year: number;
-  theme: PreviewTheme;
-  onThemeChange: (next: PreviewTheme) => void;
-}) {
+export function FaqCtaFooter() {
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0].id);
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string | null>(null);
-  const radioRefs = useRef<Partial<Record<PreviewTheme, HTMLButtonElement | null>>>({});
-
-  const handleThemeKeyDown = (
-    e: React.KeyboardEvent<HTMLButtonElement>,
-    idx: number,
-  ) => {
-    let nextIdx = idx;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-      nextIdx = (idx + 1) % THEME_OPTIONS.length;
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-      nextIdx = (idx - 1 + THEME_OPTIONS.length) % THEME_OPTIONS.length;
-    } else if (e.key === "Home") {
-      nextIdx = 0;
-    } else if (e.key === "End") {
-      nextIdx = THEME_OPTIONS.length - 1;
-    } else {
-      return;
-    }
-    e.preventDefault();
-    const nextTheme = THEME_OPTIONS[nextIdx].id;
-    onThemeChange(nextTheme);
-    radioRefs.current[nextTheme]?.focus();
-  };
-
   const handleCtaSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     const trimmed = email.trim();
-    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+    // Empty is fine (the signup page asks for it); only a mistyped address is stopped here.
+    if (trimmed && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       e.preventDefault();
-      setEmailError("Enter a valid shop email address to continue.");
+      setEmailError("That email looks incomplete. Check it, or leave it empty and add it on the next page.");
       return;
     }
     setEmailError(null);
-  };
-
-  const handleAnchorClick = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    href: string,
-  ) => {
-    if (!href.startsWith("#")) return;
-    e.preventDefault();
-    const target = document.querySelector(href);
-    if (target) {
-      const reduced = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-      target.scrollIntoView({
-        behavior: reduced ? "auto" : "smooth",
-        block: "start",
-      });
-    }
   };
 
   return (
@@ -192,215 +137,66 @@ export function FaqCtaFooter({
         </div>
       </section>
 
-      {/* Final CTA Band */}
-      <section aria-labelledby="final-cta-heading" className="py-20 sm:py-24">
+      {/* Final CTA: back on the 3D stage, the same prompt bar as the top of the page. */}
+      <section aria-labelledby="final-cta-heading" className="py-16 sm:py-24">
         <div className="lp-container">
-          <div
-            className="lp-card mx-auto max-w-[960px] p-8 text-center sm:p-12 lg:p-14"
-            style={{ backgroundColor: "var(--lp-surface)" }}
-          >
-            <h2
-              id="final-cta-heading"
-              className="mx-auto max-w-[600px] font-extrabold tracking-[-0.03em]"
-              style={{
-                fontSize: "clamp(1.85rem, 3.5vw, 2.75rem)",
-                lineHeight: 1.12,
-                color: "var(--lp-ink)",
-              }}
-            >
-              Ready for a calmer repair counter?
-            </h2>
-            <p
-              className="mx-auto mt-4 max-w-[540px] text-[16.5px] leading-[1.6]"
-              style={{ color: "var(--lp-muted)" }}
-            >
-              Create your Repairs helper workspace in under a minute. Free
-              during early access with zero setup fees.
-            </p>
+          <StageParallax className="mx-auto max-w-[1080px] rounded-[28px] px-5 pb-16 pt-14 text-center sm:px-12 sm:pb-24 sm:pt-20">
+            <StageFloor />
+            <Sprite name="screwdriver" depth={0.5} rotate={-20} className="left-[-18px] top-[18px] w-[70px] sm:left-[4%] sm:top-[16%] sm:w-[110px]" sizes="110px" />
+            <Sprite name="phoneOpen" depth={0.6} delay={2} rotate={10} className="bottom-[-10px] right-[-12px] w-[84px] sm:bottom-[10%] sm:right-[5%] sm:w-[140px]" sizes="140px" />
+            <Sprite name="chip" depth={0.3} delay={4} className="hidden sm:block sm:bottom-[14%] sm:left-[10%] sm:w-[70px]" sizes="70px" />
+            <div className="relative z-10">
+              <h2
+                id="final-cta-heading"
+                className="rh-stage-title mx-auto max-w-[620px]"
+                style={{ fontSize: "clamp(1.85rem, 3.5vw, 2.85rem)", lineHeight: 1.1 }}
+              >
+                Ready for a calmer repair counter?
+              </h2>
+              <p className="rh-stage-lede mx-auto mt-4 max-w-[540px] text-[16.5px] leading-[1.6]">
+                Create your Repairs helper workspace in under a minute. Free
+                during early access with zero setup fees.
+              </p>
 
-            <form
-              action="/signup"
-              method="get"
-              onSubmit={handleCtaSubmit}
-              noValidate
-              className="mx-auto mt-8 max-w-[480px]"
-            >
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <label htmlFor="lp-cta-email" className="sr-only">
-                  Shop email address
-                </label>
-                <input
-                  id="lp-cta-email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (emailError) setEmailError(null);
-                  }}
-                  placeholder="owner@yourrepairshop.com"
-                  className="lp-input min-h-[48px] flex-1 rounded-[12px] border px-4 text-body outline-none transition-colors duration-150"
-                  style={{
-                    backgroundColor: "var(--lp-card)",
-                    borderColor: emailError
-                      ? "var(--lp-red-fg)"
-                      : "var(--lp-border-strong)",
-                    color: "var(--lp-ink)",
-                  }}
-                />
-                <button type="submit" className="lp-btn-primary shrink-0">
-                  Start free
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-              {emailError ? (
+              <form action="/signup" method="get" onSubmit={handleCtaSubmit} noValidate className="mx-auto mt-8 max-w-[500px]">
+                <div className="rh-prompt">
+                  <label htmlFor="lp-cta-email" className="sr-only">
+                    Shop email address
+                  </label>
+                  <input
+                    id="lp-cta-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (emailError) setEmailError(null);
+                    }}
+                    aria-invalid={emailError ? true : undefined}
+                    aria-describedby="lp-cta-hint"
+                    placeholder="owner@yourrepairshop.com"
+                    className="rh-prompt-input"
+                  />
+                  <button type="submit" className="rh-stage-btn shrink-0">
+                    Start free
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
                 <p
-                  role="alert"
-                  className="mt-2.5 text-left text-label font-medium"
-                  style={{ color: "var(--lp-red-fg)" }}
+                  id="lp-cta-hint"
+                  role={emailError ? "alert" : undefined}
+                  className="mt-3 text-label font-medium"
+                  style={{ color: emailError ? "#fca5a5" : "var(--stage-faint)" }}
                 >
-                  {emailError}
+                  {emailError ?? "No credit card needed · Works on iPad, Android tablet, phone & desktop"}
                 </p>
-              ) : (
-                <p
-                  className="mt-3 text-label"
-                  style={{ color: "var(--lp-faint)" }}
-                >
-                  No credit card needed · Works on iPad, Android tablet, phone
-                  &amp; desktop
-                </p>
-              )}
-            </form>
-          </div>
+              </form>
+            </div>
+          </StageParallax>
         </div>
       </section>
 
-      {/* Compact 4-Column Footer with Light / Dark Toggle */}
-      <footer
-        className="border-t py-14 sm:py-16"
-        style={{
-          backgroundColor: "var(--lp-bg)",
-          borderColor: "var(--lp-border)",
-        }}
-      >
-        <div className="lp-container">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-            {/* Brand summary */}
-            <div className="lg:col-span-4">
-              <HomeBrandLogo size="sm" />
-              <p
-                className="mt-4 max-w-[290px] text-[14.5px] leading-[1.6]"
-                style={{ color: "var(--lp-muted)" }}
-              >
-                Clean repair tickets, counter POS, live parts stock, and
-                customer self-service for independent electronics repair shops.
-              </p>
-              <p
-                className="mt-3 text-label"
-                style={{ color: "var(--lp-faint)" }}
-              >
-                Built by Town Media Labs · Edmonton, Alberta
-              </p>
-            </div>
-
-            {/* 4 link columns */}
-            <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
-              {FOOTER_COLUMNS.map((col) => (
-                <nav
-                  key={col.title}
-                  aria-label={`Footer ${col.title.toLowerCase()}`}
-                >
-                  <h3
-                    className="text-label font-bold"
-                    style={{ color: "var(--lp-ink)" }}
-                  >
-                    {col.title}
-                  </h3>
-                  <ul className="mt-3.5 space-y-2.5 text-[14px]">
-                    {col.links.map((link) => (
-                      <li key={link.label}>
-                        {link.href.startsWith("#") ? (
-                          <a
-                            href={link.href}
-                            onClick={(e) => handleAnchorClick(e, link.href)}
-                            className="lp-footer-link underline-offset-4 hover:underline"
-                          >
-                            {link.label}
-                          </a>
-                        ) : (
-                          <Link
-                            href={link.href}
-                            className="lp-footer-link underline-offset-4 hover:underline"
-                          >
-                            {link.label}
-                          </Link>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-              ))}
-            </div>
-          </div>
-
-          {/* Bottom bar + Light / Dark Toggle */}
-          <div
-            className="mt-12 flex flex-col items-start justify-between gap-5 border-t pt-7 sm:flex-row sm:items-center"
-            style={{ borderColor: "var(--lp-border)" }}
-          >
-            <p className="text-label" style={{ color: "var(--lp-faint)" }}>
-              © {year} Repairs helper · Town Media Labs, Edmonton, Alberta
-            </p>
-
-            {/* Clean Light / Dark Toggle */}
-            <div
-              role="radiogroup"
-              aria-label="Color theme"
-              className="inline-flex items-center gap-1 rounded-[12px] border p-1"
-              style={{
-                backgroundColor: "var(--lp-surface)",
-                borderColor: "var(--lp-border)",
-              }}
-            >
-              {THEME_OPTIONS.map((opt, idx) => {
-                const active = theme === opt.id;
-                const Icon = opt.id === "light" ? Sun : Moon;
-                return (
-                  <button
-                    key={opt.id}
-                    ref={(el) => {
-                      radioRefs.current[opt.id] = el;
-                    }}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    tabIndex={active ? 0 : -1}
-                    onClick={() => onThemeChange(opt.id)}
-                    onKeyDown={(e) => handleThemeKeyDown(e, idx)}
-                    className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-[9px] px-3.5 text-label font-semibold transition-colors duration-150"
-                    style={{
-                      backgroundColor: active ? "var(--lp-card)" : "transparent",
-                      color: active ? "var(--lp-ink)" : "var(--lp-muted)",
-                      boxShadow: active ? "var(--lp-shadow-tab)" : "none",
-                    }}
-                  >
-                    <Icon
-                      className="h-3.5 w-3.5"
-                      style={{
-                        color: active ? "var(--lp-accent)" : "var(--lp-faint)",
-                      }}
-                      aria-hidden="true"
-                    />
-                    <span>{opt.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </footer>
     </>
   );
 }
