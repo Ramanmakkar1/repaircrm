@@ -203,3 +203,22 @@ export function clampLabelCount(raw: string | undefined): number {
   if (!Number.isFinite(n)) return DEFAULT_LABELS;
   return Math.min(MAX_LABELS, Math.max(MIN_LABELS, n));
 }
+
+/**
+ * `/inventory?stock=low` (or `?stock=out`) is a natural guess for the low-stock
+ * list, so it is accepted and turned into the real address, `?filter=low`.
+ * Returns null when there is nothing to redirect.
+ */
+export function stockAliasHref(params: Record<string, string | string[] | undefined>): string | null {
+  const stock = typeof params.stock === "string" ? params.stock : undefined;
+  if (stock === undefined) return null;
+  const next = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (key === "stock" || typeof value !== "string" || !value) continue;
+    next.set(key, value);
+  }
+  const filter = asFilter(stock);
+  if (!next.has("filter") && filter !== "all") next.set("filter", filter);
+  const search = next.toString();
+  return search ? `/inventory?${search}` : "/inventory";
+}

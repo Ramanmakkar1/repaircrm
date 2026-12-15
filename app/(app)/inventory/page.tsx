@@ -9,6 +9,7 @@ import {
   FILTERS,
   FILTER_LABELS,
   asFilter,
+  stockAliasHref,
   marginPct,
   stockStatus,
   type InventoryFilter,
@@ -35,6 +36,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { RecordGrid } from "@/components/ui/record-card";
 import { TBody, Table, Td, Th, THead, Tr } from "@/components/ui/table";
 import { aiEnabled, sttEnabled } from "@/lib/ai";
+import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatCents } from "@/lib/money";
@@ -52,6 +54,8 @@ const PAGE_SIZE = 24;
 type SearchParams = {
   q?: string;
   filter?: string;
+  /** Old or hand-typed alias of `filter` (/inventory?stock=low); redirected to the real URL. */
+  stock?: string;
   category?: string;
   page?: string;
   group?: string;
@@ -64,6 +68,10 @@ export default async function InventoryPage({
 }) {
   const { shopId, role } = await requireUser();
   const [params, prefs] = await Promise.all([searchParams, readUiPrefs()]);
+  // /inventory?stock=low is the same list as /inventory?filter=low: send it
+  // there, so the address always matches the list on screen (QA hand-off 11).
+  const aliased = stockAliasHref(params);
+  if (aliased) redirect(aliased);
   const group = (params.group ?? "").trim();
 
   const query = (params.q ?? "").trim();
