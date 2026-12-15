@@ -31,6 +31,7 @@ import {
   estimateStatusLabel,
 } from "@/components/billing/status-badge";
 import { AreaName } from "@/components/shop-profile/area-name";
+import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata = { title: "Estimates · Repairs helper" };
 
@@ -107,6 +108,7 @@ export default async function EstimatesPage({
   const welcome = !filtered;
   const emptyState = welcome ? (
     <EmptyState
+      picture={HOME_ART.emptyTray}
       icon={ICONS.estimate}
       title="No estimates yet"
       hint="Quote a job before the work starts. Once the customer says yes, it becomes an invoice in one tap."
@@ -115,6 +117,7 @@ export default async function EstimatesPage({
     />
   ) : (
     <EmptyState
+      picture={HOME_ART.emptyTray}
       icon={ICONS.estimate}
       title={
         q

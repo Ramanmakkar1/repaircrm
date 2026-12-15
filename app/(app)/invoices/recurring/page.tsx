@@ -35,6 +35,7 @@ import {
   GenerateDueButton,
   ScheduleActiveSwitch,
 } from "@/components/recurring/schedule-controls";
+import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata = { title: "Recurring invoices · Repairs helper" };
 
@@ -109,6 +110,7 @@ export default async function RecurringSchedulesPage({
 
   const emptyState = (
     <EmptyState
+      picture={HOME_ART.money}
       icon={ICONS.recurring}
       title={
         schedules.length === 0

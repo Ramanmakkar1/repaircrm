@@ -34,6 +34,7 @@ import { shopZone } from "@/lib/inventory/shop-zone";
 import { formatCents } from "@/lib/money";
 import { requestNow } from "@/lib/now";
 import { readUiPrefs } from "@/lib/prefs";
+import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata: Metadata = { title: "Purchase orders · Repairs helper" };
 
@@ -224,6 +225,7 @@ export default async function PurchaseOrdersPage({
         <Card>
           <CardContent className="px-0 py-0">
             <EmptyState
+              picture={HOME_ART.purchaseOrders}
               icon={ICONS.purchaseOrder}
               title={
                 filtered

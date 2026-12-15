@@ -16,6 +16,7 @@ import { RecordGrid } from "@/components/ui/record-card";
 import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { readUiPrefs } from "@/lib/prefs";
+import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata: Metadata = { title: "Suppliers · Repairs helper" };
 
@@ -160,6 +161,7 @@ export default async function VendorsPage({
       {cards.length === 0 ? (
         <Card>
           <EmptyState
+            picture={HOME_ART.suppliers}
             icon={ICONS.vendor}
             title={
               query

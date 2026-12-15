@@ -23,6 +23,7 @@ import { addDaysToKey, dayKeyLabel, wallDateTimeValue } from "@/lib/dashboard/zo
 import { readUiPrefs } from "@/lib/prefs";
 import { EntryDialog } from "./entry-dialog";
 import { formatHours, secondsBetween, shopWeek } from "./meta";
+import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata = { title: "Time clock · Repairs helper" };
 
@@ -220,6 +221,7 @@ export default async function TimeClockPage({
 
         {todayEntries.length === 0 ? (
           <EmptyState
+            picture={HOME_ART.timeClock}
             icon={ICONS.timeClock}
             title="Nothing logged today"
             hint="Press Clock in above when you start your shift and it will show up here."
@@ -330,6 +332,7 @@ export default async function TimeClockPage({
 
           {teamRows.length === 0 ? (
             <EmptyState
+              picture={HOME_ART.timeClock}
               icon={ICONS.timeClock}
               title="Nobody clocked in this week"
               hint="Shifts appear here as soon as somebody presses Clock in."

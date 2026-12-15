@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/record-card";
 import { CampaignActiveStrip } from "./campaign-controls";
 import { campaignCardParts, type CampaignFact } from "./card-meta";
+import { HOME_ART } from "@/components/counter/home-art";
 
 export type CampaignCardRow = {
   id: string;
@@ -56,6 +57,7 @@ export function CampaignCards({
     return (
       <div className="rounded-xl border border-border bg-surface">
         <EmptyState
+            picture={HOME_ART.marketing}
             className="py-8"
           icon={ICONS.marketing}
           title="Nothing in this view"

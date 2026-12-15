@@ -9,6 +9,7 @@ import { ACTIONS } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireRole } from "@/lib/auth";
 import { loadReorderPlan } from "@/lib/suppliers/reorder-data";
+import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata: Metadata = { title: "Reorder · Repairs helper" };
 export const dynamic = "force-dynamic";
@@ -44,6 +45,7 @@ export default async function ReorderPage() {
       {plan.items.length === 0 ? (
         <Card>
           <EmptyState
+            picture={HOME_ART.allClear}
             photo="parts-bin"
             title="Nothing needs reordering"
             hint="Products at or below their reorder point show up here."

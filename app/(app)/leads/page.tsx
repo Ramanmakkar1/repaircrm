@@ -42,6 +42,7 @@ import { appUrl } from "@/lib/comms";
 import { db } from "@/lib/db";
 import { readUiPrefs } from "@/lib/prefs";
 import { loadShopZone } from "@/lib/dashboard/shop-zone";
+import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata: Metadata = { title: "Enquiries · Repairs helper" };
 
@@ -233,6 +234,7 @@ export default async function LeadsPage({
         leads.length === 0 ? (
           <div className="rounded-2xl border border-border bg-surface">
             <EmptyState
+              picture={HOME_ART.addCustomer}
               icon={ICONS.inbound}
               title={nothingAtAll ? "No enquiries yet" : "Nothing in this view"}
               hint={
@@ -271,6 +273,7 @@ export default async function LeadsPage({
               <CardContent className="px-0 py-0">
                 {leads.length === 0 ? (
                   <EmptyState
+                    picture={HOME_ART.addCustomer}
                     icon={ICONS.inbound}
                     title={nothingAtAll ? "No enquiries yet" : "Nothing in this view"}
                     hint={

@@ -23,6 +23,7 @@ import {
   shopClockLabel,
 } from "@/components/pos/drawer-history";
 import { getDrawerSummaryAction } from "./actions";
+import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata = { title: "Cash drawers · Repairs helper" };
 export const dynamic = "force-dynamic";
@@ -126,6 +127,7 @@ export default async function DrawersPage({
       {sessions.length === 0 ? (
         <div className="rounded-xl border border-border bg-surface">
           <EmptyState
+            picture={HOME_ART.money}
             icon={ICONS.cash}
             title="No drawers yet"
             hint="Open the drawer at the register at the start of the day, and count it at the end. Each day shows here."

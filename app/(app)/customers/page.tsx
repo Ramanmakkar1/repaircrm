@@ -21,6 +21,7 @@ import { refundAwareTotals } from "@/components/billing/refund-math";
 import { formatCents } from "@/lib/money";
 import { canSeeMoney } from "@/lib/money-access";
 import { readUiPrefs } from "@/lib/prefs";
+import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata: Metadata = { title: "Customers · Repairs helper" };
 
@@ -185,6 +186,7 @@ export default async function CustomersPage({
           <div className="rounded-2xl border border-border bg-surface">
             {query ? (
               <EmptyState
+                picture={HOME_ART.findCustomer}
                 icon={ICONS.customer}
                 title={`No customers match “${query}”`}
                 hint="Check the spelling, or try just the last digits of their phone. New here? Add them with Add customer."
@@ -196,6 +198,7 @@ export default async function CustomersPage({
               />
             ) : (
               <EmptyState
+                picture={HOME_ART.addCustomer}
                 icon={ICONS.customer}
                 title="No customers yet"
                 hint="Add the people you fix things for. Their phone, repairs and invoices then live in one place."
@@ -276,6 +279,7 @@ export default async function CustomersPage({
           {customers.length === 0 ? (
             query ? (
               <EmptyState
+                picture={HOME_ART.findCustomer}
                 icon={ICONS.customer}
                 title={`No customers match “${query}”`}
                 hint="Check the spelling, or try a shorter search such as the last digits of their phone."
@@ -287,6 +291,7 @@ export default async function CustomersPage({
               />
             ) : (
               <EmptyState
+                picture={HOME_ART.addCustomer}
                 icon={ICONS.customer}
                 title="No customers yet"
                 hint="Add the people you fix things for. Their phone, repairs and invoices then live in one place."

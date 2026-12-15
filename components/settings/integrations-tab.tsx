@@ -259,16 +259,16 @@ function ProviderCard({ card }: { card: IntegrationCard }) {
             <StatusPill size="sm" tone={status.tone} label={status.label} />
           </span>
         }
-        description={describeStatus(card)}
+        // Not set up: the pill already says so, and the body says what to do.
+        description={card.configured ? describeStatus(card) : undefined}
       />
 
       <CardContent className="flex flex-1 flex-col gap-4">
         {!card.configured ? (
           <p className="text-body leading-relaxed text-muted-foreground">
-            {card.label} is not switched on for your shop yet. Ask your
-            installer to connect it; what they need is under Technical details
-            below. Until then, your books can be kept with the spreadsheet
-            download.
+            Ask your installer to switch {card.label} on; what they need is
+            under Technical details below. Until then, keep your books with the
+            spreadsheet download.
           </p>
         ) : card.status === "pending" ? (
           <p className="text-[14px] leading-relaxed text-muted-foreground">
@@ -287,12 +287,9 @@ function ProviderCard({ card }: { card: IntegrationCard }) {
         )}
       </CardContent>
 
+      {card.configured ? (
       <CardFooter className="flex-wrap justify-between gap-2">
-        {!card.configured ? (
-          <span className="text-[14px] font-medium text-muted-foreground">
-            Next step: ask your installer to connect {card.label}.
-          </span>
-        ) : card.status === "pending" ? (
+        {card.status === "pending" ? (
           <Button asChild className="px-4">
             <Link href="/settings/integrations/xero-tenant">
               Choose your Xero books <NextIcon aria-hidden />
@@ -337,6 +334,7 @@ function ProviderCard({ card }: { card: IntegrationCard }) {
           </Button>
         )}
       </CardFooter>
+      ) : null}
 
       <Dialog
         open={confirming}

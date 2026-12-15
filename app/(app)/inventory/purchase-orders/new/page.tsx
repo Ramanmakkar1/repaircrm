@@ -18,6 +18,7 @@ import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { PRODUCT_IMAGE_SELECT } from "@/lib/inventory/product-images";
 import { readUiPrefs } from "@/lib/prefs";
+import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata: Metadata = { title: "New order · Repairs helper" };
 
@@ -77,6 +78,7 @@ export default async function NewPurchaseOrderPage({
   const empty = (
     <Card className="mt-4">
       <EmptyState
+        picture={HOME_ART.suppliers}
         icon={ICONS.vendor}
         title={easy ? "Add a supplier first" : "No active vendors"}
         hint={

@@ -21,6 +21,7 @@ import {
   visitMoment,
   type CardFact,
 } from "./card-meta";
+import { HOME_ART } from "@/components/counter/home-art";
 
 const FACT_ICON: Record<CardFact["key"], typeof Clock> = {
   range: Clock,
@@ -79,6 +80,7 @@ export function AppointmentCards({
     return (
       <div className="rounded-xl border border-border bg-surface">
         <EmptyState
+          picture={HOME_ART.appointments}
           className="py-8"
           icon={ICONS.appointment}
           title={filtered ? "Nothing booked for this person" : "Nothing booked"}

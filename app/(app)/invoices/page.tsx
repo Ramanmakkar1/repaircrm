@@ -44,6 +44,7 @@ import {
   InvoiceStatusBadge,
   invoiceStatusLabel,
 } from "@/components/billing/status-badge";
+import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata = { title: "Invoices · Repairs helper" };
 
@@ -163,6 +164,7 @@ export default async function InvoicesPage({
   const emptyState =
     empty.action === "new" ? (
       <EmptyState
+        picture={HOME_ART.payment}
         icon={ICONS.invoice}
         title={empty.title}
         hint={empty.hint}
@@ -171,6 +173,7 @@ export default async function InvoicesPage({
       />
     ) : (
       <EmptyState
+        picture={HOME_ART.payment}
         icon={ICONS.invoice}
         title={empty.title}
         hint={empty.hint}

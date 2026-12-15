@@ -67,7 +67,7 @@ export function FilterTabs({
           data-touch-control
           aria-current={tab.active ? "page" : undefined}
           className={cn(
-            "inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-[14px] font-medium transition-colors",
+            "inline-flex h-10 min-w-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-[14px] font-medium transition-colors",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             tab.active
               ? "bg-foreground text-background"

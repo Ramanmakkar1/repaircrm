@@ -125,7 +125,7 @@ export function TicketToolbar({
           ref={queryRef}
           name="q"
           defaultValue={values.q}
-          placeholder={simple ? "Search name, phone or #" : "Search ticket #, customer, phone or IMEI…"}
+          placeholder={simple ? "Name, phone or #" : "Search ticket #, customer, phone or IMEI…"}
           aria-label={simple ? "Search repairs" : "Search tickets"}
           className={searchField(simple).input}
         />
