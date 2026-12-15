@@ -5,7 +5,8 @@ import { LegalPage } from "@/components/legal/legal-page";
 
 export const metadata: Metadata = {
   title: "Privacy policy · Repairs helper",
-  description: "How Repairs helper collects, uses, protects and shares information.",
+  description:
+    "How Repairs helper collects, uses, stores and shares information about shops, staff and their customers, and the choices you have over it.",
   alternates: { canonical: "/privacy" },
   robots: { index: true, follow: true },
 };

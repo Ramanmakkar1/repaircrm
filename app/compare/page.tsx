@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { COMPARE_PAGES } from "@/components/marketing/content/compare";
+import { VERSUS } from "@/components/marketing/content/versus";
 import { Band, ClosingCta, FaqSection, HeroActions, Note, PageHero, PointGrid, Related } from "@/components/marketing/parts";
 import { PAGE_VISUALS } from "@/components/marketing/visuals";
 import { CONTACT_LINK, PRICING_LINK } from "@/components/marketing/related";
@@ -12,7 +13,7 @@ import { formatLongDate } from "@/lib/seo/site";
 import { breadcrumbSchema, faqSchema } from "@/lib/seo/schema";
 
 export const metadata = pageMetadata({
-  title: "Repair Shop Software Compared: Alternatives Side by Side | Repairs helper",
+  title: "Compare Repair Shop Software Side by Side | Repairs helper",
   description:
     "Repairs helper compared with other repair shop software, using each company's own published pricing and features, with sources and the date checked.",
   path: "/compare",
@@ -55,6 +56,21 @@ const FAQS = [
   },
 ];
 
+const CARDS = [
+  ...COMPARE_PAGES.map((page) => ({
+    href: `/compare/${page.slug}`,
+    title: `${page.competitor} alternative`,
+    summary: page.summary,
+    checked: page.checked,
+  })),
+  {
+    href: `/compare/${VERSUS.slug}`,
+    title: `${VERSUS.a} vs ${VERSUS.b}`,
+    summary: "The two compared with each other on price, users, payments, parts suppliers and integrations, with Repairs helper as a labelled third column.",
+    checked: VERSUS.checked,
+  },
+];
+
 export default function CompareIndexPage() {
   return (
     <MarketingShell>
@@ -68,7 +84,7 @@ export default function CompareIndexPage() {
           <p>
             Looking for an alternative to the repair software you use now, or choosing your first one? Each page
             below puts Repairs helper next to another product, using that company&apos;s own published pricing and
-            features, with sources and the date we checked.
+            features, with sources and the date we checked. One compares RepairShopr and RepairDesk with each other.
           </p>
         }
       >
@@ -77,18 +93,18 @@ export default function CompareIndexPage() {
 
       <Band id="comparisons" tone="tray" title="Comparisons">
         <ul className="grid gap-4 md:grid-cols-2">
-          {COMPARE_PAGES.map((page) => (
-            <li key={page.slug}>
+          {CARDS.map((card) => (
+            <li key={card.href}>
               <Link
-                href={`/compare/${page.slug}`}
+                href={card.href}
                 className="group flex h-full flex-col rounded-2xl bg-white p-6 transition-shadow hover:shadow-md"
               >
                 <h3 className="flex items-center gap-2 text-[19px] font-semibold tracking-tight text-neutral-900">
-                  {page.competitor} alternative
+                  {card.title}
                   <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-neutral-700">{page.summary}</p>
-                <p className="mt-3 text-[13px] text-neutral-600">Checked {formatLongDate(page.checked)}</p>
+                <p className="mt-2 text-[15px] leading-relaxed text-neutral-700">{card.summary}</p>
+                <p className="mt-3 text-[13px] text-neutral-600">Checked {formatLongDate(card.checked)}</p>
               </Link>
             </li>
           ))}

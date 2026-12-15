@@ -92,8 +92,10 @@ describe("all marketing content", () => {
     expect(new Set(descriptions).size).toBe(descriptions.length);
     for (const page of pages) {
       expect(page.metaTitle).toContain("Repairs helper");
-      expect(page.metaDescription.length, page.metaDescription).toBeGreaterThan(70);
-      expect(page.metaDescription.length, page.metaDescription).toBeLessThanOrEqual(160);
+      // Google and Bing cut titles past ~60 characters and descriptions past ~155.
+      expect(page.metaTitle.length, page.metaTitle).toBeLessThanOrEqual(60);
+      expect(page.metaDescription.length, page.metaDescription).toBeGreaterThanOrEqual(120);
+      expect(page.metaDescription.length, page.metaDescription).toBeLessThanOrEqual(155);
       expect(page.faqs.length).toBeGreaterThanOrEqual(3);
     }
   });

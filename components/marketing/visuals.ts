@@ -15,6 +15,7 @@ export const PAGE_VISUALS = {
   compare: { object: "toolbox" },
   guides: { scene: "bench" },
   contact: { photo: "counter" },
+  download: { object: "laptop" },
 } satisfies Record<string, PageVisual>;
 
 export const FEATURE_VISUALS: Record<string, PageVisual> = {
@@ -25,6 +26,8 @@ export const FEATURE_VISUALS: Record<string, PageVisual> = {
   "customer-portal": { scene: "checkin" },
   "ai-assistant": { scene: "assistant" },
   "integrations-and-api": { object: "chip" },
+  "phone-diagnostics": { object: "battery" },
+  "parts-ordering": { object: "phoneOpen" },
 };
 
 export const SOFTWARE_VISUALS: Record<string, PageVisual> = {
@@ -40,6 +43,11 @@ export const GUIDE_VISUALS: Record<string, PageVisual> = {
   "how-to-price-repairs": { scene: "stock" },
   "repair-warranty-policy": { object: "mendedPhone" },
   "unclaimed-repairs-policy": { scene: "pickup" },
+  "how-much-do-repairs-cost": { object: "screwdriver" },
+  "check-iphone-battery-health-and-replaced-parts": { object: "phone" },
+  "how-to-start-a-phone-repair-business": { object: "soldering" },
+  "repair-work-order-template": { object: "tablet" },
+  "repair-invoice-template": { object: "giftTag" },
 };
 
 export const COMPARE_VISUAL: PageVisual = { object: "toolbox" };

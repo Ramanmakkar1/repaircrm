@@ -19,8 +19,9 @@ describe("public marketing pages", () => {
     expect(new Set(titles).size).toBe(titles.length);
     for (const page of pages) {
       expect(page.metaTitle).toContain("Repairs helper");
-      expect(page.metaDescription.length).toBeGreaterThan(70);
-      expect(page.metaDescription.length).toBeLessThanOrEqual(160);
+      expect(page.metaTitle.length).toBeLessThanOrEqual(60);
+      expect(page.metaDescription.length).toBeGreaterThanOrEqual(120);
+      expect(page.metaDescription.length).toBeLessThanOrEqual(155);
       expect(page.faqs.length).toBeGreaterThanOrEqual(3);
     }
   });

@@ -29,11 +29,11 @@ export function HeroSection() {
         <div className="lp-hero-copy lp-container relative z-10 mx-auto flex max-w-[920px] flex-col items-center text-center">
           <p className="rh-stage-pill lp-rise">Free during early access · No credit card</p>
           <h1 id="hero-title" className="lp-hero-h1 rh-stage-title lp-rise lp-delay-1">
-            Run your repair counter on one clean system.
+            Repair shop software that runs your counter.
           </h1>
           <p className="lp-hero-lede rh-stage-lede lp-rise lp-delay-2 mx-auto max-w-[600px]">
-            Check in devices in seconds, track every part on the bench, and let
-            customers approve quotes and pay right from their phone.
+            One clean system to check in devices in seconds, track every part on
+            the bench, and let customers approve quotes and pay from their phone.
           </p>
 
           {/* The prompt bar: the shop's email opens sign-up with it filled in. */}

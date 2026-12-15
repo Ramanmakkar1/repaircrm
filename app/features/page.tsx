@@ -12,7 +12,7 @@ import {
   Shot,
 } from "@/components/marketing/parts";
 import { FEATURE_VISUALS, PAGE_VISUALS, SOFTWARE_VISUALS } from "@/components/marketing/visuals";
-import { COMPARE_LINK, CONTACT_LINK, PRICING_LINK } from "@/components/marketing/related";
+import { COMPARE_LINK, DOWNLOAD_LINK, PRICING_LINK } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -114,7 +114,7 @@ export default function FeaturesIndexPage() {
         </ul>
       </Band>
 
-      <Related links={[PRICING_LINK, COMPARE_LINK, CONTACT_LINK]} title="Before you sign up" />
+      <Related links={[PRICING_LINK, COMPARE_LINK, DOWNLOAD_LINK]} title="Before you sign up" />
       <ClosingCta
         title="See it with your own repairs"
         body="Create your shop, check in a test device and run it through to pickup. It is free during early access."

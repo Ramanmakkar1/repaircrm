@@ -16,9 +16,10 @@ import { PATH_DATES } from "@/lib/seo/pages";
 describe("public search metadata", () => {
   it("describes the product and opts the homepage into search with a share image", () => {
     expect(metadata.title).toContain("Repair Shop Software");
-    expect(metadata.description).toMatch(
-      /repairs, sales, inventory and customer updates/,
-    );
+    expect(metadata.description).toMatch(/^Repair shop software for /);
+    // Bing flags descriptions past ~155 characters.
+    expect(String(metadata.description).length).toBeLessThanOrEqual(155);
+    expect(String(metadata.title).length).toBeLessThanOrEqual(60);
     expect(metadata.alternates).toEqual({ canonical: "/" });
     expect(metadata.robots).toEqual({ index: true, follow: true });
     expect(defaults.robots).toEqual({ index: false, follow: true });
@@ -40,7 +41,7 @@ describe("public search metadata", () => {
       /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
     )?.[1];
     expect(json).toBeTruthy();
-    expect(JSON.parse(json!)).toEqual({
+    expect(JSON.parse(json!)).toMatchObject({
       "@context": "https://schema.org",
       "@type": "WebSite",
       name: "Repairs helper",
@@ -50,10 +51,13 @@ describe("public search metadata", () => {
   it("describes browser software without inventing reviews or ratings", async () => {
     const out = renderToStaticMarkup(await RootPage());
     const schemas = [...out.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => JSON.parse(match[1]));
-    expect(schemas[1]).toMatchObject({ "@type": "WebApplication", name: "Repairs helper", applicationCategory: "BusinessApplication", operatingSystem: "Web browser" });
-    expect(schemas[1].featureList).toContain("Mobile, tablet and desktop browser access");
-    expect(schemas[1]).not.toHaveProperty("aggregateRating");
-    expect(schemas[1]).not.toHaveProperty("review");
+    expect(schemas.map((schema) => schema["@type"])).toEqual(["WebSite", "Organization", "WebApplication"]);
+    const app = schemas[2];
+    expect(app).toMatchObject({ "@type": "WebApplication", name: "Repairs helper", applicationCategory: "BusinessApplication", operatingSystem: "Web browser" });
+    // The real early-access offer, so search engines do not have to guess the price.
+    expect(app).toMatchObject({ offers: { "@type": "Offer", price: "0" } });
+    expect(app).not.toHaveProperty("aggregateRating");
+    expect(app).not.toHaveProperty("review");
   });
   it("lists only public pages and allows the assets needed to render them", () => {
     const urls = sitemap().map((item) => item.url);

@@ -3,6 +3,7 @@ import type { Faq } from "@/lib/seo/schema";
 
 import type { ShotData } from "../parts";
 import type { Point } from "./features";
+import type { ContentSection } from "./sections";
 
 /**
  * Pages for a type of repair shop, under /software/<slug>. Each one is written
@@ -28,17 +29,23 @@ export type SoftwarePage = {
   limits: string[];
   faqs: Faq[];
   related: string[];
+  /** Extra bands after the fit points. */
+  sections?: ContentSection[];
+  /** Guide slugs for the related cards. */
+  guides?: string[];
+  /** ISO date the page's content last changed, for the sitemap. */
+  updated?: string;
 };
 
 export const SOFTWARE_PAGES: SoftwarePage[] = [
   {
     slug: "phone-repair-shop-software",
     name: "Phone repair shops",
-    metaTitle: "Phone Repair Shop Software | Repairs helper",
+    metaTitle: "Cell Phone Repair Shop Software | Repairs helper",
     metaDescription:
       "For cell phone repair shops: fast check-in with IMEI and passcode, screen and battery stock, accessory sales, deposits on ordered parts and repair status.",
-    query: "phone repair shop software",
-    h1: "Software for phone repair shops",
+    query: "cell phone repair shop software",
+    h1: "Software for cell phone repair shops",
     lede:
       "A phone repair counter runs on short jobs and a lot of walk-ins: a cracked screen at ten, a battery at eleven, a charger and a glass guard in between. Repairs helper is built around that pace, on the tablet or phone you already have behind the counter.",
     shot: SHOTS.newRepair,
@@ -88,7 +95,8 @@ export const SOFTWARE_PAGES: SoftwarePage[] = [
       },
     ],
     limits: [
-      "There is no built-in parts catalogue from phone part suppliers. You add your own products or import them from a spreadsheet.",
+      "Live supplier search is for MobileSentrix with API access from your account manager. Other suppliers are searched from the price lists you load.",
+      "Phone diagnostics need the Windows PC app, which is not a public download yet.",
       "There is no IMEI blacklist or carrier lookup.",
     ],
     faqs: [
@@ -108,13 +116,60 @@ export const SOFTWARE_PAGES: SoftwarePage[] = [
         q: "Can I bring my existing customer list?",
         a: "Yes. Import customers and products from a spreadsheet or CSV. Repair history from another system cannot be migrated in one step yet.",
       },
+      {
+        q: "Can I check a phone's battery health before the repair?",
+        a: "Yes, with the Windows PC app. Plug the phone in, press Diagnose, and the battery health, charge cycles, storage and the checks your staff do are saved to the repair, printed for the customer and shown in their portal.",
+      },
+      {
+        q: "Can I order screens and batteries from my supplier inside the app?",
+        a: "Yes. Find a part searches MobileSentrix live (with API access) and any supplier's price list you load. Add the part to the repair, or reorder low stock into purchase orders that are emailed as PDF and CSV.",
+      },
     ],
-    related: ["repair-ticket-management", "point-of-sale", "customer-portal"],
+    related: ["phone-diagnostics", "parts-ordering", "repair-ticket-management", "point-of-sale"],
+    guides: ["how-to-start-a-phone-repair-business", "check-iphone-battery-health-and-replaced-parts"],
+    sections: [
+      {
+        id: "diagnose-and-order",
+        title: "Diagnostics and parts for phone repairs",
+        points: [
+          {
+            title: "Battery health over USB",
+            body: "With the Windows PC app, plug the phone in at check-in and save its battery health, charge cycles, storage and security details to the repair. The report prints for the customer and shows in their portal.",
+          },
+          {
+            title: "A replaced-parts check for iPhones",
+            body: "iOS does not share parts history over USB, so the staff checklist includes reading Parts and Service History on the iPhone. A screen or battery fitted elsewhere is on record before you open the phone.",
+          },
+          {
+            title: "Find the part from the ticket",
+            body: "Search MobileSentrix (with API access) and your other suppliers' price lists from the repair, and add the part with its cost and supplier.",
+          },
+          {
+            title: "Reorder screens and batteries",
+            body: "Products at their low-stock level become draft purchase orders, one per supplier, emailed as PDF and CSV when you send them.",
+          },
+        ],
+      },
+      {
+        id: "phone-intake",
+        title: "What to record when a phone comes in",
+        intro: "Repairs helper asks for these at check-in or keeps room for them on the ticket. Only what you need is required.",
+        list: [
+          "Make and model, and the IMEI or serial number (on a working phone, dial *#06#).",
+          "The passcode if the customer wants the phone tested after the repair, or a note that they declined to give it.",
+          "Damage that is already there: cracks, a bent frame, missing screws, a lifted screen, signs of liquid.",
+          "What was left with the phone: SIM card, case, screen protector, charger.",
+          "The most you may spend without calling, in case opening the phone turns up a second fault.",
+          "A deposit if the part has to be ordered.",
+        ],
+      },
+    ],
+    updated: "2026-12-14",
   },
   {
     slug: "computer-repair-shop-software",
     name: "Computer repair shops",
-    metaTitle: "Computer Repair Shop Software | Repairs helper",
+    metaTitle: "Computer and PC Repair Shop Software | Repairs helper",
     metaDescription:
       "For computer and laptop repair shops: diagnostic notes, bench time billed as labour, backup and test checklists, parts on order and recurring invoices.",
     query: "computer repair shop software",
@@ -188,16 +243,62 @@ export const SOFTWARE_PAGES: SoftwarePage[] = [
         q: "Is there an API?",
         a: "Yes. A REST API with per-shop keys covers tickets, customers, estimates, invoices, payments, products, appointments and leads, and webhooks notify your systems when things change.",
       },
+      {
+        q: "Can I print a work order to go with the laptop?",
+        a: "Yes. Every repair prints as a one-page work order with the device, the fault, room for technician notes, signatures and a claim check the customer keeps. The passcode prints as On file unless you choose to show it.",
+      },
     ],
-    related: ["repair-ticket-management", "estimates-and-invoices", "integrations-and-api"],
+    related: ["repair-ticket-management", "estimates-and-invoices", "parts-ordering", "integrations-and-api"],
+    guides: ["repair-work-order-template", "how-to-price-repairs"],
+    sections: [
+      {
+        id: "computer-jobs",
+        title: "Common computer repairs, and how each runs",
+        points: [
+          {
+            title: "No power or no boot",
+            body: "Note the charger and anything else left with the machine, put a diagnostic fee on an estimate, and log bench time while you test. Once you know the fault, the customer approves the repair price from a private link.",
+          },
+          {
+            title: "Slow machines and clean-ups",
+            body: "Logged time becomes labour lines at your labour rate. Attach a checklist so updates, scans and a final test are never skipped.",
+          },
+          {
+            title: "Drive replacement and data transfer",
+            body: "Record whether the data must be kept, attach a backup checklist, and order the new drive from the ticket with its supplier and cost.",
+          },
+          {
+            title: "Screens, keyboards and batteries",
+            body: "Search your suppliers' price lists from the repair with Find a part, add the part, and reorder the ones you use often when they run low.",
+          },
+          {
+            title: "Business clients",
+            body: "Recurring invoices bill a maintenance plan on a schedule, statements show what a client owes, and every machine stays on file with its serial number.",
+          },
+          {
+            title: "Several technicians",
+            body: "Assign repairs, set due times by priority, and use the technician role so bench staff see the work without the shop's takings.",
+          },
+        ],
+      },
+      {
+        id: "computer-paperwork",
+        title: "Paperwork that protects a computer shop",
+        paragraphs: [
+          "Computer repairs often involve the customer's files and accounts. At check-in, agree in writing whether you may sign in to the system, whether the data must be kept, and who is responsible for a backup. The intake signature and the printed work order give you that record.",
+          "When the work is done, the invoice should list parts and labour separately, with any warranty on the parts. Repairs helper turns logged time into labour lines and copies a product's warranty days onto the invoice line.",
+        ],
+      },
+    ],
+    updated: "2026-12-14",
   },
   {
     slug: "electronics-repair-shop-software",
     name: "Electronics repair shops",
-    metaTitle: "Electronics Repair Shop Software | Repairs helper",
+    metaTitle: "Electronics Repair Shop Management Software | Repairs helper",
     metaDescription:
       "For shops that fix phones, laptops, consoles, TVs and more: your own device and problem boxes, estimates, parts on order, bench time and a workshop board.",
-    query: "electronics repair shop software",
+    query: "electronics repair shop management software",
     h1: "Software for electronics repair shops",
     lede:
       "An electronics repair shop sees a bit of everything: a phone with a dead charging port, a laptop that will not boot, a console that overheats, a TV with no picture. Repairs helper puts every one of them on the same kind of ticket, so the counter and the bench follow one routine whatever the device.",
@@ -250,7 +351,7 @@ export const SOFTWARE_PAGES: SoftwarePage[] = [
     limits: [
       "There is no field-job module with customer addresses or routing; repairs and appointments happen at your shop's locations.",
       "There is no connection to manufacturer warranty programs or insurance claim systems.",
-      "There is no built-in parts catalogue from suppliers. You add your own products or import them from a spreadsheet.",
+      "Live supplier search is for MobileSentrix with API access. Other suppliers are searched from the price lists you load.",
     ],
     faqs: [
       {
@@ -269,8 +370,54 @@ export const SOFTWARE_PAGES: SoftwarePage[] = [
         q: "Does it work for more than one store?",
         a: "Yes. Open another location and switch between them, or view all locations together. Single-location shops never see the switcher.",
       },
+      {
+        q: "What does management software do that a spreadsheet does not?",
+        a: "It keeps one record per repair that the counter, the bench and the customer all see, counts stock down as parts are used, and ties every payment to an invoice, so the day's takings, what is late and what is owed come out without adding anything up by hand.",
+      },
     ],
-    related: ["repair-ticket-management", "estimates-and-invoices", "inventory-management"],
+    related: ["repair-ticket-management", "estimates-and-invoices", "inventory-management", "parts-ordering"],
+    guides: ["what-is-repair-shop-software", "how-much-do-repairs-cost"],
+    sections: [
+      {
+        id: "mixed-bench",
+        title: "Running a bench that fixes everything",
+        points: [
+          {
+            title: "One check-in for every device",
+            body: "Phone, tablet, laptop, computer, console, TV, watch and other, plus any device boxes and problem types you add, all start the same four-step check-in.",
+          },
+          {
+            title: "Diagnostic fees and estimates",
+            body: "Charge a diagnostic fee as an estimate or invoice line, then send the repair estimate for approval with an optional signature once you know the fault.",
+          },
+          {
+            title: "Parts from many suppliers",
+            body: "Load price lists from each supplier you use and search them together with Find a part. MobileSentrix can be searched live with API access.",
+          },
+          {
+            title: "Phones with a health report",
+            body: "With the Windows PC app, phones get a USB battery and device health report saved to the repair, printed for the customer and shown in their portal.",
+          },
+          {
+            title: "Long jobs stay visible",
+            body: "Waiting for Parts and Waiting on Customer keep slow jobs in view, and due times by priority flag the ones running late.",
+          },
+          {
+            title: "Paper that matches the job",
+            body: "A one-page work order with a claim check goes with the device, and the invoice lists parts and labour with any warranty days.",
+          },
+        ],
+      },
+      {
+        id: "management",
+        title: "What repair shop management software changes",
+        paragraphs: [
+          "Without it, a mixed-device shop usually runs on paper tickets, a separate till and a spreadsheet of parts, and the three drift apart. A device gets fixed but the part never leaves the stock count; a deposit is taken but the invoice forgets it; nobody notices a TV has been waiting on a customer for three weeks.",
+          "Management software puts the repair, the parts, the money and the messages on one record. The value is less in any single screen than in not having to reconcile them at the end of the day.",
+        ],
+      },
+    ],
+    updated: "2026-12-14",
   },
   {
     slug: "game-console-repair-software",
@@ -330,7 +477,7 @@ export const SOFTWARE_PAGES: SoftwarePage[] = [
     ],
     limits: [
       "There is no trade-in or buy-back screen. A console you buy in can be added to stock as a serialised unit with a note on where it came from.",
-      "There is no built-in parts catalogue from suppliers. You add your own products or import them from a spreadsheet.",
+      "Live supplier search is for MobileSentrix with API access. Other console part suppliers are searched from the price lists you load.",
     ],
     faqs: [
       {
@@ -349,8 +496,60 @@ export const SOFTWARE_PAGES: SoftwarePage[] = [
         q: "Can customers check on their console without calling?",
         a: "Yes. With a sender set up, customers get a sign-in link to their portal, where they can follow the repair, approve estimates and pay online when Stripe or Square is connected.",
       },
+      {
+        q: "Is it only for console repairs?",
+        a: "No. The same check-in covers phones, tablets, laptops, TVs and watches, so a shop that fixes consoles alongside other devices runs everything in one place.",
+      },
     ],
-    related: ["repair-ticket-management", "inventory-management", "point-of-sale"],
+    related: ["repair-ticket-management", "inventory-management", "parts-ordering", "point-of-sale"],
+    guides: ["how-much-do-repairs-cost", "repair-work-order-template"],
+    sections: [
+      {
+        id: "console-repairs",
+        title: "Console repairs, and how to set each one up",
+        intro: "Add these as problem types for the Game console box, and as repair products with your own prices, so the counter can quote them in a tap.",
+        points: [
+          {
+            title: "HDMI port replacement",
+            body: "Photograph the port and board before you start, order the port from the ticket, and add a test checklist step for picture and sound before the console goes back.",
+          },
+          {
+            title: "Controller stick drift",
+            body: "Set up stick module replacement as a repair product with its own price, and sell a replacement controller on the same bill when a repair is not worth it.",
+          },
+          {
+            title: "Overheating and loud fans",
+            body: "A cleaning and thermal paste or pad service as a repair product, with bench time logged when a job runs long and what you found written on the ticket.",
+          },
+          {
+            title: "Disc drive faults",
+            body: "Note at check-in whether the console reads, ejects or ignores discs, and test with a disc of your own before handover.",
+          },
+          {
+            title: "No power and board faults",
+            body: "Charge a diagnostic fee first, then send an estimate for the board repair once you know the fault. The customer approves it from a private link.",
+          },
+          {
+            title: "Handheld consoles",
+            body: "Screens, batteries, sticks and charging ports on handhelds follow the same check-in, parts and warranty steps as any other device.",
+          },
+        ],
+      },
+      {
+        id: "console-intake",
+        title: "A console check-in, written down",
+        intro: "Each line goes in the check-in or the ticket notes, so what goes back at pickup matches what came in.",
+        list: [
+          "Make, model and the serial number from the label.",
+          "Controllers, cables, stands and cases left with it.",
+          "What it does now: powers on or not, shows a picture or not, reads discs or not.",
+          "Photos of scratches, missing screws and any seal or sticker that is already broken.",
+          "Whether saved games and accounts matter, if storage might need replacing.",
+          "The most you may spend without calling the customer.",
+        ],
+      },
+    ],
+    updated: "2026-12-14",
   },
 ];
 

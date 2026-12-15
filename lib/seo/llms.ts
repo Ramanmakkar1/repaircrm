@@ -2,6 +2,7 @@ import { COMPARE_PAGES } from "@/components/marketing/content/compare";
 import { FEATURE_PAGES } from "@/components/marketing/content/features";
 import { GUIDES } from "@/components/marketing/content/guides";
 import { SOFTWARE_PAGES } from "@/components/marketing/content/software";
+import { VERSUS } from "@/components/marketing/content/versus";
 
 import { BRAND, OPERATOR, SUPPORT_EMAIL, absoluteUrl } from "./site";
 
@@ -43,6 +44,11 @@ export function llmsTxt(): string {
     ...COMPARE_PAGES.map((page) =>
       link(`${page.competitor} alternative`, `/compare/${page.slug}`, `${page.summary} Competitor details checked ${page.checked}.`),
     ),
+    link(
+      `${VERSUS.a} vs ${VERSUS.b}`,
+      `/compare/${VERSUS.slug}`,
+      `The two compared from their own websites, with Repairs helper as a labelled third column. Checked ${VERSUS.checked}.`,
+    ),
     "",
     "## Guides",
     "",
@@ -51,6 +57,11 @@ export function llmsTxt(): string {
     "## Company",
     "",
     link("Pricing", "/pricing", "Free during early access: what is included and which third-party fees can apply."),
+    link(
+      "Download",
+      "/download",
+      "Repairs helper runs in the browser today; the Windows PC app and the phone apps are not public downloads yet.",
+    ),
     link("Contact", "/contact", "Questions before signing up, support, privacy and security."),
     "",
     "## Optional",

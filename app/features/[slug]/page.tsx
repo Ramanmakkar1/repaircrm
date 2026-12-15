@@ -15,7 +15,8 @@ import {
   Steps,
 } from "@/components/marketing/parts";
 import { FEATURE_VISUALS } from "@/components/marketing/visuals";
-import { relatedFeatureLinks } from "@/components/marketing/related";
+import { guideLinks, relatedFeatureLinks } from "@/components/marketing/related";
+import { ContentSections } from "@/components/marketing/sections";
 import { MarketingShell } from "@/components/marketing/shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -78,8 +79,12 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
         </div>
       </Band>
 
+      <ContentSections sections={page.sections} />
       <FaqSection faqs={page.faqs} title={`${page.name}: common questions`} />
-      <Related links={relatedFeatureLinks(page.related)} title="Related features" />
+      <Related
+        links={[...relatedFeatureLinks(page.related), ...guideLinks(page.guides)]}
+        title={page.guides?.length ? "Related features and guides" : "Related features"}
+      />
       <ClosingCta
         title="Try it on your own counter"
         body="Create a shop, add a test repair and see whether it fits how you work. It is free during early access."

@@ -5,13 +5,11 @@ import { getSession } from "@/lib/auth";
 import { isDemoSession } from "@/lib/demo-session";
 import { homePath } from "@/lib/prefs";
 import { LandingHomeClient } from "@/components/landing-home/landing-home-client";
-import { JsonLd } from "@/components/seo/json-ld";
-import { WEBSITE_SCHEMA, SOFTWARE_SCHEMA } from "@/lib/public-site";
-import { organizationSchema } from "@/lib/seo/schema";
+import { HomeJsonLd } from "@/components/seo/home-json-ld";
 
-const TITLE = "Repair Shop Software for Check-in, Sales and Stock | Repairs helper";
+const TITLE = "Repair Shop Software: Tickets, POS, Stock | Repairs helper";
 const DESCRIPTION =
-  "Manage repairs, sales, inventory and customer updates in one app built for phone, computer and device repair shops. Works on phone, tablet and desktop. Free during early access.";
+  "Repair shop software for phone, computer and console shops: check-in, repair tickets, POS, stock and a customer portal. Free in early access, no card.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -55,20 +53,8 @@ export default async function RootPage() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(WEBSITE_SCHEMA).replace(/</g, "\\u003c"),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(SOFTWARE_SCHEMA).replace(/</g, "\\u003c"),
-        }}
-      />
-      {/* Who operates the product, so search engines can tie the brand to a business. */}
-      <JsonLd data={organizationSchema()} />
+      {/* WebSite, the operator (Organization) and the product with its real $0 offer. */}
+      <HomeJsonLd />
       <LandingHomeClient year={new Date().getFullYear()} />
     </>
   );

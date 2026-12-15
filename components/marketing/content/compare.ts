@@ -1,6 +1,7 @@
 import type { Faq } from "@/lib/seo/schema";
 
 import type { Point } from "./features";
+import type { ContentSection } from "./sections";
 
 /**
  * Comparison pages under /compare/<slug>.
@@ -39,6 +40,8 @@ export type ComparePage = {
   /** "When <competitor> may suit you better", one paragraph per entry. */
   theirFit: string[];
   faqs: Faq[];
+  /** Longer sections (pricing worked through, integrations, switching), after the fit paragraphs. */
+  sections?: ContentSection[];
 };
 
 /** Repairs helper's side of every table, so all comparisons say the same thing. */
@@ -60,7 +63,56 @@ export const OURS = {
   field: "Not available. Appointments are for visits to your shop.",
   api: "REST API (v1) with per-shop keys, plus signed webhooks for 12 events.",
   devices: "Runs in the browser on phones, tablets and computers, and can be added to the home screen.",
+  shipping: "No shipping labels. Built for repairs brought to your counter.",
+  migration: "Import customers and products from CSV yourself, free. Repair history does not move across in one step.",
+  suppliers:
+    "MobileSentrix live search (with API access from MobileSentrix), plus searchable price lists from any supplier. Purchase orders are emailed to the supplier as PDF and CSV.",
 } as const;
+
+/** Every comparison, for the "other comparisons" links on each page. */
+export const COMPARE_LINKS = {
+  "repairshopr-alternative": { href: "/compare/repairshopr-alternative", label: "RepairShopr alternative" },
+  "repairdesk-alternative": { href: "/compare/repairdesk-alternative", label: "RepairDesk alternative" },
+  "orderry-alternative": { href: "/compare/orderry-alternative", label: "Orderry alternative" },
+  "mygadgetrepairs-alternative": { href: "/compare/mygadgetrepairs-alternative", label: "MyGadgetRepairs alternative" },
+  "repaircms-alternative": { href: "/compare/repaircms-alternative", label: "RepairCMS alternative" },
+  "repairshopr-vs-repairdesk": { href: "/compare/repairshopr-vs-repairdesk", label: "RepairShopr vs RepairDesk" },
+} as const;
+
+/** What Repairs helper connects to, for the integrations sections. */
+export const OUR_INTEGRATIONS: Point[] = [
+  { title: "Payments", body: "Stripe and Square with your own accounts, including Stripe Terminal and Square Terminal readers at the counter." },
+  { title: "Accounting", body: "QuickBooks Online and Xero." },
+  { title: "Text messages", body: "Through your own Twilio account, which bills you directly." },
+  { title: "Parts", body: "MobileSentrix live search, and searchable price lists from any other supplier." },
+  { title: "Developers", body: "A REST API with per-shop keys, and signed webhooks for 12 events." },
+];
+
+/** The honest switching steps, shared by the comparison pages. */
+export function switchingSteps(competitor: string): { title: string; body: string }[] {
+  return [
+    {
+      title: "Run both for a week or two",
+      body: `Keep ${competitor} for the repairs already in progress and check new ones in to Repairs helper, so nothing is half-moved.`,
+    },
+    {
+      title: "Bring customers and products across",
+      body: `Export your customer and product lists from ${competitor} as spreadsheets where it offers an export, and import them from CSV. Repair history does not move across in one step.`,
+    },
+    {
+      title: "Connect and test payments and messages",
+      body: "Connect Stripe or Square, email sending and Twilio, then send yourself a test estimate, invoice and text before customers rely on them.",
+    },
+    {
+      title: "Set up your counter",
+      body: "Add staff with their roles and PINs, your repair statuses, warranty wording and printed paperwork, and your common repairs as products with prices.",
+    },
+    {
+      title: `Keep your ${competitor} records`,
+      body: `Before you cancel, export or save the invoices and repair history you need to keep for tax and warranty claims.`,
+    },
+  ];
+}
 
 /** What sets Repairs helper apart, shown on every comparison. */
 export const OUR_DIFFERENCES: Point[] = [
@@ -87,25 +139,26 @@ export const COMPARE_PAGES: ComparePage[] = [
     slug: "repairshopr-alternative",
     competitor: "RepairShopr",
     summary: "Published pricing, user and location limits, portal, POS, inventory and integrations, side by side.",
-    metaTitle: "RepairShopr Alternative: Repairs helper Compared | Repairs helper",
+    metaTitle: "RepairShopr Alternative: Pricing Compared | Repairs helper",
     metaDescription:
-      "Repairs helper and RepairShopr side by side: published pricing, users, locations, portal, POS, inventory and integrations. Checked October 2026, with sources.",
+      "RepairShopr alternative: its published pricing, users, locations and integrations next to Repairs helper, with sources, plus how to switch.",
     query: "RepairShopr alternative",
     h1: "Repairs helper as a RepairShopr alternative",
     lede:
-      "RepairShopr is a long-established repair shop platform. Repairs helper is a newer one in early access. This page puts the two side by side using only what RepairShopr publishes on its own website (checked October 28, 2026), so you can see where each fits.",
-    checked: "2026-10-28",
+      "RepairShopr is a long-established repair shop platform. Repairs helper is a newer one in early access. This page puts the two side by side using only what RepairShopr publishes on its own website (checked December 14, 2026), so you can see where each fits.",
+    checked: "2026-12-14",
     sources: {
       pricing: { href: "https://www.repairshopr.com/pricing", label: "RepairShopr pricing page" },
       features: { href: "https://www.repairshopr.com/features", label: "RepairShopr features page" },
       home: { href: "https://www.repairshopr.com/", label: "RepairShopr home page" },
+      integrations: { href: "https://www.repairshopr.com/integrations", label: "RepairShopr integrations (App Center)" },
     },
     rows: [
       {
         topic: "Published price",
         ours: OURS.price,
         theirs:
-          "Three plans: Starter $69.99 USD, Repair Shop $139.99 USD and Big Chain $149.99 USD on the monthly option; $59.99, $129.99 and $139.99 USD on the annual “Buy & Save” option.",
+          "Three plans a month: Starter $74.99, Repair Shop $164.99 and Big Chain $174.99 USD billed annually, or $89.99, $179.99 and $189.99 USD billed monthly.",
         source: ["pricing"],
       },
       {
@@ -187,9 +240,15 @@ export const COMPARE_PAGES: ComparePage[] = [
         theirs: "Mentions an app center of integrations and an API.",
         source: ["home"],
       },
+      {
+        topic: "Parts suppliers",
+        ours: OURS.suppliers,
+        theirs: "Mobile Defenders, iFixit and Wholesale Gadget Parts listed in the App Center, plus vendor catalogs.",
+        source: ["integrations"],
+      },
     ],
     theirFit: [
-      "RepairShopr lists field jobs, mailed letters in the U.S., a customer map, localization and a large app center with integrations such as Slack, Google Calendar and PayPal. If your business depends on any of those, Repairs helper does not offer them today.",
+      "RepairShopr lists field jobs, mailed letters in the U.S., a customer map, localization and a large app center with integrations such as Slack, Google Calendar, PayPal and IT management tools. If your business depends on any of those, Repairs helper does not offer them today.",
       "Repairs helper is also in early access. One-click migration of repair history is not available, and Stripe, Square, email and SMS each need setting up and testing before customers rely on them.",
     ],
     faqs: [
@@ -203,11 +262,63 @@ export const COMPARE_PAGES: ComparePage[] = [
       },
       {
         q: "Where did the RepairShopr details come from?",
-        a: "From RepairShopr's own public pricing, features and home pages, checked on October 28, 2026. Plans and prices change, so confirm on their site before deciding.",
+        a: "From RepairShopr's own public pricing, features, integrations and home pages, checked on December 14, 2026. Plans and prices change, so confirm on their site before deciding.",
+      },
+      {
+        q: "How much does RepairShopr cost?",
+        a: "On its pricing page, checked December 14, 2026: Starter $74.99, Repair Shop $164.99 and Big Chain $174.99 USD a month billed annually, or $89.99, $179.99 and $189.99 USD billed monthly. Starter includes one user account and 75 tickets and invoices a month.",
       },
       {
         q: "Is Repairs helper affiliated with RepairShopr?",
         a: "No. Repairs helper is an independent product operated by Town Media Labs in Edmonton, Canada. RepairShopr is a trademark of its owner.",
+      },
+    ],
+    sections: [
+      {
+        id: "pricing",
+        title: "RepairShopr pricing, worked through",
+        paragraphs: [
+          "RepairShopr's pricing page, checked December 14, 2026, lists three plans in US dollars. Starter is $74.99 a month billed annually or $89.99 billed monthly, with one user account, one location and 75 tickets and invoices a month. Repair Shop is $164.99 or $179.99, with 10 user accounts, one location and unlimited tickets and invoices. Big Chain is $174.99 or $189.99, with 10 user accounts and 2+ locations.",
+          "Because Starter has one user account, a shop with two or more staff signing in needs Repair Shop: $164.99 × 12 = $1,979.88 a year on annual billing, or $179.99 × 12 = $2,159.88 a year on monthly billing, before text message costs and paid extras. Each plan includes an SMS allowance that varies by plan, and the page notes SMS is a paid service.",
+          "Repairs helper is $0 during early access for any number of staff and locations. Costs from the providers you connect still apply, such as card processing from Stripe or Square and text messages from Twilio.",
+        ],
+      },
+      {
+        id: "integrations",
+        title: "RepairShopr integrations",
+        intro: "RepairShopr's App Center lists a long set of integrations. Grouped as it presents them:",
+        list: [
+          "Payments: Worldpay, ACH, PayPal, Square, Authorize.net and Stripe.",
+          "Accounting: QuickBooks Desktop and QuickBooks Online, and Xero.",
+          "Parts: Mobile Defenders, iFixit, Wholesale Gadget Parts and vendor catalogs.",
+          "Text messages: Twilio and Flowroute.",
+          "IT and managed services: IT Glue, SolarWinds N-central and RMM, Ninja, ScreenConnect and TeamViewer, among others.",
+          "Other: Zapier, Mailchimp, WooCommerce, Slack, Microsoft Teams, Google Calendar, ShipStation and ShipRush.",
+        ],
+        after: [
+          "Repairs helper connects to fewer services. If your shop depends on an integration on RepairShopr's list that is not on ours, that alone may decide it. What Repairs helper connects to today:",
+        ],
+        points: OUR_INTEGRATIONS,
+      },
+      {
+        id: "switching",
+        title: "Switching from RepairShopr: an honest guide",
+        intro: "There is no one-click migration yet. This is how to move without losing anything:",
+        steps: switchingSteps("RepairShopr"),
+      },
+      {
+        id: "competitors",
+        title: "RepairShopr competitors",
+        paragraphs: [
+          "Shops comparing RepairShopr usually also look at RepairDesk, Orderry, MyGadgetRepairs and RepairCMS. Each comparison below uses that company's own published details, with the date checked, and lists where it may suit you better than Repairs helper.",
+        ],
+        links: [
+          COMPARE_LINKS["repairshopr-vs-repairdesk"],
+          COMPARE_LINKS["repairdesk-alternative"],
+          COMPARE_LINKS["orderry-alternative"],
+          COMPARE_LINKS["mygadgetrepairs-alternative"],
+          COMPARE_LINKS["repaircms-alternative"],
+        ],
       },
     ],
   },
@@ -215,14 +326,14 @@ export const COMPARE_PAGES: ComparePage[] = [
     slug: "repairdesk-alternative",
     competitor: "RepairDesk",
     summary: "Per-store pricing, users per location, SMS credits, card terminals and integrations, side by side.",
-    metaTitle: "RepairDesk Alternative: Repairs helper Compared | Repairs helper",
+    metaTitle: "RepairDesk Alternative: Pricing Compared | Repairs helper",
     metaDescription:
-      "Repairs helper and RepairDesk side by side: per-store pricing, users, SMS credits, card terminals, portal, inventory and integrations. Checked November 2026.",
+      "RepairDesk alternative: its per-store pricing, users, SMS credits and integrations next to Repairs helper, with sources and the date checked.",
     query: "RepairDesk alternative",
     h1: "Repairs helper as a RepairDesk alternative",
     lede:
-      "RepairDesk is an established repair shop POS, priced per store. Repairs helper is a newer one in early access. This page puts the two side by side using only what RepairDesk publishes on its own website (checked November 1, 2026), so you can see where each fits.",
-    checked: "2026-11-01",
+      "RepairDesk is an established repair shop POS, priced per store. Repairs helper is a newer one in early access. This page puts the two side by side using only what RepairDesk publishes on its own website (checked December 14, 2026), so you can see where each fits.",
+    checked: "2026-12-14",
     sources: {
       pricing: { href: "https://www.repairdesk.co/pricing/", label: "RepairDesk pricing page" },
       integrations: { href: "https://www.repairdesk.co/integrations/", label: "RepairDesk integrations page" },
@@ -331,9 +442,16 @@ export const COMPARE_PAGES: ComparePage[] = [
         theirs: "API access listed on every plan, with an API key or OAuth 2.0; Zapier listed among integrations.",
         source: ["pricing", "api", "integrations"],
       },
+      {
+        topic: "Parts suppliers",
+        ours: OURS.suppliers,
+        theirs:
+          "Injured Gadgets, MobileSentrix, Phone LCD Parts, Wholesale Gadget Parts, Parts4Cell and other parts suppliers listed among integrations.",
+        source: ["integrations"],
+      },
     ],
     theirFit: [
-      "RepairDesk lists features Repairs helper does not have today: a buyback and trade-in widget, a Mail-in Suite, prepaid PIN sales for US carriers, an AI receptionist and phone system, a shared inbox for Messenger, Google Business and web chat, integrations with parts suppliers, and an interface that can be translated into many languages. If your shop depends on any of those, check them first.",
+      "RepairDesk lists features Repairs helper does not have today: a buyback and trade-in widget, a Mail-in Suite, prepaid PIN sales for US carriers, an AI receptionist and phone system, a shared inbox for Messenger, Google Business and web chat, a longer list of parts supplier integrations than Repairs helper's, and an interface that can be translated into many languages. If your shop depends on any of those, check them first.",
       "RepairDesk also says it migrates data from other systems for free. Repairs helper is in early access: repair history cannot be migrated in one step, and Stripe, Square, email and SMS each need setting up and testing before customers rely on them.",
     ],
     faqs: [
@@ -351,11 +469,43 @@ export const COMPARE_PAGES: ComparePage[] = [
       },
       {
         q: "Where did the RepairDesk details come from?",
-        a: "From RepairDesk's own pricing, features, integrations and help pages, checked on November 1, 2026. Plans and prices change, so confirm on their site before deciding.",
+        a: "From RepairDesk's own pricing, features, integrations and help pages, checked on December 14, 2026. Plans and prices change, so confirm on their site before deciding.",
       },
       {
         q: "Is Repairs helper affiliated with RepairDesk?",
         a: "No. Repairs helper is an independent product operated by Town Media Labs in Edmonton, Canada. RepairDesk is a trademark of its owner.",
+      },
+    ],
+    sections: [
+      {
+        id: "pricing",
+        title: "RepairDesk pricing, worked through",
+        paragraphs: [
+          "RepairDesk's pricing page, checked December 14, 2026, prices each plan per store per month. Essential is $99 billed monthly or $79 billed annually, with 5 users per location. Growth is $149 or $119, with 8 users per location. Advanced is a custom quote with unlimited users. The page shows “$” without naming the currency.",
+          "For one store on Essential that is $79 × 12 = $948 a year billed annually, or $99 × 12 = $1,188 billed monthly. A shop with three stores on Growth, billed annually, is $119 × 3 × 12 = $4,284 a year, before paid add-ons and SMS credits.",
+          "Card processing through RepairDesk Payments is listed from 2.6% + $0.10 per swiped transaction on Essential and as low as 2.4% + $0.10 on Growth. Repairs helper is $0 during early access for any number of stores and staff; card processing is billed by Stripe or Square under your own account.",
+        ],
+      },
+      {
+        id: "integrations",
+        title: "RepairDesk integrations",
+        intro: "RepairDesk's integrations page lists, by group:",
+        list: [
+          "Payments: RepairDesk Payments, Square, PayPal, Stripe, Paymentsense, Tyro and PayFacto.",
+          "Accounting and tax: QuickBooks Online, Xero and Avalara.",
+          "Parts: Injured Gadgets, MobileSentrix, Phone LCD Parts, Wholesale Gadget Parts, Parts4Cell, Nexus Cellular, Balaji Wireless, Mobilenzo and One Source Suppliers, plus Reusely and OrderSync.",
+          "Online store: WooCommerce, Shopify and STACKS.",
+          "Messages and calls: RepairDesk SMS, Clickatell, SMS Broadcast, SMS Global and the 3CX phone system.",
+          "Other: ShipStation, Mailchimp, Campaigner, Zapier, Integrately, Google Calendar and M360 diagnostics.",
+        ],
+        after: ["RepairDesk notes that not every integration is available on every plan. What Repairs helper connects to today:"],
+        points: OUR_INTEGRATIONS,
+      },
+      {
+        id: "switching",
+        title: "Switching from RepairDesk",
+        steps: switchingSteps("RepairDesk"),
+        links: [COMPARE_LINKS["repairshopr-vs-repairdesk"], COMPARE_LINKS["repairshopr-alternative"]],
       },
     ],
   },
@@ -363,14 +513,14 @@ export const COMPARE_PAGES: ComparePage[] = [
     slug: "orderry-alternative",
     competitor: "Orderry",
     summary: "Plans with per-employee and per-location fees, card terminals, field service and integrations, side by side.",
-    metaTitle: "Orderry Alternative: Repairs helper Compared | Repairs helper",
+    metaTitle: "Orderry Alternative: Pricing Compared | Repairs helper",
     metaDescription:
-      "Repairs helper and Orderry side by side: plans, per-employee and per-location fees, card terminals, inventory and integrations. Checked November 2026.",
+      "Repairs helper and Orderry side by side: plans, per-employee and per-location fees, card terminals, inventory and integrations. Checked December 2026.",
     query: "Orderry alternative",
     h1: "Repairs helper as an Orderry alternative",
     lede:
-      "Orderry is a work-order and POS platform for repair shops and other service businesses, with plans priced in US dollars. Repairs helper is a newer repair shop app in early access. This page puts the two side by side using only what Orderry publishes on its own website (checked November 1, 2026), so you can see where each fits.",
-    checked: "2026-11-01",
+      "Orderry is a work-order and POS platform for repair shops and other service businesses, with plans priced in US dollars. Repairs helper is a newer repair shop app in early access. This page puts the two side by side using only what Orderry publishes on its own website (checked December 14, 2026), so you can see where each fits.",
+    checked: "2026-12-14",
     sources: {
       pricing: { href: "https://orderry.com/pricing/", label: "Orderry pricing page" },
       plansHelp: {
@@ -516,11 +666,28 @@ export const COMPARE_PAGES: ComparePage[] = [
       },
       {
         q: "Where did the Orderry details come from?",
-        a: "From Orderry's own pricing, features, integrations and help pages, checked on November 1, 2026. Its prices are in US dollars. Plans change, so confirm on their site before deciding.",
+        a: "From Orderry's own pricing, features, integrations and help pages, checked on December 14, 2026. Its prices are in US dollars. Plans change, so confirm on their site before deciding.",
       },
       {
         q: "Is Repairs helper affiliated with Orderry?",
         a: "No. Repairs helper is an independent product operated by Town Media Labs in Edmonton, Canada. Orderry is a trademark of its owner.",
+      },
+    ],
+    sections: [
+      {
+        id: "pricing",
+        title: "Orderry pricing, worked through",
+        paragraphs: [
+          "Orderry's prices are in US dollars, and paying annually saves 10%. Startup is from $69 a month with 3 employees included and extra employees at $6 each; each extra location on Startup is $49 a month.",
+          "A shop with five staff and two locations on Startup, billed monthly, is from $69 + 2 × $6 + $49 = $130 a month, or $1,560 a year, before add-ons and text message costs from your SMS provider. Hobby, at $39 a month, is limited to 2 employees, one location and 100 work orders per 30 days.",
+          "Repairs helper is $0 during early access with every staff account and location included.",
+        ],
+      },
+      {
+        id: "switching",
+        title: "Switching from Orderry",
+        steps: switchingSteps("Orderry"),
+        links: [COMPARE_LINKS["repairshopr-alternative"], COMPARE_LINKS["repairdesk-alternative"], COMPARE_LINKS["repaircms-alternative"]],
       },
     ],
   },
@@ -528,7 +695,7 @@ export const COMPARE_PAGES: ComparePage[] = [
     slug: "mygadgetrepairs-alternative",
     competitor: "MyGadgetRepairs",
     summary: "Plans in pounds with user, ticket and shop limits, the free plan, portal, card terminals and integrations, side by side.",
-    metaTitle: "MyGadgetRepairs Alternative: Repairs helper Compared | Repairs helper",
+    metaTitle: "MyGadgetRepairs Alternative: Plans Compared | Repairs helper",
     metaDescription:
       "Repairs helper and MyGadgetRepairs side by side: published plans and limits, free options, portal, POS, inventory and integrations. Checked November 2026.",
     query: "MyGadgetRepairs alternative",
@@ -680,6 +847,157 @@ export const COMPARE_PAGES: ComparePage[] = [
       {
         q: "Is Repairs helper affiliated with MyGadgetRepairs?",
         a: "No. Repairs helper is an independent product operated by Town Media Labs in Edmonton, Canada. MyGadgetRepairs is a trademark of its owner.",
+      },
+    ],
+  },
+  {
+    slug: "repaircms-alternative",
+    competitor: "RepairCMS",
+    summary: "Euro plans by user count, the 14-day trial, add-ons, integrations and apps, side by side.",
+    metaTitle: "RepairCMS Alternative: Plans and Pricing | Repairs helper",
+    metaDescription:
+      "RepairCMS alternative: its euro plans, users per plan, add-ons, integrations and trial next to Repairs helper, with sources and the date checked.",
+    query: "RepairCMS alternative",
+    h1: "Repairs helper as a RepairCMS alternative",
+    lede:
+      "RepairCMS is repair shop software from Candy Melon Software GmbH in Austria, priced in euros. Repairs helper is a newer one in early access, built in Canada. This page puts the two side by side using only what RepairCMS publishes on its own website (checked December 14, 2026), so you can see where each fits.",
+    checked: "2026-12-14",
+    sources: {
+      pricing: { href: "https://repaircms.com/pricing/", label: "RepairCMS pricing page" },
+      integrations: { href: "https://repaircms.com/apps-and-integrations/", label: "RepairCMS apps and integrations page" },
+      comparison: { href: "https://repaircms.com/comparison/", label: "RepairCMS plan comparison page" },
+      legal: { href: "https://repaircms.com/legal-disclosure/", label: "RepairCMS legal disclosure" },
+    },
+    rows: [
+      {
+        topic: "Published price",
+        ours: OURS.price,
+        theirs:
+          "Starter €29, Business €69 and Team €99 a month billed annually, or €32, €77 and €110 billed monthly; Enterprise from €299 (annual) or €329 (monthly). All excluding VAT.",
+        source: ["pricing"],
+      },
+      {
+        topic: "Staff accounts",
+        ours: OURS.staff,
+        theirs:
+          "Starter 1 user, Business 2 and Team 3; Enterprise 3 per location. Extra users on Business and up are €22.50 a month (annual) or €25 (monthly).",
+        source: ["pricing"],
+      },
+      {
+        topic: "Repair jobs",
+        ours: OURS.limits,
+        theirs: "Unlimited repair jobs on every plan.",
+        source: ["pricing"],
+      },
+      {
+        topic: "Locations",
+        ours: OURS.locations,
+        theirs: "Multiple locations on Enterprise, with each extra location at €99 a month (annual) or €110 (monthly).",
+        source: ["pricing"],
+      },
+      {
+        topic: "Trying it",
+        ours: OURS.trying,
+        theirs: "A 14-day free trial with everything in Team. It ends on its own and does not turn into a paid subscription.",
+        source: ["pricing"],
+      },
+      {
+        topic: "Customer portal",
+        ours: OURS.portal,
+        theirs:
+          "Online repair status and payment links on every plan; estimates customers approve online from Business; a B2B Partner Portal on Enterprise or as an add-on to Team.",
+        source: ["pricing"],
+      },
+      {
+        topic: "Point of sale",
+        ours: OURS.pos,
+        theirs: "A cash register through the HelloCash integration (Germany and Austria, in early access), with SumUp card terminals.",
+        source: ["integrations"],
+      },
+      {
+        topic: "Inventory",
+        ours: OURS.inventory,
+        theirs: "Spare parts and stock management from Team; a Purchasing Hub add-on for Business and up.",
+        source: ["pricing"],
+      },
+      {
+        topic: "Online payments",
+        ours: OURS.payments,
+        theirs: "Ultimate FastPAY through Stripe, at the Stripe fee plus €0.25 per transaction.",
+        source: ["integrations"],
+      },
+      {
+        topic: "Accounting",
+        ours: OURS.accounting,
+        theirs: "Invoices and e-invoices on every plan; Lexware Office integration.",
+        source: ["pricing", "integrations"],
+      },
+      {
+        topic: "Text messages",
+        ours: OURS.sms,
+        theirs: "Through your own seven.io account, which bills SMS separately.",
+        source: ["pricing", "integrations"],
+      },
+      {
+        topic: "Shipping",
+        ours: OURS.shipping,
+        theirs: "DHL shipping labels through the Repair Logistics add-on, included in Enterprise.",
+        source: ["pricing", "integrations"],
+      },
+      {
+        topic: "Apps",
+        ours: OURS.devices,
+        theirs: "A RepairCMS app for iPhone and Android, included in every plan, for check-in, serial scanning and signatures.",
+        source: ["integrations"],
+      },
+      {
+        topic: "Setup and migration",
+        ours: OURS.migration,
+        theirs: "CSV or Excel import is free and done by you; Onboarding Plus data migration and setup is €490 one-time, excluding VAT.",
+        source: ["pricing"],
+      },
+    ],
+    theirFit: [
+      "RepairCMS is built in Austria and lists much that suits shops in Germany and Austria: prices in euros, e-invoices on every plan, a HelloCash cash register with fiscal compliance for Germany and Austria, Lexware Office accounting and DHL shipping labels. If your shop is in Germany or Austria, or ships repairs by DHL, those count for a lot, and Repairs helper does not offer them.",
+      "RepairCMS also offers paid data migration and setup, a website repair form builder and a B2B Partner Portal for business customers. Repairs helper is in early access: repair history cannot be migrated in one step, and Stripe, Square, email and SMS each need setting up and testing before customers rely on them.",
+    ],
+    faqs: [
+      {
+        q: "Is Repairs helper a good RepairCMS alternative?",
+        a: "It can be if you run an in-shop repair counter, especially in North America, and want tickets, a point of sale with card readers, inventory and a customer portal without per-user pricing during early access. If you need German e-invoicing, HelloCash, Lexware or DHL labels, RepairCMS covers those and Repairs helper does not.",
+      },
+      {
+        q: "How much does RepairCMS cost for a shop with four staff?",
+        a: "Team includes 3 users, so a fourth is an extra user: €99 + €22.50 = €121.50 a month billed annually, or €110 + €25 = €135 billed monthly, excluding VAT. Repairs helper includes every staff account at $0 during early access.",
+      },
+      {
+        q: "Can I import my data from RepairCMS?",
+        a: "Customers and products can be imported from a spreadsheet or CSV export. Repair history cannot be migrated in one step yet.",
+      },
+      {
+        q: "Where did the RepairCMS details come from?",
+        a: "From RepairCMS's own pricing, plan comparison, apps and integrations and legal disclosure pages, checked on December 14, 2026. Prices are in euros excluding VAT. Plans change, so confirm on their site before deciding.",
+      },
+      {
+        q: "Is Repairs helper affiliated with RepairCMS?",
+        a: "No. Repairs helper is an independent product operated by Town Media Labs in Edmonton, Canada. RepairCMS is a trademark of its owner.",
+      },
+    ],
+    sections: [
+      {
+        id: "pricing",
+        title: "RepairCMS pricing, worked through",
+        paragraphs: [
+          "RepairCMS prices plans by how many people sign in, in euros excluding VAT. On annual billing, Starter is €29 a month (€348 a year) for 1 user, Business €69 (€828) for 2 users and Team €99 (€1,188) for 3 users. Monthly billing is €32, €77 and €110. Enterprise is from €299 a month billed annually, with 3 users per location and extra locations at €99 a month.",
+          "Features step up with the plan: online estimate approval starts at Business, and stock management and the website repair form at Team. Add-ons are priced separately: Repair Logistics for DHL labels, the Purchasing Hub and the B2B Partner Portal.",
+          "Repairs helper is $0 during early access, with every feature, staff account and location included.",
+        ],
+      },
+      {
+        id: "switching",
+        title: "Switching from RepairCMS",
+        steps: switchingSteps("RepairCMS"),
+        links: [COMPARE_LINKS["repairshopr-alternative"], COMPARE_LINKS["orderry-alternative"]],
       },
     ],
   },
