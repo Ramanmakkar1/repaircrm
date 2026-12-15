@@ -75,8 +75,9 @@ describe("footer", () => {
   const out = html(React.createElement(SiteFooter));
 
   it("keeps the existing links and the copyright year", () => {
+    // Every "/#…" link is a section on the live home page (components/landing-home).
     const hrefs = FOOTER_GROUPS.flatMap((g) => g.links.map((l) => l.href));
-    for (const href of ["/login", "/signup", "/portal", "/privacy", "/terms", "/pricing", "/features", "/contact", "/compare", "/guides", "/software/phone-repair-shop-software", "/free-repair-shop-software", "/#assistant", "/#payments", "/feedback", "/#splitforms", "mailto:support@repairshelper.com"]) {
+    for (const href of ["/login", "/signup", "/portal", "/privacy", "/terms", "/pricing", "/features", "/contact", "/compare", "/guides", "/software/phone-repair-shop-software", "/free-repair-shop-software", "/#assistant", "/#explorer", "/#customer-screens", "/#faq", "/demo", "/delete-account", "/feedback", "mailto:support@repairshelper.com"]) {
       expect(hrefs).toContain(href);
       expect(out).toContain(`href="${href}"`);
     }
@@ -145,5 +146,15 @@ describe("the whole page", () => {
   it("does not use any of the slop tells", () => {
     expect(page).not.toMatch(/bg-clip-text|text-transparent|backdrop-blur|border-l-\d/);
     expect(page).not.toMatch(/IntersectionObserver|opacity-0/);
+  });
+});
+
+describe("footer anchors", () => {
+  it("only points at sections that exist on the home page", async () => {
+    const { readFileSync, readdirSync } = await import("node:fs");
+    const dir = new URL("../components/landing-home/", import.meta.url);
+    const src = readdirSync(dir).filter((f) => f.endsWith(".tsx")).map((f) => readFileSync(new URL(f, dir), "utf8")).join("\n");
+    const anchors = FOOTER_GROUPS.flatMap((g) => g.links.map((l) => l.href)).filter((h) => h.startsWith("/#")).map((h) => h.slice(2));
+    for (const id of anchors) expect(src).toContain(`id="${id}"`);
   });
 });

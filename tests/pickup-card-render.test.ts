@@ -75,7 +75,7 @@ describe("PickupCard: the top", () => {
   });
 
   it("shows the device-family picture, or the real intake photo when there is one", () => {
-    expect(out).toContain("/images/products/laptop.webp");
+    expect(out).toContain("/images/home3d/devices/laptop.webp");
     const photo = render(card({ attachments: [{ id: "f_9", fileName: "receipt.png" }, { id: "f_10", fileName: "device-front.jpg" }] }));
     expect(photo).toContain('src="/files/f_10"');
   });

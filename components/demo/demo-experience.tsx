@@ -512,7 +512,7 @@ export function DemoExperience({ initialShopType }: { initialShopType: ShopTypeI
       onClick={() => writeLandingTheme(isDark ? "light" : "dark")}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
       aria-pressed={isDark}
-      className="lp-theme-icon-btn inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[10px] border"
+      className="lp-theme-icon-btn inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[10px] border"
     >
       {isDark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
     </button>
@@ -555,7 +555,7 @@ export function DemoExperience({ initialShopType }: { initialShopType: ShopTypeI
                 aria-haspopup="menu"
                 aria-expanded={shopMenuOpen}
                 data-demo-switch-type="true"
-                className="inline-flex h-9 max-w-full cursor-pointer items-center gap-1.5 rounded-[10px] border px-2.5 text-[13px] font-semibold"
+                className="inline-flex h-11 max-w-full cursor-pointer items-center gap-1.5 rounded-[10px] border px-2.5 text-[13px] font-semibold"
                 style={{ backgroundColor: "var(--lp-card)", borderColor: "var(--lp-border-strong)", color: "var(--lp-ink)" }}
               >
                 <ShopGlyph id={shopType} className="h-3.5 w-3.5 shrink-0" />
@@ -607,7 +607,7 @@ export function DemoExperience({ initialShopType }: { initialShopType: ShopTypeI
               type="button"
               onClick={restart}
               data-demo-reset="true"
-              className="hidden h-9 cursor-pointer items-center gap-1.5 rounded-[10px] px-2.5 text-[13px] font-semibold sm:inline-flex"
+              className="hidden h-11 cursor-pointer items-center gap-1.5 rounded-[10px] px-2.5 text-[13px] font-semibold sm:inline-flex"
               style={{ color: "var(--lp-muted)" }}
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Restart
@@ -622,7 +622,7 @@ export function DemoExperience({ initialShopType }: { initialShopType: ShopTypeI
               aria-haspopup="menu"
               aria-expanded={moreOpen}
               aria-label="More options"
-              className="lp-theme-icon-btn inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[10px] border"
+              className="lp-theme-icon-btn inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[10px] border"
             >
               <Ellipsis className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -657,7 +657,7 @@ export function DemoExperience({ initialShopType }: { initialShopType: ShopTypeI
           <Link
             href="/signup"
             onClick={() => emit({ name: "cta_clicked", cta: "start_free" })}
-            className="lp-btn-primary !min-h-[36px] shrink-0 !rounded-[10px] !px-3 !text-[13px] sm:!px-3.5"
+            className="lp-btn-primary !min-h-[44px] shrink-0 !rounded-[10px] !px-3 !text-[13px] sm:!px-3.5"
           >
             Start free
             <ArrowRight className="hidden h-3.5 w-3.5 sm:block" aria-hidden="true" />

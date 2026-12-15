@@ -13,6 +13,7 @@ import {
   Shot,
   Steps,
 } from "@/components/marketing/parts";
+import { PAGE_VISUALS } from "@/components/marketing/visuals";
 import { COMPARE_LINK, PRICING_LINK } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -167,6 +168,7 @@ export default function FreeRepairShopSoftwarePage() {
     <MarketingShell>
       <JsonLd data={[breadcrumbSchema(TRAIL), softwareSchema(), faqSchema(FAQS)]} />
       <PageHero
+        visual={PAGE_VISUALS.free}
         trail={TRAIL}
         eyebrow="Free during early access"
         title="Free repair shop software for your whole team"

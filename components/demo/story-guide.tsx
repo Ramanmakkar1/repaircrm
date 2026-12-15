@@ -453,7 +453,7 @@ export function GuideRail(props: GuideProps) {
     <aside
       aria-label="Guided tour"
       data-demo-guide="desktop"
-      className="hidden w-[288px] shrink-0 flex-col self-start rounded-[22px] border lg:flex xl:w-[340px]"
+      className="demo-guide-rail hidden w-[288px] shrink-0 flex-col self-start overflow-hidden rounded-[22px] border lg:sticky lg:top-[68px] lg:flex xl:w-[340px]"
       style={{
         backgroundColor: "var(--lp-card)",
         borderColor: "var(--lp-border)",

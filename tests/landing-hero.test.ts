@@ -78,3 +78,20 @@ describe("real counter preview", () => {
     expect(out).not.toMatch(/<(button|input|select|textarea|a)[\s>]/);
   });
 });
+
+describe("one website header and footer", () => {
+  it("is drawn by the home page, the marketing pages and the sign-in family alike", () => {
+    for (const file of [
+      "components/landing-home/landing-home-client.tsx",
+      "components/marketing/shell.tsx",
+      "components/public/public-site.tsx",
+    ]) {
+      const src = read(file);
+      expect(src, file).toContain('from "@/components/landing/hero/navbar"');
+      expect(src, file).toContain('from "@/components/landing/footer"');
+    }
+  });
+  it("keeps the same links in the same order everywhere", () => {
+    expect(NAV_ITEMS.map((l) => l.label)).toEqual(["Features", "Pricing", "Live demo", "Compare", "Guides", "Contact"]);
+  });
+});

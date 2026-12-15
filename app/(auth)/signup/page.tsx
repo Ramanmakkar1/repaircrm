@@ -49,8 +49,8 @@ export default async function SignupPage({
         <>
           {/* Creates the same Shop + Main location + OWNER a password signup
               does, then lands on the same /setup wizard. */}
-          <GoogleButton intent="signup" label="Sign up with Google" className="rounded-full" />
-          <AuthDivider />
+          <GoogleButton intent="signup" className="rounded-full" />
+          <AuthDivider label="or sign up with email" />
         </>
       ) : null}
 

@@ -24,11 +24,11 @@ export function RepairPilotMark({ className }: { className?: string }) {
 }
 
 /** Shared wordmark: one spelling and weight treatment across every surface. */
-export function RepairPilotWordmark({ className }: { className?: string }) {
+export function RepairPilotWordmark({ className, accentClassName }: { className?: string; accentClassName?: string }) {
   return (
     <span className={cn("tracking-tight", className)}>
       <span className="font-medium">Repairs </span>
-      <span className="font-bold text-[#2563eb]">helper</span>
+      <span className={cn("font-bold text-[#2563eb]", accentClassName)}>helper</span>
     </span>
   );
 }

@@ -203,7 +203,7 @@ export function CustomerInvoices({
       )}
 
       {estimates.length > 0 ? (
-        <Group title="Estimates" count={estimateTotal}>
+        <Group title="Quotes" count={estimateTotal}>
           <RecordGrid className="md:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-2">
             {estimates.map((estimate) => (
               <li key={estimate.id}>

@@ -239,7 +239,7 @@ export function EstimatesCard({
   return (
     <SectionCard
       icon={ICONS.estimate}
-      title="Estimates"
+      title="Quotes"
       count={total}
       viewAllHref={`/estimates?customerId=${customerId}`}
       empty="No estimates written yet."

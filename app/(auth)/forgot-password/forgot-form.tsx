@@ -7,7 +7,7 @@ import {
   forgotPasswordAction,
   type SecurityFormState,
 } from "../security-actions";
-import { ErrorBanner, Field, SubmitButton } from "../form-parts";
+import { emailProblem, ErrorBanner, Field, SubmitButton, useInlineCheck } from "../form-parts";
 
 /**
  * Success is a dead end on purpose: once the reply is showing, the form is
@@ -19,6 +19,7 @@ export function ForgotForm() {
     forgotPasswordAction,
     undefined,
   );
+  const { errors, onSubmit } = useInlineCheck((data) => ({ email: emailProblem(String(data.get("email") ?? "")) }));
 
   if (state?.message) {
     return (
@@ -34,7 +35,7 @@ export function ForgotForm() {
   }
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form action={formAction} onSubmit={onSubmit} noValidate className="space-y-5">
       <ErrorBanner message={state?.error} />
 
       <Field
@@ -42,7 +43,8 @@ export function ForgotForm() {
         name="email"
         type="email"
         autoComplete="email"
-        placeholder="you@shop.com"
+        placeholder="e.g. you@shop.com"
+        error={errors.email}
       />
 
       <SubmitButton pendingLabel="Sending…">Send reset link</SubmitButton>

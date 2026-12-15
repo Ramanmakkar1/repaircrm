@@ -34,11 +34,10 @@ const TAB_KEY: Record<string, string> = {
 };
 
 /**
- * The phone tab bar: four places and Ask, from the same till list as the rail
- * (tillRail), so the names always match. The first three places (POS, Repairs,
- * Customers for the counter; Repairs, Customers and the next place for a
- * technician), then More, which holds Stock, Reports and every other tool.
- * There is no Home tab: the first place is home.
+ * The phone tab bar: four places and Ask, from the same list as the rail
+ * (tillRail), so the names always match: Home, the next two places (POS and
+ * Repairs for the counter; Repairs and Customers for a technician), then More,
+ * which holds Customers, Stock, Reports and every other tool.
  */
 export function phoneTabs(
   role: string,

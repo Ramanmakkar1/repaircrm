@@ -1,5 +1,6 @@
 import { bestCatalogMatch, bestDeviceEntry, catalogEntryByKey, hasPartWord, isServiceName } from "@/lib/catalog/match";
 import type { CatalogEntry } from "@/lib/catalog/types";
+import { deviceArt } from "@/lib/dashboard/device-art";
 
 /**
  * Which picture a product shows, best first: its own uploaded photo, the catalog picture someone chose
@@ -64,7 +65,8 @@ export function productImageKind(product: ProductImageInput): ProductImageKind {
 export function deviceImageSource(text: string): { src: string; label: string; kind: DeviceKind } | null {
   const entry = bestDeviceEntry(text);
   const kind = entry ? DEVICE_KIND[entry.key] : undefined;
-  return entry && kind ? { src: entry.image, label: entry.label, kind } : null;
+  // The picture is the family's 3D one (same set as Home), never a product photo.
+  return entry && kind ? { src: deviceArt(entry.image) ?? entry.image, label: entry.label, kind } : null;
 }
 
 export function productImageSource(product: ProductImageInput) {

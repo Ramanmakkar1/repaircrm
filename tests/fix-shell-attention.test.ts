@@ -32,7 +32,7 @@ describe("the Needs you list", () => {
     expect(items.find((item) => item.key === "replies")?.href).toBe("/tickets?status=needs-reply");
     expect(items.find((item) => item.key === "enquiries")?.href).toBe("/leads?status=NEW");
     expect(items.find((item) => item.key === "ready")?.href).toBe("/tickets?status=Ready%20for%20Pickup");
-    expect(items.every((item) => item.photo.startsWith("/images/"))).toBe(true);
+    expect(items.every((item) => item.photo.startsWith("/images/home3d/"))).toBe(true);
   });
 
   it("never shows a technician the money count", () => {

@@ -1,8 +1,8 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 
 import { PublicSite } from "@/components/public/public-site";
+import { Sprite, StageFloor, StageParallax } from "@/components/stage/stage";
 
 import { AuthFrame } from "./auth-frame";
 
@@ -29,34 +29,29 @@ const BENEFITS = [
   "Works on a phone, a counter tablet or a desktop",
 ] as const;
 
-/** What a new shop gets, beside the create-a-shop form on wide screens. */
+/** What a new shop gets, on a small 3D stage beside the create-a-shop form on wide screens. */
 function SignupBenefits() {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_200px] items-center gap-10">
-      <div>
-        <p className="text-sm font-semibold text-(--site-accent-ink)">Free during early access</p>
-        <h2 className="mt-3 text-[2.25rem] leading-[1.12] font-bold tracking-[-0.045em] text-balance">
-          Your whole repair counter in one place.
-        </h2>
-        <ul className="mt-7 space-y-4">
+    <StageParallax className="auth-stage">
+      <StageFloor />
+      <Sprite name="screws" depth={0.4} delay={2} className="right-[8%] top-[8%] w-[48px]" sizes="48px" />
+      <div className="relative z-10">
+        <p className="text-sm font-semibold text-[#93c5fd]">Free during early access</p>
+        <h2 className="rh-stage-title mt-3 text-[2.1rem] leading-[1.12]">Your whole repair counter in one place.</h2>
+        <ul className="mt-6 space-y-3.5">
           {BENEFITS.map((line) => (
-            <li key={line} className="flex items-start gap-3 text-base leading-relaxed text-(--site-muted)">
-              <span className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full bg-(--accent-soft) text-(--site-accent-ink)">
+            <li key={line} className="rh-stage-lede flex items-start gap-3 text-base leading-relaxed">
+              <span className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full bg-[#2563eb]/30 text-[#bfdbfe]">
                 <Check aria-hidden className="size-3.5" strokeWidth={3} />
               </span>
               {line}
             </li>
           ))}
         </ul>
+        <div className="relative mx-auto mt-6 aspect-[1/1] w-[46%]">
+          <Sprite name="toolbox" depth={0.6} className="inset-x-0 top-0 w-full" sizes="280px" />
+        </div>
       </div>
-      <Image
-        src="/marketing/app/job-phone.webp"
-        alt="A repair job open in Repairs helper on a phone"
-        width={1170}
-        height={2532}
-        sizes="200px"
-        className="h-auto w-full rounded-[28px] border-[6px] border-neutral-900 bg-neutral-900 shadow-xl"
-      />
-    </div>
+    </StageParallax>
   );
 }

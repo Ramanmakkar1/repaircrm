@@ -249,9 +249,9 @@ describe("CustomerInvoices", () => {
     expect(html).not.toContain("See all");
   });
 
-  it("keeps the estimates, as their own group under the invoices", () => {
+  it("keeps the quotes, as their own group under the invoices", () => {
     const html = render({ invoices: [invoice], invoiceTotal: 1, estimates: [estimate], estimateTotal: 1 });
-    expect(html.indexOf("Invoices")).toBeLessThan(html.indexOf("Estimates"));
+    expect(html.indexOf("Invoices")).toBeLessThan(html.indexOf("Quotes"));
     expect(html).toContain('href="/estimates/est_1"');
     expect(html).toContain("Estimate #1004");
     expect(html).toContain("Approved Sep 22");
@@ -270,7 +270,7 @@ describe("CustomerInvoices", () => {
     const html = render({});
     expect(html).toContain("No invoices yet");
     expect(html).toContain('href="/invoices/new?customerId=cus_1"');
-    expect(html).not.toContain("Estimates");
+    expect(html).not.toContain("Quotes");
   });
 });
 

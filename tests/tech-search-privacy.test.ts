@@ -111,8 +111,8 @@ describe("hub tiles for a technician", () => {
     }
   });
 
-  it("the owner still gets New estimate in More tools", () => {
+  it("the owner still gets New quote in More tools", () => {
     const labels = workspaceActions(TOUCH_WORKSPACES.tools, "OWNER").map((action) => action.label);
-    expect(labels).toContain("New estimate");
+    expect(labels).toContain("New quote");
   });
 });

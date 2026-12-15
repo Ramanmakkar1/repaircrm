@@ -4,7 +4,7 @@ import { useActionState } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { EmailCodePurpose } from "@/lib/email-code";
-import { CodeField, ErrorBanner, Field, SubmitButton } from "../form-parts";
+import { CodeField, emailProblem, ErrorBanner, Field, SubmitButton, useInlineCheck } from "../form-parts";
 import { emailCodeAction, type CodeState } from "./actions";
 
 /**
@@ -14,8 +14,25 @@ import { emailCodeAction, type CodeState } from "./actions";
  */
 export function EmailCodeForm({ purpose }: { purpose: EmailCodePurpose }) {
   const [state, action, pending] = useActionState(emailCodeAction.bind(null, purpose), {} as CodeState);
+  const { errors, onSubmit } = useInlineCheck((data) => {
+    // "Send me a new code" needs no code typed.
+    if (state.challenge) {
+      const code = String(data.get("code") ?? "").trim();
+      return { code: /^\d{6}$/.test(code) ? undefined : "Enter the 6 numbers from the email." };
+    }
+    return { email: emailProblem(String(data.get("email") ?? "")) };
+  });
   return (
-    <form action={action} className="space-y-5">
+    <form
+      action={action}
+      onSubmit={(e) => {
+        const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+        if (submitter?.value === "resend") return;
+        onSubmit(e);
+      }}
+      noValidate
+      className="space-y-5"
+    >
       <ErrorBanner message={state.error} />
       {state.challenge ? (
         <>
@@ -31,6 +48,7 @@ export function EmailCodeForm({ purpose }: { purpose: EmailCodePurpose }) {
             maxLength={6}
             autoComplete="one-time-code"
             placeholder="123456"
+            error={errors.code}
           />
           <SubmitButton pendingLabel="Checking the code…">
             {purpose === "login" ? "Sign in" : "Continue to reset password"}
@@ -53,7 +71,7 @@ export function EmailCodeForm({ purpose }: { purpose: EmailCodePurpose }) {
         </>
       ) : (
         <>
-          <Field name="email" type="email" label="Email address" autoComplete="email" placeholder="you@yourshop.com" />
+          <Field name="email" type="email" label="Email address" autoComplete="email" placeholder="e.g. you@shop.com" error={errors.email} />
           <SubmitButton pendingLabel="Sending the code…">Email me a code</SubmitButton>
         </>
       )}

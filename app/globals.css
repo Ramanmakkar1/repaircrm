@@ -160,6 +160,17 @@
   :root:not([data-theme="light"]) .rf-photo-frame:not(:has(img)) { background: var(--surface-hover); }
 }
 
+/*
+ * Home's picture tiles (components/counter/home-tile.tsx): the glossy 3D
+ * objects are cut out (transparent), so they sit on a soft stage: a faint cool
+ * glow on white in Light, a quiet lift of the card in Dark.
+ */
+.rf-tile-stage { background: radial-gradient(120% 90% at 50% 70%, #eef3fb 0%, #ffffff 70%); }
+:root[data-theme="dark"] .rf-tile-stage { background: radial-gradient(120% 90% at 50% 70%, #262a33 0%, var(--surface) 72%); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .rf-tile-stage { background: radial-gradient(120% 90% at 50% 70%, #262a33 0%, var(--surface) 72%); }
+}
+
 /* Moving between areas: a calm 200ms fade (app/(app)/template.tsx). Opacity only. */
 @keyframes rf-page-enter { from { opacity: 0; } to { opacity: 1; } }
 .rf-page-enter { animation: rf-page-enter 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
@@ -276,9 +287,10 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
  * the homepage has its own --lp-* set in components/landing-home/landing.css,
  * kept in step with these values)
  * ------------------------
- * White cards on a whisper-slate canvas with one royal-blue action accent
- * (--accent #2563eb: the primary button, the active tab, the active rail row,
- * links and focus rings), and six semantic status colors used consistently across the
+ * White and neutral palette with a solid black action accent (--accent
+ * #111111: the one primary button, the active tab, the active rail row),
+ * a darker blue only for small accent text (--accent-soft-foreground) and
+ * focus rings, and six semantic status colors used consistently across the
  * app. Every small-text foreground below is at least 4.5:1 on the surface it
  * sits on (WCAG AA at 12-13px) in light and dark:
  *   new         → blue     (fresh, untouched)
@@ -288,9 +300,10 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
  *   resolved    → green    (done, closed out)
  *   overdue     → red      (stale / past due — needs attention)
  *
- * Cards and the rail are #ffffff on a #f8fafc canvas. Definition comes from
- * crisp 1px borders plus very soft, layered shadows. Nothing in the palette
- * carries a warm cast.
+ * The canvas, the rail and every card are all #ffffff. Definition comes from
+ * crisp hairline borders plus very soft, layered shadows, never from a tinted
+ * background. Nothing in the palette carries a warm cast. (Restored from the
+ * pre-2026-11-29 design; DESIGN.md documents it.)
  *
  * Raw values live on :root / dark media query. The @theme inline block below
  * maps them to Tailwind v4 utility tokens (bg-background, text-foreground,
@@ -298,40 +311,40 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
  */
 
 :root {
-  /* surfaces — white cards and rail on a whisper-slate canvas; hairlines do the separating */
-  --background: #f8fafc; /* app canvas: a breath of slate, so white cards read as cards */
+  /* surfaces — all white: canvas, rail and cards; hairlines do the separating */
+  --background: #ffffff; /* app canvas */
   --sidebar-bg: #ffffff; /* the rail, divided from the page by its border */
-  /* The till rail: dark ink in both themes, so the working screen reads as a counter terminal. */
-  --rail-bg: #0f172a;
-  --rail-hover: #1e293b;
-  --rail-foreground: #cbd5e1; /* 11.6:1 on rail-bg */
-  --rail-foreground-strong: #ffffff;
-  --rail-brand: #60a5fa; /* the wordmark blue "helper", lifted for the dark rail */
+  /* The rail: white like the canvas, divided by its hairline; the active row is the black accent. */
+  --rail-bg: #ffffff;
+  --rail-hover: #f1f4f8;
+  --rail-foreground: #565a60; /* 6.6:1 on white */
+  --rail-foreground-strong: #111214;
+  --rail-brand: #0058d6; /* the wordmark blue "helper" */
   --surface: #ffffff; /* cards, topbar, popovers */
-  --surface-hover: #f1f5f9; /* hovers, chips, table header bands */
-  --overlay: rgb(15 23 42 / 0.45);
+  --surface-hover: #f1f4f8; /* hovers, chips, table header bands */
+  --overlay: rgb(15 18 26 / 0.4);
 
   /* borders — cool hairlines, still the main source of card definition */
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --border: #e3e8ee;
+  --border-strong: #cfd7e3;
 
   /* text — the cool blue-gray ramp that reads as "financial software" */
-  --foreground: #0f172a;
-  --muted-foreground: #475569; /* 7.6:1 on white, 6.9:1 on surface-hover */
-  --faint-foreground: #64748b; /* 4.8:1 on white: AA at 12px */
+  --foreground: #111214;
+  --muted-foreground: #565a60; /* 6.6:1 on white, 6.0:1 on surface-hover */
+  --faint-foreground: #686d75; /* 5.2:1 on white: AA at 12px */
 
   /*
-   * One confident royal blue, the same as the homepage (landing.css --lp-accent):
-   * the primary button, the active tab, the active rail row, links and focus.
-   * Status colors stay distinct so the repair board still reads at a glance.
+   * Primary actions and the active page use solid black for a clear,
+   * predictable hierarchy. Status colors remain distinct so the repair board
+   * still communicates urgency at a glance.
    */
-  --accent: #2563eb; /* white text on it: 5.2:1 */
-  --accent-hover: #1d4ed8;
+  --accent: #111111; /* white text on it: 18.9:1 */
+  --accent-hover: #333333;
   --accent-foreground: #ffffff;
-  --accent-soft: #eff6ff;
-  --accent-soft-foreground: #1d4ed8; /* 6.3:1 on accent-soft */
+  --accent-soft: #f3f6ff;
+  --accent-soft-foreground: #0058d6; /* 5.8:1 on accent-soft */
 
-  --ring: #2563eb;
+  --ring: #006aff;
 
   /* destructive (also doubles as the "overdue" status color) */
   --destructive: #b91c1c; /* 6.5:1 on white, 5.3:1 on destructive-soft (#dc2626 was 4.0) */
@@ -370,36 +383,41 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
   --status-overdue-fg: #991b1b;
 
   /* cool slate, so shadows never muddy the white */
-  --shadow-color: 15 23 42;
+  --shadow-color: 16 24 40;
 
   /* soft tinted "chip" surfaces for icon badges on cards */
-  --chip-accent-bg: #f1f5f9;
-  --chip-accent-fg: #1e293b;
+  --chip-accent-bg: #f0f1f2;
+  --chip-accent-fg: #24262a;
 }
 
 @theme inline {
-  /* Manrope everywhere (loaded once in app/layout.tsx), the homepage's face. */
+  /*
+   * The device's own UI face in the signed-in app (San Francisco on an iPad,
+   * Segoe UI on a counter PC, Roboto on Android): native-feeling and the
+   * clearest at small sizes. The public pages keep Manrope (--site-font-sans).
+   */
   --font-sans:
-    var(--site-font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-    Roboto, Helvetica, Arial, sans-serif;
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
+    Arial, "Helvetica Neue", sans-serif;
 
   --font-mono:
     ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     "Liberation Mono", monospace;
 
   /*
-   * Soft, calm geometry. The scale names are Tailwind's own, so every
-   * existing `rounded-*` picks this up without a rename:
-   *   sm 6px · md 8px (buttons, inputs, pills) · lg 10px (small cards, tiles)
-   *   xl 12px (cards, tables, panels) · 2xl 16px (big tiles, dialogs) · 3xl 20px
+   * Tight, engineered geometry (restored). The scale names are Tailwind's own,
+   * so every `rounded-*` picks this up without a rename:
+   *   sm 4px · md 6px (controls) · lg/xl 8px (cards) · 2xl 12px (dialogs, tiles)
+   * Nothing in the app chrome goes above 12px; `rounded-full` stays for
+   * avatars, dots and count bubbles.
    */
-  --radius-xs: 0.25rem; /*   4px  */
-  --radius-sm: 0.375rem; /*  6px  */
-  --radius-md: 0.5rem; /*    8px  — buttons, inputs, badges */
-  --radius-lg: 0.625rem; /* 10px  — small cards, tiles */
-  --radius-xl: 0.75rem; /*  12px  — cards, tables, panels */
-  --radius-2xl: 1rem; /*    16px  — big tiles, dialogs */
-  --radius-3xl: 1.25rem; /* 20px  — hero panels */
+  --radius-xs: 0.1875rem; /* 3px  */
+  --radius-sm: 0.25rem; /*    4px  */
+  --radius-md: 0.375rem; /*   6px  — buttons, inputs, badges */
+  --radius-lg: 0.5rem; /*     8px  — cards, tables, panels */
+  --radius-xl: 0.5rem; /*     8px  */
+  --radius-2xl: 0.75rem; /*  12px  — dialogs, picture tiles: the largest shape */
+  --radius-3xl: 0.75rem; /*  12px  */
 
   /*
    * One type scale. Use these instead of text-[15px] and friends:
@@ -514,32 +532,31 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
  */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --background: #0b1120; /* canvas sits BELOW the rail and cards (homepage night navy) */
-    --sidebar-bg: #0e1526;
-    --rail-bg: #050a17;
-    --rail-hover: #16213a;
-    --rail-foreground: #b4c0d3;
-    --rail-foreground-strong: #ffffff;
+    --background: #0a0b0d; /* canvas sits BELOW the rail and cards */
+    --sidebar-bg: #101216;
+    --rail-bg: #101216;
+    --rail-hover: #1e2128;
+    --rail-foreground: #a4a7ad;
+    --rail-foreground-strong: #f2f3f4;
     --rail-brand: #60a5fa; /* the wordmark blue "helper", lifted for the dark rail */
-    --surface: #111827;
-    --surface-hover: #1a2436;
-    --overlay: rgb(2 6 23 / 0.65);
+    --surface: #15171c;
+    --surface-hover: #1e2128;
+    --overlay: rgb(0 0 0 / 0.6);
 
-    --border: #24324a;
-    --border-strong: #364969;
+    --border: #262b33;
+    --border-strong: #363c46;
 
-    --foreground: #f8fafc;
-    --muted-foreground: #a8b4c7; /* 8.4:1 on surface */
-    --faint-foreground: #8696ad; /* 5.9:1 on surface */
+    --foreground: #f2f3f4;
+    --muted-foreground: #a4a7ad; /* 8.4:1 on surface */
+    --faint-foreground: #858a92; /* 5.9:1 on surface */
 
-    /* Same blue as Light: white text on #3b82f6 is only 3.7:1, too faint for 15px words. */
-    --accent: #2563eb;
-    --accent-hover: #1d4ed8;
-    --accent-foreground: #ffffff;
-    --accent-soft: rgb(59 130 246 / 0.16);
-    --accent-soft-foreground: #93c5fd;
+    --accent: #f1f2f3;
+    --accent-hover: #d9dbde;
+    --accent-foreground: #111214;
+    --accent-soft: #292c31;
+    --accent-soft-foreground: #f1f2f3;
 
-    --ring: #60a5fa;
+    --ring: #aeb2b9;
 
     --destructive: #f4736c;
     --destructive-hover: #f78e88;
@@ -572,39 +589,38 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
 
     --shadow-color: 0 0 0;
 
-    --chip-accent-bg: #1e293b;
-    --chip-accent-fg: #e2e8f0;
+    --chip-accent-bg: #292c31;
+    --chip-accent-fg: #f1f2f3;
   }
 }
 
 :root[data-theme="dark"],
 [data-theme="dark"] {
-  --background: #0b1120; /* canvas sits BELOW the rail and cards (homepage night navy) */
-  --sidebar-bg: #0e1526;
-  --rail-bg: #050a17;
-  --rail-hover: #16213a;
-  --rail-foreground: #b4c0d3;
-  --rail-foreground-strong: #ffffff;
+  --background: #0a0b0d; /* canvas sits BELOW the rail and cards */
+  --sidebar-bg: #101216;
+  --rail-bg: #101216;
+  --rail-hover: #1e2128;
+  --rail-foreground: #a4a7ad;
+  --rail-foreground-strong: #f2f3f4;
   --rail-brand: #60a5fa; /* the wordmark blue "helper", lifted for the dark rail */
-  --surface: #111827;
-  --surface-hover: #1a2436;
-  --overlay: rgb(2 6 23 / 0.65);
+  --surface: #15171c;
+  --surface-hover: #1e2128;
+  --overlay: rgb(0 0 0 / 0.6);
 
-  --border: #24324a;
-  --border-strong: #364969;
+  --border: #262b33;
+  --border-strong: #363c46;
 
-  --foreground: #f8fafc;
-  --muted-foreground: #a8b4c7; /* 8.4:1 on surface */
-  --faint-foreground: #8696ad; /* 5.9:1 on surface */
+  --foreground: #f2f3f4;
+  --muted-foreground: #a4a7ad; /* 8.4:1 on surface */
+  --faint-foreground: #858a92; /* 5.9:1 on surface */
 
-  /* Same blue as Light: white text on #3b82f6 is only 3.7:1, too faint for 15px words. */
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-foreground: #ffffff;
-  --accent-soft: rgb(59 130 246 / 0.16);
-  --accent-soft-foreground: #93c5fd;
+  --accent: #f1f2f3;
+  --accent-hover: #d9dbde;
+  --accent-foreground: #111214;
+  --accent-soft: #292c31;
+  --accent-soft-foreground: #f1f2f3;
 
-  --ring: #60a5fa;
+  --ring: #aeb2b9;
 
   --destructive: #f4736c;
   --destructive-hover: #f78e88;
@@ -637,8 +653,8 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
 
   --shadow-color: 0 0 0;
 
-  --chip-accent-bg: #1e293b;
-  --chip-accent-fg: #e2e8f0;
+  --chip-accent-bg: #292c31;
+  --chip-accent-fg: #f1f2f3;
 }
 
 /*

@@ -20,6 +20,7 @@ const { NeedsYouSection } = await import("@/components/dashboard/needs-you");
 const { PopularCard, SellingCard, WorkloadCard } = await import("@/components/dashboard/team-demand");
 const { AppointmentsCard, StockWatchCard } = await import("@/components/dashboard/coming-up");
 const { MyQueueSection } = await import("@/components/dashboard/my-queue");
+const { TodayStripView } = await import("@/components/dashboard/today-strip");
 const { AssistantPanel } = await import("@/components/dashboard/assistant-panel");
 
 /**
@@ -80,10 +81,10 @@ describe("the header", () => {
     expect(text(header)).toContain("Shop overview · Demo Repair Shop · Downtown · Saturday, October 3");
   });
 
-  it("has New repair first and New sale second, as big links", () => {
-    expect(links(header)).toEqual(["/tickets/new", "/pos"]);
-    expect(text(header).indexOf("New repair")).toBeLessThan(text(header).indexOf("New sale"));
-    expect(header.match(/data-touch-control/g)).toHaveLength(2);
+  it("has New sale as one quiet link; New repair stays in the top bar only", () => {
+    expect(links(header)).toEqual(["/pos"]);
+    expect(text(header)).not.toContain("New repair");
+    expect(header.match(/data-touch-control/g)).toHaveLength(1);
   });
 
   it("drops the name and the branch when it has none", () => {
@@ -316,9 +317,9 @@ describe("Needs you now", () => {
     expect(text(markup)).toContain("You are all caught up");
     expect(links(markup)).toEqual(["/tickets/new"]);
     expect(text(markup)).toContain("New repair");
-    // A picture, decorative: an icon hidden from screen readers.
-    expect(markup).toContain("lucide-shopping-bag");
-    expect(markup).toContain('aria-hidden="true"');
+    // A picture, decorative: the 3D "all clear" badge with empty alt text.
+    expect(markup).toContain("/images/home3d/empty-clear.webp");
+    expect(markup).toContain('alt=""');
   });
 
   it("shows each thing as a picture, one sentence and one button", () => {
@@ -506,6 +507,36 @@ describe("a technician's own queue", () => {
     expect(text(markup)).toContain("You have 1 open repair. It is late.");
     expect(links(markup)).toContain("/tickets/t_1");
     expect(text(markup)).toContain("In Progress");
+  });
+});
+
+describe("the strip for Home", () => {
+  const strip = html(React.createElement(TodayStripView, { data: { todayKey: "2026-10-03", takingsCents: 10_300, owedCents: 83_812, owedTruncated: false, readyCount: 2 } }));
+
+  it("shows the three numbers, each a link to the list behind it, and a link to the overview", () => {
+    const readable = text(strip);
+    expect(readable).toContain("Takings today $103.00");
+    expect(readable).toContain("Owed to you $838.12");
+    expect(readable).toContain("Ready for pickup 2");
+    expect(readable).toContain("Shop overview");
+    expect(links(strip)).toEqual([
+      "/reports?period=custom&from=2026-10-03&to=2026-10-03",
+      "/invoices?status=unpaid",
+      "/tickets?status=Ready%20for%20Pickup",
+      "/dashboard",
+    ]);
+  });
+
+  it("is a labelled landmark made of big touch targets", () => {
+    expect(strip).toContain('aria-label="Today at a glance"');
+    expect(strip.match(/data-touch-control/g)).toHaveLength(4);
+  });
+
+  it("marks the owed figure as a minimum when it is truncated", () => {
+    const markup = html(React.createElement(TodayStripView, { data: { todayKey: "2026-10-03", takingsCents: 0, owedCents: 5000, owedTruncated: true, readyCount: 0 } }));
+    expect(text(markup)).toContain("Owed to you $50.00+");
+    expect(text(markup)).toContain("Takings today $0.00");
+    expect(text(markup)).toContain("Ready for pickup 0");
   });
 });
 

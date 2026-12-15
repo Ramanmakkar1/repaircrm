@@ -18,7 +18,7 @@ import {
   toggleWorkspaceModule,
   updateShopTypeForScope,
 } from "@/lib/shop-profile-ui";
-import { tailoredRail } from "@/components/shell/rail-items";
+import { tailoredRail, tillRail } from "@/components/shell/rail-items";
 import { railCurrent } from "@/components/shell/app-rail";
 import { phoneTabs } from "@/components/shell/mobile-navigation";
 import { DemoBar } from "@/components/shell/demo-bar";
@@ -41,15 +41,18 @@ describe("4 repair shop type presets", () => {
     expect(demoNames.size).toBe(4);
   });
 
-  it("enables Counter POS by default for every shop type, with POS on the rail in each type's own words", () => {
+  it("enables Counter POS by default for every shop type, with the same names on the rail in every type", () => {
     for (const id of SHOP_TYPE_IDS) {
       expect(defaultModulesForShopType(id).counter_pos, id).toBe(true);
       const nav = getShopTypePreset(id).coreNav;
       expect(nav, id).toHaveLength(5);
       expect(nav[3], id).toMatchObject({ key: "sales", label: "POS", href: "/pos" });
     }
-    // Each type keeps its own words for the other places.
-    expect(getShopTypePreset("computer_laptop").coreNav.map((n) => n.label)).toEqual(["Home", "Bench", "Customers", "POS", "Parts"]);
+    // One name per area in every shop type.
+    for (const id of SHOP_TYPE_IDS) {
+      expect(getShopTypePreset(id).coreNav.map((n) => n.label), id).toEqual(["Home", "Repairs", "Customers", "POS", "Stock"]);
+      expect(getShopTypePreset(id).coreNav.every((n) => n.shortLabel === n.label), id).toBe(true);
+    }
   });
 
   it("validates shop type ids safely", () => {
@@ -219,10 +222,10 @@ describe("uncluttered tailored sidebar & strict TECH privacy", () => {
       }
       expect(allHrefs).toContain("/tickets");
       expect(allHrefs).toContain("/counter");
-      // Short labels fit cleanly on the slim 96px rail without truncating "Appointments".
+      // One name per area: Appointments is Appointments on the rail too.
       const apptItem = rail.core.find((i) => i.href === "/appointments");
       if (apptItem) {
-        expect(apptItem.shortLabel).toBe("Booking");
+        expect(apptItem.shortLabel).toBe("Appointments");
       }
     },
   );
@@ -298,7 +301,8 @@ describe("uncluttered tailored sidebar & strict TECH privacy", () => {
     expect(consoleTabs.map((t) => t.href)).not.toContain("/estimates");
     const consolePosOff = phoneTabs("OWNER", "console_microsoldering", { ...defaultModulesForShopType("console_microsoldering"), counter_pos: false });
     expect(consolePosOff.map((t) => t.href)).not.toContain("/pos");
-    expect(consolePosOff.map((t) => t.href)).toContain("/estimates");
+    // Quotes takes the till's place in the rail; on a phone it is carried by More (Home, then two places).
+    expect(tillRail("OWNER", "console_microsoldering", { ...defaultModulesForShopType("console_microsoldering"), counter_pos: false }).items.map((t) => t.href)).toContain("/estimates");
 
     const techTabs = phoneTabs("TECH", "phone_tablet", defaultModulesForShopType("phone_tablet"));
     expect(techTabs.map((t) => t.href)).not.toContain("/pos");

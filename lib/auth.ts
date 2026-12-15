@@ -261,7 +261,8 @@ export const loginSchema = z.object({
 
 export const signupSchema = z.object({
   shopName: z.string().trim().min(2, "Shop name is required"),
-  name: z.string().trim().min(2, "Your name is required"),
+  // Asked in setup afterwards (Shop step), so sign-up is shop, email, password.
+  name: z.string().trim().max(120).optional().default(""),
   email: emailField,
   password: z.string().min(8, "Password must be at least 8 characters"),
 });
@@ -370,9 +371,20 @@ export async function login(
  * then signs that owner in. All three rows are written in one transaction so a
  * half-created shop can never exist.
  */
+/**
+ * A starting name for the owner when sign-up did not ask: "alex.rivera@…"
+ * becomes "Alex Rivera". The Shop step of setup shows it to be corrected.
+ */
+export function nameFromEmail(email: string): string {
+  const local = email.split("@")[0] ?? "";
+  const words = local.replace(/[0-9]+/g, " ").split(/[._+-]+|\s+/).filter(Boolean);
+  const name = words.map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(" ").trim();
+  return name.length >= 2 ? name.slice(0, 120) : "Shop owner";
+}
+
 export async function signup(input: {
   shopName: string;
-  name: string;
+  name?: string;
   email: string;
   password: string;
 }): Promise<AuthResult> {
@@ -390,7 +402,7 @@ export async function signup(input: {
 
   const user = await createShopWithOwner({
     shopName: parsed.data.shopName,
-    name: parsed.data.name,
+    name: parsed.data.name.length >= 2 ? parsed.data.name : nameFromEmail(email),
     email,
     passwordHash: await hashPassword(parsed.data.password),
   });

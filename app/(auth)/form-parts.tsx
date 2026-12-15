@@ -30,6 +30,9 @@ export function Field({
   defaultValue,
   minLength,
   fineAutoFocus = false,
+  error,
+  hint,
+  labelAside,
 }: {
   label: string;
   name: string;
@@ -41,6 +44,12 @@ export function Field({
   minLength?: number;
   /** Take the cursor on arrival with a mouse (not on a phone, where it would pop the keyboard). */
   fineAutoFocus?: boolean;
+  /** What is wrong with this field, shown under it in words (not a browser bubble). */
+  error?: string;
+  /** A small link on the label's line, at the right (Forgot password?). */
+  labelAside?: React.ReactNode;
+  /** A short line under the field that stays visible (what a good value looks like). */
+  hint?: string;
 }) {
   const ref = useFineAutoFocus<HTMLInputElement>(fineAutoFocus && type !== "password");
   if (type === "password") {
@@ -52,6 +61,9 @@ export function Field({
         placeholder={placeholder}
         required={required}
         minLength={minLength}
+        error={error}
+        hint={hint}
+        labelAside={labelAside}
       />
     );
   }
@@ -70,9 +82,38 @@ export function Field({
         required={required}
         minLength={minLength}
         defaultValue={defaultValue}
-        className={AUTH_CONTROL}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(name, error, hint)}
+        className={error ? `${AUTH_CONTROL} ${INVALID}` : AUTH_CONTROL}
       />
+      <FieldMessage name={name} error={error} hint={hint} />
     </div>
+  );
+}
+
+const INVALID = "border-destructive focus-visible:ring-destructive";
+
+function describedBy(name: string, error?: string, hint?: string): string | undefined {
+  const ids = [error ? `${name}-error` : null, hint ? `${name}-hint` : null].filter(Boolean);
+  return ids.length ? ids.join(" ") : undefined;
+}
+
+/** The words under a field: what went wrong (red, with an icon) and the standing hint. */
+function FieldMessage({ name, error, hint }: { name: string; error?: string; hint?: string }) {
+  return (
+    <>
+      {error ? (
+        <p id={`${name}-error`} className="flex items-start gap-1.5 text-label font-medium text-destructive">
+          <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+          <span>{error}</span>
+        </p>
+      ) : null}
+      {hint ? (
+        <p id={`${name}-hint`} className="text-label text-muted-foreground">
+          {hint}
+        </p>
+      ) : null}
+    </>
   );
 }
 
@@ -84,6 +125,9 @@ export function PasswordField({
   placeholder,
   required = true,
   minLength,
+  error,
+  hint,
+  labelAside,
 }: {
   label: string;
   name: string;
@@ -91,13 +135,19 @@ export function PasswordField({
   placeholder?: string;
   required?: boolean;
   minLength?: number;
+  error?: string;
+  hint?: string;
+  labelAside?: React.ReactNode;
 }) {
   const [shown, setShown] = React.useState(false);
   return (
     <div className="space-y-2">
-      <Label htmlFor={name} className="text-body">
-        {label}
-      </Label>
+      <div className="flex items-center justify-between gap-3">
+        <Label htmlFor={name} className="text-body">
+          {label}
+        </Label>
+        {labelAside}
+      </div>
       <div className="relative">
         <Input
           id={name}
@@ -107,7 +157,9 @@ export function PasswordField({
           placeholder={placeholder}
           required={required}
           minLength={minLength}
-          className={`${AUTH_CONTROL} pr-24`}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(name, error, hint)}
+          className={`${AUTH_CONTROL} pr-24${error ? ` ${INVALID}` : ""}`}
         />
         <button
           type="button"
@@ -120,6 +172,7 @@ export function PasswordField({
           {shown ? "Hide" : "Show"}
         </button>
       </div>
+      <FieldMessage name={name} error={error} hint={hint} />
     </div>
   );
 }
@@ -133,6 +186,7 @@ export function CodeField({
   maxLength,
   inputMode = "text",
   pattern,
+  error,
 }: {
   label: string;
   name: string;
@@ -141,6 +195,7 @@ export function CodeField({
   maxLength?: number;
   inputMode?: "text" | "numeric";
   pattern?: string;
+  error?: string;
 }) {
   return (
     <div className="space-y-2">
@@ -156,10 +211,13 @@ export function CodeField({
         autoComplete={autoComplete}
         placeholder={placeholder}
         required
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${name}-error` : undefined}
         maxLength={maxLength}
         autoFocus
         className="h-14 text-center font-mono text-2xl tracking-[0.3em]"
       />
+      <FieldMessage name={name} error={error} />
     </div>
   );
 }
@@ -188,4 +246,31 @@ export function SubmitButton({ children, pendingLabel }: { children: React.React
       {children}
     </UiSubmitButton>
   );
+}
+
+/** The same email rule the server uses, in words a person can act on. */
+export function emailProblem(value: string): string | undefined {
+  const typed = value.trim();
+  if (!typed) return "Enter the email you sign in with.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typed)) return "That email looks incomplete. It should look like you@shop.com.";
+  return undefined;
+}
+
+/**
+ * Check a form in the browser before it is sent: problems are shown under
+ * their fields (never as browser bubbles) and the cursor goes to the first
+ * one. Pair with `noValidate` on the form.
+ */
+export function useInlineCheck(check: (data: FormData) => Record<string, string | undefined>) {
+  const [errors, setErrors] = React.useState<Record<string, string | undefined>>({});
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const next = check(new FormData(e.currentTarget));
+    setErrors(next);
+    const first = Object.keys(next).find((key) => next[key]);
+    if (first) {
+      e.preventDefault();
+      e.currentTarget.querySelector<HTMLInputElement>(`[name="${first}"]`)?.focus();
+    }
+  };
+  return { errors, onSubmit };
 }

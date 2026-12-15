@@ -212,7 +212,7 @@ export default async function EstimateDetailPage({
 
   const fullHeader = (
     <ObjectHeader
-      back={{ label: "Estimates", href: "/estimates" }}
+      back={{ label: "Quotes", href: "/estimates" }}
       value={formatCents(totals.totalCents)}
       /* Same de-duplication as the invoice: the number is the id, so the
          title slot carries who the quote is for. */

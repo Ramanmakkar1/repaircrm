@@ -21,8 +21,11 @@ import { UserMenu, type CurrentUser } from "./user-menu";
  *   customer, a phone number, a repair #) · the branch · New repair · Ask ·
  *   the bell · who is signed in.
  *
- * New repair is the one filled button, on every screen, because a customer
- * walking in with a broken phone is the one job that can start from anywhere.
+ * New repair is in the bar on every screen but Home (which has its own big
+ * New repair), because a customer walking in with a broken phone is the one
+ * job that can start from anywhere. It is an outline button: the one solid
+ * (primary) button on a screen belongs to that screen's own main job (Pay on
+ * the till, Save on a form), so there is never more than one.
  * Everything else is quiet (no outlines), so the bar reads as one line rather
  * than a row of boxes. Cash drawers live in More, not up here.
  */
@@ -50,7 +53,7 @@ export function WorkspaceControls({ user, locations, currentLocationId, prefs, o
       {/* An empty slot (the shop's name is in the sidebar at xl; Home is in it from md) is hidden so it takes no gap. */}
       <div className={cn("flex min-w-0 shrink items-center gap-2", root && "xl:hidden", backIsHome && "md:hidden")}>
         {root ? (
-          <span className="flex min-h-10 min-w-0 items-center text-[16px] font-bold tracking-tight xl:hidden" data-shop-name="true">
+          <span className="flex min-h-10 min-w-0 items-center text-base font-bold tracking-tight xl:hidden" data-shop-name="true">
             <span className="truncate">{shopName}</span>
           </span>
         ) : (
@@ -63,9 +66,9 @@ export function WorkspaceControls({ user, locations, currentLocationId, prefs, o
         type="button"
         onClick={onSearch}
         aria-keyshortcuts="Control+K Meta+K"
-        className="hidden h-10 min-w-0 flex-1 items-center gap-2.5 rounded-lg border border-transparent bg-surface-hover px-3 text-left text-[14px] font-medium text-muted-foreground transition-colors hover:border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 xl:flex xl:max-w-md"
+        className="hidden h-10 min-w-0 flex-1 items-center gap-2.5 rounded-lg border border-transparent bg-surface-hover px-3 text-left text-sm font-medium text-muted-foreground transition-colors hover:border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 xl:flex xl:max-w-md"
       >
-        <Search aria-hidden className="size-[18px] shrink-0 text-faint-foreground" />
+        <Search aria-hidden className="size-4.5 shrink-0 text-faint-foreground" />
         <span className="min-w-0 flex-1 truncate">
           Search name, phone or #
         </span>
@@ -83,31 +86,31 @@ export function WorkspaceControls({ user, locations, currentLocationId, prefs, o
         >
           <Search aria-hidden className="size-5" />
         </button>
-        <Link
+        {path === "/counter" ? null : <Link
           href="/tickets/new"
           aria-current={checkingIn ? "page" : undefined}
           data-touch-control
-          // Always the blue primary, the same colour as the till's other big
-          // buttons; it used to be black and only turned blue on check-in, which
-          // read as the button changing colour when tapped.
+          // Always the same outline, on check-in too (a button that changes colour
+          // when tapped reads as a different button).
           className={cn(
-            "ml-1 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-accent px-3 text-[14px] font-semibold text-accent-foreground transition-colors hover:bg-accent-hover sm:px-3.5",
+            "ml-1 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover sm:px-3.5",
+            "aria-[current=page]:border-foreground",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           )}
         >
           <Plus aria-hidden className="size-4" strokeWidth={2.5} />
           <span className="hidden sm:inline">New repair</span>
           <span className="sr-only sm:hidden">New repair</span>
-        </Link>
+        </Link>}
         {/* Ask: a quiet button, not a bar over the page. On a phone it is a tab in the bottom bar. */}
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SHOP_ASSISTANT))}
           aria-haspopup="dialog"
           title="Ask"
-          className="hidden h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-3 text-[14px] font-medium text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 pointer-coarse:min-w-12 lg:flex"
+          className="hidden h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 pointer-coarse:min-w-12 lg:flex"
         >
-          <Sparkles aria-hidden className="size-[18px] text-accent-soft-foreground" />
+          <Sparkles aria-hidden className="size-4.5 text-accent-soft-foreground" />
           <span className="hidden xl:inline">Ask</span>
         </button>
         <NeedsYouButton />

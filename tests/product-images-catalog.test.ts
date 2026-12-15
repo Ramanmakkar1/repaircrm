@@ -118,14 +118,14 @@ describe("the kind of product, for the placeholder icon and the label", () => {
 
 describe("deviceImageSource (repair cards: asset type and model)", () => {
   it("returns the device family's picture, label and kind", () => {
-    expect(deviceImageSource("Phone iPhone 14 Pro")).toEqual({ src: "/images/products/phone.webp", label: "Phone", kind: "phone" });
-    expect(deviceImageSource("Laptop Dell XPS 13")).toEqual({ src: "/images/products/laptop.webp", label: "Laptop", kind: "laptop" });
-    expect(deviceImageSource("Game console PlayStation 5")).toEqual({ src: "/images/products/game-console.webp", label: "Game console", kind: "console" });
-    expect(deviceImageSource("Nintendo Switch")).toEqual({ src: "/images/products/handheld-console.webp", label: "Handheld console", kind: "console" });
-    expect(deviceImageSource("Watch Apple Watch SE")).toEqual({ src: "/images/products/smartwatch.webp", label: "Smartwatch", kind: "watch" });
-    expect(deviceImageSource("AirPods Pro")).toEqual({ src: "/images/products/earbuds.webp", label: "Earbuds", kind: "audio" });
-    expect(deviceImageSource("Computer Custom Build Ryzen 5600 / RTX 3060")).toMatchObject({ src: "/images/products/desktop-computer.webp", kind: "computer" });
-    expect(deviceImageSource("TV Samsung 55 inch")).toMatchObject({ src: "/images/products/television.webp", kind: "television" });
+    expect(deviceImageSource("Phone iPhone 14 Pro")).toEqual({ src: "/images/home3d/devices/phone.webp", label: "Phone", kind: "phone" });
+    expect(deviceImageSource("Laptop Dell XPS 13")).toEqual({ src: "/images/home3d/devices/laptop.webp", label: "Laptop", kind: "laptop" });
+    expect(deviceImageSource("Game console PlayStation 5")).toEqual({ src: "/images/home3d/devices/game-console.webp", label: "Game console", kind: "console" });
+    expect(deviceImageSource("Nintendo Switch")).toEqual({ src: "/images/home3d/devices/handheld-console.webp", label: "Handheld console", kind: "console" });
+    expect(deviceImageSource("Watch Apple Watch SE")).toEqual({ src: "/images/home3d/devices/smartwatch.webp", label: "Smartwatch", kind: "watch" });
+    expect(deviceImageSource("AirPods Pro")).toEqual({ src: "/images/home3d/devices/earbuds.webp", label: "Earbuds", kind: "audio" });
+    expect(deviceImageSource("Computer Custom Build Ryzen 5600 / RTX 3060")).toMatchObject({ src: "/images/home3d/devices/desktop-computer.webp", kind: "computer" });
+    expect(deviceImageSource("TV Samsung 55 inch")).toMatchObject({ src: "/images/home3d/devices/television.webp", kind: "television" });
   });
 
   it("gives nothing for an unknown device, and never a part picture", () => {

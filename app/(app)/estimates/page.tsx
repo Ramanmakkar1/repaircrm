@@ -139,7 +139,7 @@ export default async function EstimatesPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title={<AreaName href="/estimates" fallback="Estimates" />}
+        title={<AreaName href="/estimates" fallback="Quotes" />}
         description={
           easy
             ? "Quote a job, then send it for a yes."
@@ -149,7 +149,7 @@ export default async function EstimatesPage({
           // Steps back to an outline while the welcome below carries the one primary.
           <Button asChild variant={welcome && total === 0 ? "outline" : "default"}>
             <Link href="/estimates/new">
-              <ACTIONS.add /> New estimate
+              <ACTIONS.add /> New quote
             </Link>
           </Button>
         }

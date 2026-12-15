@@ -38,7 +38,7 @@ export default async function NewProductPage({
       {simple ? (
         <PageHeader
           breadcrumbs={[
-            { label: "Inventory", href: "/inventory" },
+            { label: "Stock", href: "/inventory" },
             { label: "New product" },
           ]}
           title="New product"

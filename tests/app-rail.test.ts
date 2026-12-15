@@ -6,8 +6,9 @@ import { describe, expect, it, vi } from "vitest";
 
 /**
  * The app's one navigation (AppSidebar): the same in Easy mode and Full view,
- * a dark 104px till rail from md (iPads, laptops, the counter screen), the bottom
- * tab bar only on a phone. No count badges on places.
+ * a white 104px rail from md (iPads, laptops, the counter screen) that becomes
+ * a labelled sidebar from xl, the bottom tab bar only on a phone. Home comes
+ * first. No count badges on places.
  */
 
 const nav = vi.hoisted(() => ({ path: "/counter" }));
@@ -38,23 +39,21 @@ describe("AppSidebar", () => {
     expect(bar).not.toContain("sm:hidden");
   });
 
-  it("has the till's places in counter order, More, then Settings and Switch at the foot; the logo is home", () => {
+  it("has Home, then the till's places in counter order, More, then Settings and Switch at the foot; the logo is Home", () => {
     const html = draw("OWNER", "/pos");
     const links = hrefs(html);
-    // The logo comes first and goes home: the register for the counter.
-    expect(links[0]).toBe("/pos");
-    expect(html).toMatch(/<a href="\/pos" title="[^"]*" aria-label="[^"]*: home"/);
-    expect(links.slice(1)).toEqual(["/pos", "/tickets", "/customers", "/inventory", "/reports", "/counter/tools", "/settings", "/staff-switch"]);
-    for (const label of ["POS", "Repairs", "Customers", "Stock", "Reports", "More", "Settings", "Switch"]) expect(html, label).toContain(`>${label}<`);
-    // No separate Home place (the first place is home), no "All tools" row, no wide sidebar.
-    expect(links).not.toContain("/counter");
+    expect(links[0]).toBe("/counter");
+    expect(html).toMatch(/<a href="\/counter" title="[^"]*" aria-label="[^"]*: home"/);
+    expect(links.slice(1)).toEqual(["/counter", "/pos", "/tickets", "/customers", "/inventory", "/reports", "/counter/tools", "/settings", "/staff-switch"]);
+    for (const label of ["Home", "POS", "Repairs", "Customers", "Stock", "Reports", "More", "Settings", "Switch"]) expect(html, label).toContain(`>${label}<`);
     expect(html).not.toContain("All tools");
-    // The front desk gets the same till.
+    // The front desk gets the same rail.
     expect(hrefs(draw("FRONT_DESK", "/pos"))).toEqual(links);
   });
 
   it("lights exactly one place, and its own row wins over a borrowed one", () => {
     const at = (p: string) => [...draw("OWNER", p).matchAll(/<a href="([^"]+)"[^>]*aria-current="page"/g)].map((m) => m[1]);
+    expect(at("/counter")).toEqual(["/counter"]);
     expect(at("/pos")).toEqual(["/pos"]);
     expect(at("/tickets/t1")).toEqual(["/tickets"]);
     expect(at("/appointments")).toEqual(["/tickets"]);
@@ -64,16 +63,15 @@ describe("AppSidebar", () => {
     expect(at("/estimates")).toEqual(["/pos"]);
     expect(at("/dashboard")).toEqual(["/reports"]);
     expect(at("/settings")).toEqual(["/settings"]);
-    // Home's hub and its tools page both live under More.
-    expect(at("/counter")).toEqual(["/counter/tools"]);
+    // Home's tools hub lives under More.
     expect(at("/counter/tools")).toEqual(["/counter/tools"]);
   });
 
-  it("gives a technician no money places, and the logo takes them to the repairs queue", () => {
+  it("gives a technician no money places, and the logo takes them Home", () => {
     const tech = hrefs(draw("TECH", "/tickets"));
     for (const href of ["/pos", "/invoices", "/estimates", "/pos/drawers"]) expect(tech).not.toContain(href);
     expect(tech).toContain("/tickets");
-    expect(tech[0]).toBe("/tickets");
+    expect(tech[0]).toBe("/counter");
   });
 
   it("carries no count badges", () => {
@@ -90,7 +88,7 @@ describe("AppSidebar", () => {
     expect(draw("OWNER", "/pos", true)).toBe(open);
     // Every place is a 60px block on the tablet rail, a 40px row in the sidebar, and marked as a touch control.
     const places = [...open.matchAll(/<a href="[^"]+"[^>]*>/g)].map((m) => m[0]).slice(1);
-    expect(places).toHaveLength(8);
+    expect(places).toHaveLength(9);
     for (const place of places) {
       expect(place).toContain("h-[60px]");
       expect(place).toContain(place.includes("/staff-switch") ? "xl:h-12" : "xl:h-10");

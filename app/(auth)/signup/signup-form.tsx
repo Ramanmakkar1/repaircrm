@@ -1,52 +1,101 @@
 "use client";
 
+import * as React from "react";
 import { useActionState } from "react";
 
 import { signupAction, type AuthFormState } from "../actions";
 import { ErrorBanner, Field, SubmitButton } from "../form-parts";
+import { checkSignup, fieldForServerError, type SignupErrors, type SignupField } from "./signup-checks";
 
+const ORDER: SignupField[] = ["shopName", "email", "password"];
+
+/**
+ * Create a shop: shop name, email and password, nothing more (your own name
+ * and the shop's details are asked in setup afterwards). Mistakes are explained in words under the field they belong
+ * to (never as a browser bubble), checked when Create shop is pressed and
+ * then again as each field is left, and the cursor goes to the first one to
+ * fix. A refusal from the server (an email already in use) lands under its
+ * field too, and the form comes back filled in.
+ */
 export function SignupForm({ email }: { email?: string }) {
-  const [state, formAction] = useActionState<AuthFormState, FormData>(
-    signupAction,
-    undefined
-  );
+  const [state, formAction] = useActionState<AuthFormState, FormData>(signupAction, undefined);
+  const [errors, setErrors] = React.useState<SignupErrors>({});
+  const [checked, setChecked] = React.useState(false);
+  const formRef = React.useRef<HTMLFormElement>(null);
 
+  // A server refusal that belongs to one field is shown there, not in the banner.
+  const serverField = state?.error ? fieldForServerError(state.error) : undefined;
+  const shown: SignupErrors = { ...errors };
+  if (serverField && !shown[serverField]) shown[serverField] = state?.error;
+  const banner = state?.error && !serverField ? state.error : undefined;
+
+  const read = (form: HTMLFormElement) => {
+    const data = new FormData(form);
+    return {
+      shopName: String(data.get("shopName") ?? ""),
+      email: String(data.get("email") ?? ""),
+      password: String(data.get("password") ?? ""),
+    };
+  };
+
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const next = checkSignup(read(e.currentTarget));
+    setErrors(next);
+    setChecked(true);
+    const first = ORDER.find((key) => next[key]);
+    if (first) {
+      e.preventDefault();
+      e.currentTarget.querySelector<HTMLInputElement>(`[name="${first}"]`)?.focus();
+    }
+  };
+
+  // After the first try, each field is re-checked as it is left (and as it is fixed).
+  const recheck = () => {
+    if (!checked || !formRef.current) return;
+    setErrors(checkSignup(read(formRef.current)));
+  };
+
+  const values = state?.values;
   return (
-    <form action={formAction} className="space-y-5">
-      <ErrorBanner message={state?.error} />
+    <form
+      ref={formRef}
+      action={formAction}
+      onSubmit={onSubmit}
+      onBlur={recheck}
+      onChange={checked ? recheck : undefined}
+      noValidate
+      className="space-y-5"
+    >
+      <ErrorBanner message={banner} />
 
       <Field
         label="Shop name"
         name="shopName"
         autoComplete="organization"
-        placeholder="Downtown Device Repair"
-      />
-      <Field
-        label="Your name"
-        name="name"
-        autoComplete="name"
-        placeholder="Alex Rivera"
+        placeholder="e.g. Downtown Device Repair"
+        defaultValue={values?.shopName}
+        error={shown.shopName}
       />
       <Field
         label="Email"
         name="email"
-        defaultValue={email}
+        defaultValue={values?.email ?? email}
         type="email"
         autoComplete="email"
-        placeholder="you@shop.com"
+        placeholder="e.g. you@shop.com"
+        error={shown.email}
       />
       <Field
         label="Password"
         name="password"
         type="password"
         autoComplete="new-password"
-        placeholder="At least 8 characters"
         minLength={8}
+        error={shown.password}
+        hint={shown.password ? undefined : "At least 8 characters."}
       />
 
-      <SubmitButton pendingLabel="Creating your shop…">
-        Create shop
-      </SubmitButton>
+      <SubmitButton pendingLabel="Creating your shop…">Create shop</SubmitButton>
     </form>
   );
 }

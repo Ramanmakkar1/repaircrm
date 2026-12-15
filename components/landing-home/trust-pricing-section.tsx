@@ -1,92 +1,48 @@
+import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Check,
-  Database,
-  EyeOff,
-  KeyRound,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 
 import { PRICING_CHECKLIST, SECURITY_CARDS } from "./data";
+import { Band, Reveal, SectionHead } from "./section";
 
-const SECURITY_ICONS = {
-  "hide-money": EyeOff,
-  "pin-switch": KeyRound,
-  "two-factor": ShieldCheck,
-  "data-yours": Database,
+/** One glossy 3D object per promise (Codex renders, public/marketing/3d/trust). */
+const SECURITY_ART = {
+  "hide-money": "/marketing/3d/trust/hide-money.webp",
+  "pin-switch": "/marketing/3d/trust/pin-switch.webp",
+  "two-factor": "/marketing/3d/trust/two-factor.webp",
+  "data-yours": "/marketing/3d/trust/your-data.webp",
 } as const;
 
 export function TrustPricingSection() {
   return (
-    <section
-      aria-labelledby="security-heading"
-      className="py-20 sm:py-24 lg:py-28"
-    >
+    <>
+      <Band tone="dark" labelledBy="security-heading">
+        <SectionHead
+          id="security-heading"
+          title="Built for shared shop tablets and strict owner privacy."
+          lede="Technicians get what they need at the bench; money, sessions and customer records stay protected."
+        />
+        <ul className="mt-10 grid grid-cols-1 gap-4 sm:mt-14 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+          {SECURITY_CARDS.map((card, i) => (
+            <Reveal as="li" key={card.id} delay={i * 60} className="lp-trust-card">
+              <Image src={SECURITY_ART[card.id]} alt="" width={320} height={320} sizes="96px" className="h-24 w-24 object-contain" />
+              <h3 className="mt-4 text-lead font-bold tracking-[-0.015em]">{card.title}</h3>
+              <p className="lp-band-muted mt-2 text-body leading-relaxed">{card.description}</p>
+            </Reveal>
+          ))}
+        </ul>
+      </Band>
+
+      <section aria-labelledby="pricing-heading" className="lp-band" data-band="light">
       <div className="lp-container">
-        {/* Trust & Security 4 mini-cards */}
-        <div className="mx-auto max-w-[660px] text-center">
-          <h2
-            id="security-heading"
-            className="font-extrabold tracking-[-0.03em]"
-            style={{
-              fontSize: "clamp(1.9rem, 3.4vw, 2.7rem)",
-              lineHeight: 1.12,
-              color: "var(--lp-ink)",
-            }}
-          >
-            Built for shared shop tablets and strict owner privacy.
-          </h2>
-          <p
-            className="mt-4 text-[16.5px] leading-[1.6]"
-            style={{ color: "var(--lp-muted)" }}
-          >
-            Give every technician the tools they need at the bench while keeping
-            financials, sessions, and customer records protected.
-          </p>
-        </div>
-
-        <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-          {SECURITY_CARDS.map((card) => {
-            const Icon = SECURITY_ICONS[card.id];
-            return (
-              <article
-                key={card.id}
-                className="lp-card lp-card-hover flex flex-col p-6"
-              >
-                <span
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-[12px]"
-                  style={{
-                    backgroundColor: "var(--lp-accent-soft)",
-                    color: "var(--lp-accent-ink)",
-                  }}
-                >
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <h3
-                  className="mt-4 text-lead font-bold tracking-[-0.015em]"
-                  style={{ color: "var(--lp-ink)" }}
-                >
-                  {card.title}
-                </h3>
-                <p
-                  className="mt-2 text-[14.5px] leading-[1.6]"
-                  style={{ color: "var(--lp-muted)" }}
-                >
-                  {card.description}
-                </p>
-              </article>
-            );
-          })}
-        </div>
-
         {/* Clean Centered Pricing Card */}
-        <div id="pricing" className="mt-20 scroll-mt-24 sm:mt-24">
+        <div id="pricing" className="scroll-mt-24">
           <div className="mx-auto max-w-[640px]">
             <div className="lp-card p-7 sm:p-10 lg:p-12">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2
+                    id="pricing-heading"
                     className="text-[22px] font-extrabold tracking-[-0.025em] sm:text-title"
                     style={{ color: "var(--lp-ink)" }}
                   >
@@ -111,9 +67,17 @@ export function TrustPricingSection() {
               </div>
 
               <div
-                className="mt-7 flex items-baseline gap-2.5 border-y py-6"
+                className="relative mt-7 flex items-baseline gap-2.5 border-y py-6 pr-24 sm:pr-32"
                 style={{ borderColor: "var(--lp-border)" }}
               >
+                <Image
+                  src="/marketing/3d/pricing.webp"
+                  alt=""
+                  width={546}
+                  height={720}
+                  sizes="120px"
+                  className="pointer-events-none absolute right-0 top-1/2 h-auto w-[84px] -translate-y-1/2 drop-shadow-[0_16px_20px_rgb(15_23_42/0.25)] sm:w-[112px]"
+                />
                 <span
                   className="lp-nums font-extrabold leading-none tracking-[-0.04em]"
                   style={{
@@ -184,5 +148,6 @@ export function TrustPricingSection() {
         </div>
       </div>
     </section>
+    </>
   );
 }

@@ -13,7 +13,7 @@ const MIN_PHOTO_SIDE = 64;
  * so a Repairs card and a Stock card line up.
  *
  * In order of preference: the real intake photo, the device-family picture
- * (laptop, phone, console... chosen from the words, never an exact model), then
+ * (the 3D laptop, phone, console... chosen from the words, never an exact model), then
  * a plain icon. Intake photographs are session-gated and cannot use the image
  * optimizer, so they are a plain <img>; if one fails to load it quietly gives
  * way to the next choice.

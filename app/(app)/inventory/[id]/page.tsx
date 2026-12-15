@@ -194,7 +194,7 @@ export default async function ProductPage({
           <Breadcrumbs
             className="pb-1.5"
             items={[
-              { label: "Inventory", href: "/inventory" },
+              { label: "Stock", href: "/inventory" },
               { label: product.name },
             ]}
           />

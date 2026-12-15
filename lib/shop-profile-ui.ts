@@ -48,7 +48,7 @@ export interface WorkspaceModuleMeta {
 export const WORKSPACE_MODULES: readonly WorkspaceModuleMeta[] = [
   {
     id: "counter_pos",
-    label: "Counter POS",
+    label: "POS",
     shortLabel: "POS",
     description: "Fast walk-in sales for accessories, cables, cases, and chargers.",
     href: "/pos",
@@ -56,7 +56,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModuleMeta[] = [
   },
   {
     id: "quotes_estimates",
-    label: "Quotes & Estimates",
+    label: "Quotes",
     shortLabel: "Quotes",
     description: "Send repair estimates for customer approval before starting work.",
     href: "/estimates",
@@ -65,28 +65,28 @@ export const WORKSPACE_MODULES: readonly WorkspaceModuleMeta[] = [
   {
     id: "appointments",
     label: "Appointments",
-    shortLabel: "Booking",
+    shortLabel: "Appointments",
     description: "Schedule drop-offs, bench diagnostics, and pickup slots.",
     href: "/appointments",
   },
   {
     id: "parts_stock",
-    label: "Parts Stock",
-    shortLabel: "Parts",
+    label: "Stock",
+    shortLabel: "Stock",
     description: "Track screens, batteries, boards, low-stock alerts, and reorders.",
     href: "/inventory",
   },
   {
     id: "customer_portal",
-    label: "Customer Portal",
+    label: "Customer portal",
     shortLabel: "Portal",
     description: "Let customers check repair progress, approve quotes, and pay online.",
     href: "/settings?tab=connect",
   },
   {
     id: "waiting_room_tv",
-    label: "Waiting-room TV",
-    shortLabel: "Display",
+    label: "Shop display",
+    shortLabel: "Shop display",
     description: "Live status board showing ready repairs for lobby screens.",
     href: "/display",
   },
@@ -245,7 +245,7 @@ export const SHOP_TYPE_PRESETS: Record<ShopTypeId, ShopTypePreset> = {
     statusPills: [
       { id: "open", label: "Walk-in queue", href: "/tickets", metric: "open", tone: "new" },
       { id: "ready", label: "Ready for pickup", href: "/tickets?status=Ready%20for%20Pickup", metric: "ready", tone: "ready" },
-      { id: "low", label: "Low parts", href: "/inventory?filter=low", metric: "low", tone: "in-progress", requiresModule: "parts_stock" },
+      { id: "low", label: "Low stock", href: "/inventory?filter=low", metric: "low", tone: "in-progress", requiresModule: "parts_stock" },
     ],
     coreNav: [
       { key: "counter", label: "Home", shortLabel: "Home", href: "/counter", iconKey: "counter" },
@@ -354,7 +354,7 @@ export const SHOP_TYPE_PRESETS: Record<ShopTypeId, ShopTypePreset> = {
       requiresModule: "quotes_estimates",
     },
     fallbackSecondaryAction: {
-      label: "Bench queue",
+      label: "Repairs",
       shortSubtitle: "In progress",
       subtitle: "Open active bench tickets",
       href: "/tickets?status=In%20Progress",
@@ -368,10 +368,10 @@ export const SHOP_TYPE_PRESETS: Record<ShopTypeId, ShopTypePreset> = {
     ],
     coreNav: [
       { key: "counter", label: "Home", shortLabel: "Home", href: "/counter", iconKey: "counter" },
-      { key: "repairs", label: "Bench", shortLabel: "Bench", href: "/tickets", iconKey: "repairs", also: ["/appointments"] },
+      { key: "repairs", label: "Repairs", shortLabel: "Repairs", href: "/tickets", iconKey: "repairs", also: ["/appointments"] },
       { key: "customers", label: "Customers", shortLabel: "Customers", href: "/customers", iconKey: "customers", also: ["/leads"] },
       { key: "sales", label: "POS", shortLabel: "POS", href: "/pos", iconKey: "sell", money: true, also: ["/invoices", "/estimates"] },
-      { key: "stock", label: "Parts", shortLabel: "Parts", href: "/inventory", iconKey: "stock" },
+      { key: "stock", label: "Stock", shortLabel: "Stock", href: "/inventory", iconKey: "stock" },
     ],
     counterCards: [
       {
@@ -486,10 +486,10 @@ export const SHOP_TYPE_PRESETS: Record<ShopTypeId, ShopTypePreset> = {
     ],
     coreNav: [
       { key: "counter", label: "Home", shortLabel: "Home", href: "/counter", iconKey: "counter" },
-      { key: "repairs", label: "Bench", shortLabel: "Bench", href: "/tickets", iconKey: "repairs", also: ["/appointments"] },
+      { key: "repairs", label: "Repairs", shortLabel: "Repairs", href: "/tickets", iconKey: "repairs", also: ["/appointments"] },
       { key: "customers", label: "Customers", shortLabel: "Customers", href: "/customers", iconKey: "customers", also: ["/leads"] },
       { key: "sales", label: "POS", shortLabel: "POS", href: "/pos", iconKey: "sell", money: true, also: ["/invoices", "/estimates"] },
-      { key: "stock", label: "Parts", shortLabel: "Parts", href: "/inventory", iconKey: "stock" },
+      { key: "stock", label: "Stock", shortLabel: "Stock", href: "/inventory", iconKey: "stock" },
     ],
     counterCards: [
       {
@@ -592,7 +592,7 @@ export const SHOP_TYPE_PRESETS: Record<ShopTypeId, ShopTypePreset> = {
       requiresModule: "appointments",
     },
     fallbackSecondaryAction: {
-      label: "New estimate",
+      label: "New quote",
       shortSubtitle: "Quote repair",
       subtitle: "Estimate power board or panel work",
       href: "/estimates/new",
@@ -610,7 +610,7 @@ export const SHOP_TYPE_PRESETS: Record<ShopTypeId, ShopTypePreset> = {
       { key: "repairs", label: "Repairs", shortLabel: "Repairs", href: "/tickets", iconKey: "repairs" },
       { key: "customers", label: "Customers", shortLabel: "Customers", href: "/customers", iconKey: "customers", also: ["/leads"] },
       { key: "sales", label: "POS", shortLabel: "POS", href: "/pos", iconKey: "sell", money: true, also: ["/invoices", "/estimates"] },
-      { key: "stock", label: "Parts", shortLabel: "Parts", href: "/inventory", iconKey: "stock" },
+      { key: "stock", label: "Stock", shortLabel: "Stock", href: "/inventory", iconKey: "stock" },
     ],
     counterCards: [
       {
@@ -728,8 +728,8 @@ export function isShopTypeId(value: unknown): value is ShopTypeId {
 
 /**
  * What this shop calls an area, the same word everywhere: the rail, the phone
- * tab bar and the page title ("Bench" for a computer shop's /tickets, "Parts"
- * for its /inventory). Falls back to the plain name for an area that is not one
+ * tab bar and the page title. Every shop type uses the same names (Repairs,
+ * Customers, POS, Stock), so this is the plain name. Falls back to the plain name for an area that is not one
  * of the shop's five core places.
  */
 export function areaLabel(shopType: ShopTypeId, href: string, fallback: string): string {

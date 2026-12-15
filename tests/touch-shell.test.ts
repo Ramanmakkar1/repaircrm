@@ -19,7 +19,8 @@ describe("bottom bar: the current tab is not shown by colour alone", () => {
   const tabs = () => renderToStaticMarkup(createElement(MobileNavigation, { role: "OWNER" })).match(/<a [^>]*>.*?<\/a>/g) ?? [];
 
   it("marks the current tab with a bar and a heavier icon, and keeps aria-current", () => {
-    const [home, repairs] = tabs();
+    // Home, POS, Repairs, More: on a repair, Repairs is lit and Home is not.
+    const [home, , repairs] = tabs();
     expect(repairs).toContain('aria-current="page"');
     expect(repairs).toMatch(/<span aria-hidden="true" class="[^"]*bg-current/);
     expect(repairs).toContain('stroke-width="2.75"');

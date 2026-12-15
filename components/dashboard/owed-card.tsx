@@ -37,9 +37,9 @@ export function OwedCard({ owed, className }: { owed: OwedSection; className?: s
           </p>
           <p className="mt-1 text-[13px] text-muted-foreground">{nothingOwed ? "No unpaid invoices" : `${owed.count} unpaid ${owed.count === 1 ? "invoice" : "invoices"}`}</p>
         </div>
-        {/* The big black button only when there is something to collect: with nothing owed it would be a loud button that leads to an empty list. */}
+        {/* Only when there is something to collect. An outline: the top bar's New repair and the page's one job keep the solid look. */}
         {nothingOwed ? null : (
-          <Button asChild size="xl" className="flex-1 sm:flex-none">
+          <Button asChild size="xl" variant="outline" className="flex-1 sm:flex-none">
             <Link href="/invoices?status=unpaid">Collect payments</Link>
           </Button>
         )}

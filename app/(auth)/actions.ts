@@ -5,7 +5,14 @@ import { redirect } from "next/navigation";
 import { login, signOutCurrentUser, signup } from "@/lib/auth";
 import { HOME_PATH } from "@/lib/prefs";
 
-export type AuthFormState = { error?: string; shopDeletionPending?: boolean } | undefined;
+export type AuthFormState =
+  | {
+      error?: string;
+      shopDeletionPending?: boolean;
+      /** What was typed (never the password), so a refused form comes back filled in. */
+      values?: Record<string, string>;
+    }
+  | undefined;
 
 function safeRedirectTarget(value: FormDataEntryValue | null): string {
   const target = typeof value === "string" ? value : "";
@@ -24,7 +31,7 @@ export async function loginAction(
     String(formData.get("password") ?? "")
   );
 
-  if (result.status === "error") return { error: result.error };
+  if (result.status === "error") return { error: result.error, values: { email: String(formData.get("email") ?? "") } };
   if (result.status === "shop-deletion-pending") return { error: result.error, shopDeletionPending: true };
 
   // redirect() throws — keep it out of any try/catch.
@@ -41,14 +48,13 @@ export async function signupAction(
   _prev: AuthFormState,
   formData: FormData
 ): Promise<AuthFormState> {
-  const result = await signup({
+  const typed = {
     shopName: String(formData.get("shopName") ?? ""),
-    name: String(formData.get("name") ?? ""),
     email: String(formData.get("email") ?? ""),
-    password: String(formData.get("password") ?? ""),
-  });
+  };
+  const result = await signup({ ...typed, password: String(formData.get("password") ?? "") });
 
-  if (!result.ok) return { error: result.error };
+  if (!result.ok) return { error: result.error, values: typed };
 
   // A brand new shop goes to the setup wizard, not the (empty) dashboard.
   redirect("/setup");

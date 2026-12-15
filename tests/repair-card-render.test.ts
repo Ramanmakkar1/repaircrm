@@ -69,7 +69,7 @@ describe("RepairCard", () => {
     expect(withPhoto).toContain('src="/files/f_10"');
 
     const without = html(React.createElement(RepairCard, { repair, now }));
-    expect(without).toContain("/images/products/laptop.webp");
+    expect(without).toContain("/images/home3d/devices/laptop.webp");
     expect(without).not.toContain("/files/");
   });
 

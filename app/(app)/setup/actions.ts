@@ -204,12 +204,16 @@ export async function saveShopBasicsAction(input: {
   state: string;
   postalCode: string;
   taxRate: string;
+  /** The owner's own name (sign-up no longer asks for it). */
+  ownerName?: string;
 }): Promise<SettingsResult> {
   const { session, denied } = await ownerOnly();
   if (denied) return { ok: false, error: denied };
 
   const name = input.name.trim().slice(0, 120);
   if (name.length < 2) return { ok: false, error: "The shop needs a name." };
+  const ownerName = input.ownerName?.trim().slice(0, 120);
+  if (ownerName !== undefined && ownerName.length < 2) return { ok: false, error: "Enter your name, so your team knows who the owner is." };
 
   // Checked as typed: parseBps reads "abc" as 0% and "8.25abc" as 8.25%. Blank still means no tax.
   const taxProblem = percentProblem(input.taxRate);
@@ -231,6 +235,10 @@ export async function saveShopBasicsAction(input: {
       taxRateBps,
     },
   });
+
+  if (ownerName !== undefined) {
+    await db.user.update({ where: { id: session.userId }, data: { name: ownerName } });
+  }
 
   // The shop block is on every printed document and in the app shell.
   revalidatePath("/", "layout");

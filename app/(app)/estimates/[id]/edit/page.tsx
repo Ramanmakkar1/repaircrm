@@ -80,7 +80,7 @@ export default async function EditEstimatePage({
       breadcrumbs={
         simple
           ? [
-              { label: "Estimates", href: "/estimates" },
+              { label: "Quotes", href: "/estimates" },
               { label: `Estimate #${estimate.number}`, href: `/estimates/${estimate.id}` },
               { label: "Change" },
             ]

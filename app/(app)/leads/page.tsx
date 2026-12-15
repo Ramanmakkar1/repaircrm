@@ -172,7 +172,7 @@ export default async function LeadsPage({
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        title={easy ? "Enquiries" : "Leads"}
+        title="Enquiries"
         description={
           easy
             ? "People asking about a repair who aren't customers yet."
@@ -272,7 +272,7 @@ export default async function LeadsPage({
                 {leads.length === 0 ? (
                   <EmptyState
                     icon={ICONS.inbound}
-                    title={nothingAtAll ? "No leads yet" : "Nothing in this view"}
+                    title={nothingAtAll ? "No enquiries yet" : "Nothing in this view"}
                     hint={
                       nothingAtAll
                         ? "Log a phone enquiry, or drop the form below onto your website so the inbox fills itself."
