@@ -70,7 +70,7 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
         name="password"
         type="password"
         autoComplete="current-password"
-        placeholder="••••••••"
+        placeholder="Your password"
         error={errors.password}
         labelAside={
           <Link
