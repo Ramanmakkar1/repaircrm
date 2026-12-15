@@ -40,13 +40,13 @@ describe("enquiry phone number", () => {
 
   it("refuses a number too short to call", async () => {
     const result = await createLeadAction({}, form({ name: "Larry", phone: "12" }));
-    expect(result.fieldErrors?.phone).toBe("Check their phone number. It needs at least 7 digits (2 so far).");
+    expect(result?.fieldErrors?.phone).toBe("Check their phone number. It needs at least 7 digits (2 so far).");
     expect(callsTo("lead.create")).toHaveLength(0);
   });
 
   it("refuses words in the phone box on edit too", async () => {
     const result = await updateLeadAction("lead_1", {}, form({ name: "Larry", phone: "call later" }));
-    expect(result.fieldErrors?.phone).toMatch(/Use digits/);
+    expect(result?.fieldErrors?.phone).toMatch(/Use digits/);
     expect(callsTo("lead.updateMany")).toHaveLength(0);
   });
 
