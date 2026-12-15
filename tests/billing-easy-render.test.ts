@@ -272,7 +272,7 @@ describe("EstimateActionMenu", () => {
     expect(large).toContain("h-12");
     const compact = html(createElement(EstimateActionMenu, base));
     expect(compact).not.toContain("h-12");
-    expect(compact).toContain('aria-label="More estimate actions"');
+    expect(compact).toContain('aria-label="More quote actions"');
   });
 
   it("posts the estimate id only for the actions this status allows", () => {

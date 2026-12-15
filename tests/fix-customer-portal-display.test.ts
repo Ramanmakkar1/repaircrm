@@ -216,7 +216,7 @@ describe("linkExpiredWords: dead document links talk about the document", () => 
   it("says payment link for an invoice and estimate for an estimate, never the generic sign-in error", () => {
     expect(linkExpiredWords("invoice").title).toBe("This payment link has expired");
     expect(linkExpiredWords("invoice").body).toContain("Ask the shop for a new one");
-    expect(linkExpiredWords("estimate").title).toBe("This estimate link has expired");
+    expect(linkExpiredWords("estimate").title).toBe("This quote link has expired");
     expect(linkExpiredWords("anything").title).toBe("This link has expired");
     for (const doc of ["invoice", "estimate", "x"]) {
       expect(linkExpiredWords(doc).body).not.toMatch(/sign-in link/);

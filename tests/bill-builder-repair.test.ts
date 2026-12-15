@@ -347,7 +347,7 @@ describe("the Review step on a wide screen", () => {
 
   it("says the document it is for, and shows no list when there is nothing on it", () => {
     const estimate = renderToStaticMarkup(createElement(ReviewStep, props(lineState("estimate"), "estimate") as never));
-    expect(estimate).toContain('aria-label="Items on this estimate"');
+    expect(estimate).toContain('aria-label="Items on this quote"');
     expect(text(elementWith(estimate, 'data-review-items=""').html)).not.toContain("Serial"); // an estimate carries no unit
     const empty = renderToStaticMarkup(createElement(ReviewStep, props(flow.initialBillState(ctxFor("invoice"), { customerId: "c1" })) as never));
     expect(empty).not.toContain("data-review-items");

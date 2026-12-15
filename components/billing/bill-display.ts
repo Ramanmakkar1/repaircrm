@@ -166,7 +166,7 @@ export function balanceBlock(input: BalanceInput, now: number): BalanceBlock {
 export interface QuoteBlock {
   /** The quoted total, always shown. */
   figure: string;
-  /** "Estimate" beside it. */
+  /** "Quote" beside it. */
   word: string;
   /** Where the quote stands, in words: "Waiting for a yes". */
   state: string;
@@ -186,7 +186,7 @@ export interface QuoteInput {
 
 /** The hero of the estimate screen. Nothing is owed on a quote, so the figure is the quoted total. */
 export function quoteBlock(input: QuoteInput, now: number): QuoteBlock {
-  const state = estimateMoneyLine(input.status).text || "Estimate";
+  const state = estimateMoneyLine(input.status).text || "Quote";
   const approved = shortDay(input.approvedAt, now);
   const expires = shortDay(input.expiresAt, now);
   const open = input.status === "DRAFT" || input.status === "SENT";
@@ -204,7 +204,7 @@ export function quoteBlock(input: QuoteInput, now: number): QuoteBlock {
     whenTone = "good";
   }
 
-  return { figure: formatCents(input.totalCents), word: "estimate", state, when, whenTone };
+  return { figure: formatCents(input.totalCents), word: "quote", state, when, whenTone };
 }
 
 /* --------------------------------------------------------- the big button --- */
@@ -489,7 +489,7 @@ export function estimateActivity(input: {
       key: "created",
       at: input.createdAt,
       kind: "created",
-      title: "Estimate written",
+      title: "Quote written",
       detail: null,
       outcome: null,
       alert: false,

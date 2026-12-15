@@ -252,7 +252,7 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
                   <RecordCard
                     href={`/portal/estimates/${quote.id}`}
                     visual={<IconVisual icon={FileText} />}
-                    title={`Estimate #${quote.number}`}
+                    title={`Quote #${quote.number}`}
                     subtitle={quote.status === "SENT" ? "Tap to read it and say yes or no." : "The price the shop quoted."}
                     meta={
                       <>
@@ -432,7 +432,7 @@ function NextStep({
       );
     }
   } else if (quote) {
-    main = <Link href={`/portal/estimates/${quote.id}`}>Review the estimate ({formatCents(quote.totalCents)})</Link>;
+    main = <Link href={`/portal/estimates/${quote.id}`}>Review the quote ({formatCents(quote.totalCents)})</Link>;
   } else if (needsAnswer && callInstead && phone) {
     main = (
       <a href={telHref(phone)}>

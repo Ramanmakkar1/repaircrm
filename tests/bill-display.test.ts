@@ -139,7 +139,7 @@ describe("quoteBlock (the hero of the estimate screen)", () => {
   it("shows the quoted total, where it stands and when it expires", () => {
     const block = quoteBlock(quote, NOW);
     expect(block.figure).toBe("$165.49");
-    expect(block.word).toBe("estimate");
+    expect(block.word).toBe("quote");
     expect(block.state).toBe("Waiting for a yes");
     expect(block.when).toBe("Expires Oct 10");
   });

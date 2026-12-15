@@ -187,13 +187,13 @@ describe("new invoice, Easy mode, first paint", () => {
 describe("new estimate, Easy mode", () => {
   const html = easy("estimate", { initial: { customerId: "c1" } });
 
-  it("is the same builder with estimate words", () => {
-    expect(html).toContain('aria-label="Estimate steps"');
+  it("is the same builder with quote words", () => {
+    expect(html).toContain('aria-label="Quote steps"');
     expect(text(html)).toContain("What are you quoting?");
-    const side = html.slice(html.indexOf('aria-label="This estimate"'));
-    expect(text(side)).toContain("This estimate");
+    const side = html.slice(html.indexOf('aria-label="This quote"'));
+    expect(text(side)).toContain("This quote");
     expect(text(side)).toContain("Add at least one item first.");
-    expect(text(side)).toContain("Save estimate");
+    expect(text(side)).toContain("Save quote");
     expect(text(html)).not.toContain("Save invoice");
   });
 });
@@ -369,7 +369,7 @@ describe("the panel", () => {
     const state = lineState("estimate");
     const out = renderToStaticMarkup(createElement(BillPanel, panelProps(state, "estimate", { showActions: false }) as never));
     expect(text(out)).not.toContain("Save estimate");
-    expect(text(out)).toContain("This estimate");
+    expect(text(out)).toContain("This quote");
     expect(out).not.toContain("Serial SN-100"); // an estimate carries no unit
     expect(out).not.toContain('type="submit"');
   });

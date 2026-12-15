@@ -37,7 +37,7 @@ export const CHECKIN_FIELD_HINT: Record<CheckinFieldKey, string> = {
 
 export const DEFAULT_CHECKIN_TERMS = [
   "By signing below you authorise diagnosis of the device described above.",
-  "We will contact you with an estimate before any chargeable work begins.",
+  "We will contact you with a quote before any chargeable work begins.",
   "Devices left more than 30 days after completion may be recycled.",
 ].join("\n\n");
 

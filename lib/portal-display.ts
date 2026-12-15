@@ -321,8 +321,8 @@ export function linkExpiredWords(doc: string): { title: string; body: string; pi
   }
   if (doc === "estimate") {
     return {
-      title: "This estimate link has expired",
-      body: "Ask the shop to send the estimate again, or sign in with your email to see it.",
+      title: "This quote link has expired",
+      body: "Ask the shop to send the quote again, or sign in with your email to see it.",
       picture: "/images/home/price-tag.webp",
     };
   }

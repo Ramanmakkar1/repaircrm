@@ -1020,7 +1020,7 @@ export default async function InvoiceDetailPage({
               ...(invoice.estimate
                 ? [
                     {
-                      label: "From estimate",
+                      label: "From quote",
                       value: (
                         <Link href={`/estimates/${invoice.estimate.id}`} data-touch-control className={ROW_LINK}>
                           Estimate #{invoice.estimate.number}
@@ -1615,7 +1615,7 @@ export default async function InvoiceDetailPage({
                 <Fact label="Repair">{invoice.ticket.subject}</Fact>
               ) : null}
               {invoice.estimate ? (
-                <Fact label="From estimate">
+                <Fact label="From quote">
                   <Link
                     href={`/estimates/${invoice.estimate.id}`}
                     className="inline-flex items-center gap-1.5 text-accent hover:underline"

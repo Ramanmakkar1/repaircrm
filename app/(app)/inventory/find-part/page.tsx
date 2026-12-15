@@ -52,7 +52,7 @@ export default async function FindPartPage({
   const description = ticket
     ? `Parts for repair #${ticket.number}: price and stock from your suppliers.`
     : estimate
-      ? `Parts for estimate #${estimate.number}: price and stock from your suppliers.`
+      ? `Parts for quote #${estimate.number}: price and stock from your suppliers.`
       : product
         ? `Where to buy ${product.name}: price and stock from your suppliers.`
         : "Price and stock from your suppliers, in one search.";

@@ -148,7 +148,7 @@ function FullCustomerForm({
           onChange={(next) => { smsTouched.current = true; set("smsOptIn", next); }}
         />
 
-        <ToggleRow icon={Mail} label="Add email" hint="For receipts, estimates and invoices." checked={open.email} onChange={toggle("email")}>
+        <ToggleRow icon={Mail} label="Add email" hint="For receipts, quotes and invoices." checked={open.email} onChange={toggle("email")}>
           <Field label="Email" htmlFor="email" error={errors.email}>
             <Input {...field("email")} className={big} type="email" inputMode="email" autoComplete="email" placeholder="name@example.com" aria-invalid={Boolean(errors.email)} />
           </Field>

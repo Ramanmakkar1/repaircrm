@@ -82,7 +82,7 @@ export function renderEmail({
   const cta = payOnline ? "Pay this invoice online" : "Open your portal";
   const footLine = payOnline
     ? `Pay online, or view and download the invoice: ${portalUrl}`
-    : `View your repairs, estimates and invoices: ${portalUrl}`;
+    : `View your repairs, quotes and invoices: ${portalUrl}`;
 
   const rows = summary && summary.length > 0 ? summary : null;
 

@@ -90,7 +90,7 @@ export function EstimateDecision({
           </div>
           {expired ? (
             <p className="text-[14px] text-muted-foreground">
-              This estimate is past its valid-until date. You can still answer; the shop may update the price.
+              This quote is past its valid-until date. You can still answer; the shop may update the price.
             </p>
           ) : null}
           <div className="flex flex-col gap-2 sm:flex-row-reverse sm:justify-start">
@@ -107,7 +107,7 @@ export function EstimateDecision({
         <div ref={panelRef} className="flex flex-col gap-4">
           <div>
             <h2 data-confirm-title tabIndex={-1} className="text-xl font-bold leading-tight focus-visible:outline-none">
-              {step === "approve" ? "Go ahead with this repair?" : "Say no to this estimate?"}
+              {step === "approve" ? "Go ahead with this repair?" : "Say no to this quote?"}
             </h2>
             <p className="mt-1 text-body leading-relaxed text-muted-foreground">
               {step === "approve"

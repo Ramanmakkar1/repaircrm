@@ -114,7 +114,7 @@ describe("QuoteHero", () => {
   it("shows the quoted total, where the quote stands and its expiry", () => {
     const out = html(createElement(QuoteHero, { block: quoteBlock(quote, NOW), expired: false }));
     expect(out).toContain("$165.49");
-    expect(out).toContain(">estimate<");
+    expect(out).toContain(">quote<");
     expect(out).toContain("Waiting for a yes");
     expect(out).toContain("Expires Oct 10");
     expectCalm(out);
@@ -524,7 +524,7 @@ describe("the More tile", () => {
     };
     const tile = html(createElement(EstimateActionMenu, { ...base, tile: true }));
     expect(tile).toContain("inline-flex h-10 min-w-0");
-    expect(tile).toContain('aria-label="More estimate actions"');
+    expect(tile).toContain('aria-label="More quote actions"');
     expect(html(createElement(EstimateActionMenu, base))).not.toContain("inline-flex h-10 min-w-0");
   });
 });

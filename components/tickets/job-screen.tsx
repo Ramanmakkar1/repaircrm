@@ -138,8 +138,8 @@ export function JobMoneyLinks({
   if (invoices.length === 0 && estimates.length === 0) return null;
 
   return (
-    <section aria-label="Invoices and estimates" className="flex flex-col gap-2">
-      <JobBlockTitle>Invoices and estimates</JobBlockTitle>
+    <section aria-label="Invoices and quotes" className="flex flex-col gap-2">
+      <JobBlockTitle>Invoices and quotes</JobBlockTitle>
       <ul className="flex flex-col gap-2">
         {invoices.map((invoice) => (
           <li key={`i-${invoice.id}`}>
@@ -169,7 +169,7 @@ export function JobMoneyLinks({
               <span className="flex items-center gap-2 text-[14px] font-semibold">
                 <ICONS.estimate aria-hidden className="size-[18px] text-muted-foreground" />
                 <span>
-                  Estimate <span className="rf-num">#{estimate.number}</span>
+                  Quote <span className="rf-num">#{estimate.number}</span>
                 </span>
               </span>
               <EstimateStatusBadge status={estimate.status} size="md" />

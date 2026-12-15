@@ -146,7 +146,7 @@ export function ShopTab({
           <CardHeader
             icon={ICONS.tax}
             title="Sales tax"
-            description="The rate new estimates, invoices and sales start with."
+            description="The rate new quotes, invoices and sales start with."
           />
           <CardContent className="flex flex-col gap-2">
             <Label htmlFor="taxRate">Sales tax rate</Label>

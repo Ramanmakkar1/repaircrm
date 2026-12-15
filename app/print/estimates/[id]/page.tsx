@@ -14,7 +14,7 @@ import {
   type PrintTotalRow,
 } from "@/components/billing/print-sheet";
 
-export const metadata: Metadata = { title: "Estimate · Repairs helper" };
+export const metadata: Metadata = { title: "Quote · Repairs helper" };
 
 export default async function EstimatePrintPage({
   params,
@@ -64,13 +64,15 @@ export default async function EstimatePrintPage({
 
   const validity = estimate.expiresAt
     ? `Prices and parts availability are held until ${formatDateLong(estimate.expiresAt)}.`
-    : "Prices and parts availability are subject to change until this estimate is approved.";
+    : "Prices and parts availability are subject to change until this quote is approved.";
 
   const contact = [shop.phone, shop.email].filter(Boolean).join("  ·  ");
 
   return (
     <PrintSheet
-      docLabel="Estimate"
+      docLabel="Quote"
+      // The scan code keeps its E prefix (lib/scan/codes.ts), so old and new sheets both scan.
+      barcodeValue={`E${estimate.number}`}
       // Stated plainly, twice, so nobody in accounts payable pays against a quote.
       docNote={
         declined ? "Declined" : expired ? "Expired — please request a new quote" : "Not a bill"
@@ -81,7 +83,7 @@ export default async function EstimatePrintPage({
       billTo={{ name: customerName, lines: addressLines(estimate.customer) }}
       billToLabel="Prepared for"
       meta={[
-        { label: "Estimate #", value: String(estimate.number) },
+        { label: "Quote #", value: String(estimate.number) },
         // An instant, so the shop's day; the expiry is a stored calendar day.
         { label: "Issue date", value: formatDate(estimate.createdAt, shop.timezone) },
         {
@@ -100,8 +102,8 @@ export default async function EstimatePrintPage({
         },
       ]}
       callout={{
-        title: "Estimate — not a bill · no payment due",
-        body: `${validity} Nothing is charged and no work begins until you approve this estimate.`,
+        title: "Quote — not a bill · no payment due",
+        body: `${validity} Nothing is charged and no work begins until you approve this quote.`,
       }}
       lines={estimate.lines.map((line) => ({
         id: line.id,
@@ -123,7 +125,7 @@ export default async function EstimatePrintPage({
       signatureNote={
         approved || declined
           ? undefined
-          : "Approve online from the secure link in your estimate email, or sign and date above and return this page to the shop."
+          : "Approve online from the secure link in your quote email, or sign and date above and return this page to the shop."
       }
       watermark={
         declined
@@ -138,7 +140,7 @@ export default async function EstimatePrintPage({
       }
       watermarkTone={declined || expired ? "alarm" : "accent"}
       backHref={`/estimates/${estimate.id}`}
-      backLabel={`Back to estimate #${estimate.number}`}
+      backLabel={`Back to quote #${estimate.number}`}
       footer="Approve it and we'll get started."
       footerContact={
         contact

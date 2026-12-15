@@ -115,7 +115,7 @@ export function EstimateRow({ estimate, now }: { estimate: CustomerEstimateRow; 
       href={`/estimates/${estimate.id}`}
       className={cn("h-full", PHONE_NO_TRAILING)}
       visual={<IconVisual icon={FileText} />}
-      title={`Estimate #${estimate.number}`}
+      title={`Quote #${estimate.number}`}
       subtitle={<Line line={line} />}
       meta={
         <>
@@ -213,7 +213,7 @@ export function CustomerInvoices({
           </RecordGrid>
           {estimateTotal > estimates.length ? (
             <Button variant="outline" className="w-full sm:w-auto sm:self-start" asChild>
-              <Link href={`/estimates?customerId=${customerId}`}>See all {estimateTotal} estimates</Link>
+              <Link href={`/estimates?customerId=${customerId}`}>See all {estimateTotal} quotes</Link>
             </Button>
           ) : null}
         </Group>

@@ -192,7 +192,7 @@ function ResultCard({
   const primary: { mode: Mode; label: string } | null = context.ticket
     ? { mode: "ticket", label: `Add to repair #${context.ticket.number}` }
     : context.estimate && canMoney
-      ? { mode: "estimate", label: `Add to estimate #${context.estimate.number}` }
+      ? { mode: "estimate", label: `Add to quote #${context.estimate.number}` }
       : context.product && isOwner
         ? { mode: "link", label: `Use for ${context.product.name}` }
         : isOwner
@@ -263,7 +263,7 @@ function ResultCard({
 
 const TITLES: Record<Mode, string> = {
   ticket: "Add to the repair",
-  estimate: "Add to the estimate",
+  estimate: "Add to the quote",
   stock: "Add to stock",
   link: "Use this supplier part",
   po: "Add to a purchase order",

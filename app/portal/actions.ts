@@ -156,7 +156,7 @@ export async function respondToEstimateAction(
   });
   if (!estimate) {
     return formError(
-      "This estimate can no longer be answered here — please contact the shop.",
+      "This quote can no longer be answered here — please contact the shop.",
     );
   }
 
@@ -178,13 +178,13 @@ export async function respondToEstimateAction(
   });
 
   const verb = approved ? "approved" : "declined";
-  const summary = `Customer ${verb} estimate #${estimate.number} (${formatCents(total)}) via the customer portal.`;
+  const summary = `Customer ${verb} quote #${estimate.number} (${formatCents(total)}) via the customer portal.`;
 
   await logInbound({
     shopId: session.shopId,
     customerId: session.customerId,
     ticketId: estimate.ticketId,
-    subject: `Estimate #${estimate.number} ${verb}`,
+    subject: `Quote #${estimate.number} ${verb}`,
     body: signature ? `${summary} Signed on screen.` : summary,
     status: "portal",
   });
@@ -198,7 +198,7 @@ export async function respondToEstimateAction(
         authorId: null,
         body: summary,
         isPublic: true,
-        subject: `Estimate #${estimate.number} ${verb}`,
+        subject: `Quote #${estimate.number} ${verb}`,
         updateType: approved ? "Approved" : "Declined",
         channel: "NOTE",
       },

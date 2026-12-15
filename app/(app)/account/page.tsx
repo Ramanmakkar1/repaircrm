@@ -104,7 +104,7 @@ export default async function AccountPage() {
           <CardHeader title="Delete this shop" />
           <div className="flex flex-col gap-4 px-4 py-4 text-body leading-relaxed">
             <p>
-              Deletes {shop.name} and everything in it: customers, repairs, estimates, invoices, payments, stock,
+              Deletes {shop.name} and everything in it: customers, repairs, quotes, invoices, payments, stock,
               staff logins, settings and uploaded photos and files.
             </p>
             <ul className="ml-5 list-disc space-y-1.5 text-muted-foreground">

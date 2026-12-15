@@ -242,7 +242,7 @@ export function EstimatesCard({
       title="Quotes"
       count={total}
       viewAllHref={`/estimates?customerId=${customerId}`}
-      empty="No estimates written yet."
+      empty="No quotes written yet."
     >
       {estimates.length > 0 ? (
         <TableFrame>

@@ -221,7 +221,7 @@ function ClassicDocumentForm({
       <Card hidden={staged && activeStep === 1} className={staged && activeStep === 1 ? "hidden" : undefined}>
         <CardHeader
           icon={isInvoice ? ICONS.invoice : ICONS.estimate}
-          title={simple ? !staged || activeStep === 0 ? "Customer" : "Additional details" : isInvoice ? "Invoice details" : "Estimate details"}
+          title={simple ? !staged || activeStep === 0 ? "Customer" : "Additional details" : isInvoice ? "Invoice details" : "Quote details"}
         />
         <CardContent className="grid gap-5 sm:grid-cols-3">
           {/* Its own row: search results and the new-customer fields need the width. */}

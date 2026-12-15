@@ -58,10 +58,10 @@ describe("AppSidebar", () => {
     expect(at("/tickets/t1")).toEqual(["/tickets"]);
     expect(at("/appointments")).toEqual(["/tickets"]);
     expect(at("/customers/c1")).toEqual(["/customers"]);
-    // Money screens live under Sell; the shop overview under Reports.
-    expect(at("/invoices/i1")).toEqual(["/pos"]);
-    expect(at("/estimates")).toEqual(["/pos"]);
-    expect(at("/dashboard")).toEqual(["/reports"]);
+    // Invoices, quotes and the shop overview are opened from More, so More lights (QA hand-off 1).
+    expect(at("/invoices/i1")).toEqual(["/counter/tools"]);
+    expect(at("/estimates")).toEqual(["/counter/tools"]);
+    expect(at("/dashboard")).toEqual(["/counter/tools"]);
     expect(at("/settings")).toEqual(["/settings"]);
     // Home's tools hub lives under More.
     expect(at("/counter/tools")).toEqual(["/counter/tools"]);

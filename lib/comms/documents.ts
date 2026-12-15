@@ -160,14 +160,14 @@ export function defaultEstimateSubject(
   number: number,
   shopName: string,
 ): string {
-  return `Estimate #${number} from ${shopName}`;
+  return `Quote #${number} from ${shopName}`;
 }
 
 export function defaultEstimateMessage(
   number: number,
   totalCents: number,
 ): string {
-  return `Estimate #${number} for ${formatCents(
+  return `Quote #${number} for ${formatCents(
     totalCents,
   )} is ready for you to review. Nothing starts until you approve it.`;
 }
@@ -180,7 +180,7 @@ export function estimateMessage(input: EstimateMessageInput): DocumentMessage {
   const portalPath = estimateTokenPath(input.publicToken);
 
   const summary: SummaryRow[] = [
-    { label: "Estimate", value: `#${input.number}` },
+    { label: "Quote", value: `#${input.number}` },
     { label: "Quoted", value: shortDate(input.createdAt, input.timeZone) },
     {
       label: "Valid until",
@@ -190,7 +190,7 @@ export function estimateMessage(input: EstimateMessageInput): DocumentMessage {
       label: "Items",
       value: `${input.lineCount} ${input.lineCount === 1 ? "line" : "lines"}`,
     },
-    { label: "Estimated total", value: formatCents(input.totalCents) },
+    { label: "Quote total", value: formatCents(input.totalCents) },
   ];
 
   return {
@@ -202,12 +202,12 @@ export function estimateMessage(input: EstimateMessageInput): DocumentMessage {
     // customer.
     emailBody: `Hi ${input.customerFirstName},\n\n${message}`,
     summary,
-    smsBody: `Estimate #${input.number}: ${formatCents(
+    smsBody: `Quote #${input.number}: ${formatCents(
       input.totalCents,
     )}. Approve or decline online:`,
     portalPath,
     linkUrl: portalUrl(portalPath),
-    context: `Estimate #${input.number}`,
+    context: `Quote #${input.number}`,
   };
 }
 

@@ -45,7 +45,7 @@ export function MessagingTab({ config }: { config: MessagingConfig }) {
         tone={emailLive ? "success" : "neutral"}
         detail={
           emailLive
-            ? "Repair updates, estimates, invoices and receipts are emailed to customers under your shop's name."
+            ? "Repair updates, quotes, invoices and receipts are emailed to customers under your shop's name."
             : `Emails are kept in the outbox and not sent to customers yet. Ask ${askWho} to connect an email service.`
         }
       />

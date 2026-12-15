@@ -90,16 +90,16 @@ export function EstimateActionMenu({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           {tile ? (
-            <button type="button" className={TILE_CLASS} aria-label="More estimate actions">
+            <button type="button" className={TILE_CLASS} aria-label="More quote actions">
               <ACTIONS.more aria-hidden />
               More
             </button>
           ) : large ? (
-            <Button variant="outline" className="pointer-coarse:h-12" aria-label="More estimate actions">
+            <Button variant="outline" className="pointer-coarse:h-12" aria-label="More quote actions">
               <ACTIONS.more /> More
             </Button>
           ) : (
-            <Button variant="outline" size="icon" className="size-8" aria-label="More estimate actions">
+            <Button variant="outline" size="icon" className="size-8" aria-label="More quote actions">
               <ACTIONS.more className="size-4" />
             </Button>
           )}
@@ -202,7 +202,7 @@ export function EstimateActionMenu({
           action={approveWithSignature.action}
           documentId={estimateId}
           title="Approve with signature"
-          description={`Have ${customerName} sign to authorise the work on estimate #${estimateNumber}.`}
+          description={`Have ${customerName} sign to authorise the work on quote #${estimateNumber}.`}
           triggerLabel="Approve + sign"
         />
       ) : null}

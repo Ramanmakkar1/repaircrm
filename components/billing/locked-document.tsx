@@ -40,7 +40,7 @@ export function LockedDocument({
 }
 
 /** The calm note above the edit screen of a document the customer has already seen. */
-export function AlreadySentNotice({ customerName, noun }: { customerName: string; noun: "invoice" | "estimate" }) {
+export function AlreadySentNotice({ customerName, noun }: { customerName: string; noun: "invoice" | "quote" }) {
   return (
     <p role="note" className="rounded-xl border border-border bg-surface-hover px-4 py-3 text-sm leading-snug text-foreground">
       <span className="font-semibold">Already sent to {customerName}.</span>{" "}

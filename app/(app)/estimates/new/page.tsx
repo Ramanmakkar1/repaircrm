@@ -55,7 +55,7 @@ export default async function NewEstimatePage({
     <PageHeader
       breadcrumbs={uiPrefs.simple ? [{ label: "Quotes", href: "/estimates" }, { label: "New quote" }] : undefined}
       title="New quote"
-      description={uiPrefs.simple ? undefined : "Quote the job first — an approved estimate becomes an invoice in one click."}
+      description={uiPrefs.simple ? undefined : "Quote the job first — an approved quote becomes an invoice in one click."}
     />
   );
 
@@ -77,7 +77,7 @@ export default async function NewEstimatePage({
         }}
         repairs={repairs}
         recentCustomerIds={recentCustomerIds}
-        submitLabel="Create estimate"
+        submitLabel="Create quote"
         cancelHref="/estimates"
       />
     </div>

@@ -58,7 +58,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModuleMeta[] = [
     id: "quotes_estimates",
     label: "Quotes",
     shortLabel: "Quotes",
-    description: "Send repair estimates for customer approval before starting work.",
+    description: "Send repair quotes for customer approval before starting work.",
     href: "/estimates",
     money: true,
   },
@@ -346,7 +346,7 @@ export const SHOP_TYPE_PRESETS: Record<ShopTypeId, ShopTypePreset> = {
     },
     secondaryAction: {
       label: "New quote",
-      shortSubtitle: "Send estimate",
+      shortSubtitle: "Send quote",
       subtitle: "Build a parts & labour quote",
       href: "/estimates/new",
       icon: "file_text",
@@ -386,8 +386,8 @@ export const SHOP_TYPE_PRESETS: Record<ShopTypeId, ShopTypePreset> = {
       },
       {
         id: "quotes-approval",
-        title: "Quotes & estimates",
-        subtitle: "Estimates awaiting customer approval",
+        title: "Quotes",
+        subtitle: "Quotes awaiting customer approval",
         href: "/estimates",
         icon: "file_text",
         tone: "waiting",
@@ -563,10 +563,10 @@ export const SHOP_TYPE_PRESETS: Record<ShopTypeId, ShopTypePreset> = {
     shortName: "TV & Electronics",
     demoShopName: "Metro TV & Electronics Repair",
     summary:
-      "Appointments & drop-offs, estimates, bulky-item warranty tracking, and smooth pickup handoff.",
-    counterSubtitle: "Scheduled drop-offs, board & panel estimates, warranty bays, and pickup handoff.",
+      "Appointments & drop-offs, quotes, bulky-item warranty tracking, and smooth pickup handoff.",
+    counterSubtitle: "Scheduled drop-offs, board & panel quotes, warranty bays, and pickup handoff.",
     techCounterSubtitle: "Scheduled drop-offs, warranty bays, and ready units.",
-    highlights: ["Appointments & drop-offs", "Estimates & warranty", "Bulky-item pickup handoff"],
+    highlights: ["Appointments & drop-offs", "Quotes & warranty", "Bulky-item pickup handoff"],
     icon: "tv",
     defaultModules: {
       counter_pos: true,
@@ -594,7 +594,7 @@ export const SHOP_TYPE_PRESETS: Record<ShopTypeId, ShopTypePreset> = {
     fallbackSecondaryAction: {
       label: "New quote",
       shortSubtitle: "Quote repair",
-      subtitle: "Estimate power board or panel work",
+      subtitle: "Quote power board or panel work",
       href: "/estimates/new",
       icon: "file_text",
       money: true,
@@ -602,7 +602,7 @@ export const SHOP_TYPE_PRESETS: Record<ShopTypeId, ShopTypePreset> = {
     statusPills: [
       { id: "booked", label: "Booked today", href: "/appointments", metric: "booked", tone: "new", requiresModule: "appointments" },
       { id: "warranty", label: "Warranty jobs", href: "/tickets", metric: "warranty", tone: "waiting" },
-      { id: "estimates", label: "Estimates open", href: "/estimates", metric: "pendingEstimates", tone: "in-progress", money: true, requiresModule: "quotes_estimates" },
+      { id: "estimates", label: "Quotes open", href: "/estimates", metric: "pendingEstimates", tone: "in-progress", money: true, requiresModule: "quotes_estimates" },
       { id: "ready", label: "Ready handoff", href: "/tickets?status=Ready%20for%20Pickup", metric: "ready", tone: "ready" },
     ],
     coreNav: [
@@ -626,7 +626,7 @@ export const SHOP_TYPE_PRESETS: Record<ShopTypeId, ShopTypePreset> = {
       },
       {
         id: "tv-estimates",
-        title: "Estimates & approvals",
+        title: "Quotes & approvals",
         subtitle: "Power board, T-Con & backlight quotes",
         href: "/estimates",
         icon: "file_text",

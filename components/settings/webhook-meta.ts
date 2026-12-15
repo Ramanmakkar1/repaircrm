@@ -41,8 +41,8 @@ export const WEBHOOK_EVENT_LABEL: Record<string, string> = {
   "invoice.paid": "Invoice paid in full",
   "invoice.voided": "Invoice voided",
   "payment.recorded": "Payment recorded",
-  "estimate.approved": "Estimate approved",
-  "estimate.declined": "Estimate declined",
+  "estimate.approved": "Quote approved",
+  "estimate.declined": "Quote declined",
   "appointment.created": "Appointment booked",
   "lead.created": "Lead captured",
 };

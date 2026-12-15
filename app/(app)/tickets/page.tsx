@@ -759,7 +759,7 @@ export default async function TicketsPage({
               in the corner of the card.
 
               The table has not been thrown away — it is the right shape for
-              money, and the invoice and estimate lists keep it.
+              money, and the invoice and quote lists keep it.
             */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {tickets.map((ticket) => (

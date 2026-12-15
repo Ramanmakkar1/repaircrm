@@ -193,9 +193,9 @@ function newCopyFor(kind: BillKind): Copy {
     };
   }
   return {
-    noun: "estimate",
-    panel: "This estimate",
-    save: "Save estimate",
+    noun: "quote",
+    panel: "This quote",
+    save: "Save quote",
     saving: "Saving…",
     itemsTitle: "What are you quoting?",
     itemsHint: "Tap a picture to add it. Tap again for one more.",
@@ -203,7 +203,7 @@ function newCopyFor(kind: BillKind): Copy {
     dateHint: "Optional. After this date the quote is no longer honoured.",
     dateEmpty: "No expiry date",
     saveNote: "Saved as a draft. You can check it before you send it.",
-    stepsLabel: "Estimate steps",
+    stepsLabel: "Quote steps",
   };
 }
 

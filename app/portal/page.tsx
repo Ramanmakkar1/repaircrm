@@ -119,7 +119,7 @@ export default async function PortalEntryPage({
               <div>
                 <h1 className="text-display font-bold leading-tight tracking-tight">Check your repair</h1>
                 <p className="mt-1 text-body leading-relaxed text-muted-foreground">
-                  See where your device is, answer an estimate or pay a bill. We email you a link, no password needed.
+                  See where your device is, answer a quote or pay a bill. We email you a link, no password needed.
                 </p>
               </div>
 

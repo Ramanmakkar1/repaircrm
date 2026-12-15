@@ -85,8 +85,8 @@ export async function generateMetadata({
   });
   return {
     title: estimate
-      ? `Estimate #${estimate.number} · Repairs helper`
-      : "Estimate · Repairs helper",
+      ? `Quote #${estimate.number} · Repairs helper`
+      : "Quote · Repairs helper",
   };
 }
 
@@ -162,7 +162,7 @@ export default async function EstimateDetailPage({
     },
   });
 
-  const numberPattern = new RegExp(`Estimate #${estimate.number}\\b`);
+  const numberPattern = new RegExp(`(?:Quote|Estimate) #${estimate.number}\\b`);
   const lastSent = recentSends.find(
     (row) =>
       numberPattern.test(row.subject ?? "") || numberPattern.test(row.body),
@@ -182,7 +182,7 @@ export default async function EstimateDetailPage({
   const sendDoc: SendDocument = {
     id: estimate.id,
     kind: "estimate",
-    label: `Estimate #${estimate.number}`,
+    label: `Quote #${estimate.number}`,
     customerName,
     defaultSubject: defaultEstimateSubject(estimate.number, estimate.shop.name),
     defaultMessage: defaultEstimateMessage(estimate.number, totals.totalCents),
@@ -228,8 +228,8 @@ export default async function EstimateDetailPage({
       status={<EstimateStatusBadge status={estimate.status} size="md" />}
       id={
         <CopyableId
-          value={`Estimate #${estimate.number}`}
-          label="estimate number"
+          value={`Quote #${estimate.number}`}
+          label="quote number"
         />
       }
       meta={[
@@ -301,7 +301,7 @@ export default async function EstimateDetailPage({
                 action={approveWithSignatureAction}
                 documentId={estimate.id}
                 title="Approve with signature"
-                description={`Have ${customerName} sign to authorise the work on estimate #${estimate.number}.`}
+                description={`Have ${customerName} sign to authorise the work on quote #${estimate.number}.`}
                 triggerLabel="Approve + sign"
                 triggerSize="sm"
               />
@@ -475,7 +475,7 @@ export default async function EstimateDetailPage({
               action={approveWithSignatureAction}
               documentId={estimate.id}
               title="Approve with signature"
-              description={`Have ${customerName} sign to agree to the work on estimate #${estimate.number}.`}
+              description={`Have ${customerName} sign to agree to the work on quote #${estimate.number}.`}
               triggerLabel="Sign on screen"
               triggerClassName={TILE_CLASS}
             />
@@ -625,7 +625,7 @@ export default async function EstimateDetailPage({
           />
         </Section>
 
-        <Section title="This estimate">
+        <Section title="This quote">
           <FactList
             facts={[
               { label: "Quoted", value: formatDate(estimate.createdAt, zone) },
@@ -757,7 +757,7 @@ export default async function EstimateDetailPage({
               things in is the order they are read. */}
           <BillSummary
             className="lg:col-start-2 lg:row-start-1"
-            title={`Estimate #${estimate.number}`}
+            title={`Quote #${estimate.number}`}
             status={<EstimateStatusBadge status={estimate.status} size="md" />}
             customer={{
               name: customerName,
@@ -772,7 +772,7 @@ export default async function EstimateDetailPage({
           />
 
           <div className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-1">
-            <FilterTabs aria-label="Estimate sections" tabs={docTabs(basePath, tab, "Quote")} />
+            <FilterTabs aria-label="Quote sections" tabs={docTabs(basePath, tab, "Quote")} />
             {panel}
           </div>
         </div>

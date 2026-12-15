@@ -24,8 +24,8 @@ export async function generateMetadata({
   });
   return {
     title: estimate
-      ? `Edit estimate #${estimate.number} · Repairs helper`
-      : "Edit estimate · Repairs helper",
+      ? `Edit quote #${estimate.number} · Repairs helper`
+      : "Edit quote · Repairs helper",
   };
 }
 
@@ -57,7 +57,7 @@ export default async function EditEstimatePage({
     const invoice = estimate.invoices[0];
     return (
       <LockedDocument
-        title={`Estimate #${estimate.number} is now an invoice`}
+        title={`Quote #${estimate.number} is now an invoice`}
         reason={
           invoice
             ? `It became invoice #${invoice.number}. Change the invoice instead; the quote stays as it was agreed.`
@@ -66,7 +66,7 @@ export default async function EditEstimatePage({
         action={
           invoice
             ? { label: `Open invoice #${invoice.number}`, href: `/invoices/${invoice.id}` }
-            : { label: `Back to estimate #${estimate.number}`, href: `/estimates/${estimate.id}` }
+            : { label: `Back to quote #${estimate.number}`, href: `/estimates/${estimate.id}` }
         }
       />
     );
@@ -81,13 +81,13 @@ export default async function EditEstimatePage({
         simple
           ? [
               { label: "Quotes", href: "/estimates" },
-              { label: `Estimate #${estimate.number}`, href: `/estimates/${estimate.id}` },
+              { label: `Quote #${estimate.number}`, href: `/estimates/${estimate.id}` },
               { label: "Change" },
             ]
           : undefined
       }
-      title={simple ? `Change estimate #${estimate.number}` : `Edit estimate #${estimate.number}`}
-      description={simple ? undefined : "Saving puts these items on the estimate in place of the ones there now."}
+      title={simple ? `Change quote #${estimate.number}` : `Edit quote #${estimate.number}`}
+      description={simple ? undefined : "Saving puts these items on the quote in place of the ones there now."}
     />
   );
 
@@ -99,7 +99,7 @@ export default async function EditEstimatePage({
         header={simple ? header : undefined}
         notice={
           simple && estimate.status !== "DRAFT" ? (
-            <AlreadySentNotice customerName={customerLabel(estimate.customer)} noun="estimate" />
+            <AlreadySentNotice customerName={customerLabel(estimate.customer)} noun="quote" />
           ) : undefined
         }
         kind="estimate"

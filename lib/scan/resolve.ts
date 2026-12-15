@@ -199,7 +199,7 @@ async function resolveDocCode(
           kind,
           number: row.number,
           href: `/estimates/${row.id}`,
-          label: `Estimate #${row.number} · ${personName(row.customer)}`,
+          label: `Quote #${row.number} · ${personName(row.customer)}`,
         }
       : null;
   }

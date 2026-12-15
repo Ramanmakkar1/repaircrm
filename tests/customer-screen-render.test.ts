@@ -253,7 +253,7 @@ describe("CustomerInvoices", () => {
     const html = render({ invoices: [invoice], invoiceTotal: 1, estimates: [estimate], estimateTotal: 1 });
     expect(html.indexOf("Invoices")).toBeLessThan(html.indexOf("Quotes"));
     expect(html).toContain('href="/estimates/est_1"');
-    expect(html).toContain("Estimate #1004");
+    expect(html).toContain("Quote #1004");
     expect(html).toContain("Approved Sep 22");
     expect(html).toContain("Now an invoice");
     expect(html).toContain("$302.07");
@@ -263,7 +263,7 @@ describe("CustomerInvoices", () => {
     const html = render({ invoices: [invoice], invoiceTotal: 9, estimates: [estimate], estimateTotal: 4 });
     expect(html).toContain("See all 9 invoices");
     expect(html).toContain('href="/invoices?customerId=cus_1"');
-    expect(html).toContain("See all 4 estimates");
+    expect(html).toContain("See all 4 quotes");
   });
 
   it("gives a customer with no invoices a next step", () => {

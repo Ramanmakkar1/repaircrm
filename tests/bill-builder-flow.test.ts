@@ -505,7 +505,7 @@ describe("the stepper, the panel and the bar say it in words", () => {
 
   it("says invoice or estimate everywhere, and keeps the dates apart", () => {
     expect(flow.copyFor("invoice")).toMatchObject({ panel: "This invoice", save: "Save invoice", dateLabel: "Due date", dateEmpty: "Due on receipt", itemsTitle: "What are you billing?" });
-    expect(flow.copyFor("estimate")).toMatchObject({ panel: "This estimate", save: "Save estimate", dateLabel: "Expires on", dateEmpty: "No expiry date", itemsTitle: "What are you quoting?" });
+    expect(flow.copyFor("estimate")).toMatchObject({ panel: "This quote", save: "Save quote", dateLabel: "Expires on", dateEmpty: "No expiry date", itemsTitle: "What are you quoting?" });
     expect(flow.stepTitle("estimate", 1).title).toBe("What are you quoting?");
     expect(flow.STEPS.map((step) => step.label)).toEqual(["Customer", "Items", "Review"]);
   });

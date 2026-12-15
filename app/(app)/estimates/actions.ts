@@ -108,7 +108,7 @@ export async function createEstimateAction(
     shopId,
     quick ? await findOrCreateQuickCustomer(shopId, quick.customer) : formData.get("customerId"),
   );
-  if (!customer) return formError("Choose a customer for this estimate, or add a new one.");
+  if (!customer) return formError("Choose a customer for this quote, or add a new one.");
 
   // Both halves of the tax are stored: the id it came from, the bps it is.
   const tax = await resolveDocumentTax(
@@ -152,15 +152,15 @@ export async function updateEstimateAction(
     where: { id, shopId },
     select: { id: true, status: true },
   });
-  if (!estimate) return formError("That estimate no longer exists.");
+  if (!estimate) return formError("That quote no longer exists.");
   if (estimate.status === "CONVERTED") {
     return formError(
-      "This estimate has already been converted to an invoice — edit the invoice instead."
+      "This quote has already been converted to an invoice — edit the invoice instead."
     );
   }
 
   const customer = await resolveCustomer(shopId, formData.get("customerId"));
-  if (!customer) return formError("Choose a customer for this estimate.");
+  if (!customer) return formError("Choose a customer for this quote.");
 
   const parsed = parseLines(formData.get("lines"));
   if (!parsed.ok) return formError(parsed.error);
@@ -397,7 +397,7 @@ export async function previewEstimateSendAction(
   const { shopId } = await requireUser();
 
   const estimate = await loadEstimateForSend(shopId, String(input.id ?? ""));
-  if (!estimate) return { ok: false, error: "That estimate no longer exists." };
+  if (!estimate) return { ok: false, error: "That quote no longer exists." };
 
   const message = composeEstimateMessage(estimate, input);
 
@@ -443,9 +443,9 @@ export async function sendEstimateAction(
   }
 
   const estimate = await loadEstimateForSend(shopId, String(input.id ?? ""));
-  if (!estimate) return { ok: false, error: "That estimate no longer exists." };
+  if (!estimate) return { ok: false, error: "That quote no longer exists." };
   if (estimate.lines.length === 0) {
-    return { ok: false, error: "Add line items before sending this estimate." };
+    return { ok: false, error: "Add line items before sending this quote." };
   }
 
   const unreachable = unreachableReason(estimate.customer, input);
@@ -501,9 +501,9 @@ export async function approveWithSignatureAction(
     where: { id, shopId },
     select: { id: true, status: true },
   });
-  if (!estimate) return formError("That estimate no longer exists.");
+  if (!estimate) return formError("That quote no longer exists.");
   if (estimate.status === "CONVERTED") {
-    return formError("This estimate has already been converted to an invoice.");
+    return formError("This quote has already been converted to an invoice.");
   }
 
   await db.estimate.update({

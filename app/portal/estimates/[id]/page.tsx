@@ -17,7 +17,7 @@ import { loadPortalShop } from "../../_components/shop";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const session = await getPortalSession();
-  if (!session) return { title: "Estimate · Repairs helper" };
+  if (!session) return { title: "Quote · Repairs helper" };
 
   const estimate = await db.estimate.findFirst({
     where: {
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     },
     select: { number: true },
   });
-  return { title: estimate ? `Estimate #${estimate.number} · Repairs helper` : "Estimate · Repairs helper" };
+  return { title: estimate ? `Quote #${estimate.number} · Repairs helper` : "Quote · Repairs helper" };
 }
 
 /**
@@ -109,7 +109,7 @@ export default async function PortalEstimatePage({ params }: { params: Promise<{
               <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-status-resolved" aria-hidden />
             )}
             <div className="min-w-0">
-              <h2 className="text-lg font-bold">{STATUS_HEADLINE[estimate.status] ?? "This estimate is closed"}</h2>
+              <h2 className="text-lg font-bold">{STATUS_HEADLINE[estimate.status] ?? "This quote is closed"}</h2>
               <p className="mt-1 text-body leading-relaxed text-muted-foreground">
                 {estimate.approvedAt ? `Approved ${whenWords(estimate.approvedAt, now, zone)}. ` : ""}
                 {STATUS_BLURB[estimate.status] ?? "Call the shop if you need to change anything."}
@@ -159,8 +159,8 @@ export default async function PortalEstimatePage({ params }: { params: Promise<{
 }
 
 const STATUS_HEADLINE: Record<string, string> = {
-  APPROVED: "You approved this estimate",
-  DECLINED: "You said no to this estimate",
+  APPROVED: "You approved this quote",
+  DECLINED: "You said no to this quote",
   CONVERTED: "Approved, and now on your bill",
 };
 

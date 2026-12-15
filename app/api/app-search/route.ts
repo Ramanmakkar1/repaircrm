@@ -335,7 +335,7 @@ export async function GET(request: Request) {
       pinExact(estimateExact, estimates).map((e) => ({
         type: "estimate" as const,
         id: e.id,
-        title: `Estimate #${e.number}`,
+        title: `Quote #${e.number}`,
         subtitle: personName(e.customer),
         href: `/estimates/${e.id}`,
         badge: titleCase(e.status),

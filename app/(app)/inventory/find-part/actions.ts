@@ -270,9 +270,9 @@ export async function addPartToEstimateAction(input: unknown): Promise<FindPartR
     }),
   ]);
   if (!part) return { ok: false, error: "That part is no longer in the supplier list." };
-  if (!estimate) return { ok: false, error: "Estimate not found." };
+  if (!estimate) return { ok: false, error: "Quote not found." };
   if (estimate.status === "CONVERTED") {
-    return { ok: false, error: "This estimate is already an invoice. Add the part to the invoice instead." };
+    return { ok: false, error: "This quote is already an invoice. Add the part to the invoice instead." };
   }
   const product = await db.product.findFirst({
     where: { shopId, OR: [{ vendorId: part.connection.vendorId, vendorSku: part.supplierSku }, { sku: part.supplierSku }] },
@@ -295,5 +295,5 @@ export async function addPartToEstimateAction(input: unknown): Promise<FindPartR
 
   revalidatePath(`/estimates/${estimate.id}`);
   revalidatePath("/estimates");
-  return { ok: true, message: `Added to estimate #${estimate.number}.`, href: `/estimates/${estimate.id}` };
+  return { ok: true, message: `Added to quote #${estimate.number}.`, href: `/estimates/${estimate.id}` };
 }

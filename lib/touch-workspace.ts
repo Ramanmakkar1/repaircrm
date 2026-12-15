@@ -237,7 +237,7 @@ const RECORD_NAMES: Record<string, string> = {
   tickets: "Repair",
   customers: "Customer",
   invoices: "Invoice",
-  estimates: "Estimate",
+  estimates: "Quote",
   inventory: "Product",
   leads: "Enquiry",
   marketing: "Campaign",

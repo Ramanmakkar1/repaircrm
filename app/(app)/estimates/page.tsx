@@ -33,7 +33,7 @@ import {
 import { AreaName } from "@/components/shop-profile/area-name";
 import { HOME_ART } from "@/components/counter/home-art";
 
-export const metadata = { title: "Estimates · Repairs helper" };
+export const metadata = { title: "Quotes · Repairs helper" };
 
 const STATUS_SET = new Set<string>(ESTIMATE_STATUSES);
 
@@ -110,9 +110,9 @@ export default async function EstimatesPage({
     <EmptyState
       picture={HOME_ART.emptyTray}
       icon={ICONS.estimate}
-      title="No estimates yet"
+      title="No quotes yet"
       hint="Quote a job before the work starts. Once the customer says yes, it becomes an invoice in one tap."
-      actionLabel="Write your first estimate"
+      actionLabel="Write your first quote"
       actionHref="/estimates/new"
     />
   ) : (
@@ -121,19 +121,19 @@ export default async function EstimatesPage({
       icon={ICONS.estimate}
       title={
         q
-          ? `No estimates match “${q}”`
+          ? `No quotes match “${q}”`
           : status
-            ? `No ${estimateStatusLabel(status).toLowerCase()} estimates`
-            : "No estimates for this customer yet"
+            ? `No ${estimateStatusLabel(status).toLowerCase()} quotes`
+            : "No quotes for this customer yet"
       }
       hint={
         q
-          ? "Check the spelling, or search by the customer’s name, phone or the estimate number."
-          : "Pick another tab, or see all your estimates."
+          ? "Check the spelling, or search by the customer’s name, phone or the quote number."
+          : "Pick another tab, or see all your quotes."
       }
       action={
         <Button variant="outline" asChild>
-          <Link href={q ? hrefFor(status, "", customerId) : "/estimates"}>{q ? "Clear search" : "See all estimates"}</Link>
+          <Link href={q ? hrefFor(status, "", customerId) : "/estimates"}>{q ? "Clear search" : "See all quotes"}</Link>
         </Button>
       }
     />
@@ -146,7 +146,7 @@ export default async function EstimatesPage({
         description={
           easy
             ? "Quote a job, then send it for a yes."
-            : "Draft and send repair estimates for approval."
+            : "Draft and send repair quotes for approval."
         }
         actions={
           // Steps back to an outline while the welcome below carries the one primary.
@@ -160,7 +160,7 @@ export default async function EstimatesPage({
 
       <div className="flex flex-col gap-3">
         <FilterTabs
-          aria-label="Estimate views"
+          aria-label="Quote views"
           tabs={[{ value: "", label: "All" }, ...ESTIMATE_STATUS_OPTIONS].map(
             (view) => ({
               label: view.label,
@@ -179,7 +179,7 @@ export default async function EstimatesPage({
           placeholder={
             easy
               ? "Name, phone or number"
-              : "Search by estimate #, customer or phone…"
+              : "Search by quote #, customer or phone…"
           }
           large={easy}
         />
@@ -246,7 +246,7 @@ export default async function EstimatesPage({
                 <Table>
                   <THead>
                     <Tr>
-                      <Th>Estimate</Th>
+                      <Th>Quote</Th>
                       <Th>Customer</Th>
                       <Th>Status</Th>
                       <Th>Written</Th>

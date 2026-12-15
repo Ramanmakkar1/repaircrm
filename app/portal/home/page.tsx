@@ -229,7 +229,7 @@ export default async function PortalHomePage() {
         {quotes.length > 0 ? (
           <section aria-labelledby="quotes-title" className="flex flex-col gap-3">
             <h2 id="quotes-title" className="text-xl font-semibold">
-              Estimates <span className="text-muted-foreground">({quotes.length})</span>
+              Quotes <span className="text-muted-foreground">({quotes.length})</span>
             </h2>
             <RecordGrid>
               {quotes.map((quote) => (
@@ -237,7 +237,7 @@ export default async function PortalHomePage() {
                   <RecordCard
                     href={`/portal/estimates/${quote.id}`}
                     visual={<IconVisual icon={FileText} />}
-                    title={`Estimate #${quote.number}`}
+                    title={`Quote #${quote.number}`}
                     subtitle={quote.status === "SENT" ? "Tap to read it and say yes or no." : `Sent ${dayWords(quote.createdAt, now, zone)}`}
                     meta={
                       <>
@@ -362,7 +362,7 @@ function NowCard({
     return (
       <Hero picture="/images/home/price-tag.webp" kicker="Waiting for your answer" title={`Estimate: ${formatCents(quote.totalCents)}`} body="Read what the shop would do and say yes or no. Nothing starts until you approve.">
         <Button asChild size="lg" className={HUGE_BUTTON}>
-          <Link href={`/portal/estimates/${quote.id}`}>Review estimate #{quote.number}</Link>
+          <Link href={`/portal/estimates/${quote.id}`}>Review quote #{quote.number}</Link>
         </Button>
       </Hero>
     );
@@ -460,7 +460,7 @@ function summaryLine({
   const parts: string[] = [];
   if (ready > 0) parts.push(ready === 1 ? "1 repair ready to collect" : `${ready} repairs ready to collect`);
   if (fixing > 0) parts.push(fixing === 1 ? "1 repair being fixed" : `${fixing} repairs being fixed`);
-  if (waiting > 0) parts.push(waiting === 1 ? "1 estimate waiting for your answer" : `${waiting} estimates waiting for your answer`);
+  if (waiting > 0) parts.push(waiting === 1 ? "1 quote waiting for your answer" : `${waiting} quotes waiting for your answer`);
   if (outstanding > 0) parts.push(`${formatCents(outstanding)} to pay`);
 
   // The card below already says "All caught up"; this line doesn't repeat it.

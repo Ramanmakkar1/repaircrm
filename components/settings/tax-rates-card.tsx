@@ -286,7 +286,7 @@ function TaxRateDialog({
               ? "Documents already raised keep the rate they were taxed at."
               : firstRate
                 ? "Your current shop rate is kept as a “Default” rate alongside this one."
-                : "New estimates, invoices and sales can be taxed at this rate."}
+                : "New quotes, invoices and sales can be taxed at this rate."}
           </DialogDescription>
         </DialogHeader>
 
