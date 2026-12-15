@@ -1,0 +1,29 @@
+{
+  "10452": {
+    "entity_id": "10452",
+    "type_id": "simple",
+    "sku": "107082012345",
+    "name": "OLED Assembly Compatible For iPhone 13 (Aftermarket Pro: Soft)",
+    "price": "54.9500",
+    "final_price_without_tax": "52.9500",
+    "is_in_stock": "1",
+    "qty": "38.0000",
+    "url_key": "oled-assembly-compatible-for-iphone-13-soft",
+    "image_url": "https://www.mobilesentrix.com/media/catalog/product/i/p/iphone-13-oled.jpg",
+    "manufacturer": "Apple"
+  },
+  "10453": {
+    "entity_id": "10453",
+    "type_id": "simple",
+    "sku": "107082012346",
+    "name": "LCD Assembly Compatible For iPhone 13 (Incell)",
+    "price": "24.5000",
+    "is_in_stock": "0",
+    "qty": "0.0000"
+  },
+  "10454": {
+    "entity_id": "10454",
+    "type_id": "simple",
+    "name": "Record with no sku is ignored"
+  }
+}

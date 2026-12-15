@@ -1,0 +1,7 @@
+Item #,Product Name,Brand,Your Price,Qty Available,UPC,Link
+IG-1001,"iPhone 13 Battery, High Capacity",Apple,$12.40,120,190199000001,https://example-supplier.com/p/ig-1001
+IG-1002,iPhone 13 Charging Port Flex,Apple,"$8.75",0,,https://example-supplier.com/p/ig-1002
+IG-1003,Galaxy S22 Back Glass,Samsung,6.10,In stock,,javascript:alert(1)
+,Row without a part number,Apple,1.00,5,,
+IG-1004,=HYPERLINK("http://evil"),Other,1.00,5,,
+IG-1001,"iPhone 13 Battery, High Capacity (corrected)",Apple,$11.90,118,190199000001,https://example-supplier.com/p/ig-1001

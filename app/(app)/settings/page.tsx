@@ -484,6 +484,9 @@ export default async function SettingsPage({
     apiKeyCount: apiKeys.filter((key) => key.active).length,
     appUrl: appUrl(),
     notice: integrationNotice(params),
+    suppliersConnected: isOwner
+      ? await db.supplierConnection.count({ where: { shopId: session.shopId, status: { not: "disconnected" } } })
+      : 0,
   };
 
   // ------------------------------------------------------------- connect

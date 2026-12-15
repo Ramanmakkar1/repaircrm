@@ -75,6 +75,8 @@ export type IntegrationsConfig = {
   appUrl: string;
   /** One line from the OAuth round trip, when it just came back. */
   notice: { tone: "ok" | "bad"; text: string } | null;
+  /** Parts suppliers connected (Settings → Integrations → Suppliers). */
+  suppliersConnected?: number;
 };
 
 /**
@@ -153,6 +155,20 @@ export function IntegrationsTab({ config }: { config: IntegrationsConfig }) {
         href={`${config.appUrl}/api/exports/invoices.csv`}
         cta="Download invoices"
         external
+      />
+
+      <QuickCard
+        icon={ICONS.vendor}
+        title="Parts suppliers"
+        tone={config.suppliersConnected ? "success" : "neutral"}
+        status={
+          config.suppliersConnected
+            ? `${config.suppliersConnected} connected`
+            : "Not connected"
+        }
+        body="Search MobileSentrix, Injured Gadgets or any supplier's price list for price and stock, and email them purchase orders."
+        href="/settings/integrations/suppliers"
+        cta="Manage suppliers"
       />
 
       {config.cards.some((card) => !card.configured) ? (

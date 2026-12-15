@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 // Truck is "on its way from the supplier", which is not one of the shared
 // verbs; everything else on this card comes from ACTIONS / ICONS.
 import { Loader2, Truck } from "lucide-react";
@@ -162,17 +163,26 @@ export function PartsCard({
             </Chip>
           ) : null}
         </div>
-        <PartOrderDialog
-          ticketId={ticketId}
-          products={products}
-          vendors={vendors}
-          trigger={
-            <Button variant="outline" size="sm">
-              <ACTIONS.add className="size-4" />
-              Order part
-            </Button>
-          }
-        />
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {/* Parts suppliers (lib/suppliers): price and stock from connected suppliers. */}
+          <Button variant="ghost" size="sm" asChild>
+            <Link href={`/inventory/find-part?ticketId=${ticketId}`}>
+              <ACTIONS.search className="size-4" />
+              Find a part
+            </Link>
+          </Button>
+          <PartOrderDialog
+            ticketId={ticketId}
+            products={products}
+            vendors={vendors}
+            trigger={
+              <Button variant="outline" size="sm">
+                <ACTIONS.add className="size-4" />
+                Order part
+              </Button>
+            }
+          />
+        </div>
       </CardHeader>
 
       <CardContent className="px-0 py-0">

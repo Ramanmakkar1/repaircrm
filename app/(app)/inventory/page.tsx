@@ -198,6 +198,13 @@ export default async function InventoryPage({
                     Import
                   </Link>
                 </Button>
+                {/* Parts suppliers (lib/suppliers): search supplier price lists and APIs. */}
+                <Button variant="outline" asChild>
+                  <Link href={lowStockCount > 0 ? "/inventory/reorder" : "/inventory/find-part"}>
+                    <ACTIONS.search />
+                    {lowStockCount > 0 ? "Reorder" : "Find a part"}
+                  </Link>
+                </Button>
               </>
             ) : null}
             {/* A new product is priced as it is added: not a technician's form. */}
@@ -314,7 +321,12 @@ export default async function InventoryPage({
               <span className="font-semibold">{plural(lowStockCount, "item")} running low.</span>{" "}
               <span className="text-muted-foreground">Make a draft order for each supplier, then check and place them.</span>
             </p>
-            <OrderLowButton count={lowStockCount} />
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" asChild>
+                <Link href="/inventory/reorder">Compare suppliers</Link>
+              </Button>
+              <OrderLowButton count={lowStockCount} />
+            </div>
           </div>
         ) : null}
 

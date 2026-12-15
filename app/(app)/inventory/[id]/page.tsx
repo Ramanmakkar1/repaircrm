@@ -252,6 +252,15 @@ export default async function ProductPage({
                 </Button>
               </>
             ) : null}
+            {showCost ? (
+              // Parts suppliers (lib/suppliers): today's price and stock for this part.
+              <Button variant="outline" asChild>
+                <Link href={`/inventory/find-part?productId=${product.id}`}>
+                  <ACTIONS.search />
+                  {easy ? "Check suppliers" : "Supplier prices"}
+                </Link>
+              </Button>
+            ) : null}
           </div>
         </div>
       </div>

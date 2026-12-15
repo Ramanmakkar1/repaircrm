@@ -51,15 +51,41 @@ function logBlock(kind: "EMAIL" | "SMS", lines: string[], body: string): void {
 // Email
 // ---------------------------------------------------------------------------
 
+/** A file sent with an email (a purchase order's PDF and CSV). */
+export type EmailAttachment = {
+  filename: string;
+  contentType: string;
+  content: Uint8Array | string;
+};
+
+/** Base64 without Buffer, so it works in a Worker as well as in Node. */
+export function attachmentBase64(content: Uint8Array | string): string {
+  const bytes = typeof content === "string" ? new TextEncoder().encode(content) : content;
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
+
 export async function deliverEmail(message: {
   to: string;
   subject: string;
   text: string;
   html: string;
   from?: string;
+  attachments?: EmailAttachment[];
 }): Promise<string> {
   if (emailDriverName() === "log") {
-    logBlock("EMAIL", [`to:      ${message.to}`, `subject: ${message.subject}`], message.text);
+    logBlock(
+      "EMAIL",
+      [
+        `to:      ${message.to}`,
+        `subject: ${message.subject}`,
+        ...(message.attachments ?? []).map((file) => `attach:  ${file.filename} (${file.contentType})`),
+      ],
+      message.text,
+    );
     return "logged";
   }
 
@@ -86,6 +112,15 @@ export async function deliverEmail(message: {
         subject: message.subject,
         html: message.html,
         text: message.text,
+        ...(message.attachments?.length
+          ? {
+              attachments: message.attachments.map((file) => ({
+                filename: file.filename,
+                content: attachmentBase64(file.content),
+                content_type: file.contentType,
+              })),
+            }
+          : {}),
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
