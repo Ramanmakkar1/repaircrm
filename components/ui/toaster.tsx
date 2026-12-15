@@ -40,10 +40,19 @@ export const TOAST_MOBILE_OFFSET = {
  */
 const SAYS_WHAT_TO_TYPE = /^(enter|type|pick|choose|fill|give|add|tell|use|keep|write|select)\b/;
 
+/**
+ * A refusal that trying again cannot fix: the email is taken, the role may not
+ * do it, the amount is over the limit, the record is gone. "Try again. If it
+ * keeps happening, reload the page." under "An account with that email already
+ * exists." sent people round in circles.
+ */
+const A_REFUSAL = /\b(already|only|not allowed|isn't allowed|no longer|more than|less than|at least|at most|can't|cannot|must|needs? (a|an|the|to)|not found|doesn't|don't have|isn't|aren't|too (long|short|many|big|large|small))\b/;
+
 /** What to do, added under an error that does not already say; null when the message is the instruction. */
 export function errorNextStep(message: unknown): string | null {
   const words = typeof message === "string" ? message.trim().toLowerCase() : "";
   if (SAYS_WHAT_TO_TYPE.test(words)) return null;
+  if (A_REFUSAL.test(words) && !/try again/.test(words)) return null;
   return /try again/.test(words)
     ? "If it keeps happening, reload the page."
     : "Try again. If it keeps happening, reload the page.";

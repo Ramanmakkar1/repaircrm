@@ -198,6 +198,16 @@ describe("toasts", () => {
     expect(options.description).toBeUndefined();
   });
 
+  it("adds no 'try again' under a refusal that trying again cannot fix", () => {
+    expect(errorNextStep("An account with that email already exists.")).toBeNull();
+    expect(errorNextStep("Only an owner can run shop setup.")).toBeNull();
+    expect(errorNextStep("That is more than the $124.14 still outstanding.")).toBeNull();
+    expect(errorNextStep("Customer not found.")).toBeNull();
+    // A failure that might pass on a second go still gets the advice.
+    expect(errorNextStep("Could not save")).toBe("Try again. If it keeps happening, reload the page.");
+    expect(errorNextStep("Couldn't reach the server. Try again.")).toBe("If it keeps happening, reload the page.");
+  });
+
   it("wraps toast.error once", () => {
     const original = vi.fn();
     const target = { error: original as never };
