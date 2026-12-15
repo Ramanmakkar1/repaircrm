@@ -454,6 +454,7 @@ export default async function CustomerHubPage({
               customerId={customer.id}
               customerName={title}
               canDelete={role === "OWNER"}
+              canMerge={role === "OWNER" || role === "FRONT_DESK"}
               blockedReason={blockedReason}
             />
           }
@@ -683,6 +684,7 @@ export default async function CustomerHubPage({
               customerId={customer.id}
               customerName={name}
               canDelete={role === "OWNER"}
+              canMerge={role === "OWNER" || role === "FRONT_DESK"}
               blockedReason={blockedReason}
             />
           </div>

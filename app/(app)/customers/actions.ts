@@ -9,6 +9,7 @@ import { audit } from "@/lib/audit";
 import { requireRole, requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { duplicateCheck, findDuplicateCustomers, type DuplicateCustomer } from "@/lib/customers/duplicates";
+import { mergeCustomers } from "@/lib/customers/merge";
 import { emitCustomerEvent } from "@/lib/events";
 import { fieldErrorsOf, firstIssueMessage } from "@/lib/form-errors";
 import { phoneProblem } from "@/lib/customers/phone-check";
@@ -583,4 +584,27 @@ export async function deleteCustomerAction(customerId: string): Promise<ActionRe
 
   revalidatePath("/customers");
   return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Merge a duplicate (owner and front desk; lib/customers/merge.ts)
+// ---------------------------------------------------------------------------
+
+/**
+ * The confirm button on /customers/<keep>/merge?with=<duplicate>. Everything
+ * the duplicate has moves to the kept customer in one transaction, then the
+ * duplicate is removed and the audit log says so.
+ */
+export async function mergeCustomersAction(formData: FormData): Promise<void> {
+  const { shopId, userId, role } = await requireUser();
+  const keepId = String(formData.get("keepId") ?? "");
+  const duplicateId = String(formData.get("duplicateId") ?? "");
+  if (role !== "OWNER" && role !== "FRONT_DESK") redirect(`/customers/${keepId}`);
+
+  const result = await mergeCustomers({ shopId, userId, keepId, duplicateId });
+  if (!result.ok) redirect(`/customers/${keepId}/merge?with=${encodeURIComponent(duplicateId)}&error=gone`);
+
+  revalidatePath("/customers");
+  revalidatePath(`/customers/${keepId}`);
+  redirect(`/customers/${keepId}?flash=merged`);
 }

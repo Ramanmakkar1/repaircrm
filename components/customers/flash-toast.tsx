@@ -7,6 +7,7 @@ import { toast } from "sonner";
 const MESSAGES: Record<string, string> = {
   created: "Customer created.",
   updated: "Customer updated.",
+  merged: "Customers merged. Everything is on this record now.",
   // Stripe redirects back here after the hosted card-setup page. The card
   // itself lands via the webhook a moment later — see CardOnFileCard.
   "card-saved": "Card saved. It will appear here in a moment.",

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 // TriangleAlert is a state, not a verb; ScrollText has no concept in the shared
 // map; the verbs come from ACTIONS.
-import { ScrollText, TriangleAlert } from "lucide-react";
+import { Merge, ScrollText, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
 import { deleteCustomerAction } from "@/app/(app)/customers/actions";
@@ -52,6 +52,7 @@ export function CustomerActionsMenu({
   tile = false,
   showMoney = true,
   documents = false,
+  canMerge = false,
 }: {
   customerId: string;
   customerName: string;
@@ -66,6 +67,8 @@ export function CustomerActionsMenu({
    * new estimate and statement entries move into this menu there too.
    */
   documents?: boolean;
+  /** Owner and front desk: "Merge a duplicate" (lib/customers/merge.ts). */
+  canMerge?: boolean;
 }) {
   const router = useRouter();
   const [confirming, setConfirming] = React.useState(false);
@@ -149,6 +152,14 @@ export function CustomerActionsMenu({
               Edit customer
             </Link>
           </DropdownMenuItem>
+          {canMerge ? (
+            <DropdownMenuItem asChild className={easy ? "min-h-9 text-[14px] pointer-coarse:min-h-12" : undefined}>
+              <Link href={`/customers/${customerId}/merge`}>
+                <Merge className="size-4 text-muted-foreground" />
+                Merge a duplicate
+              </Link>
+            </DropdownMenuItem>
+          ) : null}
           {canDelete ? (
             <>
               <DropdownMenuSeparator />
