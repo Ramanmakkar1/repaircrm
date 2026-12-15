@@ -197,6 +197,15 @@ export function pickJobInvoice<T extends { status: string }>(invoices: readonly 
   return invoices.find((invoice) => invoice.status !== "VOID") ?? null;
 }
 
+/**
+ * Offer "Put the $X quote on the bill" only while it can still become the
+ * bill: a quote, no charges yet, and no live invoice. Once an invoice exists
+ * (an approved estimate converted, say) the offer would start a second bill.
+ */
+export function offerQuoteToBill(input: { quotedCents: number | null; charges: number; invoices: readonly { status: string }[] }): boolean {
+  return input.quotedCents !== null && input.quotedCents > 0 && input.charges === 0 && pickJobInvoice(input.invoices) === null;
+}
+
 /** An invoice that still has money to collect. */
 export function invoiceOwes(invoice: { status: string } | null): boolean {
   return invoice !== null && ["DRAFT", "SENT", "PARTIAL"].includes(invoice.status);

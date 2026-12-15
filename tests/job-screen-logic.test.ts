@@ -6,6 +6,7 @@ import {
   inProgressTarget,
   intakePhotoId,
   invoiceOwes,
+  offerQuoteToBill,
   jobActionCopy,
   jobActions,
   jobSteps,
@@ -300,5 +301,21 @@ describe("sheetShortcut", () => {
     expect(sheetShortcut("Ready for Pickup", "Ready for Pickup", false)).toBeNull();
     expect(sheetShortcut("Resolved", "Ready for Pickup", true)).toBeNull();
     expect(sheetShortcut("Resolved", "In Progress", false)).toBeNull();
+  });
+});
+
+describe("offerQuoteToBill", () => {
+  it("offers the check-in quote while nothing is billed and no invoice exists", () => {
+    expect(offerQuoteToBill({ quotedCents: 18_900, charges: 0, invoices: [] })).toBe(true);
+  });
+
+  it("stops once an invoice exists, so an approved estimate's invoice is not billed twice", () => {
+    expect(offerQuoteToBill({ quotedCents: 18_900, charges: 0, invoices: [{ status: "DRAFT" }] })).toBe(false);
+  });
+
+  it("offers it again when the only invoice was voided, and never without a quote or with charges", () => {
+    expect(offerQuoteToBill({ quotedCents: 18_900, charges: 0, invoices: [{ status: "VOID" }] })).toBe(true);
+    expect(offerQuoteToBill({ quotedCents: null, charges: 0, invoices: [] })).toBe(false);
+    expect(offerQuoteToBill({ quotedCents: 18_900, charges: 1, invoices: [] })).toBe(false);
   });
 });
