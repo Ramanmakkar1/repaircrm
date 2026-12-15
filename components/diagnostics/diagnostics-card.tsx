@@ -46,7 +46,6 @@ export function DiagnosticsCard({
       <CardHeader
         icon={Usb}
         title="Phone diagnostics"
-        description="Battery health, storage and more, read over USB."
         action={
           pcReady ? (
             <Link

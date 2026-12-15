@@ -666,7 +666,10 @@ export default async function TicketDetailPage({
     />
   );
 
-  const diagnosticsCard = (
+  // The PC app reads phones and tablets over USB, so a laptop or console repair
+  // does not get a card it cannot use (unless reports were somehow saved on it).
+  const phoneLike = !ticket.asset || /phone|tablet|ipad|watch/i.test(ticket.asset.type);
+  const diagnosticsCard = diagnostics.length === 0 && !phoneLike ? null : (
     <DiagnosticsCard
       ticketId={ticket.id}
       ticketNumber={ticket.number}
