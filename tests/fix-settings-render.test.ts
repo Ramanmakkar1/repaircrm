@@ -55,7 +55,7 @@ const { AutomationTab } = await import("@/components/settings/automation-tab");
 const { IntegrationsTab } = await import("@/components/settings/integrations-tab");
 const { ApiKeysTab } = await import("@/components/settings/api-keys-tab");
 const { CheckinTab } = await import("@/components/settings/checkin-tab");
-const { ConnectTab } = await import("@/components/settings/connect-tab");
+const { ConnectTab, websiteCodeCopiedWords } = await import("@/components/settings/connect-tab");
 const { TeamTab } = await import("@/components/settings/team-tab");
 const { CannedTab } = await import("@/components/settings/canned-tab");
 const { ShopTab } = await import("@/components/settings/shop-tab");
@@ -407,5 +407,12 @@ describe("First-run setup", () => {
     expect(text(markup)).toContain("Start selling");
     expect(markup).not.toContain("font-mono");
     expect(text(markup)).not.toContain("http://localhost:3020/portal");
+  });
+});
+
+describe("website code copy", () => {
+  it("warns that the button opens an empty page while the shop link is off", () => {
+    expect(websiteCodeCopiedWords(true)).toBe("Copied. Send it to whoever looks after your website.");
+    expect(websiteCodeCopiedWords(false)).toMatch(/^Copied\. Switch your shop link on and save first/);
   });
 });

@@ -302,6 +302,17 @@ function ShopLinkCard({ config }: { config: ConnectConfig }) {
  * switches another card on. The raw form is still here, unchanged, for the shop
  * whose website builder will not take a script tag.
  */
+/**
+ * What the toast says once the website code is copied. While the shop link is
+ * off the button it adds opens a "We can't find that page" screen on the
+ * shop's own website, so the copy says so instead of a plain "Copied".
+ */
+export function websiteCodeCopiedWords(linkOn: boolean): string {
+  return linkOn
+    ? "Copied. Send it to whoever looks after your website."
+    : "Copied. Switch your shop link on and save first: until then the button opens an empty page.";
+}
+
 function WebsiteSnippet({
   snippet,
   slug,
@@ -322,7 +333,9 @@ function WebsiteSnippet({
     try {
       await navigator.clipboard.writeText(snippet);
       setCopied(true);
-      toast.success("Copied. Send it to whoever looks after your website.");
+      const words = websiteCodeCopiedWords(enabled);
+      if (enabled) toast.success(words);
+      else toast.warning(words, { duration: 10000 });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error("Couldn't copy — select the line and copy it manually.");
