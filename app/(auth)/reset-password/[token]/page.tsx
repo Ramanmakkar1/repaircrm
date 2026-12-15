@@ -63,7 +63,7 @@ export default async function ResetPasswordPage({
     <>
       <div className="mb-7 space-y-1.5">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
-          Choose a new password
+          {resolved.firstPassword ? "Set your password" : "Choose a new password"}
         </h1>
         <p className="text-body text-muted-foreground">
           Signing in as {resolved.email}. You&apos;ll go straight to your shop
@@ -83,7 +83,7 @@ export default async function ResetPasswordPage({
         </>
       ) : null}
 
-      <ResetForm token={token} />
+      <ResetForm token={token} firstPassword={resolved.firstPassword} />
     </>
   );
 }

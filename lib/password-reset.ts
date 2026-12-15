@@ -66,6 +66,11 @@ export type ResolvedResetToken = {
   email: string;
   name: string;
   shopId: string;
+  /**
+   * An invited colleague who has never signed in: the link sets their FIRST
+   * password, so the page says "Set your password", not "Choose a new one".
+   */
+  firstPassword: boolean;
 };
 
 /**
@@ -84,7 +89,7 @@ export async function resolveResetToken(
       usedAt: true,
       expiresAt: true,
       user: {
-        select: { id: true, email: true, name: true, shopId: true, active: true },
+        select: { id: true, email: true, name: true, shopId: true, active: true, mustChangePassword: true, lastLoginAt: true },
       },
     },
   });
@@ -98,6 +103,7 @@ export async function resolveResetToken(
     email: row.user.email,
     name: row.user.name,
     shopId: row.user.shopId,
+    firstPassword: row.user.mustChangePassword && row.user.lastLoginAt === null,
   };
 }
 
@@ -205,6 +211,6 @@ export async function sendInviteEmail(input: {
 
 /** Sent once, after the new shop transaction commits. */
 export async function sendWelcomeEmail(input: { to: string; name: string }): Promise<string> {
-  const body = staffEmail({ heading: "Welcome to Repairs helper", intro: `Hi ${input.name} — your shop workspace is ready. Start with a repair, add your team, or choose Easy mode for the counter.`, buttonLabel: "Open your workspace", url: `${appUrl()}/dashboard`, footer: "Need a hand getting started? Reply to this email to reach our support team." });
+  const body = staffEmail({ heading: "Welcome to Repairs helper", intro: `Hi ${input.name} — your shop workspace is ready. Start with a repair, add your team, or choose Easy mode for the counter.`, buttonLabel: "Open your workspace", url: `${appUrl()}/counter`, footer: "Need a hand getting started? Reply to this email to reach our support team." });
   return deliverEmail({ to: input.to, from: process.env.EMAIL_WELCOME_FROM?.trim() || undefined, subject: "Welcome to Repairs helper", ...body });
 }

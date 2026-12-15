@@ -10,7 +10,7 @@ import {
 import { checkNewPassword, type NewPasswordErrors } from "../../new-password-checks";
 import { ErrorBanner, Field, SubmitButton } from "../../form-parts";
 
-export function ResetForm({ token }: { token: string }) {
+export function ResetForm({ token, firstPassword = false }: { token: string; firstPassword?: boolean }) {
   const [state, formAction] = useActionState<SecurityFormState, FormData>(
     resetPasswordAction,
     undefined,
@@ -37,7 +37,7 @@ export function ResetForm({ token }: { token: string }) {
       <ErrorBanner message={state?.error} />
 
       <Field
-        label="New password"
+        label={firstPassword ? "Password" : "New password"}
         name="password"
         type="password"
         autoComplete="new-password"
@@ -46,7 +46,7 @@ export function ResetForm({ token }: { token: string }) {
         error={errors.password}
       />
       <Field
-        label="Confirm new password"
+        label={firstPassword ? "Confirm password" : "Confirm new password"}
         name="confirm"
         type="password"
         autoComplete="new-password"
