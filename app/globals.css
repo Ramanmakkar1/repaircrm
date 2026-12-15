@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* A laptop with a short window (1280x550, a browser with toolbars on a 768px
+   screen): forms tighten so their button stays above the fold. */
+@custom-variant short-laptop (@media (min-width: 64rem) and (max-height: 40rem));
+
 /*
  * Easy mode is a counter workspace: plain layouts, readable words, and (on a
  * touch screen) generous finger targets.

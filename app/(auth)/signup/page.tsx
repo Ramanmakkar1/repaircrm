@@ -31,11 +31,11 @@ export default async function SignupPage({
 
   return (
     <>
-      <div className="mb-7 space-y-1.5">
+      <div className="mb-7 space-y-1.5 short-laptop:mb-3">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
           Create your shop
         </h1>
-        <p className="text-body text-muted-foreground">
+        <p className="text-body text-muted-foreground short-laptop:hidden">
           It sets up your shop and makes you the owner; you can add your team after.
         </p>
         <p className="pt-1 text-sm font-semibold text-(--site-accent-ink)">

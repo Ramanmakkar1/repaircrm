@@ -15,7 +15,7 @@ import { AuthFrame } from "./auth-frame";
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <PublicSite>
-      <div className="w-full px-4 pt-6 pb-14 sm:px-8 sm:pt-10 sm:pb-20">
+      <div className="w-full px-4 pt-6 pb-14 sm:px-8 sm:pt-10 sm:pb-20 short-laptop:pt-3">
         <AuthFrame aside={<SignupBenefits />}>{children}</AuthFrame>
       </div>
     </PublicSite>
@@ -48,7 +48,7 @@ function SignupBenefits() {
             </li>
           ))}
         </ul>
-        <div className="relative mx-auto mt-6 aspect-[1/1] w-[46%]">
+        <div className="relative mx-auto mt-6 aspect-[1/1] w-[46%] short-laptop:hidden">
           <Sprite name="toolbox" depth={0.6} className="inset-x-0 top-0 w-full" sizes="280px" />
         </div>
       </div>

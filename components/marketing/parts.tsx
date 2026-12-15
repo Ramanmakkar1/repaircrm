@@ -71,7 +71,10 @@ function HeroVisual({ visual }: { visual: PageVisual }) {
     );
   }
   return (
-    <div className="relative mx-auto aspect-[5/4] w-full max-w-[220px] sm:max-w-[300px] lg:max-w-[380px]">
+    // From sm only: on a phone PageHero draws a small copy beside the eyebrow
+    // instead, so the page's first real content (the $0 plan on Pricing) is
+    // not pushed a screen down by a decoration.
+    <div className="relative mx-auto hidden aspect-[5/4] w-full max-w-[300px] sm:block lg:max-w-[380px]">
       <Sprite name={visual.object} priority depth={0.6} className="inset-x-[12%] top-[2%] w-[76%]" sizes="(min-width: 1024px) 300px, 240px" />
     </div>
   );
@@ -104,7 +107,14 @@ export function PageHero({
       <div className={cn(WRAP, "relative z-10 grid items-center gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12")}>
         <div className="min-w-0">
           <Breadcrumbs trail={trail} tone="stage" />
-          <p className="mt-6 text-label font-semibold uppercase tracking-[0.08em] text-[#93c5fd]">{eyebrow}</p>
+          <div className="mt-6 flex items-end justify-between gap-4">
+            <p className="text-label font-semibold uppercase tracking-[0.08em] text-[#93c5fd]">{eyebrow}</p>
+            {"object" in visual ? (
+              <span aria-hidden className="relative -my-3 block aspect-[5/4] w-[88px] shrink-0 sm:hidden">
+                <Sprite name={visual.object} priority depth={0.6} className="inset-x-[8%] top-0 w-[84%]" sizes="88px" />
+              </span>
+            ) : null}
+          </div>
           <h1
             id="page-title"
             className="site-page-title rh-stage-title mt-3 max-w-[22ch] text-[clamp(2.1rem,4.6vw,3.6rem)] leading-[1.06]"

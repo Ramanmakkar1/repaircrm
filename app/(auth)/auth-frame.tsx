@@ -14,12 +14,12 @@ export function AuthFrame({ children, aside }: { children: ReactNode; aside: Rea
     <div
       className={
         wide
-          ? "mx-auto grid w-full max-w-md items-center gap-12 lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_28rem]"
+          ? "mx-auto grid w-full max-w-md items-center gap-12 lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_28rem] short-laptop:items-start"
           : "mx-auto w-full max-w-md"
       }
     >
       {wide ? <div className="hidden lg:block">{aside}</div> : null}
-      <div className="rounded-3xl border border-border bg-surface p-6 shadow-lg sm:p-8">
+      <div className="rounded-3xl border border-border bg-surface p-6 shadow-lg sm:p-8 short-laptop:px-8 short-laptop:py-5 short-laptop:[&_form]:space-y-3 short-laptop:[&_input]:h-11">
         {children}
       </div>
     </div>
