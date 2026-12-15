@@ -421,14 +421,16 @@ describe("the wider shop assistant", () => {
     expect(range.lt.toISOString()).toBe("2026-03-09T06:00:00.000Z");
   });
 
-  it("finds refunded paid invoices and an older debt behind ten settled invoices", async () => {
+  it("finds an older debt behind ten settled invoices, and never counts a refund as owed", async () => {
     const base = { taxRateBps: 0, status: "PAID", lines: [{ quantity: 1, unitPriceCents: 10000, taxable: false }], payments: [{ amountCents: 10000 }], refunds: [], customer: { firstName: "Ada", lastName: "Lovelace", businessName: null } };
     handlers["invoice.findMany"] = () => [
       ...Array.from({ length: 10 }, (_, i) => ({ ...base, id: `paid_${i}`, number: i + 1 })),
-      { ...base, id: "reopened", number: 11, refunds: [{ amountCents: 2000, status: "completed" }] },
+      // Paid, then $20 handed back: a refund closes, it does not re-open (QA HE-21).
+      { ...base, id: "refunded", number: 11, refunds: [{ amountCents: 2000, status: "completed" }] },
+      { ...base, id: "older", number: 12, status: "PARTIAL", payments: [{ amountCents: 8000 }] },
     ];
     const result = await runAssistantAction("unpaid invoices");
-    expect(result).toMatchObject({ kind: "info", message: expect.stringContaining("$20.00 owing"), links: [{ href: "/invoices/reopened" }] });
+    expect(result).toMatchObject({ kind: "info", message: expect.stringContaining("$20.00 owing"), links: [{ href: "/invoices/older" }] });
     expect(whereOf("invoice.findMany")).toMatchObject({ shopId: "shop_1", status: { in: ["SENT", "PARTIAL", "PAID"] } });
     expect(callsTo("invoice.findMany")[0].args.take).toBeUndefined();
   });

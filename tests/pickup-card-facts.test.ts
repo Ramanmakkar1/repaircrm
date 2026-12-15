@@ -91,9 +91,9 @@ describe("pickupMoney", () => {
     expect(money.detail).toBe("Invoice #1014 · $170.00 paid");
   });
 
-  it("does not call a part-refunded invoice paid in full", () => {
-    const money = pickupMoney([invoice({ status: "PARTIAL", paidCents: 17_000, refunds: [{ amountCents: 4_000, status: "completed" }] })]);
-    expect(money).toMatchObject({ kind: "due", dueCents: 4_000 });
+  it("keeps a part-refunded paid invoice paid: a refund never re-opens the debt (QA HE-21)", () => {
+    const money = pickupMoney([invoice({ status: "PAID", paidCents: 17_000, refunds: [{ amountCents: 4_000, status: "completed" }] })]);
+    expect(money).toMatchObject({ kind: "paid", dueCents: 0 });
   });
 
   it("ignores a refund that failed", () => {

@@ -121,7 +121,8 @@ describe("PickupCard: balance due", () => {
   });
 
   it("makes Take payment the one big button, to the invoice, with Open repair and Hand over anyway beside it", () => {
-    expect(out).toContain('href="/invoices/inv_1"');
+    // Opens the payment window straight away (QA hand-off 4).
+    expect(out).toContain('href="/invoices/inv_1?from=repair&amp;pay=1"');
     expect(buttonLabels(out)).toEqual(["Take payment", "Open repair", "Hand over anyway"]);
     expect(out).not.toContain("Paid in full");
   });

@@ -125,7 +125,7 @@ describe("Repairs page, Ready for pickup view, Easy mode", () => {
     expect(html).toContain("Balance due");
     expect(html).toContain("$120.00");
     expect(html).toContain("$120.00 to collect");
-    expect(html).toContain('href="/invoices/inv_9"');
+    expect(html).toContain('href="/invoices/inv_9?from=repair&amp;pay=1"');
     expect(html).toContain("Paid in full");
     expect(html).toContain('href="tel:5125550145"');
     expect(html).toContain('href="tel:5125550111"');
