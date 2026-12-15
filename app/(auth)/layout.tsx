@@ -36,7 +36,7 @@ function SignupBenefits() {
       <StageFloor />
       <Sprite name="screws" depth={0.4} delay={2} className="right-[8%] top-[8%] w-[48px]" sizes="48px" />
       <div className="relative z-10">
-        <p className="text-sm font-semibold text-[#93c5fd]">Free during early access</p>
+        <p className="text-sm font-semibold text-[#93c5fd]">Free during the beta</p>
         <h2 className="rh-stage-title mt-3 text-[2.1rem] leading-[1.12]">Your whole repair counter in one place.</h2>
         <ul className="mt-6 space-y-3.5">
           {BENEFITS.map((line) => (

@@ -45,7 +45,7 @@ export function HeroSection() {
           </div>
           <p className="site-hero-note">
             <Check size={15} aria-hidden="true" />
-            Free during early access. No credit card needed.
+            Free during the beta. No credit card needed.
           </p>
         </div>
       </div>

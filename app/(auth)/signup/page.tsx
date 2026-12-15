@@ -39,7 +39,7 @@ export default async function SignupPage({
           It sets up your shop and makes you the owner; you can add your team after.
         </p>
         <p className="pt-1 text-sm font-semibold text-(--site-accent-ink)">
-          Free during early access · No credit card
+          Free during the beta · No credit card
         </p>
       </div>
 

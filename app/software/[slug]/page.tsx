@@ -85,7 +85,7 @@ export default async function SoftwarePage({ params }: Props) {
       />
       <ClosingCta
         title="Set it up for your shop"
-        body="Add your device types, problem list and products, then check in your next repair. Free during early access."
+        body="Add your device types, problem list and products, then check in your next repair. Free during the beta."
       />
     </MarketingShell>
   );

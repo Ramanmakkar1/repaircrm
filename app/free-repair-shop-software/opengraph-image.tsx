@@ -5,5 +5,5 @@ export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
-  return renderOgImage({ label: "Free during early access", title: "Free repair shop software for your whole team" });
+  return renderOgImage({ label: "Free during the beta", title: "Free repair shop software for your whole team" });
 }

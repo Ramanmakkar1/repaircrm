@@ -19,7 +19,7 @@ import { breadcrumbSchema, faqSchema, softwareSchema } from "@/lib/seo/schema";
 export const metadata = pageMetadata({
   title: "Repair Shop Software Cost and Pricing | Repairs helper",
   description:
-    "Repairs helper is free during early access: no tiers, no per-seat fees, no credit card. See what is included and which third-party fees can apply.",
+    "Repairs helper is free during the beta: no tiers, no per-seat fees, no credit card. See what is included and which third-party fees can apply.",
   path: "/pricing",
 });
 
@@ -28,11 +28,11 @@ const TRAIL = [{ name: "Pricing", path: "/pricing" }];
 const FAQS = [
   {
     q: "Is Repairs helper really free?",
-    a: "Yes, during early access. Signing up creates your shop and owner account, and there is no billing anywhere in the product right now.",
+    a: "Yes, during the beta. Signing up creates your shop and owner account, and there is no billing anywhere in the product right now.",
   },
   {
     q: "How much does repair shop software cost?",
-    a: "Published prices for other repair shop software, checked December 14, 2026, run from $39 to about $199 a month for the dollar-priced plans, and more with extra stores, users or locations. Repairs helper is $0 during early access with every staff account included.",
+    a: "Published prices for other repair shop software, checked December 14, 2026, run from $39 to about $199 a month for the dollar-priced plans, and more with extra stores, users or locations. Repairs helper is $0 during the beta with every staff account included.",
   },
   {
     q: "Do I need a credit card to sign up?",
@@ -40,10 +40,10 @@ const FAQS = [
   },
   {
     q: "Is there a limit on staff or repairs?",
-    a: "There are no feature tiers and no per-seat charges during early access. AI features have daily per-shop limits (400 text, 200 voice and 100 photo requests a day) to keep the service fair for everyone.",
+    a: "There are no feature tiers and no per-seat charges during the beta. AI features have daily per-shop limits (400 text, 200 voice and 100 photo requests a day) to keep the service fair for everyone.",
   },
   {
-    q: "What will it cost after early access?",
+    q: "What will it cost after the beta?",
     a: "Paid plans have not been announced. They will be announced well before anything changes, and your data stays exportable the whole time.",
   },
   {
@@ -85,7 +85,7 @@ const MARKET: ContentSection[] = [
 const CHECKS = [
   {
     title: "Count your seats",
-    body: "Many repair shop tools price by user or location. Here every staff account is included during early access, with owner, technician and front-desk roles.",
+    body: "Many repair shop tools price by user or location. Here every staff account is included during the beta, with owner, technician and front-desk roles.",
   },
   {
     title: "Price your card processing",
@@ -112,7 +112,7 @@ export default function PricingPage() {
         title="Repair shop software pricing"
         lede={
           <p>
-            One plan, and it costs nothing while Repairs helper is in early access. Below is exactly what is
+            One plan, and it costs nothing while Repairs helper is in beta. Below is exactly what is
             included, what is not finished yet, and the third-party costs you might still have.
           </p>
         }

@@ -48,7 +48,7 @@ const FAQS = [
   },
   {
     q: "What is the cheapest repair shop software?",
-    a: "Repairs helper is free during early access, with every staff account included and no credit card. Other tools publish monthly plans priced by users or locations; each comparison lists the prices from the company's own pricing page.",
+    a: "Repairs helper is free during the beta, with every staff account included and no credit card. Other tools publish monthly plans priced by users or locations; each comparison lists the prices from the company's own pricing page.",
   },
   {
     q: "Can I move my data from another repair system?",

@@ -97,7 +97,7 @@ export const GUIDES: Guide[] = [
         heading: "How it is priced",
         body: [
           "Most products publish monthly plans that differ by the number of users, the number of locations or the features included, and some charge separately for text messages. Card processing is usually billed by the payment provider on top.",
-          "For example, on their own pricing pages RepairShopr listed monthly plans from $69.99 to $149.99 USD (checked October 28, 2026), RepairDesk listed $99 and $149 per store per month for its two priced plans, and Orderry listed plans starting at $39, $69, $99 and $199 a month with fees for extra employees and locations (both checked November 1, 2026). Repairs helper is free during early access, with every staff account included and no credit card.",
+          "For example, on their own pricing pages RepairShopr listed monthly plans from $69.99 to $149.99 USD (checked October 28, 2026), RepairDesk listed $99 and $149 per store per month for its two priced plans, and Orderry listed plans starting at $39, $69, $99 and $199 a month with fees for extra employees and locations (both checked November 1, 2026). Repairs helper is free during the beta, with every staff account included and no credit card.",
           "To compare like with like, price each option for your own number of staff and locations, then add message and card fees.",
         ],
       },
@@ -145,7 +145,7 @@ export const GUIDES: Guide[] = [
     ],
     inApp: [
       "Repairs helper is repair shop software for independent phone, computer and electronics repair shops, built by Town Media Labs in Edmonton, Canada. It covers repair tickets, estimates and invoices, a point of sale with card terminal support, inventory with serial numbers and purchase orders, a customer portal and check-in desk, and an AI assistant.",
-      "It runs in the browser on a phone, tablet or computer, and is free during early access with no credit card.",
+      "It runs in the browser on a phone, tablet or computer, and is free during the beta with no credit card.",
     ],
     faqs: [
       {
@@ -154,7 +154,7 @@ export const GUIDES: Guide[] = [
       },
       {
         q: "Is there free repair shop software?",
-        a: "Repairs helper is free during early access, with every staff account included and no credit card. With any free option, check what it leaves out and what happens when a free period ends.",
+        a: "Repairs helper is free during the beta, with every staff account included and no credit card. With any free option, check what it leaves out and what happens when a free period ends.",
       },
       {
         q: "Does a one-person repair shop need software?",
@@ -857,7 +857,7 @@ export const GUIDES: Guide[] = [
       },
     ],
     inApp: [
-      "Repairs helper is free during early access, with every staff account included: check-in with a signature, estimates and invoices, a point of sale, stock with supplier price lists and purchase orders, and a customer portal.",
+      "Repairs helper is free during the beta, with every staff account included: check-in with a signature, estimates and invoices, a point of sale, stock with supplier price lists and purchase orders, and a customer portal.",
       "With the Windows PC app, phones get a USB battery and device health report at check-in. The PC app is not a public download yet.",
     ],
     faqs: [

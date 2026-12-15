@@ -27,7 +27,7 @@ export function HeroSection() {
         <Sprite name="watch" depth={0.2} delay={3.5} rotate={12} className="hidden xl:block xl:right-[21%] xl:top-[13%] xl:w-[72px]" sizes="72px" />
 
         <div className="lp-hero-copy lp-container relative z-10 mx-auto flex max-w-[920px] flex-col items-center text-center">
-          <p className="rh-stage-pill lp-rise">Free during early access · No credit card</p>
+          <p className="rh-stage-pill lp-rise">Free during the beta · No credit card</p>
           <h1 id="hero-title" className="lp-hero-h1 rh-stage-title lp-rise lp-delay-1">
             Repair shop software that runs your counter.
           </h1>

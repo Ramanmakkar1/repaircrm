@@ -81,7 +81,7 @@ export async function renderOgImage({ label, title }: { label: string; title: st
             </div>
           </div>
           <div style={{ display: "flex", fontSize: 24, color: "#a8b4c7" }}>
-            repairshelper.com · Free during early access
+            repairshelper.com · Free during the beta
           </div>
         </div>
       </div>

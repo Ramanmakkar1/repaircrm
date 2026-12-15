@@ -38,7 +38,7 @@ export function organizationSchema(): Json {
 }
 
 /**
- * The product. The offer is the real one: $0 during early access, with no
+ * The product. The offer is the real one: $0 during the beta, with no
  * card asked for (see components/landing/pricing.tsx). If paid plans arrive,
  * change this in the same commit as the pricing copy.
  */
@@ -70,7 +70,7 @@ export function softwareSchema(): Json {
       "@type": "Offer",
       price: "0",
       priceCurrency: "CAD",
-      description: "Free during early access. No credit card required.",
+      description: "Free during the beta. No credit card required.",
     },
     publisher: { "@id": ORG_ID },
   };

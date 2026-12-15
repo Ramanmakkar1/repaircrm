@@ -87,7 +87,7 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
       />
       <ClosingCta
         title="Try it on your own counter"
-        body="Create a shop, add a test repair and see whether it fits how you work. It is free during early access."
+        body="Create a shop, add a test repair and see whether it fits how you work. It is free during the beta."
       />
     </MarketingShell>
   );

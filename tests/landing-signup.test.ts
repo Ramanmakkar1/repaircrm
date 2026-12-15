@@ -35,7 +35,7 @@ describe("email sign-up form (final call to action)", () => {
     const cta = html(React.createElement(FinalCta));
     expect(cta).toContain("Start with your");
     expect(cta).toMatch(/<form[^>]*action="\/signup"[^>]*method="get"/);
-    expect(cta).toContain("Free during early access");
+    expect(cta).toContain("Free during the beta");
     expect(cta).toContain("No card needed");
   });
 

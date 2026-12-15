@@ -5,7 +5,7 @@ import { LegalPage } from "@/components/legal/legal-page";
 export const metadata: Metadata = {
   title: "Terms of service · Repairs helper",
   description:
-    "The terms for using Repairs helper: accounts, your data, third-party services, fees during early access, suspension, liability and governing law.",
+    "The terms for using Repairs helper: accounts, your data, third-party services, fees during the beta, suspension, liability and governing law.",
   alternates: { canonical: "/terms" },
   robots: { index: true, follow: true },
 };
@@ -70,7 +70,7 @@ export default function TermsPage() {
         <h2>Plans, fees and changes</h2>
         <p>
           Any price, included usage and billing interval will be shown before a
-          paid plan begins. Repairs helper is currently offered in early access
+          paid plan begins. Repairs helper is currently offered in beta
           without requiring a card in the app. We may change features or future
           pricing with notice appropriate to the change. Charges from services
           you connect remain your responsibility.
@@ -78,7 +78,7 @@ export default function TermsPage() {
       </section>
 
       <section>
-        <h2>Availability and early access</h2>
+        <h2>Availability and the beta</h2>
         <p>
           We work to keep Repairs helper reliable, but the service may occasionally
           be unavailable for maintenance, incidents or provider failures. Early

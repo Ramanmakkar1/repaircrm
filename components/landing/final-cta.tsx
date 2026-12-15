@@ -71,7 +71,7 @@ export function FinalCta() {
       <div className="mt-9">
         <SignupEmail id="footer-email" />
         <p className="mt-4 text-label text-neutral-600">
-          Free during early access · No card needed
+          Free during the beta · No card needed
         </p>
       </div>
       </Container>

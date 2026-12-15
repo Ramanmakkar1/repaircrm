@@ -9,7 +9,7 @@ import { HomeJsonLd } from "@/components/seo/home-json-ld";
 
 const TITLE = "Repair Shop Software: Tickets, POS, Stock | Repairs helper";
 const DESCRIPTION =
-  "Repair shop software for phone, computer and console shops: check-in, repair tickets, POS, stock and a customer portal. Free in early access, no card.";
+  "Repair shop software for phone, computer and console shops: check-in, repair tickets, POS, stock and a customer portal. Free in beta, no card.";
 
 export const metadata: Metadata = {
   title: TITLE,

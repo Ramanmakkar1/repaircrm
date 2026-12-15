@@ -93,7 +93,7 @@ export function SiteFooter({ year = new Date().getFullYear() }: { year?: number 
         </div>
         <div className="rh-footer-bottom">
           <span>© {year} Repairs helper · Town Media Labs, Edmonton, Alberta</span>
-          <span>Free during early access. No credit card needed.</span>
+          <span>Free during the beta. No credit card needed.</span>
           <span>
             Website design by{" "}
             <a href="https://kiwitechlabs.com" target="_blank" rel="noopener noreferrer">

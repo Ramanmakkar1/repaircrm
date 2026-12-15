@@ -25,7 +25,7 @@ import { breadcrumbSchema, faqSchema, softwareSchema } from "@/lib/seo/schema";
 export const metadata = pageMetadata({
   title: "Free Repair Shop Software, No Card Needed | Repairs helper",
   description:
-    "Free repair shop software for tickets, POS, stock and a customer portal. Free in early access: no time-limited trial, no card and nothing to install.",
+    "Free repair shop software for tickets, POS, stock and a customer portal. Free in beta: no time-limited trial, no card and nothing to install.",
   path: "/free-repair-shop-software",
 });
 
@@ -147,7 +147,7 @@ const SECTIONS: ContentSection[] = [
     id: "free-vs-trial",
     title: "Free, not a free trial",
     paragraphs: [
-      "Most repair shop software offers a free trial: a set number of days, often with a card on file, after which a paid plan starts. Repairs helper is different during early access. There is no trial clock and no billing in the product, so there is nothing to cancel before a date.",
+      "Most repair shop software offers a free trial: a set number of days, often with a card on file, after which a paid plan starts. Repairs helper is different during the beta. There is no trial clock and no billing in the product, so there is nothing to cancel before a date.",
       "That also means you can run real repairs through it for as long as you need to decide, rather than squeezing a test into two weeks. When paid plans come, they will be announced well before anything changes.",
     ],
     links: [
@@ -169,23 +169,23 @@ const SECTIONS: ContentSection[] = [
 const FAQS = [
   {
     q: "Is Repairs helper really free?",
-    a: "Yes, during early access. Signing up creates your shop and owner account, and there is no billing anywhere in the product right now.",
+    a: "Yes, during the beta. Signing up creates your shop and owner account, and there is no billing anywhere in the product right now.",
   },
   {
     q: "What is the catch?",
-    a: "Repairs helper is in early access. Paid plans will come later and will be announced well before anything changes. Some features, such as card payments, texts and email, need a provider account that may charge its own fees.",
+    a: "Repairs helper is in beta. Paid plans will come later and will be announced well before anything changes. Some features, such as card payments, texts and email, need a provider account that may charge its own fees.",
   },
   {
     q: "Is there a limit on staff, locations or repairs?",
-    a: "There are no feature tiers and no per-seat charges during early access. AI features have daily per-shop limits (400 text, 200 voice and 100 photo requests a day).",
+    a: "There are no feature tiers and no per-seat charges during the beta. AI features have daily per-shop limits (400 text, 200 voice and 100 photo requests a day).",
   },
   {
-    q: "What happens when early access ends?",
+    q: "What happens when the beta ends?",
     a: "Paid plans have not been announced. They will be announced well before anything changes, and your data stays exportable the whole time.",
   },
   {
     q: "Is there a free trial?",
-    a: "There is no trial period. Repairs helper is free to use during early access, with no time limit and no credit card, so there is nothing to cancel.",
+    a: "There is no trial period. Repairs helper is free to use during the beta, with no time limit and no credit card, so there is nothing to cancel.",
   },
   {
     q: "Can I download it for free?",
@@ -204,11 +204,11 @@ export default function FreeRepairShopSoftwarePage() {
       <PageHero
         visual={PAGE_VISUALS.free}
         trail={TRAIL}
-        eyebrow="Free during early access"
+        eyebrow="Free during the beta"
         title="Free repair shop software for your whole team"
         lede={
           <p>
-            Repairs helper is free while it is in early access: every feature, every staff account and every
+            Repairs helper is free while it is in beta: every feature, every staff account and every
             location, with no credit card. This page sets out what that covers, what it does not, and what might
             still cost you money.
           </p>
@@ -234,7 +234,7 @@ export default function FreeRepairShopSoftwarePage() {
         <div className="mt-12 max-w-3xl">
           <Note title="What “free” means here">
             <ul className="list-disc space-y-1.5 pl-5">
-              <li>No feature tiers and no per-seat charges during early access.</li>
+              <li>No feature tiers and no per-seat charges during the beta.</li>
               <li>AI requests have daily per-shop limits to keep the service fair for everyone.</li>
               <li>Paid plans have not been announced, and will be announced well before anything changes.</li>
             </ul>

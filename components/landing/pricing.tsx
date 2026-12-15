@@ -16,7 +16,7 @@ export const INCLUDED = [
   "Customer portal and shop display",
   "Spreadsheet and CSV import for customers and products",
   "CSV exports for customers, invoices and payments",
-  "No feature tiers and no per-seat charges during early access",
+  "No feature tiers and no per-seat charges during the beta",
 ];
 
 export const NOT_YET = [
@@ -33,11 +33,11 @@ export function Pricing() {
       <Container className="grid items-start gap-10 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-8">
         <div className="lg:col-start-1 lg:row-start-1">
           <h2 id="pricing-title" className="site-h2">
-            Free during early access
+            Free during the beta
           </h2>
           <p className="site-lede mt-5">
             Bring your team, customers and stock into one workspace at no cost
-            during early access. Paid plans will come later, and we’ll announce
+            during the beta. Paid plans will come later, and we’ll announce
             them well before anything changes. You can export your records to
             CSV the whole time.
           </p>
@@ -46,7 +46,7 @@ export function Pricing() {
         <div className="rounded-2xl bg-(--site-tray) p-6 sm:p-9 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <div className="flex items-center justify-between gap-3">
             <p className="text-lead font-semibold tracking-tight text-neutral-900">
-              Early access
+              Beta
             </p>
             <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-label text-neutral-800">
               <span

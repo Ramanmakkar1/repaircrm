@@ -117,7 +117,7 @@ export default function FeaturesIndexPage() {
       <Related links={[PRICING_LINK, COMPARE_LINK, DOWNLOAD_LINK]} title="Before you sign up" />
       <ClosingCta
         title="See it with your own repairs"
-        body="Create your shop, check in a test device and run it through to pickup. It is free during early access."
+        body="Create your shop, check in a test device and run it through to pickup. It is free during the beta."
       />
     </MarketingShell>
   );

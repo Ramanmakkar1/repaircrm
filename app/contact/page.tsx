@@ -49,7 +49,7 @@ const FAQS = [
   },
   {
     q: "Is there phone support?",
-    a: "Support is by email at support@repairshelper.com during early access.",
+    a: "Support is by email at support@repairshelper.com during the beta.",
   },
   {
     q: "Who runs Repairs helper?",
@@ -125,7 +125,7 @@ export default function ContactPage() {
 
       <FaqSection faqs={FAQS} title="Before you write" />
       <Related links={[PRICING_LINK, COMPARE_LINK, { href: "/features", title: "All features", body: "How each part of the app works, and what it needs before you rely on it." }]} />
-      <ClosingCta title="Or just try it" body="Create a shop and look around. It is free during early access and needs no card." />
+      <ClosingCta title="Or just try it" body="Create a shop and look around. It is free during the beta and needs no card." />
     </MarketingShell>
   );
 }

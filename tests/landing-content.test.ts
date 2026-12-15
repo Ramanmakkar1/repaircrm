@@ -28,7 +28,7 @@ describe("pricing", () => {
     expect(PRICE).toBe("$0");
     expect(out).toContain("$0");
     expect(out).toContain("per shop, per month");
-    expect(out).toContain("Early access");
+    expect(out).toContain("Beta");
     expect(out).toContain("No credit card");
     expect(out).toContain("announce them well before anything changes");
     expect(out).toContain('href="/signup"');
@@ -130,7 +130,7 @@ describe("the whole page", () => {
     expect(words).toMatch(/voice input depends on your browser/);
     expect(words).toMatch(/Stripe and Square need your own account/);
     expect(words).toMatch(/email or SMS provider is set up/);
-    expect(words).toMatch(/Free during early access/);
+    expect(words).toMatch(/Free during the beta/);
     expect(words).toMatch(/Demo shop data/);
   });
 

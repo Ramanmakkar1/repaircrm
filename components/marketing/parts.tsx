@@ -140,7 +140,7 @@ export function HeroActions({ secondary }: { secondary?: { href: string; label: 
           {secondary.label} <ArrowRight size={17} aria-hidden="true" />
         </Link>
       ) : null}
-      <p className="w-full text-label text-neutral-600">Free during early access. No credit card.</p>
+      <p className="w-full text-label text-neutral-600">Free during the beta. No credit card.</p>
     </>
   );
 }
@@ -388,7 +388,7 @@ export function ClosingCta({ title, body }: { title: string; body: string }) {
         <p className="site-lede rh-stage-lede mx-auto mt-5 max-w-xl">{body}</p>
         <div className="mt-8 flex flex-col items-center gap-3">
           <DarkCta href="/signup">Create your shop</DarkCta>
-          <p className="text-label text-[#a8b4c7]">Free during early access · No credit card</p>
+          <p className="text-label text-[#a8b4c7]">Free during the beta · No credit card</p>
         </div>
       </div>
     </StageParallax>

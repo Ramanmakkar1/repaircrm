@@ -52,7 +52,7 @@ export function FaqCtaFooter() {
                 style={{ color: "var(--lp-muted)" }}
               >
                 Straight answers about counter tablets, technician privacy,
-                imports, and early access.
+                imports, and the beta.
               </p>
               <p
                 className="mt-5 text-body"
@@ -155,7 +155,7 @@ export function FaqCtaFooter() {
               </h2>
               <p className="rh-stage-lede mx-auto mt-4 max-w-[540px] text-[16.5px] leading-[1.6]">
                 Create your Repairs helper workspace in under a minute. Free
-                during early access with zero setup fees.
+                during the beta with zero setup fees.
               </p>
 
               <form action="/signup" method="get" onSubmit={handleCtaSubmit} noValidate className="mx-auto mt-8 max-w-[500px]">

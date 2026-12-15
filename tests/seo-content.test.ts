@@ -117,7 +117,7 @@ describe("llms.txt", () => {
     expect(text.startsWith("# Repairs helper\n\n> ")).toBe(true);
     for (const path of PUBLIC_PATHS.filter((p) => p !== "/" && p !== "/delete-account" && p !== "/features" && p !== "/compare" && p !== "/guides"))
       expect(text, path).toContain(`(${absoluteUrl(path)})`);
-    expect(text).toContain("free during early access");
+    expect(text).toContain("free during the beta");
   });
 });
 

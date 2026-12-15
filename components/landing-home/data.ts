@@ -1,7 +1,7 @@
 export type PreviewTheme = "light" | "dark";
 
 export const HERO_TRUST_POINTS = [
-  "$0 early access",
+  "$0 during the beta",
   "No setup fees",
   "No lock-in",
   "Works on tablet & phone",
@@ -289,7 +289,7 @@ export const FAQ_ITEMS = [
   },
   {
     id: "early-access",
-    q: "Is early access really $0 with no credit card?",
-    a: "Yes. There is no billing prompt during early access—just create your shop and start booking repairs. When paid plans arrive later, we will give plenty of notice well in advance, and you always keep full access to export your records.",
+    q: "Is the beta really $0 with no credit card?",
+    a: "Yes. There is no billing prompt during the beta—just create your shop and start booking repairs. When paid plans arrive later, we will give plenty of notice well in advance, and you always keep full access to export your records.",
   },
 ] as const;

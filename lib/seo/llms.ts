@@ -16,11 +16,11 @@ export function llmsTxt(): string {
   return [
     `# ${BRAND}`,
     "",
-    `> ${BRAND} is repair shop software for independent phone, computer and electronics repair shops: repair tickets, estimates and invoices, a point of sale, inventory, a customer portal and an AI assistant, in the browser on a phone, tablet or computer. It is free during early access, with every staff account included and no credit card. It is built by ${OPERATOR.name} in ${OPERATOR.city}, ${OPERATOR.region}, Canada.`,
+    `> ${BRAND} is repair shop software for independent phone, computer and electronics repair shops: repair tickets, estimates and invoices, a point of sale, inventory, a customer portal and an AI assistant, in the browser on a phone, tablet or computer. It is free during the beta, with every staff account included and no credit card. It is built by ${OPERATOR.name} in ${OPERATOR.city}, ${OPERATOR.region}, Canada.`,
     "",
     "Key facts:",
     "",
-    "- Price: $0 during early access, with no feature tiers, no per-seat charges and no credit card. Paid plans have not been announced and will be announced well before anything changes.",
+    "- Price: $0 during the beta, with no feature tiers, no per-seat charges and no credit card. Paid plans have not been announced and will be announced well before anything changes.",
     "- Costs from connected providers can apply: card processing (Stripe or Square), text messages (Twilio) and email sending.",
     "- Runs in any modern browser on phones, tablets and computers, with an Easy mode of large buttons for the counter.",
     "- Not available today: field jobs with customer addresses or routing, and one-step migration of repair history from another system. Customers and products import from CSV.",
@@ -36,7 +36,7 @@ export function llmsTxt(): string {
     link(
       "Free repair shop software",
       "/free-repair-shop-software",
-      "What is free during early access, and what can still cost money.",
+      "What is free during the beta, and what can still cost money.",
     ),
     "",
     "## Comparisons",
@@ -56,7 +56,7 @@ export function llmsTxt(): string {
     "",
     "## Company",
     "",
-    link("Pricing", "/pricing", "Free during early access: what is included and which third-party fees can apply."),
+    link("Pricing", "/pricing", "Free during the beta: what is included and which third-party fees can apply."),
     link(
       "Download",
       "/download",

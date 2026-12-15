@@ -64,7 +64,7 @@ export default function GuidesIndexPage() {
       />
       <ClosingCta
         title="Put it into practice"
-        body="Repairs helper turns these routines into screens: check-in, estimates, warranty tracking and pickup. Free during early access."
+        body="Repairs helper turns these routines into screens: check-in, estimates, warranty tracking and pickup. Free during the beta."
       />
     </MarketingShell>
   );

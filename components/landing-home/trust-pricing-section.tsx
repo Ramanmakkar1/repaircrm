@@ -46,7 +46,7 @@ export function TrustPricingSection() {
                     className="text-[22px] font-extrabold tracking-[-0.025em] sm:text-title"
                     style={{ color: "var(--lp-ink)" }}
                   >
-                    Early Access
+                    Beta
                   </h2>
                   <p
                     className="mt-1 text-body"
@@ -91,7 +91,7 @@ export function TrustPricingSection() {
                   className="text-[16px] font-semibold"
                   style={{ color: "var(--lp-muted)" }}
                 >
-                  / month during early access
+                  / month during the beta
                 </span>
               </div>
 

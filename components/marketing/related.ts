@@ -37,7 +37,7 @@ export const DOWNLOAD_LINK: RelatedLink = {
 export const PRICING_LINK: RelatedLink = {
   href: "/pricing",
   title: "Pricing",
-  body: "Free during early access, with no card required. What is included and what costs extra.",
+  body: "Free during the beta, with no card required. What is included and what costs extra.",
 };
 export const COMPARE_LINK: RelatedLink = {
   href: "/compare",

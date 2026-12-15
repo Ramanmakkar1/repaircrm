@@ -206,7 +206,7 @@ export default async function GuidePage({ params }: Props) {
       />
       <ClosingCta
         title="Run your repair counter on Repairs helper"
-        body="Check devices in, track repairs, sell over the counter and keep customers updated. Free during early access."
+        body="Check devices in, track repairs, sell over the counter and keep customers updated. Free during the beta."
       />
     </MarketingShell>
   );

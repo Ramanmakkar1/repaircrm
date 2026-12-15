@@ -76,7 +76,7 @@ const FAQS = [
   },
   {
     q: "Is Repairs helper free to download?",
-    a: "There is nothing to download to get started: create your shop in the browser. Repairs helper is free during early access, with no credit card.",
+    a: "There is nothing to download to get started: create your shop in the browser. Repairs helper is free during the beta, with no credit card.",
   },
   {
     q: "Does it work without an internet connection?",
@@ -167,7 +167,7 @@ export default function DownloadPage() {
       />
       <ClosingCta
         title="Start in your browser today"
-        body="Create your shop, check in a test repair and see if it fits. Free during early access, nothing to install."
+        body="Create your shop, check in a test repair and see if it fits. Free during the beta, nothing to install."
       />
     </MarketingShell>
   );

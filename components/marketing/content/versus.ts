@@ -65,7 +65,7 @@ export const VERSUS = {
       topic: "Tickets",
       a: "75 tickets and invoices a month on Starter; unlimited on the other plans.",
       b: "Unlimited tickets on every plan.",
-      ours: "No limit during early access.",
+      ours: "No limit during the beta.",
       sourceA: ["rsPricing"],
       sourceB: ["rdPricing"],
     },
@@ -133,7 +133,7 @@ export const VERSUS = {
       paragraphs: [
         "One store with three staff signing in: RepairShopr's Starter has one user account, so the shop needs Repair Shop at $164.99 a month billed annually, $1,979.88 a year. On RepairDesk, Essential covers 5 users per location at $79 a month billed annually, $948 a year.",
         "A second store: RepairShopr's Big Chain lists 2+ locations at $174.99 a month billed annually, with 10 user accounts. RepairDesk charges per store, so two stores on Essential are $158 a month billed annually.",
-        "Both figures are before text message costs, card processing and paid extras. Repairs helper is $0 during early access for any number of stores and staff, with card processing and texts billed by Stripe, Square and Twilio under your own accounts.",
+        "Both figures are before text message costs, card processing and paid extras. Repairs helper is $0 during the beta for any number of stores and staff, with card processing and texts billed by Stripe, Square and Twilio under your own accounts.",
       ],
     },
     {
@@ -150,7 +150,7 @@ export const VERSUS = {
         },
         {
           title: "Repairs helper may suit you if",
-          body: "You run an in-shop counter, want every staff account included while it is free in early access, and can live without field jobs, mail-in and a long integration list.",
+          body: "You run an in-shop counter, want every staff account included while it is free in beta, and can live without field jobs, mail-in and a long integration list.",
         },
       ],
     },
@@ -166,7 +166,7 @@ export const VERSUS = {
     },
     {
       q: "Where does Repairs helper fit?",
-      a: "Repairs helper is our product: a newer repair shop app in early access, free with every staff account included. It connects to fewer services than either and has no field jobs or mail-in, so it suits in-shop repair counters.",
+      a: "Repairs helper is our product: a newer repair shop app in beta, free with every staff account included. It connects to fewer services than either and has no field jobs or mail-in, so it suits in-shop repair counters.",
     },
     {
       q: "Is this page affiliated with RepairShopr or RepairDesk?",
