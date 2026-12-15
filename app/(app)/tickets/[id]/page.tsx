@@ -34,6 +34,7 @@ import { DepositCard, type DepositRow } from "@/components/tickets/deposit-card"
 import { PartsCard, type PartOrderRow } from "@/components/tickets/parts-card";
 import { isTerminalPartStatus } from "@/components/tickets/part-meta";
 import { MoreActions } from "@/components/tickets/more-actions";
+import { NewQuoteButton } from "@/components/tickets/new-quote-button";
 import { PickupActions } from "@/components/tickets/pickup-actions";
 import { RepairHeader } from "@/components/tickets/repair-header";
 import { deviceName, dueWords } from "@/components/tickets/repair-card-facts";
@@ -436,6 +437,18 @@ export default async function TicketDetailPage({
   const { handedOver, invoice, invoiceProps, actionPair, unbilledTimeWords, firstName } = job;
   const primaryProps = job.primary;
   const showsInvoiceButton = actionPair.primary === "invoice" || actionPair.secondary === "invoice";
+  // No charges of its own but billed on an invoice (a quote made into one): the
+  // bill link names that invoice rather than "Nothing on the bill yet".
+  const billedRow = invoice ? ticket.invoices.find((row) => row.id === invoice.id) ?? null : null;
+  const billedOn =
+    showMoney && billedRow && job.money
+      ? {
+          href: `/invoices/${billedRow.id}`,
+          number: billedRow.number,
+          state: job.money.kind === "due" ? `${job.money.label} · ${formatCents(job.money.dueCents)}` : job.money.label,
+          total: formatCents(calcTotals(billedRow.lines, billedRow.taxRateBps).totalCents),
+        }
+      : null;
   // Every status the repair has really been in (each move is logged with the
   // status it moved to) and where it is now: skipped steps say so in both views.
   // Just checked in (?checkedIn=1): the hand-off, once.
@@ -739,6 +752,8 @@ export default async function TicketDetailPage({
         </Link>
       </Button>
       <SummarizeTicketButton ticketId={ticket.id} />
+      {/* Quotes are money: a technician never gets the button (lib/money-access.ts). */}
+      {showMoney ? <NewQuoteButton ticketId={ticket.id} /> : null}
       {showInvoice && showMoney ? (
         <MakeInvoiceButton
           {...invoiceProps}
@@ -883,6 +898,7 @@ export default async function TicketDetailPage({
                         lines={ticket.charges.length}
                         total={ticket.charges.length > 0 ? formatCents(chargeTotals.totalCents) : null}
                         unbilledTime={unbilledTimeWords}
+                        billed={billedOn}
                       />
                     ) : null}
                     {showMoney && quoted !== null && offerQuoteToBill({ quotedCents: quoted, charges: ticket.charges.length, invoices: ticket.invoices }) ? (

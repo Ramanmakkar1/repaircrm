@@ -131,6 +131,23 @@ describe("On the bill, on a phone", () => {
     expect(out).toContain("Add a charge");
     expect(out).not.toContain("rf-num");
   });
+
+  it("names the invoice instead of Nothing on the bill yet when the repair is billed on one (QA hand-off 5)", () => {
+    const billed = { href: "/invoices/i1", number: 1016, state: "Balance due · $124.14", total: "$474.14" };
+    const out = html(h(JobBillLink, { href: "/x", lines: 0, total: null, billed }));
+    expect(out).not.toContain("Nothing on the bill yet");
+    expect(out).toContain('href="/invoices/i1"');
+    expect(out).toContain("#1016");
+    expect(out).toContain("Balance due · $124.14");
+    expect(out).toContain("$474.14");
+  });
+});
+
+describe("Take payment from a repair (QA hand-off 4)", () => {
+  it("opens the invoice with the payment window already open", async () => {
+    const { takePaymentHref } = await import("@/components/tickets/job-screen-logic");
+    expect(takePaymentHref("inv_1")).toBe("/invoices/inv_1?from=repair&pay=1");
+  });
 });
 
 describe("removing a charge", () => {

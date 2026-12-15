@@ -197,6 +197,7 @@ export function JobBillLink({
   lines,
   total,
   unbilledTime = null,
+  billed = null,
 }: {
   href: string;
   /** How many charge lines the repair has. */
@@ -205,7 +206,34 @@ export function JobBillLink({
   total: string | null;
   /** Logged time not on any invoice yet ("0:55 of time not billed · $87.08"), so it is never a surprise on the bill. */
   unbilledTime?: string | null;
+  /**
+   * The repair has no charges of its own but is billed on an invoice (a quote
+   * turned into one, say): the link says so and opens that invoice, instead of
+   * "Nothing on the bill yet" beside a live bill.
+   */
+  billed?: { href: string; number: number; state: string; total: string } | null;
 }) {
+  if (lines === 0 && billed) {
+    return (
+      <Link
+        href={billed.href}
+        data-touch-control
+        className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2.5 transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span className="flex min-w-0 items-center gap-3">
+          <ICONS.invoice aria-hidden className="size-[18px] shrink-0 text-muted-foreground" />
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="text-[15px] font-semibold">
+              On the bill: invoice <span className="rf-num">#{billed.number}</span>
+            </span>
+            {unbilledTime ? <span className="text-label text-muted-foreground">{unbilledTime}</span> : null}
+            <span className="text-label text-accent-soft-foreground">{billed.state}</span>
+          </span>
+        </span>
+        <span className="rf-num shrink-0 text-[15px] font-semibold">{billed.total}</span>
+      </Link>
+    );
+  }
   return (
     <Link
       href={href}
