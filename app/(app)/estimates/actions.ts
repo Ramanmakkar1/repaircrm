@@ -9,10 +9,9 @@ import { renderEmail, renderSms, sendEmail, sendSms } from "@/lib/comms";
 import { estimateMessage } from "@/lib/comms/documents";
 import { db } from "@/lib/db";
 import { emitEstimateEvent } from "@/lib/events";
-import { newRecordLocationId } from "@/lib/location";
 import { calcTotals } from "@/lib/money";
-import { warrantyDaysByProduct } from "@/lib/warranty";
 import { withNextNumber } from "@/lib/sequence";
+import { convertQuoteToInvoice } from "./convert";
 import { fromDateInputValue } from "@/components/billing/format";
 import { resolveDocumentTax } from "@/components/billing/queries";
 import {
@@ -53,7 +52,6 @@ type Line = {
 
 const APPROVABLE = ["DRAFT", "SENT", "DECLINED"];
 const DECLINABLE = ["DRAFT", "SENT", "APPROVED"];
-const CONVERTIBLE = ["DRAFT", "SENT", "APPROVED"];
 
 async function resolveCustomer(shopId: string, raw: FormDataEntryValue | null) {
   const id = String(raw ?? "").trim();
@@ -550,63 +548,14 @@ export async function declineEstimateAction(formData: FormData): Promise<void> {
 export async function convertEstimateAction(formData: FormData): Promise<void> {
   const { shopId, userId } = await requireUser();
 
-  const id = String(formData.get("id") ?? "");
-  const estimate = await db.estimate.findFirst({
-    where: { id, shopId },
-    include: { lines: { orderBy: { sortOrder: "asc" } } },
-  });
-  if (!estimate || !CONVERTIBLE.includes(estimate.status)) return;
-  if (estimate.lines.length === 0) return;
-
-  const locationId = await newRecordLocationId(shopId, userId);
-  // Warranty is snapshotted at INVOICE time, not estimate time: an estimate is
-  // not a sale, and cover starts when the customer actually buys.
-  const warranty = await warrantyDaysByProduct(
-    shopId,
-    estimate.lines.map((line) => line.productId),
-  );
-
-  // The invoice is created first: if numbering or the write fails, the estimate
-  // is left untouched and convertible, rather than marked CONVERTED with no
-  // invoice to show for it.
-  const invoice = await withNextNumber(shopId, "invoice", (number) =>
-    db.invoice.create({
-      data: {
-        shopId,
-        customerId: estimate.customerId,
-        ticketId: estimate.ticketId,
-        estimateId: estimate.id,
-        locationId,
-        number,
-        status: "DRAFT",
-        // Carry the estimate's snapshotted rate, not today's shop setting —
-        // the customer approved a total computed at that rate.
-        taxRateBps: estimate.taxRateBps,
-        notes: estimate.notes,
-        lines: {
-          create: estimate.lines.map((line, index) => ({
-            productId: line.productId,
-            description: line.description,
-            quantity: line.quantity,
-            unitPriceCents: line.unitPriceCents,
-            taxable: line.taxable,
-            warrantyDays: line.productId
-              ? (warranty.get(line.productId) ?? null)
-              : null,
-            sortOrder: index,
-          })),
-        },
-      },
-      select: { id: true },
-    })
-  );
-
-  await db.estimate.update({
-    where: { id: estimate.id },
-    data: { status: "CONVERTED" },
-  });
+  // The invoice, the quote marked converted and the stock its parts take out
+  // happen together or not at all (app/(app)/estimates/convert.ts).
+  const result = await convertQuoteToInvoice({ shopId, userId }, String(formData.get("id") ?? ""));
+  if (!result.ok) return;
 
   revalidatePath("/estimates");
   revalidatePath("/invoices");
-  redirect(`/invoices/${invoice.id}`);
+  revalidatePath("/inventory");
+  // ?flash=from-quote: the invoice page says what just happened (QA HE-28).
+  redirect(`/invoices/${result.invoiceId}?flash=from-quote`);
 }

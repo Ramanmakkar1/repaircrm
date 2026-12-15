@@ -80,6 +80,7 @@ import { cn } from "@/components/ui/cn";
 import { formatDate, formatDateTime, isOverdue } from "@/components/billing/format";
 import { overdueLabel } from "@/components/billing/record-format";
 import { PaymentDialog } from "@/components/billing/payment-dialog";
+import { BillingFlashToast, invoiceFlashMessage } from "@/components/billing/flash-toast";
 import { HandOverNowButton } from "@/components/billing/hand-over-now";
 import { readCardMachine, resolveCardFlow } from "@/lib/payments/card-machine";
 import {
@@ -151,7 +152,7 @@ export default async function InvoiceDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string | string[]; from?: string | string[]; pay?: string | string[] }>;
+  searchParams: Promise<{ tab?: string | string[]; from?: string | string[]; pay?: string | string[]; flash?: string | string[] }>;
 }) {
   const { shopId, role } = await requireMoneyUser();
   const [{ id }, prefs, query] = await Promise.all([params, readUiPrefs(), searchParams]);
@@ -214,6 +215,12 @@ export default async function InvoiceDetailPage({
   const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
   const atCounter = Boolean(invoice.ticket) && first(query.from) === "repair";
   const autoPay = atCounter && first(query.pay) === "1" && canTakePayment;
+  // "Quote #1003 is now invoice #1017." after Convert to invoice (QA HE-28).
+  const flashToast = (
+    <BillingFlashToast
+      message={invoiceFlashMessage(first(query.flash), { invoiceNumber: invoice.number, quoteNumber: invoice.estimate?.number ?? null })}
+    />
+  );
   // Paid in full with the device still here: hand it over next. Offered when
   // the invoice was opened from the repair at the counter, and also whenever
   // the repair is already Ready, so opening the bill from the invoice list or
@@ -1165,6 +1172,7 @@ export default async function InvoiceDetailPage({
 
     return (
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
+        {flashToast}
         {/* One Back in Easy mode: the shell's, which knows where you came from. */}
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
@@ -1206,6 +1214,7 @@ export default async function InvoiceDetailPage({
 
   return (
     <div className="flex flex-col gap-5">
+      {flashToast}
       {fullHeader}
 
       {/* -------------------------------------------------------------- body */}
