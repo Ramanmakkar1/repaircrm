@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { cn } from "@/components/ui/cn";
@@ -25,6 +26,7 @@ import { PanelHeading, SettingsHub } from "./settings-hub";
 import {
   groupPanels,
   hasGroupLabels,
+  pagesForRole,
   panelsForRole,
   resolveHubPanel,
   resolvePanel,
@@ -174,6 +176,7 @@ export function SettingsTabs({
   const canManageCanned = isOwner || role === "FRONT_DESK";
 
   const panels = panelsForRole(role);
+  const pages = pagesForRole(role);
   const groups = React.useMemo(() => groupPanels(panels), [panels]);
   const showGroupLabels = hasGroupLabels(panels);
 
@@ -405,7 +408,7 @@ export function SettingsTabs({
           ) : (
             <>
               {header}
-              <SettingsHub groups={groups} lines={lines} me={profile.name} />
+              <SettingsHub groups={groups} pages={pages} lines={lines} me={profile.name} />
             </>
           )}
         </div>
@@ -433,7 +436,8 @@ export function SettingsTabs({
           the scrollport on a tall window and simply scrolls with the page on a
           short one — which beats giving a fourteen-row nav a scrollbar of its own.
         */}
-        <TabsList className="h-auto shrink-0 justify-start gap-1 overflow-x-auto rounded-none border-0 bg-transparent p-0 lg:sticky lg:top-6 lg:w-52 lg:flex-col lg:items-stretch lg:gap-4 lg:overflow-x-visible">
+        <div className="flex min-w-0 shrink-0 flex-col gap-1 lg:sticky lg:top-6 lg:w-52 lg:gap-4">
+        <TabsList className="h-auto shrink-0 justify-start gap-1 overflow-x-auto rounded-none border-0 bg-transparent p-0 lg:flex-col lg:items-stretch lg:gap-4 lg:overflow-x-visible">
           {groups.map((group) => (
             <div
               key={group.label || "all"}
@@ -450,7 +454,7 @@ export function SettingsTabs({
                   value={panel.value}
                   // The current row is a faint tint with accent ink and a bold
                   // label; no coloured bar, so it never reads as a status stripe.
-                  className="h-8 shrink-0 justify-start whitespace-nowrap rounded-md px-3 text-left text-[14px] font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground data-[state=active]:bg-surface-hover data-[state=active]:font-semibold data-[state=active]:text-accent-soft-foreground data-[state=active]:shadow-none"
+                  className="h-8 shrink-0 justify-start whitespace-nowrap rounded-md px-3 pointer-coarse:min-h-11 text-left text-[14px] font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground data-[state=active]:bg-surface-hover data-[state=active]:font-semibold data-[state=active]:text-accent-soft-foreground data-[state=active]:shadow-none"
                 >
                   {panel.label}
                 </TabsTrigger>
@@ -458,6 +462,26 @@ export function SettingsTabs({
             </div>
           ))}
         </TabsList>
+        {pages.length > 0 ? (
+          // Settings with a page of their own: plain links, so they are not tabs.
+          <nav aria-label="More settings" className="flex shrink-0 items-center gap-1 overflow-x-auto lg:flex-col lg:items-stretch lg:overflow-x-visible">
+            {showGroupLabels ? (
+              <p className="hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-faint-foreground lg:block">
+                More
+              </p>
+            ) : null}
+            {pages.map((page) => (
+              <Link
+                key={page.href}
+                href={page.href}
+                className="inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-md px-3 text-[14px] font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
+              >
+                {page.label}
+              </Link>
+            ))}
+          </nav>
+        ) : null}
+        </div>
 
         {/* The panels sit flush with the top of the rail, so no `mt-4` here. */}
         <div className="min-w-0 flex-1 [&>[role=tabpanel]]:mt-0">

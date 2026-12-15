@@ -12,7 +12,9 @@ import {
   ScrollText,
   Store,
   Timer,
+  Truck,
   CircleUser,
+  Usb,
   Users,
 } from "lucide-react";
 
@@ -175,6 +177,44 @@ export const OWNER_PANELS: SettingsPanel[] = [
     photo: `${CATALOG}/microscope.webp`,
   },
 ];
+
+/**
+ * Settings that live on a page of their own rather than a `?tab=` panel, but
+ * still belong in the Settings menu so nobody has to know the address. They
+ * show as tiles in their group on the Easy hub and as links under the Full
+ * mode rail.
+ */
+export interface SettingsPage {
+  href: string;
+  label: string;
+  blurb: string;
+  group: string;
+  icon: LucideIcon;
+  ownerOnly?: boolean;
+}
+
+export const SETTINGS_PAGES: SettingsPage[] = [
+  {
+    // Everyone can connect a PC to their own login (app/(app)/settings/desktop).
+    href: "/settings/desktop",
+    label: "PC app",
+    blurb: "Connect the counter PC that checks a phone's battery and health over USB.",
+    group: "Shop",
+    icon: Usb,
+  },
+  {
+    href: "/settings/integrations/suppliers",
+    label: "Parts suppliers",
+    blurb: "Connect the suppliers you buy parts from, to see their prices and stock.",
+    group: "Connections",
+    icon: Truck,
+    ownerOnly: true,
+  },
+];
+
+export function pagesForRole(role: string): SettingsPage[] {
+  return SETTINGS_PAGES.filter((page) => !page.ownerOnly || role === "OWNER");
+}
 
 /**
  * Everyone who is not an owner. My profile leads, because a technician opening

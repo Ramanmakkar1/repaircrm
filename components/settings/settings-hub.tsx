@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { InitialsVisual } from "@/components/ui/record-card";
 import { cn } from "@/components/ui/cn";
 import type { HubLine } from "./hub-status";
-import type { SettingsGroup, SettingsPanel } from "./settings-panels";
+import type { SettingsGroup, SettingsPage, SettingsPanel } from "./settings-panels";
 import { IconChip } from "@/components/ui/chip";
 
 /**
@@ -24,17 +24,28 @@ import { IconChip } from "@/components/ui/chip";
  */
 export function SettingsHub({
   groups,
+  pages = [],
   lines,
   me,
 }: {
   groups: SettingsGroup[];
+  /** Settings on pages of their own (PC app, Parts suppliers), shown in their group. */
+  pages?: SettingsPage[];
   lines: Record<string, HubLine>;
   /** The signed-in person's name: My profile shows their initials, not a stock photo. */
   me?: string;
 }) {
+  const last = groups.length - 1;
+  const pagesFor = (group: SettingsGroup, index: number) =>
+    pages.filter((page) =>
+      // Unlabelled (staff) or a group this role does not have: the last group takes it.
+      !group.label
+        ? true
+        : page.group === group.label || (index === last && !groups.some((g) => g.label === page.group)),
+    );
   return (
     <nav aria-label="Settings areas" className="flex flex-col gap-5">
-      {groups.map((group) => (
+      {groups.map((group, index) => (
         <section key={group.label || "all"} aria-labelledby={group.label ? `hub-${group.label}` : undefined} className="flex flex-col gap-2.5">
           {group.label ? (
             <h2 id={`hub-${group.label}`} className="text-[15px] font-semibold leading-tight text-foreground">
@@ -47,6 +58,11 @@ export function SettingsHub({
                 <HubTile panel={panel} line={lines[panel.value]} me={panel.value === "profile" ? me : undefined} />
               </li>
             ))}
+            {pagesFor(group, index).map((page) => (
+              <li key={page.href} className="min-w-0">
+                <HubTile page={page} />
+              </li>
+            ))}
           </ul>
         </section>
       ))}
@@ -54,12 +70,22 @@ export function SettingsHub({
   );
 }
 
-function HubTile({ panel, line, me }: { panel: SettingsPanel; line?: HubLine; me?: string }) {
+function HubTile({
+  panel,
+  page,
+  line,
+  me,
+}: {
+  line?: HubLine;
+  me?: string;
+} & ({ panel: SettingsPanel; page?: undefined } | { page: SettingsPage; panel?: undefined })) {
+  const item = panel ?? page;
+  const blurb = line?.detail ?? item.blurb;
   return (
     <Link
-      href={`/settings?tab=${panel.value}`}
-      scroll={false}
-      data-hub-tile={panel.value}
+      href={panel ? `/settings?tab=${panel.value}` : page.href}
+      scroll={panel ? false : undefined}
+      data-hub-tile={panel ? panel.value : page.href}
       className={cn(
         "group flex h-full min-h-16 items-start gap-3 rounded-xl border border-border bg-surface px-4 py-3",
         "transition-[border-color,transform] duration-150 hover:border-ring active:scale-[0.99]",
@@ -71,11 +97,11 @@ function HubTile({ panel, line, me }: { panel: SettingsPanel; line?: HubLine; me
         <InitialsVisual name={me} className="size-10 shrink-0 text-[13px]" />
       ) : (
         // The panel's own icon (Store, MapPin, Users…), so no two tiles share a picture.
-        <IconChip icon={panel.icon} size="lg" tone="accent" />
+        <IconChip icon={item.icon} size="lg" tone="accent" />
       )}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[15px] font-semibold leading-snug text-foreground">{panel.label}</span>
-        <span className="line-clamp-2 text-[13px] leading-snug text-muted-foreground xl:line-clamp-1" title={line?.detail ?? panel.blurb}>{line?.detail ?? panel.blurb}</span>
+        <span className="text-[15px] font-semibold leading-snug text-foreground">{item.label}</span>
+        <span className="line-clamp-2 text-[13px] leading-snug text-muted-foreground xl:line-clamp-1" title={blurb}>{blurb}</span>
         {line?.state ? <StatusPill tone={line.state.tone} label={line.state.label} className="mt-1" /> : null}
       </span>
       <ChevronRight aria-hidden className="size-4 shrink-0 self-center text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
