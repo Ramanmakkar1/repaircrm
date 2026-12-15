@@ -42,6 +42,11 @@ export const GUIDE_VISUALS: Record<string, PageVisual> = {
   "how-to-price-repairs": { scene: "stock" },
   "repair-warranty-policy": { object: "mendedPhone" },
   "unclaimed-repairs-policy": { scene: "pickup" },
+  "how-much-do-repairs-cost": { object: "screwdriver" },
+  "check-iphone-battery-health-and-replaced-parts": { object: "phone" },
+  "how-to-start-a-phone-repair-business": { object: "soldering" },
+  "repair-work-order-template": { object: "tablet" },
+  "repair-invoice-template": { object: "giftTag" },
 };
 
 export const COMPARE_VISUAL: PageVisual = { object: "toolbox" };

@@ -23,7 +23,12 @@ export type GuideSection = {
   steps?: Point[];
   /** Sample wording to copy, shown as a quote. */
   sample?: string;
+  /** "Read next" links shown at the end of the section. */
+  links?: { href: string; label: string }[];
 };
+
+/** The printable blank sheets, served bare at /templates/<kind>. */
+export type TemplateKind = "repair-work-order" | "repair-invoice";
 
 export type Guide = {
   slug: string;
@@ -46,6 +51,10 @@ export type Guide = {
   faqs: Faq[];
   /** Feature page slugs. */
   related: string[];
+  /** Guide slugs for the related cards. Defaults to the next guide. */
+  relatedGuides?: string[];
+  /** A guide that is a printable template shows the blank sheet and a print link. */
+  template?: TemplateKind;
 };
 
 export const GUIDES: Guide[] = [
@@ -157,6 +166,7 @@ export const GUIDES: Guide[] = [
       },
     ],
     related: ["repair-ticket-management", "point-of-sale", "inventory-management"],
+    relatedGuides: ["how-much-do-repairs-cost", "how-to-start-a-phone-repair-business"],
   },
   {
     slug: "repair-intake-checklist",
@@ -227,6 +237,7 @@ export const GUIDES: Guide[] = [
       },
       {
         heading: "Keeping it fast at a busy counter",
+        links: [{ href: "/guides/repair-work-order-template", label: "Free printable repair work order template" }],
         body: [
           "Make only the essentials required (name, phone number, device and fault) and keep everything else optional, so a queue does not form while someone types an email address.",
           "Record condition with photos rather than long notes, and use a fixed list of common problems, such as cracked screen, battery or charging port, so tickets read the same way and reports make sense later.",
@@ -274,6 +285,7 @@ export const GUIDES: Guide[] = [
       },
     ],
     related: ["repair-ticket-management", "customer-portal", "estimates-and-invoices"],
+    relatedGuides: ["repair-work-order-template", "check-iphone-battery-health-and-replaced-parts"],
   },
   {
     slug: "how-to-price-repairs",
@@ -345,6 +357,10 @@ export const GUIDES: Guide[] = [
       },
       {
         heading: "Check the market, then review regularly",
+        links: [
+          { href: "/guides/how-much-do-repairs-cost", label: "What decides the price of a repair, for customers" },
+          { href: "/guides/repair-invoice-template", label: "Free printable repair invoice template" },
+        ],
         body: [
           "Look at what shops near you publish for common repairs, but do not copy a price that does not cover your own costs. Review prices whenever a part's cost changes noticeably, and go through the full list every few months.",
         ],
@@ -373,6 +389,7 @@ export const GUIDES: Guide[] = [
       },
     ],
     related: ["estimates-and-invoices", "repair-ticket-management", "inventory-management"],
+    relatedGuides: ["how-much-do-repairs-cost", "repair-invoice-template"],
   },
   {
     slug: "repair-warranty-policy",
@@ -452,6 +469,7 @@ export const GUIDES: Guide[] = [
       },
     ],
     related: ["estimates-and-invoices", "repair-ticket-management", "point-of-sale"],
+    relatedGuides: ["repair-invoice-template", "unclaimed-repairs-policy"],
   },
   {
     slug: "unclaimed-repairs-policy",
@@ -534,6 +552,505 @@ export const GUIDES: Guide[] = [
       },
     ],
     related: ["customer-portal", "point-of-sale", "repair-ticket-management"],
+    relatedGuides: ["repair-work-order-template", "repair-warranty-policy"],
+  },
+  {
+    slug: "how-much-do-repairs-cost",
+    name: "How much do repairs cost?",
+    summary: "What decides the price of a phone, computer or console repair, why quotes differ, and how to get an accurate one.",
+    metaTitle: "How Much Do Phone and Laptop Repairs Cost? | Repairs helper",
+    metaDescription:
+      "What decides the price of a phone, computer or console repair: the part and its grade, labour time, diagnosis and warranty, and how shops set their prices.",
+    query: "how much does it cost to get something repaired",
+    h1: "How much do phone, computer and console repairs cost?",
+    answer:
+      "There is no single price list. A repair costs what the part costs the shop, plus the time the job takes at that shop's hourly cost, plus its margin, and all three change with the exact model, the part grade and where the shop is. The quickest way to a real number is a written estimate for your exact model and fault that says which part grade and what warranty the price includes.",
+    published: "2026-12-14",
+    updated: "2026-12-14",
+    sections: [
+      {
+        heading: "Why there is no single price",
+        body: [
+          "Two phones that look alike can take different screens. One laptop's battery is screwed in and another's is glued. A console's HDMI port can be the only fault or the first of several. That is why a fair shop quotes your model and your fault, not a device category. The price moves with:",
+        ],
+        list: [
+          "The exact model: newer and higher-end models usually use more expensive parts.",
+          "The part grade: a new original part, an original part taken from another device, or an aftermarket part, each with its own cost, quality and warranty.",
+          "Labour time: a glued-in battery or a board-level repair takes far longer than a part swap.",
+          "Diagnosis: faults that need the device opened (no power, liquid damage) are often quoted only after a diagnostic.",
+          "Warranty: a longer warranty means more returns for the shop to absorb, and that is priced in.",
+          "Where the shop is: rent, wages, shipping and duties differ from city to city and country to country.",
+        ],
+      },
+      {
+        heading: "What goes into a repair price",
+        body: [
+          "Shops that price carefully build each repair from three pieces. The part's landed cost is its price plus shipping, duties and an allowance for parts that fail. Labour is the time the job really takes, multiplied by what an hour at the bench costs the shop once wages, rent, tools, software and insurance are counted. The margin on top is what keeps the shop open.",
+          "Our guide for shops works through the method with an example, including the difference between markup and margin.",
+        ],
+        links: [{ href: "/guides/how-to-price-repairs", label: "How to price phone and computer repairs" }],
+      },
+      {
+        heading: "Phone repairs",
+        body: ["The common jobs, and what changes the price of each:"],
+        list: [
+          "Screen: the model, whether it is an OLED or LCD panel, and the grade of the replacement. Some screens also carry the earpiece or sensors, which have to be moved across.",
+          "Battery: the part is usually cheaper than a screen, but some models need adhesive removed and replaced, which adds time.",
+          "Charging port: on some phones it is a separate flex cable, on others it is soldered to the board, which is slower and riskier.",
+          "Back glass: some models are built so the glass can be replaced alone, others need the whole rear housing changed.",
+          "Liquid damage: priced after a diagnosis, and rarely with a guaranteed outcome.",
+        ],
+      },
+      {
+        heading: "Computer and laptop repairs",
+        body: [
+          "Software work, such as a clean-up or a reinstall, is usually priced by time. Hardware work is usually priced as the part plus time.",
+        ],
+        list: [
+          "No power or no boot: most shops charge a diagnostic fee first, then quote the repair.",
+          "Screen: the panel type, its size and whether it is a touch screen.",
+          "Keyboard: on some laptops the keyboard is one part, on others it comes with the whole top case.",
+          "Battery: internal batteries vary a lot in how long they take to reach.",
+          "Drive replacement and data transfer: the drive itself plus the time to copy the data, which depends on how much there is and its condition.",
+        ],
+      },
+      {
+        heading: "Game console repairs",
+        body: ["Console repairs are often a mix of soldering and cleaning:"],
+        list: [
+          "HDMI port: a soldered part, so the price depends on the time and on whether the board around it is damaged.",
+          "Controller stick drift: a stick module replacement is labour plus a small part, and sometimes a new controller is the better buy.",
+          "Overheating and fan noise: cleaning and new thermal paste or pads, priced mostly by time.",
+          "Disc drive faults: the fix and its price vary by model and by which part of the drive has failed.",
+          "No power: a diagnostic first, then a quote.",
+        ],
+      },
+      {
+        heading: "When a repair is not worth it",
+        body: [
+          "Compare the quote with what the device is worth working, not with what it cost new. An older phone that needs a screen and a battery may be worth less than both together. Ask the shop for its honest view, and if the data matters more than the device, ask about recovering it first.",
+        ],
+      },
+      {
+        heading: "How to get an accurate quote",
+        body: ["Bring or send these, and ask these questions:"],
+        steps: [
+          { title: "Know the exact model", body: "The model number from Settings, the label or the box, not just the name." },
+          { title: "Describe what happened", body: "When it started, whether it was dropped or got wet, and what you have already tried." },
+          { title: "Ask what the price includes", body: "The part grade, the warranty and its length, and whether a diagnostic fee is taken off the repair price." },
+          { title: "Set a spending limit", body: "Tell the shop the most it may spend without calling you, in case it finds a second fault." },
+          { title: "Get it in writing", body: "A written or emailed estimate you approve avoids surprises at pickup." },
+        ],
+      },
+    ],
+    inApp: [
+      "In Repairs helper, shops set up common repairs as products with their own price, send estimates customers approve by private link with an optional signature, and charge a diagnostic fee as an estimate or invoice line.",
+      "Customers can ask for a price from a shop's own page with the Get a price button, which arrives in the shop as a lead with the device and the problem.",
+    ],
+    faqs: [
+      {
+        q: "Why do repair shops charge a diagnostic fee?",
+        a: "Finding a fault that needs the device opened takes bench time whether or not the customer goes ahead. Many shops take the fee off the repair price if the repair goes ahead. Ask before you leave the device.",
+      },
+      {
+        q: "Why is one shop cheaper than another for the same repair?",
+        a: "Usually the part grade, the warranty or the shop's costs. A lower price with an aftermarket part and a short warranty is not the same offer as a higher price with an original part and a longer one, so compare what each quote includes.",
+      },
+      {
+        q: "Do I pay if the shop cannot fix it?",
+        a: "Policies differ. Many shops charge only the diagnostic fee, and some charge nothing if they cannot fix it. Ask at drop-off and make sure it is written on your intake paperwork.",
+      },
+      {
+        q: "Is it cheaper to repair or replace?",
+        a: "For a newer device a repair is often far cheaper than a replacement. For an older one, compare the quote with what the device is worth working, and remember that a repair keeps your data and set-up in place.",
+      },
+    ],
+    related: ["estimates-and-invoices", "customer-portal"],
+    relatedGuides: ["how-to-price-repairs", "repair-invoice-template"],
+  },
+  {
+    slug: "check-iphone-battery-health-and-replaced-parts",
+    name: "Check iPhone battery health and replaced parts",
+    summary: "Where iOS shows battery health, charge cycles and parts history, what the numbers mean, and how a repair shop records them.",
+    metaTitle: "iPhone Battery Health and Replaced Parts | Repairs helper",
+    metaDescription:
+      "Where an iPhone shows battery health, charge cycles and Parts and Service History, what the numbers mean, and how repair shops check and record them.",
+    query: "how to check iphone battery health and replaced parts",
+    h1: "How to check iPhone battery health and whether parts were replaced",
+    answer:
+      "Battery health is in Settings > Battery > Battery Health (Battery Health & Charging on iPhone 11 to 14), shown as maximum capacity against when the battery was new. Replaced parts are in Settings > General > About, where a Parts and Service History section appears if the iPhone has been repaired, with a label for each part. A shop can read capacity and cycles over USB, but parts history only on the phone itself.",
+    published: "2026-12-14",
+    updated: "2026-12-14",
+    sections: [
+      {
+        heading: "Check battery health on the iPhone",
+        body: [
+          "Open Settings, tap Battery, then tap Battery Health. On iPhone 11 to iPhone 14 the last item is called Battery Health & Charging. Maximum capacity is the charge the battery holds now compared with when it was new. A new phone can show slightly under 100%, depending on how long it sat between being made and being activated.",
+          "On iPhone 15 models and later with iOS 17.4 or later, the same screen also shows the cycle count, when the battery was made and when it was first used.",
+        ],
+      },
+      {
+        heading: "What the numbers mean",
+        body: [
+          "Apple designs iPhone 14 and earlier batteries to keep 80% of their original capacity at 500 complete charge cycles under ideal conditions, and iPhone 15 and later batteries to keep 80% at 1,000 cycles. One cycle is a full battery's worth of use, spread over any number of charges.",
+          "Below about 80%, a battery runs down noticeably sooner and the phone may slow itself or shut off under load. That is the usual point to replace it, though a customer who notices the difference sooner may want it done earlier.",
+        ],
+      },
+      {
+        heading: "Check for replaced parts",
+        body: [
+          "On iOS 15.2 and later, open Settings, tap General, then tap About. If the iPhone has been repaired, a Parts and Service History section lists the parts that were serviced. Depending on the model, it can cover the battery, display, cameras, logic board and Touch ID.",
+          "Each part carries a label. Genuine means Apple parts and processes were used. Unknown means the part is not genuine, has not been verified and linked to the iPhone, is not working as expected or has been modified. Used means the part was installed in another iPhone before. Unverified is shown for a logic board replaced in an earlier repair, and Finish Repair shows until a repair is completed with Apple's Repair Assistant.",
+          "Only the most recent service of each part is listed, and older models cover fewer parts, so a missing section is not proof that nothing was ever changed.",
+        ],
+        list: [
+          "Unknown is not the same as faulty: an aftermarket screen can work well. It does tell you the part was changed outside Apple's process.",
+          "On a phone you are about to repair, write the labels down before you open it, so nobody later blames your repair for a part that was already replaced.",
+        ],
+      },
+      {
+        heading: "What a computer can and cannot read",
+        body: [
+          "Over USB, a computer can read an iPhone's current and original battery capacity, cycle count, temperature and charge, its model, serial number and IMEI, its storage and whether it is activated. iOS does not share Parts and Service History with a computer, so read that list on the phone itself.",
+        ],
+      },
+      {
+        heading: "How a repair shop should record it",
+        body: ["Make it part of check-in for any phone you will open:"],
+        steps: [
+          { title: "Read the battery", body: "Note maximum capacity and, on iPhone 15 and later, the cycle count." },
+          { title: "Read Parts and Service History", body: "Write down each listed part and its label, or that the section is not there." },
+          { title: "Test what software cannot", body: "Touch across the whole screen, cameras, speakers, microphone, buttons, charging and Face ID or Touch ID." },
+          { title: "Save it with the repair", body: "Keep the readings on the ticket and give the customer a copy, so the state the phone arrived in is not in dispute later." },
+        ],
+        links: [{ href: "/guides/repair-intake-checklist", label: "The full repair intake checklist" }],
+      },
+    ],
+    inApp: [
+      "The Repairs helper PC app for Windows reads an iPhone's battery health, cycle count, temperature, storage, serial and IMEI over USB, marks parts history as Not read, and gives staff a check to read Parts and Service History on the phone along with the hands-on tests.",
+      "The report is saved to the repair, prints as a one-page device health report and shows in the customer's portal. The PC app is not a public download yet.",
+    ],
+    faqs: [
+      {
+        q: "What battery health percentage is bad on an iPhone?",
+        a: "Apple's design target is 80% of original capacity after 500 cycles (iPhone 14 and earlier) or 1,000 cycles (iPhone 15 and later). Below about 80% the battery runs down noticeably sooner, and most shops treat that as the point to replace it.",
+      },
+      {
+        q: "Where do I find the cycle count on an iPhone?",
+        a: "On iPhone 15 models and later with iOS 17.4 or later, in Settings > Battery > Battery Health. Earlier models do not show it there, but a repair shop can read it over USB.",
+      },
+      {
+        q: "What does Unknown Part mean on an iPhone?",
+        a: "The part is not genuine, has not been verified and linked to that iPhone, is not working as expected or has been modified. It does not always mean the part is faulty.",
+      },
+      {
+        q: "Can a shop tell if a screen was replaced by plugging the iPhone into a computer?",
+        a: "No. iOS shows Parts and Service History only on the phone, in Settings > General > About. A computer can read battery and device details, but not that list.",
+      },
+    ],
+    related: ["phone-diagnostics", "repair-ticket-management"],
+    relatedGuides: ["repair-intake-checklist", "repair-warranty-policy"],
+  },
+  {
+    slug: "how-to-start-a-phone-repair-business",
+    name: "How to start a phone repair business",
+    summary: "A checklist from skills and tools to suppliers, prices, terms and software, in the order you will need them.",
+    metaTitle: "Start a Phone Repair Business: A Checklist | Repairs helper",
+    metaDescription:
+      "A practical checklist for starting a phone repair business: skills, tools, parts suppliers, pricing, warranty, paperwork, a counter routine and software.",
+    query: "how to start a phone repair business",
+    h1: "How to start a phone repair business: a checklist",
+    answer:
+      "Start with the repair skill and a small set of tools, then line up two parts suppliers, set prices from your real costs, write your warranty and intake terms, register and insure the business as your local rules require, and set up one system for repairs, payments and stock before the first customer arrives. Most new shops start with screens, batteries and charging ports on popular models.",
+    published: "2026-12-14",
+    updated: "2026-12-14",
+    sections: [
+      {
+        heading: "Decide what you will fix first",
+        body: [
+          "A narrow list done well beats a long list done nervously. Screens, batteries, charging ports and back glass on the phones people around you actually carry are the everyday walk-in jobs, and they need the least specialist equipment. Board-level work, liquid damage and data recovery can come later, once you have the training and the tools.",
+          "Write the list down with the models you will cover. It decides your tools, your first stock order and your price list.",
+        ],
+      },
+      {
+        heading: "Learn on phones that do not matter",
+        body: [
+          "Buy broken phones for parts and practise on them until a screen or battery swap is routine. Time yourself from the first screw to the final test: that number goes straight into your prices. Repair courses and published repair guides can shorten the learning curve, but nothing replaces repetitions on real devices.",
+        ],
+      },
+      {
+        heading: "Tools and a bench",
+        body: ["A starter bench for screens, batteries and ports usually has:"],
+        list: [
+          "Precision screwdrivers with the bits your models use, plus spudgers, opening picks and suction cups.",
+          "A heat source for adhesive (a heat plate or a hot-air station) and fresh adhesive strips.",
+          "Fine tweezers, a magnifier or microscope, and good light.",
+          "An anti-static mat and wrist strap.",
+          "Isopropyl alcohol and lint-free cloths for cleaning.",
+          "A known-good charger and cables for testing, and a tray to keep screws in order.",
+        ],
+      },
+      {
+        heading: "Find two parts suppliers",
+        body: [
+          "One supplier is a single point of failure: stock runs out, shipping slips, a batch arrives faulty. Open accounts with two, compare their part grades, warranty and return terms as carefully as their prices, and ask each for a price list you can search.",
+          "Start with a small stock of your most common parts and order the rest per repair, taking a deposit when you order for a customer.",
+        ],
+        links: [{ href: "/features/parts-ordering", label: "Searching supplier price lists and ordering in Repairs helper" }],
+      },
+      {
+        heading: "Set prices from your own costs",
+        body: [
+          "Work out what an hour at the bench costs you, add the landed cost of each part, and put a margin on top. Then check the result against shops near you, but do not copy a price that does not cover your own costs.",
+        ],
+        links: [
+          { href: "/guides/how-to-price-repairs", label: "How to price repairs, with a worked example" },
+          { href: "/guides/how-much-do-repairs-cost", label: "What customers are paying for in a repair price" },
+        ],
+      },
+      {
+        heading: "Write your terms before your first repair",
+        body: [
+          "Decide your warranty, what you record at check-in, what happens to data and passcodes, how deposits work and what you do when a device is never collected. Put them on your work order and your invoice so the customer sees them before you start.",
+        ],
+        links: [
+          { href: "/guides/repair-warranty-policy", label: "Repair warranty policy, with sample wording" },
+          { href: "/guides/repair-intake-checklist", label: "Repair intake checklist" },
+          { href: "/guides/unclaimed-repairs-policy", label: "When customers do not pick up their repairs" },
+        ],
+      },
+      {
+        heading: "Register, insure and check the rules",
+        body: [
+          "Check the law where you operate. Depending on where you are, that can include registering the business, collecting sales tax on parts and labour, insurance for customer devices in your care and for your premises, consumer rules on repairs and warranties, and records you must keep if you buy or sell used phones. An accountant or your local business office can tell you what applies.",
+        ],
+      },
+      {
+        heading: "Set up your counter routine",
+        body: ["Decide how every repair will run before the first one walks in:"],
+        steps: [
+          { title: "Check in", body: "Record the customer, the device, its IMEI or serial, the fault, existing damage and a spending limit, and get a signature." },
+          { title: "Test before and after", body: "Test the phone at check-in and again before handover, so you can show what changed." },
+          { title: "Keep the customer posted", body: "Tell them when the part is ordered, when it is ready and what it costs." },
+          { title: "Invoice and hand over", body: "Parts and labour on separate lines, the warranty on the invoice, payment taken, phone returned." },
+        ],
+        links: [
+          { href: "/guides/repair-work-order-template", label: "Free printable work order template" },
+          { href: "/guides/repair-invoice-template", label: "Free printable invoice template" },
+        ],
+      },
+      {
+        heading: "Choose software before you are busy",
+        body: [
+          "Paper works for the first few repairs a week. After that, lost tickets, forgotten deposits and stock that never gets counted start to cost real money. Look for check-in built for a counter, estimates and invoices, a point of sale, stock with supplier ordering, and customer updates, and try it on real repairs before you rely on it.",
+        ],
+        links: [
+          { href: "/guides/what-is-repair-shop-software", label: "What repair shop software does and how to choose" },
+          { href: "/free-repair-shop-software", label: "Free repair shop software" },
+        ],
+      },
+      {
+        heading: "Get your first customers",
+        body: [
+          "Set up a Google Business Profile with your hours, the repairs you do and real photos of your bench. Ask happy customers for a review after pickup. Tell nearby businesses that do not repair phones what you fix, and make your prices easy to find.",
+        ],
+      },
+    ],
+    inApp: [
+      "Repairs helper is free during early access, with every staff account included: check-in with a signature, estimates and invoices, a point of sale, stock with supplier price lists and purchase orders, and a customer portal.",
+      "With the Windows PC app, phones get a USB battery and device health report at check-in. The PC app is not a public download yet.",
+    ],
+    faqs: [
+      {
+        q: "Do I need a licence or certification to repair phones?",
+        a: "It depends on where you are. Business registration, tax and consumer rules apply almost everywhere, and some places regulate buying and selling used phones. Check the law where you operate. Training certificates are optional but can help customers trust a new shop.",
+      },
+      {
+        q: "How much does it cost to start a phone repair business?",
+        a: "It depends on premises, tools and first stock, which vary too much by place to give one figure. List your one-time costs (tools, fit-out, first stock) and your monthly costs (rent, insurance, software, marketing), then price your repairs so a normal month covers the monthly total.",
+      },
+      {
+        q: "Which repairs should a new phone repair shop offer first?",
+        a: "Screens, batteries, charging ports and back glass on the most common models near you. They need the least specialist equipment and are the everyday walk-in jobs. Add board-level and liquid damage work once you are trained and equipped for it.",
+      },
+      {
+        q: "What software does a phone repair shop need?",
+        a: "Something that covers check-in, repair status, estimates and invoices, a till, stock and supplier orders, and customer updates. Try it with a few real repairs before you depend on it.",
+      },
+    ],
+    related: ["repair-ticket-management", "parts-ordering"],
+    relatedGuides: ["how-to-price-repairs", "repair-intake-checklist"],
+  },
+  {
+    slug: "repair-work-order-template",
+    name: "Repair work order template",
+    summary: "A free printable repair ticket for the counter: customer, device, fault, condition, spending limit, signatures and a claim check.",
+    metaTitle: "Free Repair Work Order Template (Printable) | Repairs helper",
+    metaDescription:
+      "A free printable repair work order and ticket template for phone, computer and electronics shops, with what each field is for and how to use it.",
+    query: "repair work order template",
+    h1: "Free printable repair work order template",
+    answer:
+      "Print the blank repair work order below, or save it as a PDF, and fill one in for every device you check in. It has room for the customer, the device and its serial or IMEI, the fault in the customer's words, the condition at drop-off, what was left with it, a spending limit, technician notes, two signatures and a tear-off claim check the customer keeps.",
+    published: "2026-12-14",
+    updated: "2026-12-14",
+    template: "repair-work-order",
+    sections: [
+      {
+        heading: "What is on the template, and why",
+        body: ["Every field answers a question that otherwise comes up at the worst moment:"],
+        list: [
+          "Work order number: written on both halves, so the device and the customer's claim check match.",
+          "Customer name, phone and email: who to call, and who may collect.",
+          "Device, make and model, serial or IMEI: which device this is, even if two identical ones are on the shelf.",
+          "Passcode, or a note that it was declined: whether you can test the device after the repair.",
+          "Condition at drop-off: scratches, cracks and dents that were already there.",
+          "Left with the device: SIM card, case, charger, memory card.",
+          "The fault in the customer's words: what to fix, and what was not mentioned.",
+          "Spending limit and diagnostic fee: what you may do without calling.",
+          "Technician notes: what was found, what was done and which parts were used.",
+          "Signatures: agreement to the terms at drop-off, and who collected the device.",
+        ],
+      },
+      {
+        heading: "How to use it at the counter",
+        body: ["Fill it in with the customer still at the counter, not after they have left:"],
+        steps: [
+          { title: "Fill in the top half together", body: "Read the fault and condition back to the customer, agree the spending limit and get the drop-off signature." },
+          { title: "Tear off the claim check", body: "The customer keeps the bottom strip with the work order number and your phone number." },
+          { title: "Keep the sheet with the device", body: "Bag the device with the sheet so the bench always has the details." },
+          { title: "Write down the work", body: "Note what you found, what you did and the parts used, then raise the invoice." },
+          { title: "Sign it out", body: "At pickup, the person collecting signs and dates the Released to line." },
+        ],
+        links: [{ href: "/guides/repair-intake-checklist", label: "What to record at check-in, in more detail" }],
+      },
+      {
+        heading: "Terms worth printing on it",
+        body: [
+          "The template carries short sample terms. Adapt them to your shop and check the law where you operate before you rely on them.",
+        ],
+        sample:
+          "I authorise the repair described above, up to the spending limit shown. The shop is not responsible for loss of data; please back up your device. Existing damage is recorded above. Devices not collected after our final notice may be recycled or sold to cover charges, where local law allows.",
+        links: [
+          { href: "/guides/repair-warranty-policy", label: "Repair warranty policy, with sample wording" },
+          { href: "/guides/unclaimed-repairs-policy", label: "What to do when nobody collects a device" },
+        ],
+      },
+      {
+        heading: "When paper stops working",
+        body: [
+          "A paper work order is fine for a handful of repairs a week. As the shelf fills up it gets harder to see what is late, what is waiting on a part and who has paid a deposit, and a lost sheet is a lost record. That is usually the point to move the counter to repair shop software.",
+        ],
+      },
+    ],
+    inApp: [
+      "Every repair in Repairs helper prints as a one-page work order with your shop's name and logo, the customer and device, the fault, charges so far, room for technician notes, the drop-off signature captured on screen, and a claim check with a barcode the counter can scan at pickup.",
+      "The passcode prints as On file unless you choose to show it, because the sheet travels around the shop.",
+    ],
+    faqs: [
+      {
+        q: "Is the template free to use?",
+        a: "Yes. Print it or save it as a PDF and use it in your shop, with no sign-up.",
+      },
+      {
+        q: "What paper size does it print on?",
+        a: "It is laid out to fit one US Letter or A4 page. Choose your paper in the print dialog.",
+      },
+      {
+        q: "Can I add my shop's name and logo?",
+        a: "The blank version has a box at the top to write or stamp your details. Repairs helper prints the same kind of work order with your name, logo and terms already filled in.",
+      },
+      {
+        q: "Is a work order the same as an invoice?",
+        a: "No. The work order records what came in and what was agreed before the work. The invoice is the bill at the end, with parts, labour, tax and payment.",
+      },
+    ],
+    related: ["repair-ticket-management", "estimates-and-invoices"],
+    relatedGuides: ["repair-invoice-template", "repair-intake-checklist"],
+  },
+  {
+    slug: "repair-invoice-template",
+    name: "Repair invoice template",
+    summary: "A free printable repair invoice with parts and labour lines, tax, deposit, balance due, payment and warranty.",
+    metaTitle: "Free Repair Invoice Template (Printable) | Repairs helper",
+    metaDescription:
+      "A free printable repair invoice template for repair shops: parts and labour lines, tax, deposit and balance due, warranty and terms, and how to fill it in.",
+    query: "repair invoice template",
+    h1: "Free printable repair invoice template",
+    answer:
+      "Print the blank repair invoice below, or save it as a PDF. It has room for your shop's details, the customer, the device and work order number, parts and labour on separate lines, tax, any deposit already paid, the balance due, how the customer paid, and the warranty and terms. Fill one in for each repair at pickup and keep a copy for your records.",
+    published: "2026-12-14",
+    updated: "2026-12-14",
+    template: "repair-invoice",
+    sections: [
+      {
+        heading: "What a repair invoice should include",
+        body: ["A repair invoice is a bill, a receipt and a warranty record in one:"],
+        list: [
+          "Your shop's name, address, phone and any tax number your local rules require.",
+          "A unique invoice number and the date.",
+          "The customer's name and contact details.",
+          "The device, its serial or IMEI, and the work order number, so the invoice ties back to the repair.",
+          "Each part and each piece of labour on its own line, with quantity, rate and amount.",
+          "Subtotal, tax, total, any deposit already paid, and the balance due.",
+          "How and when it was paid.",
+          "The warranty: how long it lasts and what it covers.",
+        ],
+      },
+      {
+        heading: "Parts and labour on separate lines",
+        body: [
+          "Listing the screen and the labour to fit it separately shows the customer what they paid for, makes warranty claims easier (a warranty usually covers the part and the work, not the whole device), and helps if parts and labour are taxed differently where you are.",
+        ],
+      },
+      {
+        heading: "Deposits and part payments",
+        body: [
+          "If you took a deposit when you ordered the part, write it under the total and show the balance due. A customer who sees their deposit on the invoice does not need to be reminded they paid it.",
+        ],
+      },
+      {
+        heading: "A worked example",
+        body: ["These numbers are an example to show the layout, not suggested prices."],
+        steps: [
+          { title: "Screen, aftermarket grade: $85.00", body: "One part line, with the grade written on it." },
+          { title: "Labour, screen replacement: $50.00", body: "One labour line for fitting and testing." },
+          { title: "Subtotal $135.00, tax $6.75, total $141.75", body: "Tax at 5% in this example; use the rate and rules where you operate." },
+          { title: "Deposit $40.00, balance due $101.75", body: "The deposit taken when the screen was ordered comes off the total." },
+        ],
+      },
+      {
+        heading: "Tax, numbering and keeping copies",
+        body: [
+          "Check the law where you operate: whether you must charge sales tax on parts, labour or both, what an invoice must show, and how long you must keep copies. Number invoices in order without gaps so your records are easy to check.",
+        ],
+        links: [{ href: "/guides/how-to-price-repairs", label: "How to price the lines on the invoice" }],
+      },
+    ],
+    inApp: [
+      "Repairs helper raises the invoice from the repair: logged time becomes labour lines at your labour rate, a deposit is applied, and warranty days set on a product are copied onto the invoice line.",
+      "Invoices print as a page with your shop's name and logo, can be emailed, and can be paid online from the customer portal when Stripe or Square is connected.",
+    ],
+    faqs: [
+      {
+        q: "Is the invoice template free?",
+        a: "Yes. Print it or save it as a PDF and use it in your shop, with no sign-up.",
+      },
+      {
+        q: "Do I need to charge tax on repairs?",
+        a: "It depends on where you operate. In some places parts and labour are taxed the same, in others differently. Check with your tax authority or an accountant.",
+      },
+      {
+        q: "Can I use it as a receipt?",
+        a: "Yes. Fill in how and when the customer paid, show the balance due as zero, and give them a copy.",
+      },
+      {
+        q: "Should the warranty go on the invoice?",
+        a: "Yes. The invoice date is usually when the warranty starts, so writing its length and what it covers on the invoice gives the customer and you one record to check later.",
+      },
+    ],
+    related: ["estimates-and-invoices", "point-of-sale"],
+    relatedGuides: ["repair-work-order-template", "repair-warranty-policy"],
   },
 ];
 

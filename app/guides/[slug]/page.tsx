@@ -5,7 +5,10 @@ import { notFound } from "next/navigation";
 import { GUIDES, guideBySlug, sectionId } from "@/components/marketing/content/guides";
 import { ClosingCta, FaqSection, Note, PageHero, Related, WRAP } from "@/components/marketing/parts";
 import { GUIDE_VISUALS } from "@/components/marketing/visuals";
-import { relatedFeatureLinks } from "@/components/marketing/related";
+import { guideLinks, relatedFeatureLinks } from "@/components/marketing/related";
+import { DarkCta } from "@/components/landing/ui";
+import { PRINT_BASE_CSS } from "@/components/billing/print-styles";
+import { RepairTemplateSheet, TEMPLATE_PREVIEW_CSS, templatePath } from "@/components/marketing/repair-templates";
 import { MarketingShell } from "@/components/marketing/shell";
 import { cn } from "@/components/ui/cn";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -48,7 +51,9 @@ export default async function GuidePage({ params }: Props) {
     { name: "Guides", path: "/guides" },
     { name: guide.name, path },
   ];
-  const others = GUIDES.filter((g) => g.slug !== guide.slug).slice(0, 1);
+  const others = guide.relatedGuides?.length
+    ? guideLinks(guide.relatedGuides)
+    : guideLinks(GUIDES.filter((g) => g.slug !== guide.slug).slice(0, 1).map((g) => g.slug));
 
   return (
     <MarketingShell>
@@ -75,7 +80,26 @@ export default async function GuidePage({ params }: Props) {
             </>
           ) : null}
         </p>
+        {guide.template ? (
+          <DarkCta href={templatePath(guide.template)}>Open the printable template</DarkCta>
+        ) : null}
       </PageHero>
+
+      {guide.template ? (
+        <section aria-label="The blank template" className={cn(WRAP, "pb-16 sm:pb-20")}>
+          <style>{PRINT_BASE_CSS + TEMPLATE_PREVIEW_CSS}</style>
+          <div className="print-root rh-template-preview overflow-x-auto">
+            <RepairTemplateSheet kind={guide.template} />
+          </div>
+          <p className="mt-4 text-[15px] text-neutral-700">
+            Free to use in your shop. Open the{" "}
+            <Link href={templatePath(guide.template)} className="underline underline-offset-4">
+              printable version
+            </Link>{" "}
+            and choose Print, or Save as PDF, in the print dialog. It fits one US Letter or A4 page.
+          </p>
+        </section>
+      ) : null}
 
       <div className={cn(WRAP, "grid gap-10 pb-16 sm:pb-20 lg:grid-cols-12 lg:gap-14")}>
         <nav aria-label="In this guide" className="lg:col-span-4">
@@ -136,6 +160,19 @@ export default async function GuidePage({ params }: Props) {
                     {section.sample}
                   </blockquote>
                 ) : null}
+                {section.links?.length ? (
+                  <p>
+                    Read next:{" "}
+                    {section.links.map((item, i) => (
+                      <span key={item.href}>
+                        {i > 0 ? " · " : null}
+                        <Link href={item.href} className="underline underline-offset-4">
+                          {item.label}
+                        </Link>
+                      </span>
+                    ))}
+                  </p>
+                ) : null}
               </div>
             </section>
           ))}
@@ -164,7 +201,7 @@ export default async function GuidePage({ params }: Props) {
       <Related
         links={[
           ...relatedFeatureLinks(guide.related).slice(0, 2),
-          ...others.map((g) => ({ href: `/guides/${g.slug}`, title: g.name, body: g.summary })),
+          ...others,
         ]}
       />
       <ClosingCta
