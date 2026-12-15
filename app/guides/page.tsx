@@ -29,7 +29,8 @@ export default function GuidesIndexPage() {
         lede={
           <p>
             Straight answers to the questions that come up at a repair counter: what to record at check-in, how
-            to price a repair, what a warranty should cover and what to do when nobody comes back for a device.
+            to price a repair, what a warranty should cover and what to do when nobody comes back for a device. Plus
+            free printable work order and invoice templates, and a checklist for starting a phone repair shop.
           </p>
         }
       />

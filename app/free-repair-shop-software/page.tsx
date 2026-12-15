@@ -16,6 +16,8 @@ import {
 import { PAGE_VISUALS } from "@/components/marketing/visuals";
 import { COMPARE_LINK, PRICING_LINK } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
+import { ContentSections } from "@/components/marketing/sections";
+import type { ContentSection } from "@/components/marketing/content/sections";
 import { JsonLd } from "@/components/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema, faqSchema, softwareSchema } from "@/lib/seo/schema";
@@ -140,6 +142,30 @@ const START = [
   },
 ];
 
+const SECTIONS: ContentSection[] = [
+  {
+    id: "free-vs-trial",
+    title: "Free, not a free trial",
+    paragraphs: [
+      "Most repair shop software offers a free trial: a set number of days, often with a card on file, after which a paid plan starts. Repairs helper is different during early access. There is no trial clock and no billing in the product, so there is nothing to cancel before a date.",
+      "That also means you can run real repairs through it for as long as you need to decide, rather than squeezing a test into two weeks. When paid plans come, they will be announced well before anything changes.",
+    ],
+    links: [
+      { href: "/compare", label: "How other repair software prices its plans and trials" },
+      { href: "/pricing", label: "Pricing details" },
+    ],
+  },
+  {
+    id: "free-download",
+    title: "Is there a free download?",
+    paragraphs: [
+      "You do not need to download anything. Repairs helper runs in the browser on any phone, tablet or computer, and a counter tablet can add it to the home screen so it opens like an app.",
+      "A Windows PC app, mainly for USB phone diagnostics and counter printing, and Android and iPhone apps are built but are not public downloads yet. The download page says where each one stands.",
+    ],
+    links: [{ href: "/download", label: "Apps and downloads" }],
+  },
+];
+
 const FAQS = [
   {
     q: "Is Repairs helper really free?",
@@ -156,6 +182,14 @@ const FAQS = [
   {
     q: "What happens when early access ends?",
     a: "Paid plans have not been announced. They will be announced well before anything changes, and your data stays exportable the whole time.",
+  },
+  {
+    q: "Is there a free trial?",
+    a: "There is no trial period. Repairs helper is free to use during early access, with no time limit and no credit card, so there is nothing to cancel.",
+  },
+  {
+    q: "Can I download it for free?",
+    a: "There is nothing to install: it runs in the browser. The Windows PC app and the phone apps are not public downloads yet; the download page has the details.",
   },
   {
     q: "Can I take my data with me?",
@@ -211,6 +245,8 @@ export default function FreeRepairShopSoftwarePage() {
       <Band id="start" tone="tray" title="Start in four steps">
         <Steps steps={START} />
       </Band>
+
+      <ContentSections sections={SECTIONS} first="white" />
 
       <FaqSection faqs={FAQS} title="Questions about free" />
       <Related

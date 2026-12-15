@@ -10,6 +10,8 @@ import {
 import { PAGE_VISUALS } from "@/components/marketing/visuals";
 import { COMPARE_LINK, CONTACT_LINK } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
+import { ContentSections } from "@/components/marketing/sections";
+import type { ContentSection } from "@/components/marketing/content/sections";
 import { JsonLd } from "@/components/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema, faqSchema, softwareSchema } from "@/lib/seo/schema";
@@ -27,6 +29,10 @@ const FAQS = [
   {
     q: "Is Repairs helper really free?",
     a: "Yes, during early access. Signing up creates your shop and owner account, and there is no billing anywhere in the product right now.",
+  },
+  {
+    q: "How much does repair shop software cost?",
+    a: "Published prices for other repair shop software, checked December 14, 2026, run from $39 to about $199 a month for the dollar-priced plans, and more with extra stores, users or locations. Repairs helper is $0 during early access with every staff account included.",
   },
   {
     q: "Do I need a credit card to sign up?",
@@ -47,6 +53,32 @@ const FAQS = [
   {
     q: "Can I take my data with me?",
     a: "Owners can export customers, invoices, payments and report data to CSV at any time. A complete archive of every record is not available yet.",
+  },
+];
+
+/** Figures from each company's own pricing page, as cited on the comparison pages (checked December 14, 2026). */
+const MARKET: ContentSection[] = [
+  {
+    id: "market",
+    title: "What repair shop software usually costs",
+    intro:
+      "For comparison, here is what other repair shop software lists on its own pricing pages, checked December 14, 2026. Each comparison page cites the source.",
+    list: [
+      "RepairShopr: $74.99 to $174.99 USD a month billed annually ($89.99 to $189.99 billed monthly), priced by plan, with 1 user account on Starter.",
+      "RepairDesk: $79 or $119 per store a month billed annually ($99 or $149 billed monthly), with a custom quote for Advanced.",
+      "Orderry: $39 a month for Hobby, then from $69, $99 and $199 USD a month, plus fees for extra employees and locations.",
+      "RepairCMS: €29 to €99 a month billed annually for 1 to 3 users, Enterprise from €299, excluding VAT.",
+    ],
+    after: [
+      "On top of the subscription, most shops also pay for card processing and text messages, and sometimes for add-ons, extra users or extra locations. Add those up for your own staff and stores before comparing.",
+    ],
+    links: [
+      { href: "/compare/repairshopr-alternative", label: "RepairShopr" },
+      { href: "/compare/repairdesk-alternative", label: "RepairDesk" },
+      { href: "/compare/orderry-alternative", label: "Orderry" },
+      { href: "/compare/repaircms-alternative", label: "RepairCMS" },
+      { href: "/compare/repairshopr-vs-repairdesk", label: "RepairShopr vs RepairDesk" },
+    ],
   },
 ];
 
@@ -91,6 +123,8 @@ export default function PricingPage() {
       <Band id="costs" tone="tray" title="Working out what your shop will actually spend">
         <PointGrid points={CHECKS} />
       </Band>
+
+      <ContentSections sections={MARKET} first="white" />
 
       <FaqSection faqs={FAQS} title="Pricing questions" />
       <Related links={[COMPARE_LINK, CONTACT_LINK, { href: "/features", title: "All features", body: "Every part of the app, with what each one needs before you rely on it." }]} />
