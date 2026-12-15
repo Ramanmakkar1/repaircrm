@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { Band, PointGrid, Steps } from "./parts";
 import type { ContentSection } from "./content/sections";
 
@@ -21,7 +23,7 @@ export function ContentSections({
           title={section.title}
           intro={section.intro ? <p>{section.intro}</p> : undefined}
         >
-          {section.paragraphs || section.list ? (
+          {section.paragraphs || section.list || section.after ? (
             <div className="max-w-3xl space-y-4 text-[15px] leading-relaxed text-neutral-700">
               {section.paragraphs?.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
@@ -33,17 +35,33 @@ export function ContentSections({
                   ))}
                 </ul>
               ) : null}
+              {section.after?.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
             </div>
           ) : null}
           {section.points ? (
-            <div className={section.paragraphs || section.list ? "mt-10" : undefined}>
+            <div className={section.paragraphs || section.list || section.after ? "mt-10" : undefined}>
               <PointGrid points={section.points} />
             </div>
           ) : null}
           {section.steps ? (
-            <div className={section.paragraphs || section.list || section.points ? "mt-10" : undefined}>
+            <div className={section.paragraphs || section.list || section.after || section.points ? "mt-10" : undefined}>
               <Steps steps={section.steps} />
             </div>
+          ) : null}
+          {section.links?.length ? (
+            <p className="mt-10 max-w-3xl text-[15px] leading-relaxed text-neutral-700">
+              Read next:{" "}
+              {section.links.map((item, i) => (
+                <span key={item.href}>
+                  {i > 0 ? " · " : null}
+                  <Link href={item.href} className="underline underline-offset-4">
+                    {item.label}
+                  </Link>
+                </span>
+              ))}
+            </p>
           ) : null}
         </Band>
       ))}

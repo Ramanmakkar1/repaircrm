@@ -21,6 +21,7 @@ import {
 import { COMPARE_VISUAL } from "@/components/marketing/visuals";
 import { CONTACT_LINK, PRICING_LINK } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
+import { ContentSections } from "@/components/marketing/sections";
 import { JsonLd } from "@/components/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { formatLongDate } from "@/lib/seo/site";
@@ -146,7 +147,9 @@ export default async function ComparePageRoute({ params }: Props) {
         </div>
       </Band>
 
-      <Band id="different" tone="tray" title="What Repairs helper does differently">
+      <ContentSections sections={page.sections} />
+
+      <Band id="different" tone={(page.sections?.length ?? 0) % 2 === 0 ? "tray" : "white"} title="What Repairs helper does differently">
         <PointGrid points={OUR_DIFFERENCES} />
         <div className="mt-10 max-w-3xl">
           <Note title="Sources">

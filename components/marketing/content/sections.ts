@@ -16,6 +16,10 @@ export type ContentSection = {
   intro?: string;
   paragraphs?: string[];
   list?: string[];
+  /** Paragraphs after the list, before any points or steps. */
+  after?: string[];
   points?: SectionPoint[];
   steps?: SectionPoint[];
+  /** "Read next" links at the end of the section. */
+  links?: { href: string; label: string }[];
 };

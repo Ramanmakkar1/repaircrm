@@ -338,6 +338,7 @@ export const FEATURE_PAGES: FeaturePage[] = [
   },
   {
     slug: "inventory-management",
+    updated: "2026-12-14",
     name: "Inventory",
     summary:
       "Keep parts and accessories counted, track serial numbers, and order from vendors with purchase orders.",
@@ -594,6 +595,7 @@ export const FEATURE_PAGES: FeaturePage[] = [
   },
   {
     slug: "integrations-and-api",
+    updated: "2026-12-14",
     name: "Integrations and API",
     summary:
       "Sync with QuickBooks Online or Xero, take payments through Stripe or Square, and connect anything else through the REST API and webhooks.",

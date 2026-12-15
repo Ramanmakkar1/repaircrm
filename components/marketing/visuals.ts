@@ -15,6 +15,7 @@ export const PAGE_VISUALS = {
   compare: { object: "toolbox" },
   guides: { scene: "bench" },
   contact: { photo: "counter" },
+  download: { object: "laptop" },
 } satisfies Record<string, PageVisual>;
 
 export const FEATURE_VISUALS: Record<string, PageVisual> = {
