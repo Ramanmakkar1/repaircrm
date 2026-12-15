@@ -98,5 +98,5 @@ export async function GET() {
     ]);
   }
 
-  return csvResponse(rows, "repairpilot-customers.csv");
+  return csvResponse(rows, "repairs-helper-customers.csv");
 }

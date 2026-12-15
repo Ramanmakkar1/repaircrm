@@ -29,5 +29,5 @@ export async function GET(request: Request) {
     rows.push([product.name, product.quantity, csvAmount(product.cents)]);
   }
 
-  return csvResponse(rows, `repairpilot-products-${scope.fileRange}.csv`);
+  return csvResponse(rows, `repairs-helper-products-${scope.fileRange}.csv`);
 }
