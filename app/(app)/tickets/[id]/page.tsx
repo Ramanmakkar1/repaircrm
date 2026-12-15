@@ -53,6 +53,7 @@ import {
 } from "@/components/tickets/job-screen";
 import {
   intakePhotoId,
+  invoiceDoorway,
   jobTabHref,
   offerQuoteToBill,
   openPartCount,
@@ -452,6 +453,14 @@ export default async function TicketDetailPage({
           total: formatCents(calcTotals(billedRow.lines, billedRow.taxRateBps).totalCents),
         }
       : null;
+  // ONE way to the invoice on the Easy screen: the big button, else the bill
+  // line, else the quick-action tile (invoiceDoorway, QA round 3).
+  const doorway = invoiceDoorway({
+    pair: actionPair,
+    hasInvoice: invoice !== null,
+    billNamesInvoice: ticket.charges.length === 0 && billedOn !== null,
+    seesMoney: showMoney,
+  });
   // Every status the repair has really been in (each move is logged with the
   // status it moved to) and where it is now: skipped steps say so in both views.
   // Just checked in (?checkedIn=1): the hand-off, once.
@@ -876,6 +885,7 @@ export default async function TicketDetailPage({
                   showMoney={showMoney}
                   offerInvoice={!showsInvoiceButton}
                   invoiceWhenPosOff={actionPair.primary === "till"}
+                  linkInvoice={doorway === "tile"}
                 />
               </>
             }
@@ -902,6 +912,7 @@ export default async function TicketDetailPage({
                         total={ticket.charges.length > 0 ? formatCents(chargeTotals.totalCents) : null}
                         unbilledTime={unbilledTimeWords}
                         billed={billedOn}
+                        billedLinked={doorway === "bill"}
                       />
                     ) : null}
                     {showMoney && quoted !== null && offerQuoteToBill({ quotedCents: quoted, charges: ticket.charges.length, invoices: ticket.invoices }) ? (

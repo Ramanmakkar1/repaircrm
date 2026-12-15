@@ -198,6 +198,7 @@ export function JobBillLink({
   total,
   unbilledTime = null,
   billed = null,
+  billedLinked = true,
 }: {
   href: string;
   /** How many charge lines the repair has. */
@@ -212,14 +213,16 @@ export function JobBillLink({
    * "Nothing on the bill yet" beside a live bill.
    */
   billed?: { href: string; number: number; state: string; total: string } | null;
+  /**
+   * The big button already opens this invoice (View invoice, Take payment):
+   * the line still says what is on the bill but is not a second link to the
+   * same place (`invoiceDoorway`, QA round 3).
+   */
+  billedLinked?: boolean;
 }) {
   if (lines === 0 && billed) {
-    return (
-      <Link
-        href={billed.href}
-        data-touch-control
-        className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2.5 transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
+    const body = (
+      <>
         <span className="flex min-w-0 items-center gap-3">
           <ICONS.invoice aria-hidden className="size-[18px] shrink-0 text-muted-foreground" />
           <span className="flex min-w-0 flex-col gap-0.5">
@@ -227,11 +230,24 @@ export function JobBillLink({
               On the bill: invoice <span className="rf-num">#{billed.number}</span>
             </span>
             {unbilledTime ? <span className="text-label text-muted-foreground">{unbilledTime}</span> : null}
-            <span className="text-label text-accent-soft-foreground">{billed.state}</span>
+            {/* Link blue only where it is a link; as a plain line the state reads as a fact. */}
+            <span className={cn("text-label", billedLinked ? "text-accent-soft-foreground" : "text-muted-foreground")}>{billed.state}</span>
           </span>
         </span>
         <span className="rf-num shrink-0 text-[15px] font-semibold">{billed.total}</span>
+      </>
+    );
+    const box = "flex min-h-12 items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2.5";
+    return billedLinked ? (
+      <Link
+        href={billed.href}
+        data-touch-control
+        className={cn(box, "transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}
+      >
+        {body}
       </Link>
+    ) : (
+      <div className={box}>{body}</div>
     );
   }
   return (

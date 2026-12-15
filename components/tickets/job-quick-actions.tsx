@@ -29,7 +29,8 @@ type InvoiceProps = React.ComponentProps<typeof MakeInvoiceButton>;
  *   Add photo    the camera, the same dialog as Take photo (the file picker where there is no camera)
  *   Message      the composer, as a message to the customer
  *   Add note     the composer, as a private note
- *   Invoice      opens the repair's invoice, or the same "Make invoice" dialog
+ *   Invoice      opens the repair's invoice (only when nothing else on the screen
+ *                does: see invoiceDoorway), or the same "Make invoice" dialog
  *   Print        the work order
  *
  * A plain grid, so all six are on screen at once and nothing scrolls sideways:
@@ -45,6 +46,7 @@ export function JobQuickActions({
   showMoney = true,
   offerInvoice = true,
   invoiceWhenPosOff = false,
+  linkInvoice = true,
 }: {
   ticketId: string;
   products: PartProductOption[];
@@ -57,6 +59,12 @@ export function JobQuickActions({
   offerInvoice?: boolean;
   /** True when the big button falls back to Make invoice once the counter POS module is switched off. */
   invoiceWhenPosOff?: boolean;
+  /**
+   * False when the big button or the bill line already opens the invoice: the
+   * tile is left out rather than being a second way to the same invoice
+   * (`invoiceDoorway`, QA round 3).
+   */
+  linkInvoice?: boolean;
 }) {
   const shopProfile = useShopProfile();
   const posOff = shopProfile?.profile.enabledModules.counter_pos === false;
@@ -86,9 +94,11 @@ export function JobQuickActions({
           <TileFace icon={StickyNote} label="Add note" />
         </Link>
         {!showMoney ? null : invoice ? (
-          <Link href={`/invoices/${invoice.id}`} className={TILE} data-touch-control>
-            <TileFace icon={Receipt} label={`Invoice #${invoice.number}`} />
-          </Link>
+          linkInvoice ? (
+            <Link href={`/invoices/${invoice.id}`} className={TILE} data-touch-control>
+              <TileFace icon={Receipt} label={`Invoice #${invoice.number}`} />
+            </Link>
+          ) : null
         ) : !shouldOfferInvoice ? null : (
           // The same Make invoice dialog as the big button, under the same name: one verb, never two.
           <MakeInvoiceButton

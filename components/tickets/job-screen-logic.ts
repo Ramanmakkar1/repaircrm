@@ -300,6 +300,38 @@ export function jobActions(input: JobActionInput): JobActionPair {
   return { primary: "ready", secondary: null };
 }
 
+/**
+ * Where the repair screen links to its invoice: ONE place, never two (QA round 3).
+ *
+ * Three things on the Easy screen could each open the same invoice: the big
+ * button ("View invoice #1010", or "Take payment", which opens it with the
+ * payment window up), the bill line ("On the bill: invoice #1010") and the
+ * "Invoice #1010" quick-action tile. Showing two or three of them made it
+ * look like there were two invoices. The first that applies wins:
+ *
+ *   "action"  the big button (or the quieter one beside it) opens the invoice;
+ *             the bill line still says what is on the bill, but is not a link
+ *   "bill"    the bill line names the invoice (the repair has no charges of
+ *             its own and is billed on one, a quote made into one, say)
+ *   "tile"    nothing else opens it: the quick-action tile does
+ *   null      there is no invoice, or the person does not see money
+ */
+export type InvoiceDoorway = "action" | "bill" | "tile" | null;
+
+export function invoiceDoorway(input: {
+  pair: JobActionPair;
+  hasInvoice: boolean;
+  /** The bill line would say "On the bill: invoice #N" (no charges of its own). */
+  billNamesInvoice: boolean;
+  seesMoney?: boolean;
+}): InvoiceDoorway {
+  if (!input.hasInvoice || input.seesMoney === false) return null;
+  const opens = (kind: JobActionKind | null) => kind === "view-invoice" || kind === "payment";
+  if (opens(input.pair.primary) || opens(input.pair.secondary)) return "action";
+  if (input.billNamesInvoice) return "bill";
+  return "tile";
+}
+
 export type JobActionCopy = {
   label: string;
   /** One quiet line under the button, saying what pressing it does. */
