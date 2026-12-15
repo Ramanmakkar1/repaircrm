@@ -873,8 +873,8 @@ body:has(.site) {
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .site main > section:not(:first-child) :is(.site-h2, .site-section-heading, .site-lede, .site-product-panel, .site-shot-frame, .site-device-preview, .site-assistant-preview, .site-feature-list > *),
-    .site main > section:not(:first-child) > div > :is(ul, ol, .grid) > li {
+    .site main > section:not(:first-of-type, .site-page-hero) :is(.site-h2, .site-section-heading, .site-lede, .site-product-panel, .site-shot-frame, .site-device-preview, .site-assistant-preview, .site-feature-list > *),
+    .site main > section:not(:first-of-type, .site-page-hero) > div > :is(ul, ol, .grid) > li {
       animation: site-reveal linear both;
       animation-timeline: view();
       animation-range: entry 5% entry 45%;
