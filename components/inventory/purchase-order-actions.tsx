@@ -92,6 +92,7 @@ export function PurchaseOrderActions({
   const current = asPoStatus(status);
   const [busy, startTransition] = React.useTransition();
   const [confirmingCancel, setConfirmingCancel] = React.useState(false);
+  const [confirmingEmail, setConfirmingEmail] = React.useState(false);
 
   const canReceive =
     RECEIVABLE_PO_STATUSES.includes(current) &&
@@ -101,6 +102,7 @@ export function PurchaseOrderActions({
   const email = () =>
     startTransition(async () => {
       const result = await emailPurchaseOrderAction(purchaseOrderId);
+      setConfirmingEmail(false);
       if (result.error) toast.error(result.error);
       else toast.success(`Order sent to ${vendorEmail}.`);
     });
@@ -130,11 +132,35 @@ export function PurchaseOrderActions({
       />
     ) : null;
 
+  // Emailing places the order with the supplier, so one stray tap must not
+  // send it: it asks first, naming who it goes to.
   const emailButton = vendorEmail ? (
-    <Button key="email" variant="outline" size={buttonSize} className={big} disabled={busy} onClick={email}>
-      {busy ? <Loader2 className="animate-spin" /> : <ACTIONS.email />}
-      {easy ? "Email to supplier" : "Email to Vendor"}
-    </Button>
+    <Dialog key="email" open={confirmingEmail} onOpenChange={setConfirmingEmail}>
+      <DialogTrigger asChild>
+        <Button variant="outline" size={buttonSize} className={big} disabled={busy}>
+          {busy ? <Loader2 className="animate-spin" /> : <ACTIONS.email />}
+          {easy ? "Email to supplier" : "Email to Vendor"}
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle className="text-lg">Email this order to {vendorEmail}?</DialogTitle>
+          <DialogDescription className="text-body">
+            The supplier gets the order as a PDF and a CSV. Check the quantities first: once it is sent it
+            cannot be called back from here.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter className="flex-col-reverse gap-2 sm:flex-row">
+          <Button type="button" variant="outline" className={DIALOG_BUTTON} disabled={busy} onClick={() => setConfirmingEmail(false)}>
+            Not yet
+          </Button>
+          <Button type="button" className={DIALOG_BUTTON} disabled={busy} onClick={email}>
+            {busy ? <Loader2 className="animate-spin" /> : <ACTIONS.email />}
+            {busy ? "Sending…" : "Send order"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   ) : null;
 
   // Always mounted while the order has lines: only its trigger depends on there being something to book in.

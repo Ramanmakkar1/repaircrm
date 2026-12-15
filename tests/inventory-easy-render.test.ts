@@ -330,6 +330,12 @@ describe("PurchaseOrderActions in Easy mode", () => {
     for (const button of buttons) expect(button).toContain("pointer-coarse:h-12");
   });
 
+  it("asks before emailing the order: the button opens a confirmation, it does not send", () => {
+    const markup = render("DRAFT");
+    const email = markup.match(/<button\b[^>]*>(?:(?!<\/button>)[\s\S])*Email to supplier[\s\S]*?<\/button>/)?.[0] ?? "";
+    expect(email).toContain('aria-haspopup="dialog"');
+  });
+
   it("leaves the dense header exactly as it was: black Receive, outline Mark Ordered, original order", () => {
     const draft = html(
       createElement(PurchaseOrderActions, { purchaseOrderId: "po1", status: "DRAFT", lines, vendorEmail: null, expectedAt: "", size: "sm" }),
