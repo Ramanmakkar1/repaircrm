@@ -71,15 +71,15 @@ export const SHOTS = {
     alt: "The Windows PC app reading a sample iPhone 13 over USB: Worth a look, with battery health 84% and 612 charge cycles marked Check, battery temperature marked Pass, and the battery and screen parts marked Not readable over USB.",
   },
   diagnosticsTicket: {
-    src: `${app}/diagnostics-ticket-tablet.webp`,
+    src: `${app}/diagnostics-ticket-1024.webp`,
     alt: "A repair ticket with a Diagnostics card listing two saved health reports, an iPhone 13 and a Google Pixel 7, each with counts of fail, to check, pass and not read, and the battery percentage.",
   },
   findPart: {
-    src: `${app}/find-part-tablet.webp`,
+    src: `${app}/find-part-1024.webp`,
     alt: "Find a part searching iPhone 13 across three suppliers: charging port, battery and screen parts, each with the supplier, its part number, a price, stock and Add to order and Add to stock buttons.",
   },
   reorder: {
-    src: `${app}/reorder-tablet.webp`,
+    src: `${app}/reorder-1024.webp`,
     alt: "The Reorder screen: low-stock products with a quantity and a supplier to buy each from, and draft orders grouped by supplier with a Create 4 draft orders button.",
   },
 } as const;
