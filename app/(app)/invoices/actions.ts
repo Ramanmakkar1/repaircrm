@@ -49,7 +49,7 @@ import { resolveDocumentTax } from "@/components/billing/queries";
 import { CHARGES_ALREADY_BILLED, parseChargeIds } from "@/components/billing/repair-charges";
 import {
   refundAwareTotals,
-  statusForNetPaid,
+  statusAfterRefund,
 } from "@/components/billing/refund-math";
 import {
   describeOutcome,
@@ -444,9 +444,10 @@ export async function takePaymentAction(
  * ---------------------------------------------------------------------------
  * STATUS WALKS BACKWARDS
  * ---------------------------------------------------------------------------
- * Refunding out of a PAID invoice restates it — see `statusForNetPaid`. `paidAt`
- * is cleared whenever the invoice is no longer settled, so "Paid 3 Aug" cannot
- * survive on an invoice whose money has gone back to the customer.
+ * A refund closes, it never re-opens the debt (owner decision, 2026-12-14):
+ * the status is restated with `statusAfterRefund`, so a paid invoice with
+ * money handed back stays PAID and shows the refund, and one where every
+ * payment went back reads "Refunded" and owes nothing.
  *
  * ---------------------------------------------------------------------------
  * TWO KINDS OF REFUND, AND THE DIALOG SAYS WHICH
@@ -633,8 +634,8 @@ export async function refundInvoiceAction(
 
       // VOID stays VOID: a void invoice has no receivable to restate.
       if (current.status !== "VOID") {
-        const netPaidAfter = totals.netPaidCents - amountCents;
-        const nextStatus = statusForNetPaid(netPaidAfter, totals.totalCents);
+        const after = refundAwareTotals(lines, current.taxRateBps, payments, [...refunds, { amountCents, status: "completed" }]);
+        const nextStatus = statusAfterRefund(after);
         await tx.invoice.update({
           where: { id: invoice.id },
           data: {

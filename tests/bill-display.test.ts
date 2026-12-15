@@ -74,15 +74,24 @@ describe("balanceBlock (the hero of the invoice screen)", () => {
     expect(block.collected).toBe("Collected so far $27.05 of $54.10");
   });
 
-  it("names a refund instead of reading as if nothing had been taken back", () => {
+  it("names a part refund on a paid bill, which stays paid (a refund never re-opens the debt)", () => {
     const block = balanceBlock(
-      { ...sent, status: "PARTIAL", totalCents: 5410, paidCents: 5410, refundedCents: 2705, balanceCents: 2705, dueDate: null },
+      { ...sent, status: "PAID", totalCents: 5410, paidCents: 5410, refundedCents: 2705, balanceCents: 0, dueDate: null },
       NOW,
     );
-    // The refund is why it owes: said in words, not left to look like an unpaid bill.
-    expect(block.headline).toBe("$27.05 owing again");
-    expect(block.word).toBe("owing again");
+    expect(block.headline).toBe("Paid in full");
     expect(block.collected).toBe("Collected $54.10, refunded $27.05");
+  });
+
+  it("reads Refunded, owing nothing, once every payment went back", () => {
+    const block = balanceBlock(
+      { ...sent, status: "PAID", totalCents: 3788, paidCents: 3788, refundedCents: 3788, balanceCents: 0, dueDate: null },
+      NOW,
+    );
+    expect(block.state).toBe("paid");
+    expect(block.figure).toBeNull();
+    expect(block.headline).toBe("Refunded");
+    expect(block.when).toBe("All of it was handed back · nothing is owed");
   });
 
   it("is Paid in full with the day it was paid and no figure", () => {

@@ -24,7 +24,7 @@ import {
   stripeTestMode,
 } from "@/lib/payments";
 import { listSquareDevices, squareConnectionStatus } from "@/lib/payments/square";
-import { refundAwareTotals, refundDefaultMethod } from "@/components/billing/refund-math";
+import { invoiceDisplayStatus, refundAwareTotals, refundDefaultMethod } from "@/components/billing/refund-math";
 import { shopNow, shopWall } from "@/components/billing/shop-clock";
 import { safeTimeZone } from "@/lib/dashboard/logic";
 import {
@@ -233,9 +233,6 @@ export default async function InvoiceDetailPage({
   const hasPayments = invoice.payments.length > 0;
   const hasRefunds = invoice.refunds.length > 0;
   const overdue = isOverdue(invoice.dueDate, totals.balanceCents, wallNow);
-  // A refund put money back on the bill: say so, in words, wherever the
-  // balance is shown, so nobody chases money the shop handed back on purpose.
-  const owedAfterRefund = !isVoid && totals.refundedCents > 0 && totals.balanceCents > 0;
   // The 80mm counter slip, reprinted from the invoice whenever money came in.
   const receiptHref = `/print/receipts/${invoice.id}`;
   const settled = !isVoid && totals.balanceCents <= 0;
@@ -528,7 +525,7 @@ export default async function InvoiceDetailPage({
         </Link>
       }
       subtitle={headlineHint}
-      status={<InvoiceStatusBadge status={invoice.status} size="md" refunded={totals.refundedCents > 0} />}
+      status={<InvoiceStatusBadge status={invoiceDisplayStatus(invoice.status, totals)} size="md" />}
       id={
         <CopyableId
           value={`Invoice #${invoice.number}`}
@@ -795,7 +792,8 @@ export default async function InvoiceDetailPage({
       });
       if (hasRefunds) {
         totalRows.push(
-          { label: "Refunded", value: `+${formatCents(totals.refundedCents)}`, tone: "alert" },
+          // Handed back: it closes that much of the bill, it is never owed again.
+          { label: "Refunded", value: formatCents(totals.refundedCents), tone: "alert" },
           { label: "Net paid", value: formatCents(totals.netPaidCents) },
         );
       }
@@ -803,7 +801,7 @@ export default async function InvoiceDetailPage({
         settled
           ? { label: "Balance", value: formatCents(Math.max(totals.balanceCents, 0)), tone: "good", divider: true }
           : {
-              label: owedAfterRefund ? "Owing after refund" : "Balance due",
+              label: "Balance due",
               value: formatCents(totals.balanceCents),
               size: "large",
               tone: overdue ? "alert" : undefined,
@@ -848,20 +846,6 @@ export default async function InvoiceDetailPage({
 
         {invoice.lines.length > 0 ? <TotalsBlock rows={totalRows} /> : null}
 
-        {owedAfterRefund ? (
-          // Why a refunded bill says "owing": in words, with the way out.
-          <div role="note" className="flex flex-col gap-1 rounded-xl border border-border bg-surface-hover px-4 py-3.5 text-[14px] leading-snug">
-            <p className="font-semibold text-foreground">
-              {formatCents(totals.refundedCents)} was given back, so{" "}
-              {formatCents(totals.balanceCents)} shows as owing again.
-            </p>
-            <p className="text-muted-foreground">
-              {canEdit
-                ? "If the items came back, edit the invoice and take them off so it reads paid. If they still owe it, take a payment."
-                : "If they still owe it, take a payment. If the items came back, nothing more is owed: write a note on the invoice for the record."}
-            </p>
-          </div>
-        ) : null}
 
         <Section
           title="Payments"
@@ -1182,7 +1166,7 @@ export default async function InvoiceDetailPage({
           <BillSummary
             className="lg:col-start-2 lg:row-start-1"
             title={`Invoice #${invoice.number}`}
-            status={<InvoiceStatusBadge status={invoice.status} size="md" refunded={totals.refundedCents > 0} />}
+            status={<InvoiceStatusBadge status={invoiceDisplayStatus(invoice.status, totals)} size="md" />}
             customer={{
               name: customerName,
               href: `/customers/${invoice.customer.id}`,
@@ -1203,7 +1187,7 @@ export default async function InvoiceDetailPage({
 
         {pinned ? (
           <PinnedAction
-            caption={primary === "pay" && block.figure ? { label: owedAfterRefund ? "Owing again" : "Balance due", value: block.figure } : null}
+            caption={primary === "pay" && block.figure ? { label: "Balance due", value: block.figure } : null}
           >
             {pinned}
           </PinnedAction>
@@ -1513,14 +1497,14 @@ export default async function InvoiceDetailPage({
                 label="Paid to date"
                 value={`−${formatCents(totals.paidCents)}`}
               />
-              {/* Refunds add BACK to what is owed, so the sign is the opposite
-                  of the payment line above. Net kept is spelled out rather than
-                  left as mental arithmetic between two signed rows. */}
+              {/* A refund is money handed back; it closes that much of the
+                  bill and is never owed again (refund-math.ts). Net kept is
+                  spelled out rather than left as mental arithmetic. */}
               {hasRefunds ? (
                 <>
                   <TotalsRow
                     label="Refunded"
-                    value={`+${formatCents(totals.refundedCents)}`}
+                    value={formatCents(totals.refundedCents)}
                     tone="destructive"
                   />
                   <div className="border-t border-border pt-2.5">

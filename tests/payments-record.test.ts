@@ -516,11 +516,11 @@ describe("multi-tenancy", () => {
  * definition of "outstanding", and `recordPayment` selects `refunds` so it can.
  */
 describe("refunded invoices", () => {
-  it("takes a re-payment on an invoice whose money was refunded", async () => {
-    // Paid in full, then refunded in full. The Payment rows stay — they are
-    // append-only — so a refund-blind ceiling still reads this as settled.
+  it("refuses a payment on a fully refunded invoice: a refund closes, it never re-opens (QA HE-21)", async () => {
+    // Paid in full, then refunded in full. Owner decision 2026-12-14: the
+    // money went back because the sale is off, so nothing is owed again.
     stubInvoice({
-      status: "SENT",
+      status: "PAID",
       payments: [{ amountCents: TOTAL }],
       refunds: [{ amountCents: TOTAL, status: "completed" }],
     });
@@ -533,16 +533,15 @@ describe("refunded invoices", () => {
       method: "CASH",
     });
 
-    expect(result.ok).toBe(true);
-    expect(dataOf("payment.create").amountCents).toBe(TOTAL);
-    // and it settles the invoice again
-    expect(dataOf("invoice.update").status).toBe("PAID");
+    expect(result).toEqual({
+      ok: false,
+      error: "That is more than the $0.00 still outstanding.",
+    });
   });
 
-  it("still refuses more than the refund-aware balance", async () => {
-    // Paid in full, HALF refunded: $55.00 is genuinely outstanding again.
+  it("keeps a half-refunded paid invoice settled: nothing is outstanding", async () => {
     stubInvoice({
-      status: "SENT",
+      status: "PAID",
       payments: [{ amountCents: TOTAL }],
       refunds: [{ amountCents: TOTAL / 2, status: "completed" }],
     });
@@ -551,13 +550,13 @@ describe("refunded invoices", () => {
     const result = await recordPayment({
       shopId: SHOP,
       invoiceId: INVOICE,
-      amountCents: TOTAL,
+      amountCents: 100,
       method: "CASH",
     });
 
     expect(result).toEqual({
       ok: false,
-      error: "That is more than the $55.00 still outstanding.",
+      error: "That is more than the $0.00 still outstanding.",
     });
   });
 

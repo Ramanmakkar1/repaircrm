@@ -65,6 +65,12 @@ export type MoneyReport = {
   paymentCount: number;
   /** Payments collected, cut into the period's buckets. */
   revenueByBucket: SeriesPoint[];
+  /**
+   * The same buckets less the refunds handed back in each: what the shop
+   * kept. The takings chart draws this, so it adds up to "Money in after
+   * refunds" (owner decision: reports subtract refunds from takings).
+   */
+  netByBucket: SeriesPoint[];
   byMethod: { method: string; label: string; cents: number; count: number }[];
   invoices: {
     raised: number;
@@ -405,6 +411,11 @@ async function loadMoney(
     const index = bucketIndex(period.buckets, payment.createdAt);
     if (index >= 0) revenueByBucket[index].value += payment.amountCents;
   }
+  const netByBucket: SeriesPoint[] = revenueByBucket.map((point) => ({ ...point }));
+  for (const refund of refundRows) {
+    const index = bucketIndex(period.buckets, refund.createdAt);
+    if (index >= 0) netByBucket[index].value -= refund.amountCents;
+  }
 
   const byMethod = methodGroups
     .map((group) => ({
@@ -471,6 +482,7 @@ async function loadMoney(
     depositsHeldCount: depositRows.length,
     paymentCount: payments.length,
     revenueByBucket,
+    netByBucket,
     byMethod,
     invoices: {
       raised: raisedRows.length,

@@ -27,7 +27,7 @@
  */
 
 import { db } from "@/lib/db";
-import { refundAwareTotals, statusForNetPaid } from "@/components/billing/refund-math";
+import { refundAwareTotals, statusAfterRefund } from "@/components/billing/refund-math";
 
 import { accountFor } from "./account";
 import { stripeFetch, type StripeCharge, type StripeRefundObject } from "./stripe";
@@ -123,7 +123,7 @@ export async function restateInvoiceForRefunds(
     invoice.payments,
     invoice.refunds,
   );
-  const nextStatus = statusForNetPaid(totals.netPaidCents, totals.totalCents);
+  const nextStatus = statusAfterRefund(totals);
 
   await db.invoice.update({
     where: { id: invoice.id },

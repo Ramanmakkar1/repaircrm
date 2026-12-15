@@ -25,7 +25,8 @@ describe("independent fix-list verification: money and shop dates", () => {
     ["completed", 2000], ["pending", 2000], ["failed", 0],
   ])("receipt accounts for a %s refund", (status, expected) => {
     const summary = receiptSummary({ lines, taxRateBps: 0, payments: [{ method: "CARD", amountCents: 10000, reference: null }], refunds: [{ amountCents: 2000, status }] });
-    expect(summary.balanceCents).toBe(expected);
+    // A refund never re-opens the debt (QA HE-21): paid in full stays settled.
+    expect(summary.balanceCents).toBe(0);
     expect(summary.refundedCents).toBe(expected);
   });
 
@@ -98,7 +99,8 @@ describe("independent fix-list verification: money and shop dates", () => {
     const row = { taxRateBps: 0, customer, lines, payments: [], refunds: [] };
     handlers["invoice.findMany"] = ({ where }) => (where as { status?: { in?: string[] } }).status?.in ? [
       { ...row, id: "today", number: 1, dueDate: new Date("2026-10-03T00:00:00Z") },
-      { ...row, id: "refunded", number: 2, dueDate: new Date("2026-10-02T00:00:00Z"), payments: [{ amountCents: 10000 }], refunds: [{ amountCents: 2000, status: "completed" }] },
+      // Part paid ($80 of $100) with $20 handed back: the unpaid $20 is owed.
+      { ...row, id: "refunded", number: 2, dueDate: new Date("2026-10-02T00:00:00Z"), payments: [{ amountCents: 8000 }], refunds: [{ amountCents: 2000, status: "completed" }] },
       { ...row, id: "overpaid", number: 3, dueDate: null, payments: [{ amountCents: 15000 }] },
     ] : [];
     const clock = vi.spyOn(Date, "now").mockReturnValue(at.getTime());

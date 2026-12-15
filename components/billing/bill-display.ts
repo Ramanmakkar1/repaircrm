@@ -122,6 +122,20 @@ export function balanceBlock(input: BalanceInput, now: number): BalanceBlock {
   const paid = formatCents(input.paidCents);
   const refunded = formatCents(input.refundedCents);
 
+  // Every payment handed back: closed, nothing owed (a refund never re-opens
+  // the debt; components/billing/refund-math.ts).
+  if (input.refundedCents > 0 && input.paidCents > 0 && input.refundedCents >= input.paidCents) {
+    return {
+      state: "paid",
+      figure: null,
+      word: "Refunded",
+      headline: "Refunded",
+      when: "All of it was handed back · nothing is owed",
+      whenTone: "muted",
+      collected: `Collected ${paid}, refunded ${refunded}`,
+    };
+  }
+
   if (input.balanceCents <= 0) {
     const paidDay = shortDay(input.paidAt, now);
     const over = input.balanceCents < 0 ? `Overpaid by ${formatCents(-input.balanceCents)}` : null;
@@ -154,10 +168,6 @@ export function balanceBlock(input: BalanceInput, now: number): BalanceBlock {
   if (input.refundedCents > 0) collected = `Collected ${paid}, refunded ${refunded}`;
   else if (input.paidCents > 0) collected = `Collected so far ${paid} of ${total}`;
 
-  // A refund put money back on the bill: say that is why it owes, in words.
-  if (input.refundedCents > 0) {
-    return { state, figure, word: "owing again", headline: `${figure} owing again`, when, whenTone, collected };
-  }
   return { state, figure, word: "due", headline: `${figure} due`, when, whenTone, collected };
 }
 

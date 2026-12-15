@@ -15,6 +15,7 @@
 import { db } from "@/lib/db";
 import { customerLabel } from "@/components/customers/format";
 import { primaryPhone, telHref } from "@/components/customers/customer-facts";
+import { refundAwareTotals } from "@/components/billing/refund-math";
 import { reportDays, type OwedInvoice, type PaymentRow, type ProductLine, type RefundRow } from "./logic";
 
 // The rule itself lives in lib/money-access.ts (pure, so client code can ask too).
@@ -106,6 +107,35 @@ export async function loadOwedInvoices(
     };
   });
   return { invoices, truncated: rows.length >= OWED_INVOICE_CAP };
+}
+
+/**
+ * Sent or part-paid invoices that a refund has CLOSED: every payment handed
+ * back, or nothing left to pay. Before 2026-12-14 a refund walked the stored
+ * status back to Sent/Partial ("owing again"); a refund now closes instead
+ * (components/billing/refund-math.ts), and those older rows are read the new
+ * way without being rewritten. The Unpaid list leaves these ids out.
+ */
+export async function closedByRefundIds(shopId: string, locationId: string | undefined): Promise<string[]> {
+  const rows = await db.invoice.findMany({
+    where: {
+      shopId,
+      status: { in: ["SENT", "PARTIAL"] },
+      refunds: { some: { status: { not: "failed" } } },
+      ...(locationId ? { locationId } : {}),
+    },
+    take: OWED_INVOICE_CAP,
+    select: {
+      id: true,
+      taxRateBps: true,
+      lines: { select: { quantity: true, unitPriceCents: true, taxable: true } },
+      payments: { select: { amountCents: true } },
+      refunds: { select: { amountCents: true, status: true } },
+    },
+  });
+  return rows
+    .filter((row) => refundAwareTotals(row.lines, row.taxRateBps, row.payments, row.refunds).balanceCents <= 0)
+    .map((row) => row.id);
 }
 
 /** Product lines on invoices raised in [from, toExclusive), void invoices excluded: Reports' "Top products" input. */

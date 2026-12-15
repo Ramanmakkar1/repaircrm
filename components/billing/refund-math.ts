@@ -23,8 +23,18 @@
  *   paid        = Σ payments                     (append-only; never edited)
  *   refunded    = Σ refunds                      (append-only; never edited)
  *   netPaid     = paid − refunded                (what the shop actually kept)
- *   balance     = total − netPaid                (what the customer still owes)
+ *   balance     = total − paid, plus any refund of an OVERPAYMENT
+ *                 (what the customer still owes); 0 once every payment has
+ *                 gone back
  *   refundable  = paid − refunded                (never more than came in)
+ *
+ * A REFUND CLOSES, IT DOES NOT RE-OPEN (owner decision, 2026-12-14; QA HE-21).
+ * Money handed back is the shop agreeing the customer no longer pays it: a
+ * returned part, a goodwill credit, the whole job called off. So a refund
+ * never turns into a debt. A paid invoice with $25 handed back stays Paid and
+ * shows "Refunded $25"; one where every payment went back shows as Refunded
+ * and owes nothing. Only a refund of an overpayment (they paid $120 on $100
+ * and got $20 change) is just change: it settles the extra, nothing more.
  *
  * `netPaid` and `refundable` are the same subtraction seen from two directions,
  * and both are named because the call sites mean different things by it.
@@ -82,10 +92,18 @@ export type RefundAwareTotals = Totals & {
   refundedCents: number;
   /** paid − refunded: the money the shop is actually still holding. */
   netPaidCents: number;
-  /** total − netPaid. Negative means the customer overpaid. */
+  /**
+   * What the customer still owes (see THE MATH above): a refund never adds
+   * to it. Negative means the customer overpaid.
+   */
   balanceCents: number;
   /** What a further refund is capped at. */
   refundableCents: number;
+  /**
+   * "full" when every payment has gone back, "part" when some has, null when
+   * nothing has. A fully refunded invoice reads "Refunded" and owes nothing.
+   */
+  refundState: "full" | "part" | null;
 };
 
 export function refundAwareTotals(
@@ -98,38 +116,55 @@ export function refundAwareTotals(
   const paidCents = sumPayments(payments);
   const refundedCents = sumRefunds(refunds);
   const netPaidCents = paidCents - refundedCents;
+  const refundState = refundedCents <= 0 ? null : paidCents > 0 && refundedCents >= paidCents ? "full" : "part";
+  // A refund first hands back anything paid over the total (that is change),
+  // and only the rest is taken off the sale. Neither re-opens the debt.
+  const overpaidCents = Math.max(0, paidCents - totals.totalCents);
+  const changeBackCents = Math.min(Math.max(0, refundedCents), overpaidCents);
+  const balanceCents = refundState === "full" ? 0 : totals.totalCents - paidCents + changeBackCents;
 
   return {
     ...totals,
     paidCents,
     refundedCents,
     netPaidCents,
-    balanceCents: totals.totalCents - netPaidCents,
+    balanceCents,
     refundableCents: Math.max(0, netPaidCents),
+    refundState,
   };
 }
 
 /**
- * The invoice status implied by a given net-paid position.
+ * The stored status an invoice should carry, given its refund-aware totals.
+ * Used after a refund is recorded, fails or completes.
  *
- * Refunding money back out of a settled invoice must walk the status backwards,
- * otherwise a PAID badge would sit on top of an invoice the shop no longer
- * holds the money for.
+ *   owes nothing (balance <= 0, incl. fully refunded)  → PAID
+ *   owes something and something was paid              → PARTIAL
+ *   nothing paid                                       → SENT
  *
- *   netPaid <= 0            → SENT      (nothing is held; it is owed again)
- *   0 < netPaid < total     → PARTIAL
- *   netPaid >= total        → PAID
- *
- * VOID is left alone — a void invoice has no receivable to restate. DRAFT never
- * reaches here because a draft has no payments to refund.
+ * PAID is right for a fully refunded invoice too: it is closed, nothing is
+ * owed, and the badge reads "Refunded" (`invoiceDisplayStatus`). VOID is left
+ * alone by the callers; a draft has no payments to refund.
  */
-export function statusForNetPaid(
-  netPaidCents: number,
-  totalCents: number,
-): "SENT" | "PARTIAL" | "PAID" {
-  if (netPaidCents <= 0) return "SENT";
-  if (netPaidCents < totalCents) return "PARTIAL";
-  return "PAID";
+export function statusAfterRefund(totals: Pick<RefundAwareTotals, "balanceCents" | "paidCents">): "SENT" | "PARTIAL" | "PAID" {
+  if (totals.balanceCents <= 0) return "PAID";
+  if (totals.paidCents > 0) return "PARTIAL";
+  return "SENT";
+}
+
+/**
+ * The status to SHOW for an invoice, from its money rather than only the
+ * stored column. Invoices refunded before 2026-12-14 were stored as Sent or
+ * Partial (a refund used to re-open the debt); this reads them the new way
+ * without touching the rows. "REFUNDED" is display-only, never stored.
+ */
+export function invoiceDisplayStatus(
+  status: string,
+  totals: Pick<RefundAwareTotals, "balanceCents" | "paidCents" | "refundState">,
+): string {
+  if (status === "VOID" || status === "DRAFT" || !totals.refundState) return status;
+  if (totals.refundState === "full") return "REFUNDED";
+  return statusAfterRefund(totals);
 }
 
 /**

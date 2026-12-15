@@ -14,7 +14,9 @@ function invoice(status: string = "completed") {
     taxRateBps: 0, notes: null, dueDate: null, paidAt: null,
     createdAt: at, updatedAt: at,
     lines: [{ id: "line_1", productId: null, description: "Repair", quantity: 1, unitPriceCents: 10000, taxable: false, serial: null, sortOrder: 0 }],
-    payments: [{ id: "payment_1", amountCents: 10000, method: "CARD" as const, reference: null, createdAt: at }],
+    // Part paid ($80 of $100), then $20 handed back. A refund never re-opens
+    // the debt (QA HE-21): the $20 owed is the unpaid part.
+    payments: [{ id: "payment_1", amountCents: 8000, method: "CARD" as const, reference: null, createdAt: at }],
     refunds: [{ amountCents: 2000, status }],
   };
 }
@@ -22,19 +24,22 @@ function invoice(status: string = "completed") {
 describe("remaining refund-aware customer and integration balances", () => {
   beforeEach(resetDb);
 
-  it.each(["completed", "pending"])("customer invoice row shows the debt from a %s refund", (status) => {
+  it.each(["completed", "pending"])("customer invoice row shows the unpaid part, not the %s refund, as owed", (status) => {
     expect(invoiceRowFigures(invoice(status), at.getTime())).toMatchObject({ balanceCents: 2000, money: { text: "$20.00 due" } });
   });
 
-  it("customer invoice row ignores a failed refund", () => {
-    expect(invoiceRowFigures(invoice("failed"), at.getTime())).toMatchObject({ balanceCents: 0, money: { text: "Paid" } });
+  it("customer invoice row reads Paid with the refund named once paid in full", () => {
+    const paid = { ...invoice(), payments: [{ ...invoice().payments[0], amountCents: 10000 }] };
+    expect(invoiceRowFigures(paid, at.getTime())).toMatchObject({ status: "PAID", balanceCents: 0, money: { text: "Paid · $20.00 refunded" } });
+    const full = { ...paid, refunds: [{ amountCents: 10000, status: "completed" }] };
+    expect(invoiceRowFigures(full, at.getTime())).toMatchObject({ status: "REFUNDED", balanceCents: 0, money: { text: "Refunded $100.00" } });
   });
 
   it("invoice API list and detail reconcile gross payments, refunds, net paid and debt", () => {
     expect(invoiceSelect).toHaveProperty("refunds");
     for (const serialise of [serialiseInvoice, serialiseInvoiceDetail]) {
-      expect(serialise(invoice()).totals).toMatchObject({ paidCents: 10000, refundedCents: 2000, netPaidCents: 8000, balanceCents: 2000 });
-      expect(serialise(invoice("failed")).totals).toMatchObject({ refundedCents: 0, netPaidCents: 10000, balanceCents: 0 });
+      expect(serialise(invoice()).totals).toMatchObject({ paidCents: 8000, refundedCents: 2000, netPaidCents: 6000, balanceCents: 2000 });
+      expect(serialise(invoice("failed")).totals).toMatchObject({ refundedCents: 0, netPaidCents: 8000, balanceCents: 2000 });
     }
   });
 
@@ -46,6 +51,6 @@ describe("remaining refund-aware customer and integration balances", () => {
     await emitInvoiceEvent("shop_1", "invoice.created", "invoice_1");
     expect(callsTo("invoice.findFirst")[0].args.where).toMatchObject({ shopId: "shop_1", id: "invoice_1" });
     expect(callsTo("invoice.findFirst")[0].args.select).toHaveProperty("refunds");
-    expect(callsTo("webhookDelivery.createMany")[0].args.data).toMatchObject([{ shopId: "shop_1", payload: { data: { totals: { balanceCents: 2000, netPaidCents: 8000, refundedCents: 2000 } } } }]);
+    expect(callsTo("webhookDelivery.createMany")[0].args.data).toMatchObject([{ shopId: "shop_1", payload: { data: { totals: { balanceCents: 2000, netPaidCents: 6000, refundedCents: 2000 } } } }]);
   });
 });

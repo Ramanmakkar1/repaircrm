@@ -162,8 +162,11 @@ export interface InvoiceCardData {
   totalCents: number;
   /** Refund-aware, from `refundAwareTotals`. */
   balanceCents: number;
-  /** Money has been handed back on it: the badge says "Refunded", not "Sent". */
-  refunded?: boolean;
+  /**
+   * Money handed back on it. `status` should then be the display status
+   * (`invoiceDisplayStatus`), so a fully refunded one reads "Refunded".
+   */
+  refundedCents?: number;
 }
 
 export function InvoiceCard({
@@ -179,10 +182,10 @@ export function InvoiceCard({
   const late = overdueLabel(invoice.dueDate, invoice.balanceCents, now);
   const overdue = invoice.status !== "VOID" && late !== null;
   const line = invoiceCardLine(invoice, now);
-  const words = invoiceMoneyLine({ status: invoice.status, balanceCents: invoice.balanceCents, overdue });
+  const words = invoiceMoneyLine({ status: invoice.status, balanceCents: invoice.balanceCents, overdue, refundedCents: invoice.refundedCents });
   // A plain settled bill already says Paid twice (the chip and "Paid Nov 29"),
   // so under its total there is nothing more to add. A refunded one keeps it.
-  const money = invoice.status === "PAID" && words.tone === "paid" && !invoice.refunded ? { ...words, text: "" } : words;
+  const money = invoice.status === "PAID" && words.tone === "paid" && !invoice.refundedCents ? { ...words, text: "" } : words;
 
   return (
     <RecordCard
@@ -198,7 +201,7 @@ export function InvoiceCard({
       }
       subtitle={
         <LineWithBadges line={line}>
-          <InvoiceStatusBadge status={invoice.status} size="md" refunded={invoice.refunded} />
+          <InvoiceStatusBadge status={invoice.status} size="md" />
           {overdue ? (
             <MetaChip tone="alert" icon={AlertCircle}>
               {late}

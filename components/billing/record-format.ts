@@ -80,9 +80,14 @@ export function invoiceMoneyLine(input: {
   status: string;
   balanceCents: number;
   overdue: boolean;
+  /** Money handed back on it. A refund closes, it never re-opens the debt. */
+  refundedCents?: number;
 }): MoneyLine {
+  const refunded = input.refundedCents ?? 0;
   if (input.status === "VOID") return { text: "Voided", tone: "muted" };
   if (input.status === "DRAFT") return { text: "Not sent yet", tone: "muted" };
+  if (input.status === "REFUNDED") return { text: `Refunded ${formatCents(refunded)}`, tone: "muted" };
+  if (input.balanceCents <= 0 && refunded > 0) return { text: `Paid · ${formatCents(refunded)} refunded`, tone: "paid" };
   if (input.balanceCents <= 0) return { text: "Paid", tone: "paid" };
   return { text: `${formatCents(input.balanceCents)} due`, tone: input.overdue ? "overdue" : "owed" };
 }
@@ -192,11 +197,13 @@ export function invoicesSoFar(count: number): string {
  */
 export function invoiceTabCounts(
   rows: ReadonlyArray<{ status: string; _count: { _all: number } }>,
+  /** Sent/Partial rows a refund has closed (lib/dashboard/money.ts): not unpaid. */
+  closedByRefund = 0,
 ): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const row of rows) counts[row.status] = (counts[row.status] ?? 0) + row._count._all;
   counts[""] = rows.reduce((sum, row) => sum + row._count._all, 0);
-  counts["unpaid"] = (counts["SENT"] ?? 0) + (counts["PARTIAL"] ?? 0);
+  counts["unpaid"] = Math.max(0, (counts["SENT"] ?? 0) + (counts["PARTIAL"] ?? 0) - closedByRefund);
   return counts;
 }
 

@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   refundAwareTotals,
   refundableCents,
-  statusForNetPaid,
+  invoiceDisplayStatus,
+  statusAfterRefund,
   sumRefunds,
   type RefundLike,
 } from "@/components/billing/refund-math";
@@ -100,7 +101,7 @@ describe("refundAwareTotals", () => {
     expect(aware.netPaidCents).toBe(aware.paidCents);
   });
 
-  it("puts the balance back on the customer when money is refunded", () => {
+  it("never puts a refund back on the customer: a paid invoice stays paid (owner decision, QA HE-21)", () => {
     const aware = refundAwareTotals(
       lines,
       RATE,
@@ -112,8 +113,9 @@ describe("refundAwareTotals", () => {
     expect(aware.paidCents).toBe(TOTAL);
     expect(aware.refundedCents).toBe(3_000);
     expect(aware.netPaidCents).toBe(8_000);
-    expect(aware.balanceCents).toBe(3_000);
+    expect(aware.balanceCents).toBe(0);
     expect(aware.refundableCents).toBe(8_000);
+    expect(aware.refundState).toBe("part");
   });
 
   it("never lets a partial refund raise the ceiling above what came in", () => {
@@ -145,7 +147,10 @@ describe("refundAwareTotals", () => {
         );
         expect(aware.refundableCents).toBeGreaterThanOrEqual(0);
         expect(aware.refundableCents).toBeLessThanOrEqual(aware.paidCents);
-        expect(aware.balanceCents).toBe(aware.totalCents - aware.netPaidCents);
+        // A refund closes: the balance is never more than total - paid,
+        // and nothing at all once every payment has gone back.
+        if (aware.refundState === "full") expect(aware.balanceCents).toBe(0);
+        else expect(aware.balanceCents).toBeLessThanOrEqual(Math.max(0, aware.totalCents - aware.paidCents));
       }
     }
   });
@@ -163,88 +168,63 @@ describe("refundAwareTotals", () => {
   });
 });
 
-describe("statusForNetPaid", () => {
-  it("walks a fully-refunded invoice back to SENT", () => {
-    expect(statusForNetPaid(0, TOTAL)).toBe("SENT");
-    expect(statusForNetPaid(-500, TOTAL)).toBe("SENT");
+describe("statusAfterRefund / invoiceDisplayStatus", () => {
+  const paidThenRefunded = (refunded: number, paid = TOTAL) =>
+    refundAwareTotals(lines, RATE, paid ? [{ amountCents: paid }] : [], refunded ? [completed(refunded)] : []);
+
+  it("keeps a paid invoice PAID when part of it is handed back, and shows it as Paid", () => {
+    const totals = paidThenRefunded(1_000);
+    expect(statusAfterRefund(totals)).toBe("PAID");
+    expect(invoiceDisplayStatus("PAID", totals)).toBe("PAID");
+    // An older row stored as Partial by the old rule reads the new way.
+    expect(invoiceDisplayStatus("PARTIAL", totals)).toBe("PAID");
   });
 
-  it("reports PARTIAL while some of the money is still held", () => {
-    expect(statusForNetPaid(1, TOTAL)).toBe("PARTIAL");
-    expect(statusForNetPaid(TOTAL - 1, TOTAL)).toBe("PARTIAL");
+  it("closes a fully refunded invoice: nothing owed, shown as Refunded", () => {
+    const totals = paidThenRefunded(TOTAL);
+    expect(totals.balanceCents).toBe(0);
+    expect(totals.refundState).toBe("full");
+    expect(statusAfterRefund(totals)).toBe("PAID");
+    expect(invoiceDisplayStatus("PAID", totals)).toBe("REFUNDED");
+    expect(invoiceDisplayStatus("SENT", totals)).toBe("REFUNDED");
   });
 
-  it("reports PAID at and above the total", () => {
-    expect(statusForNetPaid(TOTAL, TOTAL)).toBe("PAID");
-    expect(statusForNetPaid(TOTAL + 5_000, TOTAL)).toBe("PAID");
+  it("treats a deposit handed back in full as the job called off: Refunded, nothing owed", () => {
+    const totals = paidThenRefunded(4_000, 4_000);
+    expect(totals.balanceCents).toBe(0);
+    expect(invoiceDisplayStatus("PARTIAL", totals)).toBe("REFUNDED");
   });
 
-  it("calls a zero-total invoice PAID once any money is held", () => {
-    expect(statusForNetPaid(1, 0)).toBe("PAID");
+  it("keeps the rest owing on a part-paid invoice with part of the payment handed back", () => {
+    const totals = paidThenRefunded(1_000, 4_000);
+    expect(totals.balanceCents).toBe(TOTAL - 4_000);
+    expect(statusAfterRefund(totals)).toBe("PARTIAL");
+    expect(invoiceDisplayStatus("PARTIAL", totals)).toBe("PARTIAL");
   });
 
-  it("agrees with refundAwareTotals end to end", () => {
-    const paidInFull = refundAwareTotals(lines, RATE, [{ amountCents: TOTAL }]);
-    expect(statusForNetPaid(paidInFull.netPaidCents, paidInFull.totalCents)).toBe(
-      "PAID",
-    );
+  it("treats a refund of an overpayment as change, not a sale reduction", () => {
+    const totals = paidThenRefunded(2_000, TOTAL + 2_000);
+    expect(totals.balanceCents).toBe(0);
+    expect(totals.refundState).toBe("part");
+    expect(statusAfterRefund(totals)).toBe("PAID");
+  });
 
-    const refundedInFull = refundAwareTotals(
-      lines,
-      RATE,
-      [{ amountCents: TOTAL }],
-      [completed(TOTAL)],
-    );
-    expect(
-      statusForNetPaid(refundedInFull.netPaidCents, refundedInFull.totalCents),
-    ).toBe("SENT");
-
-    const refundedInPart = refundAwareTotals(
-      lines,
-      RATE,
-      [{ amountCents: TOTAL }],
-      [completed(1_000)],
-    );
-    expect(
-      statusForNetPaid(refundedInPart.netPaidCents, refundedInPart.totalCents),
-    ).toBe("PARTIAL");
+  it("leaves VOID, DRAFT and never-refunded invoices as stored", () => {
+    expect(invoiceDisplayStatus("VOID", paidThenRefunded(TOTAL))).toBe("VOID");
+    expect(invoiceDisplayStatus("SENT", paidThenRefunded(0, 0))).toBe("SENT");
   });
 });
 
 /**
- * DEFECT — the refund-aware layer and the payment-recording layer disagree
- * about what is owed on a refunded invoice.
- *
- * `refundAwareTotals` (this file) computes balance = total - (paid - refunded).
- * `lib/payments/record.ts` computes it with `invoiceTotals`, which knows nothing
- * about refunds: balance = total - paid.
- *
- * On an invoice that was paid in full and then refunded in full:
- *
- *   the invoice page   (app/(app)/invoices/[id]/page.tsx, refundAwareTotals)
- *                      shows the full amount owed again, and the status walks
- *                      back to SENT — see `statusForNetPaid` above;
- *   the payment form   (recordPayment, invoiceTotals) sees balance = $0.00 and
- *                      refuses EVERY amount with "That is more than the $0.00
- *                      still outstanding."
- *
- * So the screen invites a payment the counter cannot take. Asserted in
- * tests/payments-record.test.ts, where the refusal actually happens; recorded
- * here too because this is the file whose definition of "owed" is the right one.
+ * The refund-aware balance and `recordPayment` (lib/payments/record.ts, which
+ * uses `invoiceTotals`: total - paid) now agree: a refund never re-opens the
+ * debt, so the screen never invites a payment the counter would refuse.
  */
 describe("refunded invoices and the payment ceiling", () => {
-  it("says a fully-refunded invoice is owed in full again", () => {
-    const aware = refundAwareTotals(
-      lines,
-      RATE,
-      [{ amountCents: TOTAL }],
-      [completed(TOTAL)],
-    );
-    expect(aware.balanceCents).toBe(TOTAL);
-  });
-
-  it("DEFECT: invoiceTotals — what recordPayment uses — says nothing is owed", () => {
+  it("says a fully refunded invoice owes nothing, as recordPayment does", () => {
+    const aware = refundAwareTotals(lines, RATE, [{ amountCents: TOTAL }], [completed(TOTAL)]);
     const blind = invoiceTotals(lines, RATE, [{ amountCents: TOTAL }]);
+    expect(aware.balanceCents).toBe(0);
     expect(blind.balanceCents).toBe(0);
   });
 });

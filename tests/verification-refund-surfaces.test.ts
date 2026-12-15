@@ -33,7 +33,9 @@ function invoice() {
   return { id: "invoice_1", shopId: "shop_1", number: 1001, publicToken: "public_test", shop: { name: "Test Shop" }, status: "PARTIAL", createdAt: at, paidAt: null, dueDate: null, notes: null, taxRateBps: 0, taxRate: null,
     customer: { firstName: "Test", lastName: "Customer", businessName: null },
     lines: [{id:"line_1",description:"Repair",quantity:1,unitPriceCents:10000,taxable:false,serial:null,warrantyDays:null}],
-    payments: [{id:"pay_1",amountCents:10000,createdAt:at,method:"CARD",reference:null}],
+    // Part paid ($80 of $100), then $20 handed back: $20 is owed, and a refund
+    // never re-opens the debt (QA HE-21), so the $20 is the unpaid part, not the refund.
+    payments: [{id:"pay_1",amountCents:8000,createdAt:at,method:"CARD",reference:null}],
     refunds: [{id:"refund_1",amountCents:2000,status:"completed",createdAt:at,method:"CARD",reason:null}],
   };
 }
@@ -91,7 +93,8 @@ describe("independent refund cross-surface verification", () => {
   });
 
   it("a failed refund does not reopen online checkout or the customer balance", async () => {
-    handlers["invoice.findFirst"] = () => ({...invoice(),refunds:[{amountCents:2000,status:"failed"}]});
+    // Paid in full; the only refund failed, so nothing left the shop.
+    handlers["invoice.findFirst"] = () => ({...invoice(),payments:[{...invoice().payments[0],amountCents:10000}],refunds:[{amountCents:2000,status:"failed"}]});
     const result = await createInvoiceCheckout("invoice_1", { shopId:"shop_1",customerId:"customer_1" });
     expect(result).toMatchObject({ok:false});
     expect(stripeFetch).not.toHaveBeenCalled();
@@ -100,13 +103,12 @@ describe("independent refund cross-surface verification", () => {
     expect(html).not.toContain("Money returned");
   });
 
-  it("retries reuse checkout, but repayment followed by another refund starts a new checkout for the same balance", async () => {
+  it("retries reuse checkout, but a new balance after a further payment starts a new checkout", async () => {
     await createInvoiceCheckout("invoice_1", { shopId: "shop_1", customerId: "customer_1" });
     await createInvoiceCheckout("invoice_1", { shopId: "shop_1", customerId: "customer_1" });
     handlers["invoice.findFirst"] = () => ({
       ...invoice(),
-      payments: [...invoice().payments, { amountCents: 2000 }],
-      refunds: [...invoice().refunds, { amountCents: 2000, status: "completed" }],
+      payments: [...invoice().payments, { amountCents: 1000 }],
     });
     await createInvoiceCheckout("invoice_1", { shopId: "shop_1", customerId: "customer_1" });
     const requests = vi.mocked(stripeFetch).mock.calls.map((call) => call[1]);
@@ -114,7 +116,8 @@ describe("independent refund cross-surface verification", () => {
     expect(requests[0]?.idempotencyKey).toBeDefined();
     expect(requests[1]?.idempotencyKey).toBe(requests[0]?.idempotencyKey);
     expect(requests[2]?.idempotencyKey).not.toBe(requests[0]?.idempotencyKey);
-    for (const request of requests) expect(request?.body).toMatchObject({ "line_items[0][price_data][unit_amount]": "2000" });
+    expect(requests[0]?.body).toMatchObject({ "line_items[0][price_data][unit_amount]": "2000" });
+    expect(requests[2]?.body).toMatchObject({ "line_items[0][price_data][unit_amount]": "1000" });
   });
 
 });

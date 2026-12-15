@@ -24,6 +24,9 @@ const INVOICE_TONES: Record<string, DocStatusMeta> = {
   PARTIAL: { label: "Partial", tone: "active" },
   PAID: { label: "Paid", tone: "success" },
   VOID: { label: "Void", tone: "neutral", struck: true },
+  // Display-only (never stored): every payment was handed back, so it is
+  // closed and owes nothing. See `invoiceDisplayStatus` in refund-math.ts.
+  REFUNDED: { label: "Refunded", tone: "waiting" },
 };
 
 const ESTIMATE_TONES: Record<string, DocStatusMeta> = {
@@ -36,26 +39,17 @@ const ESTIMATE_TONES: Record<string, DocStatusMeta> = {
 
 const FALLBACK: DocStatusMeta = { label: "Unknown", tone: "neutral" };
 
-/**
- * The word a refunded invoice wears instead of "Sent" / "Partial": money went
- * back, so it owes again, and "Sent" beside "Paid in full" history read as a
- * contradiction. Only those two stored statuses change; Paid and Void keep theirs.
- */
-export function refundedStatusLabel(status: string): string | null {
-  if (status === "SENT") return "Refunded";
-  if (status === "PARTIAL") return "Part refunded";
-  return null;
-}
-
 export function InvoiceStatusBadge({
   status,
   size = "sm",
   className,
-  refunded = false,
 }: {
+  /**
+   * The status to show. Where refunds are loaded, pass
+   * `invoiceDisplayStatus(stored, totals)` so a fully refunded invoice reads
+   * "Refunded" and an older refunded row is read the current way.
+   */
   status: string;
-  /** Money has been handed back on it (refund-aware): say so in the badge. */
-  refunded?: boolean;
   /**
    * `sm` is the default because most callers are dense embedded lists (a
    * customer's activity feed, the portal). A list TABLE, where the status is
@@ -66,12 +60,11 @@ export function InvoiceStatusBadge({
   className?: string;
 }) {
   const meta = INVOICE_TONES[status] ?? FALLBACK;
-  const refundLabel = refunded ? refundedStatusLabel(status) : null;
   return (
     <StatusPill
       size={size}
-      tone={refundLabel ? "waiting" : meta.tone}
-      label={refundLabel ?? meta.label}
+      tone={meta.tone}
+      label={meta.label}
       struck={meta.struck}
       className={className}
     />

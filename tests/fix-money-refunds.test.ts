@@ -12,7 +12,7 @@ const { balanceBlock } = await import("@/components/billing/bill-display");
 const { invoiceIsPayable, invoiceSheetProps } = await import("@/components/billing/print-mappers");
 const { receiptSummary, tenderedFromReference, tenderedReference } = await import("@/components/billing/receipt-math");
 const { loadStatement } = await import("@/components/statements/query");
-const { refundedStatusLabel } = await import("@/components/billing/status-badge");
+const { invoiceDisplayStatus } = await import("@/components/billing/refund-math");
 const { resolvePeriod } = await import("@/components/statements/period");
 
 import type { PrintableInvoice, PrintShop } from "@/components/billing/print-mappers";
@@ -21,9 +21,10 @@ import type { PrintableInvoice, PrintShop } from "@/components/billing/print-map
  * Refunds read the same everywhere.
  *
  * Invoice #1011: one $50.00 taxable line at 8.20% ($54.10), paid $54.10 by
- * card, then $27.05 refunded. The app has always said $27.05 is owing again;
- * the printed invoice, the 80mm receipt and the customer statement ignored the
- * refund and printed $0.00. They now all read the one refund-aware helper
+ * card, then $27.05 refunded. Owner decision (2026-12-14, QA HE-21): a refund
+ * closes, it never re-opens the debt, so the invoice stays Paid with $27.05
+ * shown as refunded and nothing owing. The app, the printed invoice, the 80mm
+ * receipt and the customer statement all read the one refund-aware helper
  * (components/billing/refund-math.ts) and agree to the cent.
  */
 
@@ -32,7 +33,7 @@ const LINES = [{ id: "l1", quantity: 1, unitPriceCents: 5_000, taxable: true, de
 const TAX_BPS = 820;
 const PAID = 5_410;
 const REFUNDED = 2_705;
-const OWING = 2_705;
+const OWING = 0;
 const AT = new Date("2026-09-20T15:00:00.000Z");
 
 const payments = [{ id: "p1", amountCents: PAID, method: "CARD", reference: "VISA ··4412", createdAt: AT }];
@@ -78,7 +79,7 @@ function printable(): PrintableInvoice {
 describe("one refunded invoice, four places", () => {
   const app = refundAwareTotals(LINES, TAX_BPS, payments, refunds);
 
-  it("the app: $27.05 owing again, in words", () => {
+  it("the app: paid in full, $27.05 refunded, nothing owing", () => {
     expect(app.totalCents).toBe(PAID);
     expect(app.refundedCents).toBe(REFUNDED);
     expect(app.balanceCents).toBe(OWING);
@@ -86,14 +87,15 @@ describe("one refunded invoice, four places", () => {
       { status: "PARTIAL", totalCents: app.totalCents, paidCents: app.paidCents, refundedCents: app.refundedCents, balanceCents: app.balanceCents, dueDate: null, paidAt: null },
       Date.UTC(2026, 9, 3),
     );
-    expect(block.headline).toBe("$27.05 owing again");
+    expect(block.headline).toBe("Paid in full");
+    expect(block.collected).toBe("Collected $54.10, refunded $27.05");
   });
 
   it("the printed invoice (single and batch share the mapper): the same balance, with the refund on the paper", () => {
     const sheet = invoiceSheetProps(printable(), shop);
     const balance = sheet.totals.find((row) => row.emphasis);
-    expect(balance?.value).toBe("$27.05");
-    expect(sheet.totals.map((row) => row.label)).toContain("Refunded to you");
+    expect(balance?.value).toBe("$0.00");
+    expect(sheet.totals.find((row) => row.label === "Refunded to you")?.value).toBe("$27.05");
     // The refund is listed with the payments; the failed one is not.
     expect(sheet.payments?.map((row) => row.amountCents)).toEqual([PAID, -REFUNDED]);
     expect(sheet.paymentsLabel).toBe("Payments and refunds");
@@ -126,7 +128,7 @@ describe("one refunded invoice, four places", () => {
     expect(statement?.invoices[0].balanceCents).toBe(OWING);
     expect(statement?.totals.outstandingCents).toBe(OWING);
     expect(statement?.totals.refundedCents).toBe(REFUNDED);
-    expect(statement?.owing.map((row) => row.balanceCents)).toEqual([OWING]);
+    expect(statement?.owing.map((row) => row.balanceCents)).toEqual([]);
     // Tenant-scoped, and a failed refund is never listed.
     expect(whereOf("refund.findMany")).toMatchObject({ shopId: SHOP, invoice: { customerId: "c1" }, status: { not: "failed" } });
   });
@@ -166,19 +168,22 @@ describe("the receipt's change, from what was stored", () => {
 });
 
 describe("the badge on a refunded invoice says so", () => {
-  it("reads Refunded / Part refunded instead of Sent / Partial, and leaves Paid and Void alone", () => {
-    expect(refundedStatusLabel("SENT")).toBe("Refunded");
-    expect(refundedStatusLabel("PARTIAL")).toBe("Part refunded");
-    expect(refundedStatusLabel("PAID")).toBeNull();
-    expect(refundedStatusLabel("VOID")).toBeNull();
+  it("reads Refunded when every payment went back, Paid when part did, and leaves Void alone", () => {
+    const full = refundAwareTotals(LINES, TAX_BPS, payments, [{ amountCents: PAID, status: "completed" }]);
+    const part = refundAwareTotals(LINES, TAX_BPS, payments, refunds);
+    expect(invoiceDisplayStatus("SENT", full)).toBe("REFUNDED");
+    expect(invoiceDisplayStatus("PARTIAL", part)).toBe("PAID");
+    expect(invoiceDisplayStatus("PAID", part)).toBe("PAID");
+    expect(invoiceDisplayStatus("VOID", full)).toBe("VOID");
   });
 });
 
 describe("the printed invoice's pay-online QR", () => {
   it("is offered only while something is owed, refund-aware", () => {
-    expect(invoiceIsPayable(printable())).toBe(true);
-    const settled = { ...printable(), refunds: [] } as unknown as PrintableInvoice;
-    expect(invoiceIsPayable(settled)).toBe(false);
+    // Refunded in part: closed, not payable.
+    expect(invoiceIsPayable(printable())).toBe(false);
+    const partPaid = { ...printable(), payments: [{ ...payments[0], amountCents: 2_000 }], refunds: [] } as unknown as PrintableInvoice;
+    expect(invoiceIsPayable(partPaid)).toBe(true);
     const voided = { ...printable(), status: "VOID" } as unknown as PrintableInvoice;
     expect(invoiceIsPayable(voided)).toBe(false);
   });

@@ -1,7 +1,7 @@
 import type { FilterTab } from "@/components/ui/filter-tabs";
 import { invoiceCardLine, invoiceMoneyLine, overdueLabel, type CardLine, type MoneyLine } from "@/components/billing/record-format";
 import { deviceName } from "@/components/tickets/repair-card-facts";
-import { refundAwareTotals, type RefundLike } from "@/components/billing/refund-math";
+import { invoiceDisplayStatus, refundAwareTotals, type RefundLike } from "@/components/billing/refund-math";
 import { formatCents } from "@/lib/money";
 import { formatInZone, shortDateIn } from "@/lib/shop-time";
 import { smsHref } from "./customer-facts";
@@ -239,6 +239,8 @@ export type InvoiceRowInput = {
 };
 
 export type InvoiceRowFigures = {
+  /** The status to show: a fully refunded invoice reads "Refunded" (refund-math.ts). */
+  status: string;
   totalCents: number;
   balanceCents: number;
   overdue: string | null;
@@ -248,13 +250,16 @@ export type InvoiceRowFigures = {
 
 /** The money a customer-screen invoice row shows: total, then the balance in words ("$27.05 due", "Paid"). */
 export function invoiceRowFigures(invoice: InvoiceRowInput, now: number): InvoiceRowFigures {
-  const { totalCents, balanceCents } = refundAwareTotals(invoice.lines, invoice.taxRateBps, invoice.payments, invoice.refunds);
+  const totals = refundAwareTotals(invoice.lines, invoice.taxRateBps, invoice.payments, invoice.refunds);
+  const { totalCents, balanceCents } = totals;
+  const status = invoiceDisplayStatus(invoice.status, totals);
   const late = invoice.status !== "VOID" ? overdueLabel(invoice.dueDate, balanceCents, now) : null;
   return {
+    status,
     totalCents,
     balanceCents,
     overdue: late,
     line: invoiceCardLine({ status: invoice.status, createdAt: invoice.createdAt, dueDate: invoice.dueDate, paidAt: invoice.paidAt, balanceCents }, now),
-    money: invoiceMoneyLine({ status: invoice.status, balanceCents, overdue: late !== null }),
+    money: invoiceMoneyLine({ status, balanceCents, overdue: late !== null, refundedCents: totals.refundedCents }),
   };
 }

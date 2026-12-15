@@ -33,11 +33,11 @@ import { InvoiceBulkActions } from "@/components/billing/invoice-bulk-actions";
 import { formatDate, isOverdue } from "@/components/billing/format";
 import { PAGE_SIZE, Pagination } from "@/components/billing/pagination";
 import { invoiceTabCounts } from "@/components/billing/record-format";
-import { refundAwareTotals } from "@/components/billing/refund-math";
+import { invoiceDisplayStatus, refundAwareTotals } from "@/components/billing/refund-math";
 import { loadShopZone } from "@/components/billing/print-queries";
 import { shopNow, shopWall } from "@/components/billing/shop-clock";
 import { summariseOwed } from "@/lib/dashboard/logic";
-import { loadOwedInvoices } from "@/lib/dashboard/money";
+import { closedByRefundIds, loadOwedInvoices } from "@/lib/dashboard/money";
 import {
   INVOICE_STATUS_OPTIONS,
   INVOICE_STATUSES,
@@ -95,8 +95,14 @@ export default async function InvoicesPage({
   // Tenant boundary first, then the branch on screen, then the user's filters.
   const branch = await locationWhere();
   const where: Prisma.InvoiceWhereInput = { shopId, ...branch };
+  // Older refunded invoices still stored as Sent/Partial that a refund has
+  // closed: not unpaid, so not in the Unpaid view or its count (QA HE-21).
+  const closedByRefund = status === UNPAID_VIEW || easy ? await closedByRefundIds(shopId, branch.locationId) : [];
   if (receipts) where.payments = { some: {} };
-  else if (status === UNPAID_VIEW) where.status = { in: ["SENT", "PARTIAL"] };
+  else if (status === UNPAID_VIEW) {
+    where.status = { in: ["SENT", "PARTIAL"] };
+    if (closedByRefund.length > 0) where.id = { notIn: closedByRefund };
+  }
   else if (status) where.status = status as Prisma.InvoiceWhereInput["status"];
   if (customerId) where.customerId = customerId;
 
@@ -150,7 +156,7 @@ export default async function InvoicesPage({
 
   // Calendar rules (late, "Raised Sep 18") read the shop's own wall clock.
   const now = shopNow(requestNow(), zone);
-  const tabCounts = easy ? invoiceTabCounts(statusCounts) : null;
+  const tabCounts = easy ? invoiceTabCounts(statusCounts, closedByRefund.length) : null;
   // The Unpaid view says what is owed in money too: the same "Owed to you" as
   // Reports and the Shop overview (one definition, lib/dashboard).
   const owed =
@@ -321,14 +327,14 @@ export default async function InvoicesPage({
                         id: invoice.id,
                         number: invoice.number,
                         customerName: customerLabel(invoice.customer),
-                        status: invoice.status,
+                        status: invoiceDisplayStatus(invoice.status, totals),
                         // Instants on the shop's wall clock, for the card's words.
                         createdAt: shopWall(invoice.createdAt, zone) ?? invoice.createdAt,
                         dueDate: invoice.dueDate,
                         paidAt: shopWall(invoice.paidAt, zone),
                         totalCents: totals.totalCents,
                         balanceCents: totals.balanceCents,
-                        refunded: totals.refundedCents > 0,
+                        refundedCents: totals.refundedCents,
                       }}
                     />
                     {receipts ? (
@@ -423,7 +429,7 @@ export default async function InvoicesPage({
                               </span>
                             </Td>
                             <Td>
-                              <InvoiceStatusBadge status={invoice.status} size="md" />
+                              <InvoiceStatusBadge status={invoiceDisplayStatus(invoice.status, totals)} size="md" />
                             </Td>
                             <Td className="text-muted-foreground">
                               {formatDate(invoice.createdAt, zone)}

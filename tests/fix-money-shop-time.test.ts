@@ -137,8 +137,10 @@ describe("'Owed to you' on Reports is the Shop overview's own number", () => {
       if (where.status?.in) {
         return [
           owedRow("a", 10_000),
-          // Paid, then $27.05 refunded: owes $27.05 again (the old Reports query missed this).
+          // Paid, then $27.05 refunded: a refund closes, so it owes nothing (QA HE-21).
           owedRow("b", 5_410, { payments: [{ amountCents: 5_410 }], refunds: [{ amountCents: 2_705, status: "completed" }] }),
+          // Part paid ($20 of $54.10), then $5 refunded: still owes $34.10.
+          owedRow("d", 5_410, { payments: [{ amountCents: 2_000 }], refunds: [{ amountCents: 500, status: "completed" }] }),
           // Overpaid: never cancels another invoice's debt.
           owedRow("c", 1_000, { payments: [{ amountCents: 1_500 }] }),
         ];
@@ -150,7 +152,7 @@ describe("'Owed to you' on Reports is the Shop overview's own number", () => {
   it("counts refunds and matches summariseOwed to the cent", async () => {
     const period = resolveReportPeriod({ period: "this-month" }, SATURDAY_9PM, ZONE);
     const report = await loadReport("shop_1", period, { includeMoney: true });
-    expect(report.money?.ar.totalCents).toBe(10_000 + 2_705);
+    expect(report.money?.ar.totalCents).toBe(10_000 + 3_410);
     expect(report.money?.ar.count).toBe(2);
     // Every money query carries the shop.
     const owedQuery = callsTo("invoice.findMany").find((call) => (call.args.where as { status?: { in?: string[] } }).status?.in);

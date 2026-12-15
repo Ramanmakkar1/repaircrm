@@ -477,7 +477,7 @@ describe("owed to you", () => {
     const owed = summariseOwed(
       [
         invoice({ id: "a", number: 1014, customerId: "c1", customerName: "Okonkwo Dental", lines: line(45_000), dueAt: TODAY - 2 * DAY_MS, callHref: "tel:+15125550100" }),
-        // Paid in full, then refunded in full: the customer owes it again.
+        // Paid in full, then refunded in full: closed, nothing owed (QA HE-21).
         invoice({ id: "b", customerId: "c2", customerName: "Elena Marquez", payments: [{ amountCents: 10_000 }], refunds: [{ amountCents: 10_000, status: "completed" }] }),
         invoice({ id: "c", customerId: "c1", customerName: "Okonkwo Dental", lines: line(30_000), payments: [{ amountCents: 10_000 }], dueAt: NOW + 5 * DAY_MS }),
         // Settled: not a debt.
@@ -489,12 +489,11 @@ describe("owed to you", () => {
       ],
       NOW,
     );
-    expect(owed.totalCents).toBe(45_000 + 10_000 + 20_000);
-    expect(owed.count).toBe(3);
+    expect(owed.totalCents).toBe(45_000 + 20_000);
+    expect(owed.count).toBe(2);
     expect(owed.overdueCount).toBe(1);
     expect(owed.customers.map((customer) => [customer.name, customer.cents, customer.invoices])).toEqual([
       ["Okonkwo Dental", 65_000, 2],
-      ["Elena Marquez", 10_000, 1],
     ]);
     expect(owed.customers[0].callHref).toBe("tel:+15125550100");
     expect(owed.lateInvoices).toEqual([{ id: "a", number: 1014, customerId: "c1", customerName: "Okonkwo Dental", dueAt: TODAY - 2 * DAY_MS, daysLate: 2, balanceCents: 45_000 }]);

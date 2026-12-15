@@ -280,8 +280,8 @@ export default async function ReportsPage({
       </p>
       <ColumnChart
         caption={`Money in by ${grainWord}`}
-        series={[{ key: "revenue", label: "Taken", className: "bg-accent" }]}
-        rows={money.revenueByBucket.map((point) => ({
+        series={[{ key: "revenue", label: "After refunds", className: "bg-accent" }]}
+        rows={money.netByBucket.map((point) => ({
           label: point.label,
           fullLabel: point.fullLabel,
           values: [point.value],

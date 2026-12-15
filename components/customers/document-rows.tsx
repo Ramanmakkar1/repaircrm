@@ -80,7 +80,7 @@ export function InvoiceRow({ invoice, now }: { invoice: CustomerInvoiceRow; now:
   const figures = invoiceRowFigures(invoice, now);
   const voided = invoice.status === "VOID";
   // "Paid" (or "Voided") already sits under the amount in words, so the status chip would only say it a second time.
-  const chipRepeatsWords = (invoice.status === "PAID" && figures.money.tone === "paid") || voided;
+  const chipRepeatsWords = (figures.status === "PAID" && figures.money.tone === "paid") || voided;
 
   return (
     <RecordCard
@@ -91,7 +91,7 @@ export function InvoiceRow({ invoice, now }: { invoice: CustomerInvoiceRow; now:
       subtitle={<Line line={figures.line} />}
       meta={
         <>
-          {chipRepeatsWords ? null : <InvoiceStatusBadge status={invoice.status} size="md" />}
+          {chipRepeatsWords ? null : <InvoiceStatusBadge status={figures.status} size="md" />}
           {figures.overdue ? (
             <MetaChip tone="alert" icon={AlertCircle}>
               {figures.overdue}

@@ -431,7 +431,7 @@ describe("owed to you: the invoices list's figure", () => {
       world({
         owedInvoices: [
           invoice({ id: "a", number: 1014, dueDate: new Date(Date.UTC(2026, 9, 1)), lines: [{ quantity: 1, unitPriceCents: 45_000, taxable: false }], customer: { id: "c2", firstName: "", lastName: "", businessName: "Okonkwo Dental Group", phone: null, mobile: "780-555-0100" } }),
-          // Paid in full, then refunded in full: the balance is back.
+          // Paid in full, then refunded in full: closed, nothing owed (QA HE-21).
           invoice({ id: "b", number: 1012, payments: [{ amountCents: 10_000 }], refunds: [{ amountCents: 10_000, status: "completed" }] }),
           // Settled.
           invoice({ id: "c", number: 1010, payments: [{ amountCents: 10_000 }] }),
@@ -442,11 +442,8 @@ describe("owed to you: the invoices list's figure", () => {
 
     const query = callsTo("invoice.findMany").find((call) => (call.args.where as Where).status?.in);
     expect(query?.args.where).toEqual({ shopId: "shop_1", status: { in: ["SENT", "PARTIAL"] }, locationId: "loc_1" });
-    expect(owed).toMatchObject({ totalCents: 55_000, count: 2, overdueCount: 1, truncated: false });
-    expect(owed?.customers.map((c) => [c.name, c.cents])).toEqual([
-      ["Okonkwo Dental Group", 45_000],
-      ["Elena Marquez", 10_000],
-    ]);
+    expect(owed).toMatchObject({ totalCents: 45_000, count: 1, overdueCount: 1, truncated: false });
+    expect(owed?.customers.map((c) => [c.name, c.cents])).toEqual([["Okonkwo Dental Group", 45_000]]);
     expect(owed?.customers[0].callHref).toMatch(/^tel:/);
     expect(owed?.lateInvoices[0]).toMatchObject({ id: "a", number: 1014, daysLate: 2, balanceCents: 45_000 });
   });

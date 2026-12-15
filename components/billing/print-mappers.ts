@@ -135,7 +135,7 @@ export function invoiceSheetProps(
       ? [{ label: "Payments received", value: `-${formatCents(totals.paidCents)}` }]
       : []),
     ...(totals.refundedCents > 0
-      ? [{ label: "Refunded to you", value: `+${formatCents(totals.refundedCents)}` }]
+      ? [{ label: "Refunded to you", value: formatCents(totals.refundedCents) }]
       : []),
     balanceRow,
   ];

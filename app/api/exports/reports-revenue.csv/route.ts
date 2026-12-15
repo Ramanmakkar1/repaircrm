@@ -26,10 +26,10 @@ export async function GET(request: Request) {
   });
   if (!money) return csvResponse([["Period", "Collected"]], "repairshelper-revenue.csv");
 
-  const rows: CsvValue[][] = [["Period", "Collected"]];
-  for (const bucket of money.revenueByBucket) {
-    rows.push([bucket.fullLabel, csvAmount(bucket.value)]);
-  }
+  const rows: CsvValue[][] = [["Period", "Collected", "After refunds"]];
+  money.revenueByBucket.forEach((bucket, index) => {
+    rows.push([bucket.fullLabel, csvAmount(bucket.value), csvAmount(money.netByBucket[index]?.value ?? bucket.value)]);
+  });
 
   rows.push([]);
   rows.push(["Gross collected", csvAmount(money.revenueCents)]);
