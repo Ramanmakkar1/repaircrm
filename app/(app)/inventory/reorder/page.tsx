@@ -41,19 +41,20 @@ export default async function ReorderPage() {
           </Button>
         }
       />
-      {plan.items.length === 0 ? (
-        <Card>
-          <EmptyState
-            photo="parts-bin"
-            title="Nothing needs reordering"
-            hint="Products at or below their reorder point show up here."
-            actionLabel="See stock"
-            actionHref="/inventory"
-          />
-        </Card>
-      ) : (
-        <ReorderForm items={plan.items} />
-      )}
+      <ReorderForm
+        items={plan.items}
+        empty={
+          <Card>
+            <EmptyState
+              photo="parts-bin"
+              title="Nothing needs reordering"
+              hint="Products at or below their reorder point show up here."
+              actionLabel="See stock"
+              actionHref="/inventory"
+            />
+          </Card>
+        }
+      />
     </div>
   );
 }
