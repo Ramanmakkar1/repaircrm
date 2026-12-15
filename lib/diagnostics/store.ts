@@ -395,3 +395,78 @@ export async function createTicketFromDesktop(
   await emitTicketEvent(shopId, "ticket.created", ticket.id);
   return { ok: true, ticket: toPick(ticket) };
 }
+
+// ---------------------------------------------------------------------------
+// Reports on no repair and no customer (QA 9.10, owner decision 2026-12-14)
+// ---------------------------------------------------------------------------
+
+/**
+ * Reports the PC app saved without a repair or a customer: Diagnose pressed
+ * before anyone picked the job. Listed on Settings > PC app with "Attach to a
+ * repair" and "Delete", so none are lost and none linger.
+ */
+export function listUnlinkedDiagnostics(shopId: string) {
+  return db.deviceDiagnostic.findMany({
+    where: { shopId, ticketId: null, customerId: null },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+    select: {
+      id: true,
+      platform: true,
+      make: true,
+      model: true,
+      serial: true,
+      imei: true,
+      passCount: true,
+      warnCount: true,
+      failCount: true,
+      createdAt: true,
+      createdById: true,
+      createdBy: { select: { name: true } },
+    },
+  });
+}
+
+/** Repairs to offer when attaching: the most recent ones, newest first. */
+export function recentTicketsForAttach(shopId: string) {
+  return db.ticket.findMany({
+    where: { shopId },
+    orderBy: { createdAt: "desc" },
+    take: 30,
+    select: { number: true, subject: true, customer: { select: { firstName: true, lastName: true, businessName: true } } },
+  });
+}
+
+export type DiagnosticFixResult = { ok: true; message: string } | { ok: false; error: string };
+
+/**
+ * Puts an unlinked report on a repair (by its number), and on that repair's
+ * customer. Only a report that is still unlinked moves, so a second tap or a
+ * stale screen cannot move a report someone already filed.
+ */
+export async function attachDiagnostic(shopId: string, id: string, ticketNumber: number): Promise<DiagnosticFixResult> {
+  if (!Number.isInteger(ticketNumber) || ticketNumber <= 0) return { ok: false, error: "Type the repair number, like 1017." };
+  const ticket = await db.ticket.findFirst({ where: { shopId, number: ticketNumber }, select: { id: true, number: true, customerId: true } });
+  if (!ticket) return { ok: false, error: `There is no repair #${ticketNumber}.` };
+  const moved = await db.deviceDiagnostic.updateMany({
+    where: { id, shopId, ticketId: null, customerId: null },
+    data: { ticketId: ticket.id, customerId: ticket.customerId },
+  });
+  if (moved.count === 0) return { ok: false, error: "That report is already on a repair, or it was deleted." };
+  return { ok: true, message: `Report attached to repair #${ticket.number}.` };
+}
+
+/** Deletes an unlinked report. The owner may delete any; others only their own. */
+export async function deleteUnlinkedDiagnostic(session: { shopId: string; userId: string; role: string }, id: string): Promise<DiagnosticFixResult> {
+  const removed = await db.deviceDiagnostic.deleteMany({
+    where: {
+      id,
+      shopId: session.shopId,
+      ticketId: null,
+      customerId: null,
+      ...(session.role === "OWNER" ? {} : { createdById: session.userId }),
+    },
+  });
+  if (removed.count === 0) return { ok: false, error: "That report was not found, or it is not yours to delete." };
+  return { ok: true, message: "Report deleted." };
+}
