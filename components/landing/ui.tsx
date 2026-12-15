@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ChevronRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { cn } from "@/components/ui/cn";
 
@@ -55,7 +55,7 @@ export function Container({ className, children }: { className?: string; childre
   );
 }
 
-/** The dark pill used for every primary action, same anatomy as the hero button. */
+/** The pill used for every primary action, same anatomy (and arrow) as the hero button. */
 export function DarkCta({
   href,
   children,
@@ -68,7 +68,7 @@ export function DarkCta({
   return (
     <Link href={href} className={cn("site-button", className)}>
       {children}
-      <ChevronRight aria-hidden="true" className="h-4 w-4" />
+      <ArrowRight aria-hidden="true" size={17} />
     </Link>
   );
 }
