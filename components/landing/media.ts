@@ -38,7 +38,7 @@ export const SHOTS = {
     alt: "The same repair job on a phone, with a big Resume repair button pinned above the tab bar.",
   },
   pickup: {
-    src: `${app}/pickup-tablet.webp`,
+    src: `${app}/pickup-list-tablet.webp`,
     alt: "The Ready for pickup list: two repairs, one with no invoice yet and a Create invoice button, one paid in full with a Hand over button.",
   },
   sell: {
@@ -62,7 +62,7 @@ export const SHOTS = {
     alt: "The Stock screen on a desktop at the front desk: groups of parts with counts on hand, Running low, Orders and Suppliers, and an Add product button.",
   },
   assistant: {
-    src: `${app}/assistant-husky-tablet.webp`,
+    src: `${app}/assistant-tablet.webp`,
     alt: "The shop assistant open over Home: suggestions such as What's ready for pickup, Which repairs are late and How did we do today, with a box to type and a microphone button.",
   },
 } as const;

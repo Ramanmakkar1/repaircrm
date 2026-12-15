@@ -94,7 +94,7 @@ describe("app screenshots in public/marketing/app", () => {
     for (const f of files) {
       if (f.startsWith("dashboard")) continue; // re-captured whenever the Shop overview changes
       const meta = await sharp(join(dir, f)).metadata();
-      if (f.includes("-tablet")) expect([meta.width, meta.height], f).toEqual(f === "assistant-husky-tablet.webp" ? [1024, 768] : [2048, 1536]);
+      if (f.includes("-tablet")) expect([meta.width, meta.height], f).toEqual([2048, 1536]);
       if (f.includes("-phone")) expect([meta.width, meta.height], f).toEqual([1170, 2532]);
       expect(meta.format).toBe("webp");
     }
