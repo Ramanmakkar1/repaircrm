@@ -14,6 +14,7 @@ import {
   jobActions,
   jobMoney,
   jobTabHref,
+  takePaymentHref,
   type JobActionKind,
   type JobInvoice,
   type JobMoney,
@@ -187,8 +188,8 @@ function ActionButton({
     case "view-invoice":
       return invoice ? (
         <Button {...mark} asChild variant={variant} className={size}>
-          {/* ?from=repair: the invoice opens with Take payment as its one primary. */}
-          <Link href={kind === "payment" ? `/invoices/${invoice.id}?from=repair` : `/invoices/${invoice.id}`}>
+          {/* Take payment opens the invoice with the payment window already open: one step. */}
+          <Link href={kind === "payment" ? takePaymentHref(invoice.id) : `/invoices/${invoice.id}`}>
             {kind === "payment" ? <ACTIONS.pay aria-hidden /> : <ICONS.invoice aria-hidden />}
             {copy.label}
           </Link>

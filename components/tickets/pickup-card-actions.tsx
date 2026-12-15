@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
 import { markPickedUpAction, makeInvoiceAction } from "@/app/(app)/tickets/actions";
+import { takePaymentHref } from "./job-screen-logic";
 import {
   handedOverMessage,
   handOverNote,
@@ -126,7 +127,7 @@ export function PickupCardActions({
     <div ref={rootRef} className="flex flex-col gap-2.5">
       {plan.primary === "pay" && money.invoiceId ? (
         <Button asChild className={BIG}>
-          <Link href={`/invoices/${money.invoiceId}`}>
+          <Link href={takePaymentHref(money.invoiceId)}>
             <ACTIONS.pay aria-hidden />
             Take payment
             {forWhom}

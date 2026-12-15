@@ -227,7 +227,7 @@ describe("jobActionCopy", () => {
     });
     expect(jobActionCopy("ready").hint).toBe("Tells the customer by text or email.");
     expect(jobActionCopy("resume").label).toBe("Resume repair");
-    expect(jobActionCopy("payment", { invoiceNumber: 1014 })).toEqual({ label: "Take payment", hint: "Opens invoice #1014." });
+    expect(jobActionCopy("payment", { invoiceNumber: 1014 })).toEqual({ label: "Take payment", hint: "Opens the payment window for invoice #1014." });
     expect(jobActionCopy("invoice").label).toBe("Make invoice");
     expect(jobActionCopy("till")).toEqual({
       label: "Take payment at the till",

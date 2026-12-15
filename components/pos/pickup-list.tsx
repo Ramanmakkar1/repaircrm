@@ -12,6 +12,7 @@ import { cn } from "@/components/ui/cn";
 import { formatCents } from "@/lib/money";
 import { markPickedUpAction } from "@/app/(app)/tickets/actions";
 import { QuoteToBill } from "@/components/tickets/quote-to-bill";
+import { takePaymentHref } from "@/components/tickets/job-screen-logic";
 import type { PosPickup, PosTicket } from "./types";
 
 /**
@@ -179,7 +180,7 @@ function PickupCard({
         )
       ) : pickup.kind === "owed" && pickup.invoiceId ? (
         <Button asChild className="h-10 w-full rounded-lg text-[14px] font-semibold pointer-coarse:h-12">
-          <Link href={`/invoices/${pickup.invoiceId}?pay=1`}>Take payment on its bill</Link>
+          <Link href={takePaymentHref(pickup.invoiceId)}>Take payment on its bill</Link>
         </Button>
       ) : pickup.kind === "paid" ? (
         <Button onClick={handOver} disabled={pending || disabled} className="h-10 w-full rounded-lg text-[14px] font-semibold pointer-coarse:h-12">

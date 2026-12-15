@@ -206,6 +206,15 @@ export function offerQuoteToBill(input: { quotedCents: number | null; charges: n
   return input.quotedCents !== null && input.quotedCents > 0 && input.charges === 0 && pickJobInvoice(input.invoices) === null;
 }
 
+/**
+ * Where every "Take payment" goes: the repair's invoice with the payment window
+ * already open, so taking the money is one step, not a second "Take payment"
+ * button on the invoice (QA hand-off 4).
+ */
+export function takePaymentHref(invoiceId: string): string {
+  return `/invoices/${invoiceId}?from=repair&pay=1`;
+}
+
 /** An invoice that still has money to collect. */
 export function invoiceOwes(invoice: { status: string } | null): boolean {
   return invoice !== null && ["DRAFT", "SENT", "PARTIAL"].includes(invoice.status);
@@ -321,7 +330,7 @@ export function jobActionCopy(
     case "payment":
       return {
         label: context.dueCents && context.dueCents > 0 ? `Take payment ${formatCents(context.dueCents)}` : "Take payment",
-        hint: context.invoiceNumber ? `Opens invoice #${context.invoiceNumber}.` : "Opens the invoice.",
+        hint: context.invoiceNumber ? `Opens the payment window for invoice #${context.invoiceNumber}.` : "Opens the payment window.",
       };
     case "invoice":
       return { label: "Make invoice", hint: "Then take payment on the invoice." };
