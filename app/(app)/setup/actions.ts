@@ -359,6 +359,11 @@ export async function createStarterItemsAction(
   const { session, denied } = await ownerOnly();
   if (denied) return { ok: false, error: denied };
 
+  // A price typed on a row with no name used to vanish without a word.
+  const nameless = rows.find((row) => row.name.trim() === "" && row.price.trim() !== "");
+  if (nameless) {
+    return { ok: false, error: `Give the item priced ${nameless.price.trim().slice(0, 20)} a name, or clear its price.` };
+  }
   const named = rows.filter((row) => row.name.trim() !== "");
   if (named.length === 0) {
     return { ok: false, error: "Add at least one item, or choose Do this later." };

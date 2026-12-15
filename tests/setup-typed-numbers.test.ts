@@ -41,6 +41,12 @@ describe("createStarterItemsAction", () => {
     expect(callsTo("product.createMany")).toHaveLength(0);
   });
 
+  it("does not silently drop a priced row that has no name", async () => {
+    const result = await createStarterItemsAction([good("", "129")]);
+    expect(result).toEqual({ ok: false, error: "Give the item priced 129 a name, or clear its price." });
+    expect(callsTo("product.createMany")).toHaveLength(0);
+  });
+
   it("asks for a missing price by the item's name", async () => {
     const result = await createStarterItemsAction([good("Screen repair", "")]);
     expect(result).toEqual({ ok: false, error: "Enter a price for “Screen repair”. Type 0 if it's free." });
