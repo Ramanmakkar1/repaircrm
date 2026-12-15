@@ -216,8 +216,10 @@ describe("SettingsTabs", () => {
 
   it("gives a technician three areas, My profile first, in either mode", () => {
     const easy = render({ role: "TECH", activeTab: "payments", simple: true });
-    // Payments is not theirs, so they land on their hub of three.
-    expect(easy.match(/data-hub-tile="/g)).toHaveLength(3);
+    // Payments is not theirs, so they land on their hub: three areas plus the PC app page.
+    expect(easy.match(/data-hub-tile="/g)).toHaveLength(4);
+    expect(easy).toContain('href="/settings/desktop"');
+    expect(easy).not.toContain('href="/settings/integrations/suppliers"');
     for (const tab of ["profile", "canned", "messaging"]) expect(easy).toContain(`href="/settings?tab=${tab}"`);
     expect(easy.indexOf("tab=profile")).toBeLessThan(easy.indexOf("tab=canned"));
     for (const tab of ["team", "payments", "audit", "workflow"]) expect(easy).not.toContain(`tab=${tab}"`);

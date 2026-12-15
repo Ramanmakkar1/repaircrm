@@ -173,7 +173,7 @@ describe("Accounting", () => {
     );
     const { owner, technical } = split(markup);
     expect(text(owner)).toContain("Not set up yet");
-    expect(text(owner)).toContain("ask your installer to connect QuickBooks Online");
+    expect(text(owner)).toContain("Ask your installer to switch QuickBooks Online on");
     expect(owner).not.toMatch(ENV_NAME);
     expect(owner).not.toContain("/callback");
     expect(text(owner)).not.toContain("Sync");

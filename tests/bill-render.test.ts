@@ -365,7 +365,7 @@ describe("BillSummary", () => {
 });
 
 describe("PinnedAction", () => {
-  it("is a phone-only bar that sticks above the bottom tab bar, with the amount beside the button", () => {
+  it("is the shared phone-only bottom bar (rf-sticky-bar), with the amount beside the button", () => {
     const out = html(
       createElement(
         Pinned,
@@ -373,8 +373,9 @@ describe("PinnedAction", () => {
         createElement("button", null, "Take payment"),
       ),
     );
-    expect(out).toContain("sticky");
-    expect(out).toContain("bottom-[-6.25rem]");
+    // Edge to edge above the tab bar, like every other sticky action on a phone,
+    // instead of a card floating over the line items.
+    expect(out).toContain("rf-sticky-bar");
     expect(out).toContain("sm:hidden");
     expect(out).toContain("Balance due");
     expect(out).toContain("$450.00");

@@ -452,8 +452,8 @@ describe("the till's layout classes", () => {
     const custom = html.indexOf("Custom item");
     expect(custom).toBeGreaterThan(-1);
     for (const item of products) expect(html.indexOf(`aria-label="Add ${item.name} to sale"`), item.name).toBeGreaterThan(custom);
-    // Two across on a phone, up to five on a wide screen; no picture shelves to open first.
-    expect(html).toContain("grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5");
+    // Two across on a narrow till, up to five on a wide one (sized by the till itself, container queries); no picture shelves to open first.
+    expect(html).toContain("grid grid-cols-2 gap-3 @xl/till:grid-cols-3 @4xl/till:grid-cols-4 @6xl/till:grid-cols-5");
     expect(html).not.toContain("What are you selling?");
     // Out of stock is said in words on the tile.
     expect(html).toContain("Out of stock");

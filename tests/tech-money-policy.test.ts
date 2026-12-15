@@ -234,6 +234,8 @@ describe("repair data for a technician carries no money", () => {
     handlers["vendor.findMany"] = () => [];
     // USB health reports carry no prices, so the panel shows for every role.
     handlers["deviceDiagnostic.findMany"] = () => [];
+    // Paired PCs decide which "Run phone diagnostics" help the card shows.
+    handlers["desktopDevice.count"] = () => 0;
   });
 
   it.each([true, false])("the repair page (easy %s) never loads charges, invoices, deposits or prices", async (simple) => {
