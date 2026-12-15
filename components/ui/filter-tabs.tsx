@@ -127,7 +127,7 @@ export function FilterChips({
           data-touch-control
           aria-current={option.active ? "true" : undefined}
           className={cn(
-            "inline-flex min-h-9 items-center rounded-lg border px-3 text-sm font-medium transition-colors",
+            "inline-flex min-h-9 min-w-11 items-center justify-center rounded-lg border px-3 text-sm font-medium transition-colors",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
             option.active
               ? "border-accent/30 bg-accent-soft text-accent-soft-foreground"

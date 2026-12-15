@@ -869,6 +869,12 @@ export const PRINT_BASE_CSS = `
    screen-only) the sheet stacks instead: masthead, customer, then the facts;
    two-up fields and the sign lines go one under the other, and the toolbar
    wraps to finger-sized buttons. The printed page is unchanged. */
+/* A touch screen of any width (a 10" tablet too) gets finger-sized toolbar
+   buttons; the layout changes below stay phone-only. */
+@media screen and (pointer: coarse) {
+  .rf-toolbar-back { min-height: 44px; display: inline-flex; align-items: center; }
+  .rf-toolbar-print, .rf-toolbar-ghost, .rf-seg button, .rf-count { min-height: 44px; }
+}
 @media screen and (max-width: 640px) {
   .print-root { padding: 0 8px; }
   .rf-toolbar { flex-wrap: wrap; gap: 6px 8px; margin: 0 -8px; padding: 8px 12px; }

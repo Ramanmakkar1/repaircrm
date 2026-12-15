@@ -108,14 +108,14 @@ export function CustomerStep({
     return (
       <div className="flex flex-col gap-4">
         <IssueLines messages={messages} />
-        <div className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4">
+        <div className="@container flex flex-col gap-4 rounded-xl border border-border bg-surface p-4">
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-[16px] font-semibold">New customer</h3>
             <Button type="button" variant="ghost" className="h-9 px-3 text-[14px]" onClick={() => setState((current) => withCustomer(current, ""))}>
               Search instead
             </Button>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 @lg:grid-cols-2">
             <Field label="Name" htmlFor="ci-new-name">
               <Input
                 id="ci-new-name"
@@ -242,9 +242,10 @@ export function CustomerStep({
       </button>
 
       {!typed && ctx.customers.length > 0 ? (
-        <div className="flex flex-col gap-2">
+        <div className="@container flex flex-col gap-2">
           <h3 className="px-1 text-[13px] font-medium text-muted-foreground">Or tap a customer</h3>
-          <div className="grid gap-2 sm:grid-cols-2">
+          {/* Two across only when a full name fits (not in the ~330px tablet column). */}
+          <div className="grid gap-2 @lg:grid-cols-2">
             {ctx.customers.slice(0, RECENT).map((customer) => (
               <CustomerRow key={customer.id} customer={customer} onPick={() => pick(customer.id)} />
             ))}

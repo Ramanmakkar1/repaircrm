@@ -34,7 +34,7 @@ export function Breadcrumbs({ trail, tone = "light" }: { trail: Crumb[]; tone?: 
                 <>
                   <Link
                     href={item.path}
-                    className={cn("inline-flex min-h-11 items-center hover:underline", stage ? "hover:text-white" : "hover:text-neutral-900")}
+                    className={cn("inline-flex min-h-11 min-w-11 items-center hover:underline", stage ? "hover:text-white" : "hover:text-neutral-900")}
                   >
                     {item.name}
                   </Link>

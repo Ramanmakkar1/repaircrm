@@ -234,7 +234,9 @@ export default async function ProductPage({
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:justify-end">
+          {/* On a phone the buttons grow to fill each row, so a wrapped third
+              button is a full-width row instead of a ragged leftover. */}
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5 max-sm:[&>*]:flex-auto sm:justify-end">
             {/* Labels print the price and the edit form holds price and cost: money pages. */}
             {showMoney ? (
               <>

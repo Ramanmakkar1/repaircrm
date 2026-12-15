@@ -126,7 +126,7 @@ describe("Purchase orders list", () => {
     expect(tab("To order")).toBe("1");
     expect(tab("On the way")).toBe("1");
     expect(tab("Arrived")).toBe("4");
-    expect(html).toContain("All orders (6)");
+    expect(tab("All orders")).toBe("6");
     // The default view is everything still in play, in its two piles.
     expect(html).toContain(">On the way <");
     expect(html).toContain(">To order <");

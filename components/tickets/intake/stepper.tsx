@@ -22,7 +22,9 @@ export function Stepper({
   onStep: (next: number) => void;
 }) {
   return (
-    <nav aria-label="Check-in steps">
+    // Sized by its own column, not the window: on a 10" tablet the summary
+    // panel leaves the steps ~330px, where "1 C…" side by side was cut off.
+    <nav aria-label="Check-in steps" className="@container">
       <ol className="grid grid-cols-4 gap-2">
         {STEPS.map((item, index) => {
           const current = index === step;
@@ -34,7 +36,7 @@ export function Stepper({
                 onClick={() => onStep(index)}
                 aria-current={current ? "step" : undefined}
                 className={cn(
-                  "flex h-full min-h-10 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-1 text-center transition-colors sm:flex-row sm:py-0.5 sm:justify-start sm:gap-2 sm:px-2.5 sm:text-left",
+                  "flex h-full min-h-10 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-1 text-center transition-colors @md:flex-row @md:py-0.5 @md:justify-start @md:gap-2 @md:px-2.5 @md:text-left",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   current
                     ? "border-accent bg-accent text-accent-foreground"
@@ -55,7 +57,7 @@ export function Stepper({
                   {status.done && !current ? <Check className="size-3.5" strokeWidth={3} /> : index + 1}
                 </span>
                 <span className="flex min-w-0 max-w-full flex-col">
-                  <span className="truncate text-[13px] font-semibold leading-4 sm:text-[14px]">
+                  <span className="truncate text-[13px] font-semibold leading-4 @md:text-[14px]">
                     {item.label}
                     {status.done && !current ? <span className="sr-only"> (done)</span> : null}
                   </span>

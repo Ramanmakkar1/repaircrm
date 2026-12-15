@@ -173,9 +173,19 @@ export default async function PurchaseOrdersPage({
                 href={hrefFor(filter === "all" ? "open" : "all", vendorId, query)}
                 data-touch-control
                 aria-current={filter === "all" ? "page" : undefined}
-                className="inline-flex h-10 items-center whitespace-nowrap rounded-lg px-3.5 text-[14px] font-medium text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-[14px] font-medium text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {filter === "all" ? "Show open orders" : `All orders (${counts.all})`}
+                {filter === "all" ? (
+                  "Show open orders"
+                ) : (
+                  <>
+                    {/* The same count bubble as the tabs beside it, not "(3)". */}
+                    All orders
+                    <span className="rf-num min-w-5 rounded-full bg-surface-hover px-1.5 py-px text-center text-[12px] font-semibold tabular-nums text-muted-foreground">
+                      {counts.all}
+                    </span>
+                  </>
+                )}
               </Link>
             }
           />

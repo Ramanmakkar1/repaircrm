@@ -41,7 +41,7 @@ export function RestockRow({ links, className }: { links: RestockLink[]; classNa
               <ArtIcon art={link.photo} size="lg" />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="truncate text-[15px] font-semibold leading-snug">{link.title}</span>
-                <span className={cn("truncate text-[13px] leading-snug", link.alert ? "font-semibold text-foreground" : "text-muted-foreground")}>
+                <span className={cn("line-clamp-2 text-[13px] leading-snug", link.alert ? "font-semibold text-foreground" : "text-muted-foreground")}>
                   {link.detail}
                 </span>
               </span>

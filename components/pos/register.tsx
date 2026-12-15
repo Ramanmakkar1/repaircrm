@@ -731,7 +731,7 @@ export function Register({
             }
           />
         ) : null}
-        <Button variant="ghost" onClick={() => setPhonePairing(true)} className="hidden h-10 rounded-lg px-3 text-[14px] font-medium text-muted-foreground sm:inline-flex" title="Use my phone as a scanner">
+        <Button variant="ghost" onClick={() => setPhonePairing(true)} className="hidden h-10 min-w-11 rounded-lg px-3 text-[14px] font-medium text-muted-foreground sm:inline-flex" title="Use my phone as a scanner">
           <Smartphone aria-hidden />
           <span className="sr-only xl:not-sr-only">Phone scanner</span>
         </Button>

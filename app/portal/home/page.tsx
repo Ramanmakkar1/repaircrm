@@ -427,8 +427,9 @@ function Hero({
 }) {
   return (
     <section aria-label={kicker} className="overflow-hidden rounded-2xl border border-border bg-surface sm:flex">
-      <div className="relative aspect-[16/9] w-full shrink-0 bg-white sm:aspect-auto sm:w-56">
-        <Image src={picture} alt="" fill sizes="(max-width: 640px) 100vw, 224px" className="object-contain p-4" priority />
+      {/* 128px tall on a phone (it was a 16:9 slab), so the Call button is on the first screen. */}
+      <div className="relative h-32 w-full shrink-0 bg-white sm:h-auto sm:w-56">
+        <Image src={picture} alt="" fill sizes="(max-width: 640px) 100vw, 224px" className="object-contain p-3 sm:p-4" priority />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-4 p-5 sm:p-6">
         <div className="flex flex-col gap-1">

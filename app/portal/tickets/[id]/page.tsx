@@ -206,8 +206,9 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
         {/* ---------------------------------------------------- the answer -- */}
         <PortalCard className="overflow-hidden">
           <div className="flex flex-col gap-5 p-4 sm:flex-row sm:p-6">
-            <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-xl bg-white sm:size-36 sm:aspect-auto">
-              <Image src={devicePicture(ticket.asset)} alt="" fill sizes="(max-width: 640px) 100vw, 144px" className="object-contain p-3" priority />
+            {/* A small picture on a phone, so the status and Pay are on the first screen. */}
+            <div className="relative aspect-[4/3] w-32 shrink-0 overflow-hidden rounded-xl bg-white sm:size-36 sm:aspect-auto">
+              <Image src={devicePicture(ticket.asset)} alt="" fill sizes="(max-width: 640px) 128px, 144px" className="object-contain p-2 sm:p-3" priority />
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <div className="flex flex-wrap items-center gap-2">

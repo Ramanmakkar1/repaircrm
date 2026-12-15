@@ -121,7 +121,7 @@ export function PageHeader({
       {actions ? (
         // Wraps instead of pushing the page sideways: on a tablet a header with
         // four buttons ran 40px past the screen edge.
-        <div className="flex min-w-0 flex-wrap items-center gap-2 sm:justify-end">{actions}</div>
+        <div className="flex min-w-0 flex-wrap items-center gap-2 sm:max-w-[65%] sm:flex-none sm:justify-end">{actions}</div>
       ) : null}
     </div>
   );
