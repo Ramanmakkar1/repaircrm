@@ -26,6 +26,8 @@ import { ProductGrid } from "./product-grid";
 import { SerialPickerDialog } from "./serial-picker-dialog";
 import { TicketPickerDialog } from "./ticket-picker-dialog";
 import { TillBill } from "./till-bill";
+import { DiscountDialog } from "./discount-dialog";
+import { discountLabel, saleDiscount, type SaleDiscount } from "./discount";
 import { PaidFooter, PaidWork, type TillSale } from "./till-paid";
 import {
   TenderForm,
@@ -69,6 +71,7 @@ export function Register({
   initialTicketId = null,
   canCreateCustomer = false,
   taxRateBps,
+  maxDiscountBps = null,
   cardReader,
 }: {
   products: PosProduct[];
@@ -82,6 +85,8 @@ export function Register({
   /** Front desk and owner: allow creating a new customer from the till picker. */
   canCreateCustomer?: boolean;
   taxRateBps: number;
+  /** The owner's ceiling on a till discount (Settings, Payments); null for none. */
+  maxDiscountBps?: number | null;
   /**
    * Whether this shop can take a card at a reader, and whether the platform is
    * on test keys (which is what makes Stripe offer a simulated reader). Both
@@ -96,6 +101,8 @@ export function Register({
   };
 }) {
   const [lines, setLines] = React.useState<CartLine[]>([]);
+  /** Money off the whole sale; the server prices it again (components/pos/discount.ts). */
+  const [discount, setDiscount] = React.useState<SaleDiscount | null>(null);
   const [addedCustomers, setAddedCustomers] = React.useState<PosCustomer[]>([]);
   const [customerId, setCustomerId] = React.useState<string | null>(null);
   const [ticketId, setTicketId] = React.useState<string | null>(null);
@@ -146,7 +153,16 @@ export function Register({
   // rate, which is 0% when they are exempt. The server resolves it again at
   // checkout — this keeps the cart honest while the cashier is looking at it.
   const effectiveTaxRateBps = customer ? customer.taxRateBps : taxRateBps;
-  const totals = calcTotals(lines, effectiveTaxRateBps);
+  // The discount as negative lines, so tax below is charged after it. An
+  // empty bill has nothing to take money off. If the cart changed under it
+  // (an amount now bigger than the bill) it shows none, and checkout would
+  // refuse it with the reason.
+  const activeDiscount = lines.length > 0 ? discount : null;
+  const priced = saleDiscount(lines, activeDiscount, maxDiscountBps);
+  const discountLines = priced.ok ? priced.lines : [];
+  const discountCents = priced.ok ? priced.cents : 0;
+  const discountShown = activeDiscount && discountCents > 0 ? { label: discountLabel(activeDiscount), cents: discountCents } : null;
+  const totals = calcTotals([...lines, ...discountLines], effectiveTaxRateBps);
 
   // Money already on account against the repair being billed. It comes off the
   // total before the drawer opens, so the customer is only asked for the rest.
@@ -436,8 +452,9 @@ export function Register({
   const clearCart = () => {
     // One tap used to throw away a pile of scanned items for good. The cart
     // only lives in this component, so putting it back is exact.
-    const before = { lines, ticketId, customerId };
+    const before = { lines, ticketId, customerId, discount };
     setLines([]);
+    setDiscount(null);
     setTicketId(null);
     setError(null);
     scanRef.current?.focus();
@@ -445,6 +462,7 @@ export function Register({
       message: "Cart cleared",
       undo: async () => {
         setLines(before.lines);
+        setDiscount(before.discount);
         setTicketId(before.ticketId);
         setCustomerId(before.customerId);
       },
@@ -475,8 +493,9 @@ export function Register({
       method,
       reference: null,
       tenderedCents: null,
+      discount: activeDiscount,
     }),
-    [lines, customerId],
+    [lines, customerId, activeDiscount],
   );
 
   /** Rings the sale up. Shared by the keyed-in tenders and the card reader. */
@@ -519,6 +538,7 @@ export function Register({
         ticketNumber: result.ticketNumber,
         lines,
         totals,
+        discount: activeDiscount && discountCents > 0 ? { label: discountLabel(activeDiscount), cents: discountCents } : null,
         taxRateBps: effectiveTaxRateBps,
         customerId,
         customerLabel: customer?.label ?? null,
@@ -530,11 +550,12 @@ export function Register({
       setReceipt(null);
       setPaying(false);
       setLines([]);
+      setDiscount(null);
       setCustomerId(null);
       setTicketId(null);
       return { ok: true };
     },
-    [cartPayload, lines, totals, effectiveTaxRateBps, customerId, customer, attachedTicket],
+    [cartPayload, lines, totals, activeDiscount, discountCents, effectiveTaxRateBps, customerId, customer, attachedTicket],
   );
 
   const confirmTender = ({
@@ -756,6 +777,7 @@ export function Register({
         lines={sale.lines}
         products={products}
         totals={sale.totals}
+        discount={sale.discount ?? null}
         taxRateBps={sale.taxRateBps}
         depositCents={sale.depositAppliedCents}
         dueCents={sale.totalCents - sale.depositAppliedCents}
@@ -812,6 +834,7 @@ export function Register({
         lines={lines}
         products={products}
         totals={totals}
+        discount={discountShown}
         taxRateBps={effectiveTaxRateBps}
         depositCents={depositCents}
         dueCents={dueCents}
@@ -855,6 +878,10 @@ export function Register({
         lines={lines}
         products={products}
         totals={totals}
+        discount={discountShown}
+        discountControl={
+          <DiscountDialog lines={lines} discount={activeDiscount} maxBps={maxDiscountBps} onApply={setDiscount} disabled={pending} />
+        }
         taxRateBps={effectiveTaxRateBps}
         depositCents={depositCents}
         dueCents={dueCents}

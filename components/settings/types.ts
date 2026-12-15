@@ -253,6 +253,8 @@ export type PaymentsTabConfig = {
   hasReaderLocation: boolean;
   /** What the Card button does: send to a machine, or show the amount to key in. */
   cardMachine: CardMachineSetting;
+  /** The most a sale at the till can be discounted, in basis points; null for no limit. */
+  maxDiscountBps: number | null;
   /** True when a card can be saved against a customer today. */
   cardOnFileReady: boolean;
   /** The automatic payment-confirmation setup, and whether it finished. */

@@ -24,6 +24,8 @@ export type TillSale = {
   ticketNumber?: number | null;
   lines: CartLine[];
   totals: Totals;
+  /** Money that came off the sale, for the paid bill's Discount line. */
+  discount?: { label: string; cents: number } | null;
   taxRateBps: number;
   customerId: string | null;
   customerLabel: string | null;

@@ -14,6 +14,7 @@ import { verifySquarePosTerminalCheckout } from "@/lib/payments/square";
 import { withNextNumber } from "@/lib/sequence";
 import { resolveTaxRate } from "@/lib/tax";
 import { isStockTracked } from "@/lib/inventory/stock-moves";
+import { readMaxDiscountBps, saleDiscount } from "@/components/pos/discount";
 import {
   SerialError,
   markInvoiceSerialsSold,
@@ -119,6 +120,18 @@ const checkoutSchema = z.object({
    */
   terminalPaymentIntentId: z.string().trim().min(1).nullable().optional().default(null),
   squareTerminalCheckoutId: z.string().trim().min(1).nullable().optional().default(null),
+  /**
+   * Money off the whole sale: a percentage (basis points) or an amount. The
+   * server prices it again from its own lines (components/pos/discount.ts).
+   */
+  discount: z
+    .discriminatedUnion("kind", [
+      z.object({ kind: z.literal("percent"), bps: z.number().int().min(1).max(10_000) }),
+      z.object({ kind: z.literal("amount"), cents: z.number().int().min(1).max(100_000_000) }),
+    ])
+    .nullable()
+    .optional()
+    .default(null),
 });
 
 /** Errors safe to show at the counter. Anything else becomes a generic message. */
@@ -345,7 +358,7 @@ async function resolveSale(
   const [shop, taxRates] = await Promise.all([
     tx.shop.findUnique({
       where: { id: shopId },
-      select: { taxRateBps: true },
+      select: { taxRateBps: true, settings: true },
     }),
     tx.taxRate.findMany({
       where: { shopId },
@@ -364,6 +377,16 @@ async function resolveSale(
     customer: saleCustomer,
   });
   const taxRateBps = tax.taxRateBps;
+
+  // ---------------------------------------------------------- discount
+  // Written as negative lines, shared between the taxed and untaxed part of
+  // the bill, so tax below is charged after the discount.
+  const discount = saleDiscount(lines, sale.discount, readMaxDiscountBps(shop?.settings));
+  if (!discount.ok) throw new SaleError(discount.error);
+  for (const line of discount.lines) {
+    lines.push({ ...line, productId: null, warrantyDays: null, ticketChargeId: null, serial: null, tracksStock: false });
+  }
+
   const totals = calcTotals(lines, taxRateBps);
 
   if (totals.totalCents <= 0) {

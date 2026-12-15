@@ -5,6 +5,7 @@ import { requireMoneyUser } from "@/lib/money-guard";
 import { locationWhere } from "@/lib/location";
 import { paymentsLive, readTerminalLocationId, stripeTestMode } from "@/lib/payments";
 import { readCardMachine } from "@/lib/payments/card-machine";
+import { readMaxDiscountBps } from "@/components/pos/discount";
 import { listSquareDevices, squareConnectionStatus } from "@/lib/payments/square";
 import { Register } from "@/components/pos/register";
 import { customerLabel } from "@/components/billing/queries";
@@ -263,6 +264,7 @@ export default async function PosPage({
           taxExempt: c.taxExempt,
         };
       })}
+      maxDiscountBps={readMaxDiscountBps(shop?.settings)}
       // The reader option appears only for a shop that has actually registered
       // one — an empty Terminal Location means no hardware was ever paired, and
       // a dead button on every till in the world is not a feature. `testMode`

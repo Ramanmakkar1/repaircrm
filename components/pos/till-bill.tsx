@@ -47,6 +47,8 @@ export function TillBill({
   onRemoveTicket,
   disabled = false,
   emptyHint = "Tap a product or scan a barcode.",
+  discount = null,
+  discountControl = null,
   footer,
   className,
 }: {
@@ -75,6 +77,10 @@ export function TillBill({
   onRemoveTicket?: () => void;
   disabled?: boolean;
   emptyHint?: string;
+  /** Money off the sale (components/pos/discount.ts). `totals` already has it taken off. */
+  discount?: { label: string; cents: number } | null;
+  /** The "Add discount" opener, while the sale is being built. */
+  discountControl?: React.ReactNode;
   footer: React.ReactNode;
   className?: string;
 }) {
@@ -242,7 +248,10 @@ export function TillBill({
 
       {/* ------------------------------------------------------------ totals */}
       <div className="flex shrink-0 flex-col gap-1.5 border-t border-border px-5 pb-3 pt-3.5">
-        <Row label="Subtotal" value={formatCents(totals.subtotalCents)} />
+        {/* The subtotal before the discount: the discount is its own line below it. */}
+        <Row label="Subtotal" value={formatCents(totals.subtotalCents + (discount?.cents ?? 0))} />
+        {discount && discount.cents > 0 ? <Row label={`Discount (${discount.label})`} value={`−${formatCents(discount.cents)}`} good /> : null}
+        {discountControl && !empty ? <div className="-my-1 flex">{discountControl}</div> : null}
         <Row label={`Tax (${formatBps(taxRateBps)})`} value={formatCents(totals.taxCents)} />
         {depositCents > 0 ? <Row label="Deposit paid" value={`−${formatCents(depositCents)}`} good /> : null}
         <div className="mt-1.5 flex items-center justify-between gap-4 rounded-xl bg-surface-hover px-3.5 py-2.5">

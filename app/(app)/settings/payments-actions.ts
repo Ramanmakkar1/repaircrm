@@ -323,3 +323,58 @@ export async function setCardMachineAction(input: {
         : "Saved. Card payments now go straight to your connected machine.",
   };
 }
+
+/**
+ * The most a sale at the till can be discounted, as a percentage (owner only).
+ * Stored in `Shop.settings.maxDiscountBps`, merged, never replaced; read by the
+ * register and again by the sale itself (components/pos/discount.ts). Empty
+ * means no limit.
+ */
+export async function setMaxDiscountAction(input: { percent: string }): Promise<PaymentsActionResult> {
+  const { shopId, userId, role } = await requireUser();
+  if (role !== "OWNER") {
+    return { ok: false, error: "Only the shop owner can change the discount limit." };
+  }
+  const raw = String(input?.percent ?? "").replace(/[%\s]/g, "");
+  let maxDiscountBps: number | null = null;
+  if (raw !== "") {
+    const percent = Number.parseFloat(raw);
+    if (!Number.isFinite(percent) || percent < 0 || percent > 100) {
+      return { ok: false, error: "Enter a percentage from 0 to 100, or leave it empty for no limit." };
+    }
+    maxDiscountBps = percent >= 100 ? null : Math.round(percent * 100);
+  }
+
+  const shop = await db.shop.findUnique({ where: { id: shopId }, select: { settings: true } });
+  if (!shop) return { ok: false, error: "Shop not found." };
+  const current =
+    shop.settings && typeof shop.settings === "object" && !Array.isArray(shop.settings)
+      ? (shop.settings as Record<string, unknown>)
+      : {};
+  const next = { ...current };
+  if (maxDiscountBps === null) delete next.maxDiscountBps;
+  else next.maxDiscountBps = maxDiscountBps;
+
+  await db.shop.update({ where: { id: shopId }, data: { settings: next as Prisma.InputJsonValue } });
+  await audit({
+    shopId,
+    userId,
+    action: "settings.updated",
+    entity: "settings",
+    entityId: shopId,
+    summary: maxDiscountBps === null ? "Till discounts: no limit" : `Till discounts: at most ${maxDiscountBps / 100}%`,
+    meta: { section: "payments", maxDiscountBps },
+  });
+
+  revalidatePath("/settings");
+  revalidatePath("/pos");
+  return {
+    ok: true,
+    message:
+      maxDiscountBps === null
+        ? "Saved. Staff can give any discount at the till."
+        : maxDiscountBps === 0
+          ? "Saved. Discounts at the till are turned off."
+          : `Saved. A sale can be discounted by up to ${maxDiscountBps / 100}%.`,
+  };
+}

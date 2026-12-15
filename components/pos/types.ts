@@ -8,6 +8,7 @@
  */
 
 import { isStockTracked } from "@/lib/inventory/stock-moves";
+import type { SaleDiscount } from "./discount";
 
 export type TenderMethod = "CASH" | "CARD" | "CHECK" | "OTHER" | "CREDIT" | "SPLIT";
 
@@ -228,6 +229,8 @@ export type CheckoutInput = {
   terminalPaymentIntentId?: string | null;
   /** Completed Square Terminal checkout, verified again by the server. */
   squareTerminalCheckoutId?: string | null;
+  /** Money off the whole sale (components/pos/discount.ts); priced again by the server. */
+  discount?: SaleDiscount | null;
 };
 
 export type CheckoutResult =

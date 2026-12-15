@@ -25,6 +25,7 @@ import {
   WEBHOOK_EVENTS,
 } from "@/lib/payments";
 import { readCardMachine } from "@/lib/payments/card-machine";
+import { readMaxDiscountBps } from "@/components/pos/discount";
 import { readAutomation } from "@/lib/jobs";
 import { readInboundEmail } from "@/app/api/inbound/_lib/shop";
 import { readUiPrefs } from "@/lib/prefs";
@@ -397,6 +398,7 @@ export default async function SettingsPage({
     readersError: readers && !readers.ok ? readers.reason : null,
     hasReaderLocation: Boolean(readTerminalLocationId(shop.settings)),
     cardMachine: readCardMachine(shop.settings),
+    maxDiscountBps: readMaxDiscountBps(shop.settings),
     // A card can only be saved when the whole online path works — the setup
     // page is a Checkout Session and the card arrives on a confirmation from
     // Stripe, which a connected shop now gets from its own endpoint.

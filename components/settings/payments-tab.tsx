@@ -40,6 +40,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { attentionBorder } from "@/components/settings/card-attention";
 import { CardMachineModeCard } from "@/components/settings/card-machine-mode-card";
+import { MaxDiscountCard } from "@/components/settings/max-discount-card";
 import { DeviceAccessCard } from "@/components/settings/device-access-card";
 import type { CardMachineSetting } from "@/lib/payments/card-machine";
 import { StatusTile } from "./status-tile";
@@ -208,6 +209,7 @@ export function PaymentsTab({
         }}
         action={setCardMachineAction}
       />
+      <MaxDiscountCard maxDiscountBps={config.maxDiscountBps} />
       <ProviderCatalogCard
         config={config}
         disconnectSquareAction={disconnectSquareAction}
