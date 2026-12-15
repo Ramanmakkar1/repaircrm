@@ -17,6 +17,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { IconChip } from "@/components/ui/chip";
+import { cn } from "@/components/ui/cn";
 import { Label } from "@/components/ui/label";
 import { SaveBar, type SaveBarState } from "./save-bar";
 import { ShareLinkActions } from "./share-link";
@@ -328,6 +329,7 @@ function WebsiteSnippet({
 }) {
   const [copied, setCopied] = React.useState(false);
   const [showForm, setShowForm] = React.useState(false);
+  const offNoteId = React.useId();
 
   async function copy() {
     try {
@@ -351,14 +353,31 @@ function WebsiteSnippet({
         &ldquo;Book a repair&rdquo; button to the corner of every page.
       </p>
 
+      {/* While the shop link is off the button the code adds opens an empty page,
+          so the code is greyed out and cannot be copied, with the reason beside it (QA hand-off 9). */}
+      {enabled ? null : (
+        <p id={offNoteId} className="rounded-md bg-status-in-progress-bg px-4 py-3 text-[14px] leading-relaxed text-status-in-progress-fg">
+          Your shop link is off, so this button would open an empty page. Switch your shop link on above and save, then copy the code.
+        </p>
+      )}
+
       <div>
-        <Button variant="outline" className="h-10 px-3.5 pointer-coarse:h-12" onClick={copy}>
+        <Button
+          variant="outline"
+          className="h-10 px-3.5 pointer-coarse:h-12"
+          onClick={copy}
+          disabled={!enabled}
+          aria-describedby={enabled ? undefined : offNoteId}
+        >
           {copied ? <ACTIONS.save aria-hidden /> : <ACTIONS.copy aria-hidden />}
           {copied ? "Copied" : "Copy the website code"}
         </Button>
       </div>
 
-      <div className="flex flex-col gap-2 rounded-lg border border-border bg-surface-hover px-4 py-3">
+      <div
+        aria-disabled={enabled ? undefined : true}
+        className={cn("flex flex-col gap-2 rounded-lg border border-border bg-surface-hover px-4 py-3", !enabled && "select-none opacity-50")}
+      >
         <span className="text-label font-semibold text-muted-foreground">
           For your web person: paste this line just before the closing{" "}
           <code className="rounded-sm bg-surface px-1 py-0.5 font-mono text-label text-foreground">&lt;/body&gt;</code>{" "}

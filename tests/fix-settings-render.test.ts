@@ -270,6 +270,16 @@ describe("Shop link", () => {
     expect(markup.match(/data-save-bar=""/g)).toHaveLength(1);
   });
 
+  it("greys out the website code, with the reason, while the shop link is off (QA hand-off 9)", () => {
+    const off = split(html(h(ConnectTab, { config }))).technical;
+    expect(text(off)).toContain("Your shop link is off");
+    expect(off).toMatch(/<button[^>]*disabled=""[^>]*>(?:(?!<\/button>).)*Copy the website code/s);
+    expect(off).toContain('aria-disabled="true"');
+    const on = split(html(h(ConnectTab, { config: { ...config, hub: { ...config.hub, enabled: true } } }))).technical;
+    expect(text(on)).not.toContain("Your shop link is off");
+    expect(on).not.toContain("select-none opacity-50");
+  });
+
   it("never says 'Not available on this server', and gives a next step", () => {
     const markup = text(html(h(ConnectTab, { config })));
     expect(markup).not.toContain("Not available on this server");
