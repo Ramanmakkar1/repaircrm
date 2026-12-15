@@ -31,5 +31,5 @@ export async function GET(request: Request) {
     ]);
   }
 
-  return csvResponse(rows, `repairpilot-tech-${scope.fileRange}.csv`);
+  return csvResponse(rows, `repairshelper-tech-${scope.fileRange}.csv`);
 }

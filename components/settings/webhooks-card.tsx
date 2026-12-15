@@ -533,7 +533,7 @@ function AddDialog({
               id="webhook-url"
               value={url}
               onChange={(event) => setUrl(event.target.value)}
-              placeholder="https://example.com/hooks/repairpilot"
+              placeholder="https://example.com/hooks/repairshelper"
               autoFocus
             />
           </div>

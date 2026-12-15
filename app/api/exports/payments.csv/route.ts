@@ -103,6 +103,6 @@ export async function GET(request: Request) {
 
   return csvResponse(
     rows,
-    `repairpilot-payments-${range.fromValue}-to-${range.toValue}.csv`,
+    `repairshelper-payments-${range.fromValue}-to-${range.toValue}.csv`,
   );
 }
