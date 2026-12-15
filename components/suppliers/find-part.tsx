@@ -26,7 +26,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
 import { formatCents } from "@/lib/money";
-import type { PartSearch, PartSearchResult } from "@/lib/suppliers/service";
+import type { PartSearch, PartSearchResult, SupplierCoverage } from "@/lib/suppliers/service";
 
 import { FIELD_CLASS, Field, StockPill, agoWords, centsFromInput } from "./supplier-ui";
 
@@ -45,12 +45,15 @@ export function FindPart({
   isOwner,
   canMoney,
   connected,
+  coverage = [],
 }: {
   context: FindPartContext;
   initialQuery: string;
   isOwner: boolean;
   canMoney: boolean;
   connected: number;
+  /** Connected suppliers this search cannot reach live, one line each (lib/suppliers/service.ts). */
+  coverage?: SupplierCoverage[];
 }) {
   const [query, setQuery] = React.useState(initialQuery);
   const [search, setSearch] = React.useState<(PartSearch & { showCost: boolean }) | null>(null);
@@ -109,6 +112,23 @@ export function FindPart({
             actionHref={isOwner ? "/settings/integrations/suppliers" : undefined}
           />
         </Card>
+      ) : null}
+
+      {coverage.length ? (
+        <ul aria-label="Suppliers not searched live" className="flex flex-col gap-1.5 rounded-lg bg-surface-hover px-4 py-3">
+          {coverage.map((line) => (
+            <li key={line.vendorName} className="flex flex-wrap items-baseline gap-x-2 text-[14px] leading-relaxed text-muted-foreground">
+              <span>
+                <span className="font-semibold text-foreground">{line.vendorName}</span>: {line.message}
+              </span>
+              {isOwner ? (
+                <Link href="/settings/integrations/suppliers" className="inline-flex items-center font-semibold text-accent hover:underline pointer-coarse:min-h-11">
+                  Set up
+                </Link>
+              ) : null}
+            </li>
+          ))}
+        </ul>
       ) : null}
 
       {search?.problems.length ? (

@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 
 import { rankOffers, searchTerms } from "./catalogue";
 import { driverFor } from "./drivers";
+import { presetFor } from "./registry";
 import { openCredentials } from "./secrets";
 import {
   SupplierError,
@@ -145,6 +146,56 @@ export type PartSearch = {
   problems: { vendorName: string; message: string }[];
   connected: number;
 };
+
+/**
+ * One line for a connected supplier that Find a part cannot search live, so a
+ * supplier is never left out of the results without a word (QA hand-off 10).
+ */
+export type SupplierCoverage = { vendorName: string; message: string };
+
+/**
+ * The words for one connection. Pure, so the rules are tested on their own:
+ *
+ *   live API                 nothing to say
+ *   API driver, no keys      "add API keys to search live" (and the price list, if there is one, is searched instead)
+ *   price list               nothing to say once imported; "import a price list to search it" until then
+ */
+export function coverageLine(input: { vendorName: string; hasApi: boolean; live: boolean; priceListRows: number }): SupplierCoverage | null {
+  const { vendorName, hasApi, live, priceListRows } = input;
+  if (live) return null;
+  if (hasApi) {
+    return {
+      vendorName,
+      message:
+        priceListRows > 0
+          ? "searched from your price list. Add API keys to search live."
+          : "add API keys to search live, or import a price list.",
+    };
+  }
+  if (priceListRows > 0) return null;
+  return { vendorName, message: "import a price list to search it." };
+}
+
+/** Every connected supplier that cannot be searched live right now, in words. */
+export async function supplierCoverage(shopId: string): Promise<SupplierCoverage[]> {
+  const connections = await db.supplierConnection.findMany({
+    where: { shopId, status: { not: "disconnected" } },
+    select: { id: true, driver: true, credentials: true, settings: true, vendor: { select: { name: true } } },
+    orderBy: { createdAt: "asc" },
+  });
+  const lines = await Promise.all(
+    connections.map(async (connection) => {
+      const [priceListRows, live] = await Promise.all([
+        db.supplierPart.count({ where: { shopId, connectionId: connection.id } }),
+        driverContext(shopId, connection)
+          .then((ctx) => driverFor(connection.driver).liveSearch(ctx))
+          .catch(() => false),
+      ]);
+      return coverageLine({ vendorName: connection.vendor.name, hasApi: presetFor(connection.driver).hasApi, live, priceListRows });
+    }),
+  );
+  return lines.filter((line): line is SupplierCoverage => line !== null);
+}
 
 /** Live answers are remembered, so they can be added and reordered by id like catalogue rows. */
 async function rememberOffers(shopId: string, connectionId: string, offers: readonly SupplierOffer[]): Promise<void> {

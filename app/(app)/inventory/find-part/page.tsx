@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { canSeeMoney } from "@/lib/money-access";
+import { supplierCoverage } from "@/lib/suppliers/service";
 
 export const metadata: Metadata = { title: "Find a part · Repairs helper" };
 export const dynamic = "force-dynamic";
@@ -41,6 +42,8 @@ export default async function FindPartPage({
       : null,
     db.supplierConnection.count({ where: { shopId, status: { not: "disconnected" } } }),
   ]);
+  // A line for each connected supplier the search cannot reach live (no API keys, no price list).
+  const coverage = connected > 0 ? await supplierCoverage(shopId) : [];
 
   const context: FindPartContext = {
     ticket: ticket ? { id: ticket.id, number: ticket.number } : null,
@@ -80,6 +83,7 @@ export default async function FindPartPage({
         isOwner={role === "OWNER"}
         canMoney={canSeeMoney(role)}
         connected={connected}
+        coverage={coverage}
       />
     </div>
   );
