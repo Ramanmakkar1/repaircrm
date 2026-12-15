@@ -87,13 +87,14 @@ describe("page headers: one system", () => {
 });
 
 describe("phone tab bar", () => {
-  it("lights exactly one tab on every screen: Home, money screens under Sell, the rest under More", () => {
+  it("lights exactly one tab on every screen: Home, the till under POS, the rest under More", () => {
     const tabs = phoneTabs("OWNER");
     const keys = tabs.map((tab) => tab.key);
     expect(activeTab(tabs, "/counter")).toBe("home");
     expect(activeTab(tabs, "/pos")).toBe("sell");
-    expect(activeTab(tabs, "/invoices/i1")).toBe("sell");
-    expect(activeTab(tabs, "/estimates")).toBe("sell");
+    // Invoices and Quotes are opened from More, so More lights on them (QA hand-off 1).
+    expect(activeTab(tabs, "/invoices/i1")).toBe("more");
+    expect(activeTab(tabs, "/estimates")).toBe("more");
     expect(activeTab(tabs, "/appointments")).toBe("repairs");
     expect(activeTab(tabs, "/counter/tools")).toBe("more");
     // More carries the rail places without a tab (Customers, Stock, Reports) and Settings.
@@ -120,7 +121,7 @@ describe("phone tab bar", () => {
   });
 
   it("calls the assistant Ask, labels at 12.5px, and still renders without the shell's provider", () => {
-    nav.path = "/invoices/i1";
+    nav.path = "/pos/drawers";
     const out = html(createElement(MobileNavigation, { role: "OWNER" }));
     expect(out).toContain(">Ask</button>");
     expect(out).toContain("text-caption");
@@ -281,5 +282,23 @@ describe("tap feedback and the keyboard", () => {
 describe("dead shell code is gone", () => {
   it.each(["components/shell/topbar.tsx", "components/shell/sidebar.tsx", "components/shell/nav-links.tsx", "components/shell/new-menu.tsx", "components/shell/nav-items.ts", "components/search/search-trigger.tsx", "components/counter/simple-mode-button.tsx"])("%s", (path) => {
     expect(() => read(path)).toThrow();
+  });
+});
+
+describe("sidebar lights the screen you are on", () => {
+  it("lights More on the More-hub tools (Shop overview, invoices, quotes), not Reports or POS", async () => {
+    const { railCurrent } = await import("@/components/shell/app-rail");
+    const { activeCoreHref, tillRail } = await import("@/components/shell/rail-items");
+    const { items, settings } = tillRail("OWNER");
+    const lit = (path: string) => railCurrent([...items, settings], path) ?? activeCoreHref(items, path);
+    expect(lit("/dashboard")).toBe("/counter/tools");
+    expect(lit("/invoices/i1")).toBe("/counter/tools");
+    expect(lit("/estimates/e1")).toBe("/counter/tools");
+    expect(lit("/pos")).toBe("/pos");
+    expect(lit("/reports")).toBe("/reports");
+    expect(lit("/tickets/t1")).toBe("/tickets");
+    expect(lit("/appointments")).toBe("/tickets");
+    expect(lit("/inventory/vendors")).toBe("/inventory");
+    expect(lit("/settings")).toBe("/settings");
   });
 });

@@ -231,17 +231,25 @@ export function tillRail(
   shopType: ShopTypeId = "phone_tablet",
   enabledModules?: Partial<EnabledModules>,
 ): { items: RailItem[]; settings: RailItem } {
-  const { core, settings } = tailoredRail(role, shopType, enabledModules);
-  const places = core.filter((item) => item.href !== "/counter");
+  const { core, more, settings } = tailoredRail(role, shopType, enabledModules);
+  // POS no longer borrows Invoices and Quotes: those screens are opened from
+  // More, so More is what lights on them (the same on the rail and the phone).
+  const places = core
+    .filter((item) => item.href !== "/counter")
+    .map((item) => (item.href === "/pos" ? { ...item, also: (item.also ?? []).filter((href) => href !== "/invoices" && href !== "/estimates") } : item));
   const sell = places.find((item) => item.href === "/pos");
   const items: RailItem[] = [
     HOME_ITEM,
-    ...(sell ? [{ ...sell, also: [...new Set([...(sell.also ?? []), "/invoices", "/estimates"])] }, ...places.filter((item) => item !== sell)] : places),
+    ...(sell ? [sell, ...places.filter((item) => item !== sell)] : places),
   ];
   if (!items.some((item) => item.href === "/reports")) {
-    items.push({ label: "Reports", href: "/reports", icon: ICONS.reports, also: ["/dashboard"] });
+    items.push({ label: "Reports", href: "/reports", icon: ICONS.reports });
   }
-  items.push({ label: "More", href: "/counter/tools", icon: LayoutGrid });
+  // Every tool in the More hub lights More while it is open (/dashboard,
+  // /invoices, /estimates…), unless a rail place owns or carries it already.
+  const placed = new Set(items.flatMap((item) => [item.href, ...(item.also ?? [])]));
+  const carried = more.map((item) => item.href.split("?")[0]).filter((href) => href !== "/settings" && !placed.has(href));
+  items.push({ label: "More", href: "/counter/tools", icon: LayoutGrid, also: [...new Set(carried)] });
   return { items, settings };
 }
 
