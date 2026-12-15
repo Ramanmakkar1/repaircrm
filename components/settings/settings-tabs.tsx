@@ -39,6 +39,7 @@ import { WorkflowTab } from "./workflow-tab";
 import { DEFAULT_DEVICE_KINDS, visibleDeviceKinds, type DeviceKind } from "@/lib/intake-options";
 import type { ChecklistTemplateItem } from "./checklists-card";
 import type { SlaHours } from "@/lib/sla";
+import { canManageSavedReplies } from "@/lib/saved-replies-access";
 import type { TaxRateOption } from "@/lib/tax";
 import type { AuditPage } from "./audit-types";
 import type { ProfileValues } from "./profile-types";
@@ -173,7 +174,7 @@ export function SettingsTabs({
   const pathname = usePathname();
 
   const isOwner = role === "OWNER";
-  const canManageCanned = isOwner || role === "FRONT_DESK";
+  const canManageCanned = canManageSavedReplies(role);
 
   const panels = panelsForRole(role);
   const pages = pagesForRole(role);

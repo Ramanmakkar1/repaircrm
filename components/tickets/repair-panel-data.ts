@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { calcTotals } from "@/lib/money";
+import { canManageSavedReplies } from "@/lib/saved-replies-access";
 import { canSeeMoney } from "@/lib/money-access";
 import { jobActionTicketSelect, loadJobActionContext, type JobActionContext } from "./job-action-context";
 import { deviceImageSource } from "@/lib/inventory/product-images";
@@ -70,7 +71,7 @@ export async function loadRepairPanel(input: {
   });
   if (!ticket) return null;
 
-  const job = await loadJobActionContext({ shopId, showMoney, ticket });
+  const job = await loadJobActionContext({ shopId, showMoney, canManageReplies: canManageSavedReplies(role), ticket });
   const timeZone = job.shop?.timezone ?? null;
   const device = deviceName(ticket.asset);
   const customer = customerLabel(ticket.customer);

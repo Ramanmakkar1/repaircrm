@@ -31,9 +31,10 @@ import { EMPTY_STATE, type ActionState } from "./action-state";
 export type Canned = { id: string; title: string; body: string };
 
 /**
- * Inline management for the shop's canned replies, so a tech can add the phrase
- * they just typed for the third time without leaving the ticket. A fuller
- * editor belongs in Settings later; this covers the moment it's actually needed.
+ * Inline management for the shop's canned replies, so the counter can add the
+ * phrase they just typed for the third time without leaving the ticket.
+ * Settings > Saved replies is the fuller editor. Rendered only for the roles
+ * that may manage the list (lib/saved-replies-access.ts); the actions check again.
  *
  * Radix portals the dialog to <body>, so the form inside is never nested in the
  * composer's form — which would be invalid HTML and silently break submission.
@@ -58,8 +59,12 @@ export function CannedManager({ responses }: { responses: Canned[] }) {
    */
   async function remove(response: Canned) {
     setRemoving(response.id);
-    await deleteCannedResponseAction(response.id);
+    const deleted = await deleteCannedResponseAction(response.id);
     setRemoving(null);
+    if (deleted.error) {
+      toast.error(deleted.error);
+      return;
+    }
     router.refresh();
 
     toastWithUndo({

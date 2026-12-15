@@ -9,6 +9,7 @@ import { labourAmountCents, readLabourSettings, roundSecondsUp } from "@/lib/lab
 import { activeLocations } from "@/lib/location";
 import { calcTotals, formatCents } from "@/lib/money";
 import { canSeeMoney } from "@/lib/money-access";
+import { canManageSavedReplies } from "@/lib/saved-replies-access";
 import { smsDriverName } from "@/lib/comms/config";
 import { customerWarranties } from "@/lib/warranty";
 import { readUiPrefs } from "@/lib/prefs";
@@ -153,6 +154,8 @@ export default async function TicketDetailPage({
   // balance or an invoice: the money is not loaded for them at all
   // (lib/money-access.ts).
   const showMoney = canSeeMoney(role);
+  // Owner and front desk add and delete saved replies; everyone else only picks one (as in Settings).
+  const canManageReplies = canManageSavedReplies(role);
 
   // findFirst (not findUnique) so an id belonging to another shop 404s instead
   // of leaking a row — see the tenancy contract in lib/db.ts.
@@ -334,7 +337,7 @@ export default async function TicketDetailPage({
     // The shop row, the canned replies and the next step of this repair: the
     // same loader the side panel on the Repairs board uses, so the two never
     // offer a different next step for the same repair.
-    loadJobActionContext({ shopId, showMoney, ticket }),
+    loadJobActionContext({ shopId, showMoney, canManageReplies, ticket }),
     db.user.findMany({
       where: { shopId, active: true },
       orderBy: { name: "asc" },
@@ -920,6 +923,7 @@ export default async function TicketDetailPage({
                       currentStatus={ticket.status}
                       statuses={statuses}
                       cannedResponses={cannedResponses}
+                      canManageReplies={canManageReplies}
                       customerEmail={ticket.customer.email}
                       initialPublic={compose === "message"}
                       autoFocus={compose !== null}
@@ -1147,6 +1151,7 @@ export default async function TicketDetailPage({
               currentStatus={ticket.status}
               statuses={statuses}
               cannedResponses={cannedResponses}
+              canManageReplies={canManageReplies}
               customerEmail={ticket.customer.email}
             />
 

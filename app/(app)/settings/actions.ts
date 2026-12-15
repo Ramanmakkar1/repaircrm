@@ -11,6 +11,7 @@ import { hashPassword, requireUser } from "@/lib/auth";
 import { emailDriverName } from "@/lib/comms/config";
 import { db } from "@/lib/db";
 import { parseBps, parseCents } from "@/lib/money";
+import { canManageSavedReplies, SAVED_REPLIES_REFUSED } from "@/lib/saved-replies-access";
 import { percentProblem, priceProblem } from "@/lib/number-input";
 import {
   INVITE_TTL_MS,
@@ -80,9 +81,8 @@ async function ownerOnly() {
 
 async function cannedManager() {
   const session = await requireUser();
-  if (session.role !== "OWNER" && session.role !== "FRONT_DESK") {
-    return { session, denied: "Only an owner or front desk can manage saved replies." };
-  }
+  // The one rule for saved replies, shared with the repair screen (lib/saved-replies-access.ts).
+  if (!canManageSavedReplies(session.role)) return { session, denied: SAVED_REPLIES_REFUSED };
   return { session, denied: null as string | null };
 }
 

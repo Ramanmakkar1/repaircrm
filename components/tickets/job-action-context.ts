@@ -141,6 +141,8 @@ export function jobActionContext(input: {
   /** Shop.settings: the pipeline and the labour rate. */
   settings: unknown;
   cannedResponses: Canned[];
+  /** Owner and front desk may add and delete saved replies (lib/saved-replies-access.ts). Default false. */
+  canManageReplies?: boolean;
   showMoney: boolean;
   /** Whether the shop's text and email drivers really send (not the "log" driver). */
   sending: { sms: boolean; email: boolean };
@@ -238,6 +240,7 @@ export function jobActionContext(input: {
       customerName: firstName,
       customerEmail: ticket.customer.email,
       cannedResponses,
+      canManageReplies: input.canManageReplies === true,
       reach,
       handoverWarning,
     },
@@ -265,6 +268,8 @@ export function jobActionContext(input: {
 export async function loadJobActionContext(input: {
   shopId: string;
   showMoney: boolean;
+  /** Owner and front desk may add and delete saved replies; everyone may use them. */
+  canManageReplies?: boolean;
   ticket: JobActionTicket;
 }): Promise<
   JobActionContext & {
@@ -289,6 +294,7 @@ export async function loadJobActionContext(input: {
     ticket,
     settings: shop?.settings,
     cannedResponses,
+    canManageReplies: input.canManageReplies,
     showMoney,
     sending: { sms: smsDriverName() !== "log", email: emailDriverName() !== "log" },
   });

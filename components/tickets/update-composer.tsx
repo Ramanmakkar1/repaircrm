@@ -39,6 +39,7 @@ export function UpdateComposer({
   currentStatus,
   statuses,
   cannedResponses,
+  canManageReplies = false,
   customerEmail,
   easy = false,
   fixedStatus,
@@ -50,6 +51,11 @@ export function UpdateComposer({
   currentStatus: string;
   statuses: string[];
   cannedResponses: Canned[];
+  /**
+   * Owner and front desk: "Manage" beside the picker adds and deletes saved
+   * replies (lib/saved-replies-access.ts). Everyone else only picks one.
+   */
+  canManageReplies?: boolean;
   customerEmail: string | null;
   /**
    * Easy mode: no card, no status picker (the status row on the repair screen
@@ -184,7 +190,7 @@ export function UpdateComposer({
         <div className="flex min-w-[12rem] flex-1 flex-col gap-1.5">
           <div className="flex items-center justify-between">
             <Label htmlFor={cannedId}>Saved reply</Label>
-            <CannedManager responses={cannedResponses} />
+            {canManageReplies ? <CannedManager responses={cannedResponses} /> : null}
           </div>
           <Select value={cannedValue} onValueChange={applyCanned} disabled={cannedResponses.length === 0}>
             <SelectTrigger id={cannedId}>

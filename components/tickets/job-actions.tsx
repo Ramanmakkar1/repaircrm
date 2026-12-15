@@ -84,6 +84,7 @@ export function JobActionsProvider({
   customerName,
   customerEmail,
   cannedResponses,
+  canManageReplies = false,
   reach,
   handoverWarning = null,
   children,
@@ -97,6 +98,8 @@ export function JobActionsProvider({
   customerName: string;
   customerEmail: string | null;
   cannedResponses: Canned[];
+  /** Owner and front desk: the status sheet's composer offers "Manage" for saved replies. */
+  canManageReplies?: boolean;
   /**
    * How "it is ready" would reach the customer (consent and messaging checked
    * on the server). Without it the dialog offers the message, as it always did.
@@ -266,6 +269,7 @@ export function JobActionsProvider({
             fixedStatus={target}
             statuses={statuses}
             cannedResponses={cannedResponses}
+            canManageReplies={canManageReplies}
             customerEmail={customerEmail}
             onPosted={close}
           />

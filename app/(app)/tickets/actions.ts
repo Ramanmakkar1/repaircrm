@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { requireUser } from "@/lib/auth";
 import { canSeeMoney, MONEY_REFUSED } from "@/lib/money-access";
+import { canManageSavedReplies, SAVED_REPLIES_REFUSED } from "@/lib/saved-replies-access";
 import { checklistFromTemplate } from "@/lib/checklist";
 import { newRecordLocationId, validLocationId } from "@/lib/location";
 import { warrantyDaysByProduct } from "@/lib/warranty";
@@ -1368,11 +1369,17 @@ export async function saveCustomFieldsAction(
 // Canned responses
 // ---------------------------------------------------------------------------
 
+/**
+ * Adding and deleting a saved reply follow Settings > Saved replies: owner and
+ * front desk only (lib/saved-replies-access.ts). Anyone who can message the
+ * customer still USES a reply; that only copies its words, with no action here.
+ */
 export async function createCannedResponseAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const { shopId } = await requireUser();
+  const { shopId, role } = await requireUser();
+  if (!canManageSavedReplies(role)) return { error: SAVED_REPLIES_REFUSED };
 
   const title = str(formData, "title").slice(0, 120);
   const body = str(formData, "body").slice(0, 5000);
@@ -1393,16 +1400,18 @@ export async function createCannedResponseAction(
   return { ok: true };
 }
 
-export async function deleteCannedResponseAction(id: string): Promise<void> {
-  const { shopId } = await requireUser();
+export async function deleteCannedResponseAction(id: string): Promise<ActionState> {
+  const { shopId, role } = await requireUser();
+  if (!canManageSavedReplies(role)) return { error: SAVED_REPLIES_REFUSED };
 
   // Prisma reads `id: undefined` as "no filter", so without this guard a
   // malformed call would delete every canned response in the shop. The same
   // guard is on the settings and checklist deletes for the same reason.
-  if (typeof id !== "string" || !id) return;
+  if (typeof id !== "string" || !id) return { error: "That saved reply could not be found." };
 
   await db.cannedResponse.deleteMany({ where: { id, shopId } });
   revalidatePath("/tickets", "layout");
+  return { ok: true };
 }
 
 // ---------------------------------------------------------------------------
