@@ -863,4 +863,38 @@ export const PRINT_BASE_CSS = `
   .rf-sheet { padding: 0.4in 0.35in; min-height: 0; }
   .rf-cols { gap: 0.25in; }
 }
+
+/* Phones: a Letter-sized layout squeezed into 360px crushed the customer
+   column to one letter a line. On a phone screen (never on paper: this is
+   screen-only) the sheet stacks instead: masthead, customer, then the facts;
+   two-up fields and the sign lines go one under the other, and the toolbar
+   wraps to finger-sized buttons. The printed page is unchanged. */
+@media screen and (max-width: 640px) {
+  .print-root { padding: 0 8px; }
+  .rf-toolbar { flex-wrap: wrap; gap: 6px 8px; margin: 0 -8px; padding: 8px 12px; }
+  .rf-toolbar-title { display: none; }
+  .rf-toolbar-back { min-height: 44px; white-space: nowrap; }
+  .rf-toolbar-actions { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+  .rf-toolbar-print, .rf-toolbar-ghost, .rf-seg button, .rf-count { height: 44px; }
+  .rf-toolbar-actions .rf-toolbar-back { padding: 0 6px; }
+  .rf-sheet { margin: 12px auto 32px; padding: 22px 16px 20px; font-size: 10pt; }
+  .rf-band { flex-direction: column; gap: 12px; }
+  .rf-doc { text-align: left; }
+  .rf-doctype { font-size: 15pt; letter-spacing: 0.14em; margin-right: 0; }
+  .rf-cols { flex-direction: column; gap: 14px; }
+  .rf-meta { width: 100%; min-width: 0; max-width: none; }
+  .rf-fields, .rf-fields.is-3, .rf-fields.is-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rf-aging { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rf-wo-split { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .rf-wo-total { justify-content: flex-start; }
+  .rf-totals-wrap, .rf-totals-wrap.has-pay { flex-direction: column; align-items: stretch; gap: 14px; }
+  .rf-totals-panel { width: 100%; }
+  .rf-signs { flex-direction: column; gap: 16px; }
+  .rf-sign { width: 100% !important; }
+  .rf-foot { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .rf-foot-text { text-align: left; }
+  .rf-stub { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .rf-stub-code { text-align: left; max-width: 100%; overflow: hidden; }
+  .rf-items th, .rf-items td { padding-left: 4px; padding-right: 4px; }
+}
 `;

@@ -43,7 +43,7 @@ export function BackHomeControls({ path }: { path: string }) {
       <Button
         variant="outline"
         asChild
-        className={backIsHome ? "min-h-10 min-w-10 px-3 sm:hidden" : "min-h-10 min-w-10 px-3 sm:px-4"}
+        className={backIsHome ? "min-h-10 min-w-10 px-3 pointer-coarse:min-w-11 sm:hidden" : "min-h-10 min-w-10 px-3 pointer-coarse:min-w-11 sm:px-4"}
       >
         <Link href={href} aria-label={`Back to ${name}`} data-touch-control>
           <ArrowLeft aria-hidden className="size-5" />

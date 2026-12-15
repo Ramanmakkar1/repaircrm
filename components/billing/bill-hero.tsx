@@ -232,10 +232,11 @@ export function BillSummary({
  * beside it when there is one, so the next step is on screen however far the
  * bill has been scrolled. Phone only: from `sm` up the button is in the summary.
  *
- * `sticky`, not `fixed`, for the reason the register's pay bar gives: it lives
- * in the page's own column so it can never cover the bar or the rail. The
- * shell's <main> carries 7rem of bottom padding and `sticky` measures from
- * inside it; the negative offset puts the bar 12px off the real edge.
+ * The same edge-to-edge frosted bar as every other pinned action
+ * (`.rf-sticky-bar`, the customer page's New repair): a floating card with a
+ * gap under it let the bill's lines show through above the tab bar and read
+ * as the card sitting on top of them. Phone only, where there is no rail; the
+ * shell's <main> keeps 7rem of bottom padding so the last line scrolls clear.
  */
 export function PinnedAction({
   caption,
@@ -248,7 +249,7 @@ export function PinnedAction({
     <div
       role="region"
       aria-label="Next step"
-      className="sticky bottom-[-6.25rem] z-20 -mx-1 flex items-center gap-3 rounded-xl border border-border-strong bg-surface p-2.5 shadow-lg sm:hidden print:hidden"
+      className="rf-sticky-bar flex items-center gap-3 sm:hidden print:hidden"
     >
       {caption ? (
         <div className="flex shrink-0 flex-col pl-1.5">

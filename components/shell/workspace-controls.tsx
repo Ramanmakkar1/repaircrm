@@ -53,8 +53,9 @@ export function WorkspaceControls({ user, locations, currentLocationId, prefs, o
       {/* An empty slot (the shop's name is in the sidebar at xl; Home is in it from md) is hidden so it takes no gap. */}
       <div className={cn("flex min-w-0 shrink items-center gap-2", root && "xl:hidden", backIsHome && "md:hidden")}>
         {root ? (
-          <span className="flex min-h-10 min-w-0 items-center text-base font-bold tracking-tight xl:hidden" data-shop-name="true">
-            <span className="truncate">{shopName}</span>
+          // On a phone the name may take two short lines rather than lose its end to "…".
+          <span className="flex min-h-10 min-w-0 items-center text-[15px] font-bold leading-[1.15] tracking-tight sm:text-base xl:hidden" data-shop-name="true" title={shopName}>
+            <span className="line-clamp-2 break-words sm:line-clamp-1">{shopName}</span>
           </span>
         ) : (
           <BackHomeControls path={path} />
@@ -93,7 +94,7 @@ export function WorkspaceControls({ user, locations, currentLocationId, prefs, o
           // Always the same outline, on check-in too (a button that changes colour
           // when tapped reads as a different button).
           className={cn(
-            "ml-1 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover sm:px-3.5",
+            "ml-1 inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover pointer-coarse:min-w-11 sm:px-3.5",
             "aria-[current=page]:border-foreground",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           )}

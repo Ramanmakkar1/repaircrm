@@ -694,7 +694,7 @@ export function Register({
               aria-selected={on}
               onClick={() => setView(key)}
               className={cn(
-                "flex h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-[14px] font-medium transition-colors pointer-coarse:h-11 sm:px-3.5",
+                "flex h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-[14px] font-medium transition-colors pointer-coarse:h-11 @lg/till:px-3.5",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 on ? "bg-foreground text-background" : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
               )}
@@ -725,7 +725,7 @@ export function Register({
             trigger={
               <Button variant="ghost" className="h-10 rounded-lg px-3 text-[14px] font-medium pointer-coarse:min-w-12" title="Add an item that isn't in Stock: type a name and a price">
                 <Plus aria-hidden />
-                <span className="sr-only sm:not-sr-only xl:hidden">Custom</span>
+                <span className="sr-only @lg/till:not-sr-only xl:hidden">Custom</span>
                 <span className="hidden xl:inline">Custom item</span>
               </Button>
             }
@@ -915,7 +915,7 @@ export function Register({
         paying && !sale && "max-md:pb-28",
       )}
     >
-      <section ref={tillRef} aria-label={sale ? "Paid" : paying ? "Take payment" : "POS"} className="flex min-w-0 flex-col gap-3.5 p-3 sm:p-4 md:min-h-0 md:p-5">
+      <section ref={tillRef} aria-label={sale ? "Paid" : paying ? "Take payment" : "POS"} className="@container/till flex min-w-0 flex-col gap-3.5 p-3 sm:p-4 md:min-h-0 md:p-5">
         {work}
       </section>
 

@@ -233,10 +233,10 @@ export function ProductGrid({
       <div className="flex min-w-0 flex-col gap-3 md:min-h-0 md:flex-1">
         <form onSubmit={onSubmit} className="shrink-0">
           {/* One row like a shop till: the search box (with the camera scanner inside it) and the shelf picker. */}
-          <div className="flex flex-wrap items-stretch gap-2 sm:flex-nowrap">
+          <div className="flex flex-wrap items-stretch gap-2 @lg/till:flex-nowrap">
             <div
               className={cn(
-                "flex h-11 min-w-0 flex-1 basis-full items-center overflow-hidden rounded-lg border bg-surface transition-colors pointer-coarse:h-12 sm:basis-auto",
+                "flex h-11 min-w-0 flex-1 basis-full items-center overflow-hidden rounded-lg border bg-surface transition-colors pointer-coarse:h-12 @lg/till:basis-auto",
                 "focus-within:border-accent focus-within:ring-2 focus-within:ring-ring/30",
                 miss ? "border-destructive/60 ring-2 ring-destructive/20" : "border-border hover:border-border-strong",
               )}
@@ -259,7 +259,7 @@ export function ProductGrid({
               />
               {scanSlot}
             </div>
-            <label className="relative w-full shrink-0 sm:w-44 xl:w-52">
+            <label className="relative w-full shrink-0 @lg/till:w-44 @3xl/till:w-52">
               <span className="sr-only">Shelf</span>
               <select
                 value={category ?? ALL}
@@ -300,7 +300,7 @@ export function ProductGrid({
               {visible.length} {visible.length === 1 ? "match" : "matches"} for “{query.trim()}”
             </p>
           ) : null}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 @xl/till:grid-cols-3 @4xl/till:grid-cols-4 @6xl/till:grid-cols-5">
             {visible.map((product) => (
               <TillProductTile key={product.id} product={product} quantity={inCart?.[product.id] ?? 0} onClick={() => add(product)} />
             ))}
