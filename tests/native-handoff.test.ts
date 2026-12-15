@@ -68,6 +68,30 @@ describe("Google sign-in hand-off to the native app", () => {
     expect(await openHandoff(handoff, verifier)).toEqual({ cookies: [session], next: "/" });
   });
 
+  it("remembers that the desktop app started the flow, and only alongside a challenge", async () => {
+    const desktop = await startFlow({ intent: { kind: "signin" }, next: "/counter", native: challenge, nativeApp: "desktop" });
+    const state = await verifyState(new URL(desktop.authorizeUrl).searchParams.get("state"));
+    expect(state?.native).toBe(challenge);
+    expect(state?.nativeApp).toBe("desktop");
+
+    const phone = await startFlow({ intent: { kind: "signin" }, next: "/counter", native: challenge });
+    expect((await verifyState(new URL(phone.authorizeUrl).searchParams.get("state")))?.nativeApp).toBeUndefined();
+
+    const web = await startFlow({ intent: { kind: "signin" }, next: "/counter", nativeApp: "desktop" });
+    const webState = await verifyState(new URL(web.authorizeUrl).searchParams.get("state"));
+    expect(webState?.native).toBeUndefined();
+    expect(webState?.nativeApp).toBeUndefined();
+  });
+
+  it("returns the desktop app to repairshelper://, with the same safe next path", () => {
+    const url = new URL(nativeReturnUrl({ handoff: "abc", next: "https://evil.example/", app: "desktop" }));
+    expect(url.protocol).toBe("repairshelper:");
+    expect(url.host).toBe("google-auth");
+    expect(url.searchParams.get("handoff")).toBe("abc");
+    expect(url.searchParams.get("next")).toBe("/");
+    expect(new URL(nativeReturnUrl({ next: "/login", app: "mobile" })).protocol).toBe("com.repairshelper.app:");
+  });
+
   it("returns to the app's own scheme", () => {
     const url = new URL(nativeReturnUrl({ handoff: "abc", next: "/login?google=cancelled" }));
     expect(url.protocol).toBe("com.repairshelper.app:");

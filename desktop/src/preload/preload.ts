@@ -1,10 +1,11 @@
 import { contextBridge, ipcRenderer } from "electron";
 
-import { CHANNELS, type RhBridge } from "../shared/ipc";
+import { CHANNELS, type DiagnosticsContext, type RhBridge } from "../shared/ipc";
 
 /**
- * The only door between the UI and the rest of the PC: a fixed list of
- * calls, each forwarded to a handler in the main process. No Node, no
+ * The only door between the diagnostics screen and the rest of the PC: a
+ * fixed list of calls, each forwarded to a handler in the main process that
+ * checks the sender and the arguments (src/main/diagnostics.ts). No Node, no
  * ipcRenderer and no token is exposed to the page.
  */
 const bridge: RhBridge = {
@@ -20,6 +21,13 @@ const bridge: RhBridge = {
   searchCustomers: (q) => ipcRenderer.invoke(CHANNELS.searchCustomers, q),
   createTicket: (input) => ipcRenderer.invoke(CHANNELS.createTicket, input),
   upload: (input) => ipcRenderer.invoke(CHANNELS.upload, input),
+  connectWithSignIn: () => ipcRenderer.invoke(CHANNELS.connectWithSignIn),
+  context: () => ipcRenderer.invoke(CHANNELS.context),
+  onContext: (listener) => {
+    const handler = (_event: unknown, context: DiagnosticsContext) => listener(context);
+    ipcRenderer.on(CHANNELS.contextChanged, handler);
+    return () => ipcRenderer.removeListener(CHANNELS.contextChanged, handler);
+  },
 };
 
 contextBridge.exposeInMainWorld("rh", bridge);

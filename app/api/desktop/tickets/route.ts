@@ -2,20 +2,30 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { desktopError, withDesktop } from "@/lib/desktop/auth";
-import { createTicketFromDesktop, searchTickets } from "@/lib/diagnostics/store";
+import { createTicketFromDesktop, searchTickets, ticketPickById } from "@/lib/diagnostics/store";
 
 /**
  * /api/desktop/tickets
  *
  *   GET  ?q=   find the repair to attach a report to (number, name, phone…)
+ *   GET  ?id=  one repair, when diagnostics is opened from its page in the app
  *   POST       start a new repair for an existing or new customer
  */
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+const TICKET_ID = /^[A-Za-z0-9_-]{1,64}$/;
+
 export const GET = withDesktop(async (request, auth) => {
-  const q = new URL(request.url).searchParams.get("q") ?? "";
-  return NextResponse.json({ data: await searchTickets(auth.shopId, q) });
+  const params = new URL(request.url).searchParams;
+  const id = params.get("id");
+  if (id !== null) {
+    if (!TICKET_ID.test(id)) return desktopError(400, "invalid_request", "That is not a repair id.");
+    const ticket = await ticketPickById(auth.shopId, id);
+    if (!ticket) return desktopError(404, "not_found", "That repair was not found in this shop.");
+    return NextResponse.json({ data: ticket });
+  }
+  return NextResponse.json({ data: await searchTickets(auth.shopId, params.get("q") ?? "") });
 });
 
 const short = (max: number) => z.string().trim().max(max).nullable().optional();

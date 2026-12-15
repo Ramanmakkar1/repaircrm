@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" />
+    <title>Toolbar</title>
+    <link rel="stylesheet" href="./shell.css" />
+  </head>
+  <body class="toolbar-page">
+    <nav class="toolbar" aria-label="Window">
+      <button class="icon-btn" data-nav="back" title="Back (Alt+Left)" aria-label="Back" disabled></button>
+      <button class="icon-btn" data-nav="forward" title="Forward (Alt+Right)" aria-label="Forward" disabled></button>
+      <button class="icon-btn" data-nav="reload" title="Reload (Ctrl+R)" aria-label="Reload"></button>
+      <span class="title" id="title">Repairs helper</span>
+      <div class="actions">
+        <button class="btn soft" id="update" hidden>Restart to update</button>
+        <button class="btn outline" data-open="diagnostics" id="diagnose" title="Diagnose a phone over USB (Ctrl+Shift+D)"></button>
+        <span class="divider" aria-hidden="true"></span>
+        <button class="icon-btn" data-open="settings" title="Settings (Ctrl+,)" aria-label="Settings"></button>
+      </div>
+      <div class="progress" id="progress" aria-hidden="true"></div>
+    </nav>
+    <script src="./toolbar.js"></script>
+  </body>
+</html>

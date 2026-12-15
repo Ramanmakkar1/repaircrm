@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { SignJWT, importJWK, jwtVerify, type JWK, type JWTPayload } from "jose";
 
 import { authSecretKey } from "@/lib/session";
+import type { NativeApp } from "@/lib/native-app";
 
 import {
   GOOGLE_ISSUERS,
@@ -152,6 +153,8 @@ export async function startFlow(input: {
    * of a verifier only the app holds. See lib/google/native-handoff.ts.
    */
   native?: string;
+  /** Which app holds that verifier; only meaningful with `native`. */
+  nativeApp?: NativeApp;
 }): Promise<StartedFlow> {
   const clientId = googleClientId();
   if (!clientId) throw new Error("GOOGLE_CLIENT_ID is not set.");
@@ -168,6 +171,7 @@ export async function startFlow(input: {
     intent: formatIntent(input.intent),
     next: safeNextPath(input.next),
     ...(input.native ? { native: input.native } : {}),
+    ...(input.native && input.nativeApp === "desktop" ? { app: "desktop" } : {}),
   } as unknown as JWTPayload)
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setIssuedAt(now)
@@ -214,6 +218,8 @@ export type VerifiedState = {
   next: string;
   /** The app's S256 challenge, when the native app started this flow. */
   native?: string;
+  /** Set to "desktop" when the desktop app (not a phone app) started it. */
+  nativeApp?: NativeApp;
 };
 
 /** Verifies the `state` handed back by Google. Null for anything at all wrong. */
@@ -227,7 +233,7 @@ export async function verifyState(
     });
     if (payload.kind !== STATE_KIND) return null;
 
-    const { id, nonce, intent, next, native } = payload as Record<string, unknown>;
+    const { id, nonce, intent, next, native, app } = payload as Record<string, unknown>;
     if (typeof id !== "string" || typeof nonce !== "string") return null;
 
     const parsed = parseIntent(typeof intent === "string" ? intent : null);
@@ -239,6 +245,7 @@ export async function verifyState(
       intent: parsed,
       next: safeNextPath(typeof next === "string" ? next : null),
       ...(typeof native === "string" ? { native } : {}),
+      ...(typeof native === "string" && app === "desktop" ? { nativeApp: "desktop" as const } : {}),
     };
   } catch {
     // Expired, tampered with, or signed by a different AUTH_SECRET.

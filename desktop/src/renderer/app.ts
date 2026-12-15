@@ -5,6 +5,7 @@ import type {
   ConnectedPhone,
   CustomerPick,
   DiagnoseResult,
+  DiagnosticsContext,
   RhBridge,
   TicketPick,
   UploadResult,
@@ -34,7 +35,9 @@ type Diagnosed = Extract<DiagnoseResult, { ok: true }> & { phone: ConnectedPhone
 const state = {
   info: null as AppInfo | null,
   screen: "loading" as "loading" | "connect" | "main",
-  connect: { serverUrl: "", code: "", busy: false, error: "" },
+  connect: { serverUrl: "", code: "", busy: false, linking: false, error: "" },
+  /** A repair the window was opened for that could not be loaded (deleted, another shop…). */
+  contextError: "",
   phones: [] as ConnectedPhone[],
   problems: [] as string[],
   scanning: false,
@@ -109,9 +112,9 @@ function renderTopbar(): void {
   const s = state.info?.signedIn;
   $("#topbar")!.innerHTML = `
     <div class="brand">
-      <span class="mark" aria-hidden="true">R</span>
+      <img class="mark" src="./assets/husky-mark.png" alt="" />
       <span class="brand-name">Repairs helper</span>
-      <span class="tag">PC app</span>
+      <span class="tag">Phone diagnostics</span>
       ${state.info?.mock.devices || state.info?.mock.server ? '<span class="tag is-sample">Sample mode</span>' : ""}
     </div>
     ${
@@ -131,6 +134,11 @@ function connectView(): string {
   <section class="connect card" aria-labelledby="connect-title">
     <h1 id="connect-title">Connect this PC to your shop</h1>
     <p class="muted">Reports from this PC are saved to your shop, as you.</p>
+    <div class="row">
+      <button class="btn primary big" data-action="connect-sign-in" ${c.linking || c.busy ? "disabled" : ""}>${c.linking ? "Connecting…" : "Connect with my sign-in"}</button>
+    </div>
+    <p class="muted small">Uses the account you are signed in with in the Repairs helper window.</p>
+    <p class="or"><span>or type a code</span></p>
     <ol class="steps">
       <li>On any device, open Repairs helper and go to <strong>Settings → PC app</strong>.</li>
       <li>Tap <strong>Get a code</strong>.</li>
@@ -150,7 +158,7 @@ function connectView(): string {
       </details>
       ${c.error ? `<p class="error" role="alert">${esc(c.error)}</p>` : ""}
       <div class="row">
-        <button class="btn primary big" type="submit" ${c.busy ? "disabled" : ""}>${c.busy ? "Connecting…" : "Connect"}</button>
+        <button class="btn outline big" type="submit" ${c.busy || c.linking ? "disabled" : ""}>${c.busy ? "Connecting…" : "Connect with code"}</button>
         <button class="btn outline big" type="button" data-action="get-code">Get a code</button>
       </div>
     </form>
@@ -217,10 +225,19 @@ function mainView(): string {
       ${help()}
     </aside>
     <section class="panel report-panel" aria-labelledby="report-title">
+      ${contextBanner()}
       ${state.error ? `<p class="error" role="alert">${esc(state.error)}</p>` : ""}
       ${state.result ? reportView(state.result) : `<div class="placeholder"><h2 id="report-title">Health report</h2><p class="muted">Plug in a phone and press Diagnose. Battery health, storage, security and more are read over USB in about 10 seconds.</p></div>`}
     </section>
   </div>`;
+}
+
+/** Opened from a repair page: say which repair the report will be saved to. */
+function contextBanner(): string {
+  if (state.contextError) return `<p class="warn-line">${esc(state.contextError)} Choose the repair below when you save.</p>`;
+  const t = state.ticket;
+  if (!t || state.result) return "";
+  return `<p class="context">For repair <strong>#${t.number}</strong> · ${esc(t.customerName)}${t.device ? ` · ${esc(t.device)}` : ""}</p>`;
 }
 
 function reportView(r: Diagnosed): string {
@@ -409,6 +426,9 @@ document.addEventListener("click", (event) => {
     case "get-code":
       void rh.openPairPage(state.connect.serverUrl);
       break;
+    case "connect-sign-in":
+      void connectWithSignIn();
+      break;
     case "open-web":
       void rh.openWebApp("/counter");
       break;
@@ -485,6 +505,23 @@ async function connect(): Promise<void> {
   state.info = await rh.info();
   state.screen = "main";
   state.connect.code = "";
+  render();
+  void scan();
+}
+
+async function connectWithSignIn(): Promise<void> {
+  state.connect.linking = true;
+  state.connect.error = "";
+  render();
+  const result = await rh.connectWithSignIn();
+  state.connect.linking = false;
+  if (!result.ok) {
+    state.connect.error = result.error;
+    render();
+    return;
+  }
+  state.info = await rh.info();
+  state.screen = "main";
   render();
   void scan();
 }
@@ -607,7 +644,18 @@ async function save(): Promise<void> {
 
 // ------------------------------------------------------------------ start --
 
+function applyContext(context: DiagnosticsContext): void {
+  state.contextError = context.ticketError ?? "";
+  if (context.ticket) {
+    state.ticket = context.ticket;
+    state.picker.open = false;
+  }
+  if (state.screen === "main") rerenderKeepScroll();
+}
+
 async function start(): Promise<void> {
+  rh.onContext(applyContext);
+  applyContext(await rh.context());
   state.info = await rh.info();
   state.connect.serverUrl = state.info.serverUrl;
   state.screen = state.info.signedIn ? "main" : "connect";

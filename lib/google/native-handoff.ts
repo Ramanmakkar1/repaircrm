@@ -1,6 +1,6 @@
 import { EncryptJWT, jwtDecrypt } from "jose";
 
-import { NATIVE_URL_SCHEME } from "@/lib/native-app";
+import { DESKTOP_URL_SCHEME, NATIVE_URL_SCHEME, type NativeApp } from "@/lib/native-app";
 import { SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/session";
 
 import { safeNextPath } from "./oidc";
@@ -29,6 +29,10 @@ import { safeNextPath } from "./oidc";
  *      the server checks S256(verifier) === challenge and sets the cookie in
  *      the WebView.
  *
+ * THE DESKTOP APP (desktop/, Electron) does the same dance: it opens step 1
+ * in the system browser with `&app=desktop`, the state remembers that, and
+ * step 3 sends the browser to `repairshelper://google-auth?…` instead.
+ *
  * WHAT IT PROTECTS AGAINST: another app registering the same URL scheme (the
  * classic interception on Android) gets the handoff but not the verifier, which
  * never left our app. The handoff is encrypted, so it cannot simply read the
@@ -40,7 +44,7 @@ import { safeNextPath } from "./oidc";
 const HANDOFF_KIND = "native-handoff";
 const HANDOFF_TTL_S = 120;
 
-/** Path the custom-scheme URL uses: `com.repairshelper.app://google-auth`. */
+/** Path the custom-scheme URL uses: `com.repairshelper.app://google-auth` (desktop: `repairshelper://google-auth`). */
 export const NATIVE_RETURN_HOST = "google-auth";
 
 /**
@@ -137,12 +141,13 @@ export async function openHandoff(
   }
 }
 
-/** The custom-scheme URL that hands control back to the app. */
-export function nativeReturnUrl(params: { handoff?: string; next: string }): string {
+/** The custom-scheme URL that hands control back to the app that started the flow. */
+export function nativeReturnUrl(params: { handoff?: string; next: string; app?: NativeApp }): string {
   const query = new URLSearchParams();
   if (params.handoff) query.set("handoff", params.handoff);
   query.set("next", safeNextPath(params.next));
-  return `${NATIVE_URL_SCHEME}://${NATIVE_RETURN_HOST}?${query.toString()}`;
+  const scheme = params.app === "desktop" ? DESKTOP_URL_SCHEME : NATIVE_URL_SCHEME;
+  return `${scheme}://${NATIVE_RETURN_HOST}?${query.toString()}`;
 }
 
 /**

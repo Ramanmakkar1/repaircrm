@@ -93,12 +93,24 @@ export type UploadResult =
 
 export type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
+/**
+ * What the diagnostics window was opened for. From a repair page in the app
+ * (toolbar, menu, Ctrl+Shift+D, or the web app's bridge) it carries that
+ * repair, so the report is saved to it without searching.
+ */
+export type DiagnosticsContext = { ticket: TicketPick | null; ticketError: string | null };
+
 export interface RhBridge {
   info(): Promise<AppInfo>;
   pair(serverUrl: string, code: string): Promise<Result<SignedIn>>;
   signOut(): Promise<void>;
   openPairPage(serverUrl: string): Promise<void>;
+  /** Shows the app window, at `path` when given (a same-site path). */
   openWebApp(path?: string): Promise<void>;
+  /** Pairs this PC using the person signed in to the app window (no code to type). */
+  connectWithSignIn(): Promise<Result<SignedIn>>;
+  context(): Promise<DiagnosticsContext>;
+  onContext(listener: (context: DiagnosticsContext) => void): () => void;
   openExternal(url: string): Promise<void>;
   scan(): Promise<ScanResult>;
   diagnose(platform: DiagnosticPlatform, id: string): Promise<DiagnoseResult>;
@@ -121,4 +133,7 @@ export const CHANNELS = {
   searchCustomers: "rh:search-customers",
   createTicket: "rh:create-ticket",
   upload: "rh:upload",
+  connectWithSignIn: "rh:connect-with-sign-in",
+  context: "rh:context",
+  contextChanged: "rh:context-changed",
 } as const;

@@ -73,6 +73,21 @@ export async function searchTickets(conn: Conn, q: string): Promise<Result<Ticke
   return call(conn, `/api/desktop/tickets?${new URLSearchParams({ q })}`);
 }
 
+export async function ticketById(conn: Conn, id: string): Promise<Result<TicketPick>> {
+  if (conn.mock) {
+    const found = MOCK_TICKETS.find((t) => t.id === id);
+    return found ? { ok: true, data: found } : { ok: false, error: "That repair was not found in this shop." };
+  }
+  const result = await call<TicketPick | TicketPick[]>(conn, `/api/desktop/tickets?${new URLSearchParams({ id })}`);
+  if (!result.ok) return result;
+  // A server from before ?id= answers with the latest repairs instead: use the match if it is there.
+  if (Array.isArray(result.data)) {
+    const match = result.data.find((t) => t.id === id);
+    return match ? { ok: true, data: match } : { ok: false, error: "Could not open that repair here. Choose it below when you save." };
+  }
+  return { ok: true, data: result.data };
+}
+
 export async function searchCustomers(conn: Conn, q: string): Promise<Result<CustomerPick[]>> {
   if (conn.mock) {
     return { ok: true, data: q.trim() ? [{ id: "c_1", name: "Maria Lopez", phone: "(587) 555-0142", email: "maria@example.com" }] : [] };
