@@ -550,8 +550,19 @@ export async function convertEstimateAction(formData: FormData): Promise<void> {
 
   // The invoice, the quote marked converted and the stock its parts take out
   // happen together or not at all (app/(app)/estimates/convert.ts).
-  const result = await convertQuoteToInvoice({ shopId, userId }, String(formData.get("id") ?? ""));
-  if (!result.ok) return;
+  const id = String(formData.get("id") ?? "");
+  const result = await convertQuoteToInvoice({ shopId, userId }, id);
+  if (!result.ok) {
+    // A charge on the quote is already billed: the quote page says which, and
+    // on which invoice (billedElsewhereMessage), so it opens fresh to say so.
+    if (result.reason === "billed" && id) {
+      revalidatePath(`/estimates/${id}`);
+      redirect(`/estimates/${encodeURIComponent(id)}?convert=billed`);
+    }
+    return;
+  }
+  // The repair's charges this invoice now bills show as billed on the repair.
+  if (result.chargesBilled > 0) revalidatePath("/tickets", "layout");
 
   revalidatePath("/estimates");
   revalidatePath("/invoices");

@@ -28,6 +28,8 @@ import { ObjectHeader } from "@/components/ui/object-header";
 import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/table";
 import { cn } from "@/components/ui/cn";
 import { ActionForm } from "@/components/billing/action-form";
+import { billedElsewhere, billedElsewhereMessage, matchQuoteLinesToCharges, type BilledElsewhere } from "@/lib/quote-charges";
+import { loadRepairCharges } from "../convert";
 import {
   docTabs,
   estimateActivity,
@@ -127,9 +129,24 @@ export default async function EstimateDetailPage({
   const canEdit = !converted;
   const canApprove = ["DRAFT", "SENT", "DECLINED"].includes(estimate.status);
   const canDecline = ["DRAFT", "SENT", "APPROVED"].includes(estimate.status);
-  const canConvert =
-    ["DRAFT", "SENT", "APPROVED"].includes(estimate.status) &&
-    estimate.lines.length > 0;
+  const convertible = ["DRAFT", "SENT", "APPROVED"].includes(estimate.status) && estimate.lines.length > 0;
+  // A line that is one of the repair's charges already on an invoice: making
+  // this an invoice would bill it twice, so Convert is not offered and the
+  // notice says where the charge is (lib/quote-charges.ts, QA round 3). The
+  // conversion itself refuses the same way.
+  const conflicts =
+    convertible && estimate.ticket
+      ? billedElsewhere(matchQuoteLinesToCharges(estimate.lines, await loadRepairCharges(shopId, estimate.ticket.id)))
+      : [];
+  const canConvert = convertible && conflicts.length === 0;
+  const billedNotice =
+    conflicts.length > 0 ? (
+      <BilledElsewhereNotice
+        conflicts={conflicts}
+        message={billedElsewhereMessage(conflicts, estimate.ticket?.number ?? null)}
+        editHref={`/estimates/${estimate.id}/edit`}
+      />
+    ) : null;
 
   // The shop's clock: the expiry is a calendar day, read against the shop's
   // own "now", and every instant below prints in the shop's zone.
@@ -751,6 +768,8 @@ export default async function EstimateDetailPage({
           </div>
         ) : null}
 
+        {billedNotice}
+
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
           {/* The summary is first in the page (and on a phone) and sits in the right
               column from lg up, so the order a finger or a screen reader meets
@@ -785,6 +804,7 @@ export default async function EstimateDetailPage({
   return (
     <div className="flex flex-col gap-5">
       {fullHeader}
+      {billedNotice}
 
       {/* -------------------------------------------------------------- body */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
@@ -1006,6 +1026,47 @@ function Fact({
         {label}
       </span>
       <span className="truncate text-label text-foreground">{children}</span>
+    </div>
+  );
+}
+
+/**
+ * Some of the quote's lines are the repair's charges and already on an
+ * invoice. Says which, on which invoice, and offers the two ways on: open that
+ * invoice, or edit the quote to take them off.
+ */
+function BilledElsewhereNotice({
+  conflicts,
+  message,
+  editHref,
+}: {
+  conflicts: BilledElsewhere[];
+  message: string;
+  editHref: string;
+}) {
+  const invoices = [...new Map(conflicts.map((conflict) => [conflict.invoiceId, conflict.invoiceNumber])).entries()];
+  return (
+    <div
+      role="status"
+      className="flex flex-col gap-3 rounded-xl border border-status-waiting/50 bg-status-waiting-bg px-4 py-3 sm:flex-row sm:items-center"
+    >
+      <p className="min-w-0 flex-1 text-[14px] leading-snug text-status-waiting-fg">
+        <span className="font-semibold">This quote can&rsquo;t become an invoice yet.</span> {message}
+      </p>
+      <div className="flex shrink-0 flex-wrap gap-2">
+        {invoices.length === 1 ? (
+          <Button asChild variant="outline" className="pointer-coarse:h-12">
+            <Link href={`/invoices/${invoices[0][0]}`}>
+              <ICONS.invoice /> Open invoice #{invoices[0][1]}
+            </Link>
+          </Button>
+        ) : null}
+        <Button asChild variant="outline" className="pointer-coarse:h-12">
+          <Link href={editHref}>
+            <ACTIONS.edit /> Edit quote
+          </Link>
+        </Button>
+      </div>
     </div>
   );
 }

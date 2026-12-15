@@ -387,6 +387,7 @@ export function RepairList({ repairs, currentId, onPick }: { repairs: RepairOpti
 
 export function RepairDialog({
   open,
+  quote = false,
   repairs,
   currentId,
   onPick,
@@ -394,6 +395,8 @@ export function RepairDialog({
   onOpenChange,
 }: {
   open: boolean;
+  /** A quote lists the charges; they are billed when it becomes an invoice (lib/quote-charges.ts). */
+  quote?: boolean;
   repairs: RepairOption[];
   currentId: string;
   onPick: (id: string) => void;
@@ -406,7 +409,9 @@ export function RepairDialog({
         <DialogHeader>
           <DialogTitle>From repair</DialogTitle>
           <DialogDescription>
-            Pick one of this customer&rsquo;s open repairs. Anything charged on it and not billed yet goes on this bill, and the repair shows it as billed once you save.
+            {quote
+              ? "Pick one of this customer’s open repairs. Anything charged on it and not billed yet goes on this quote. When the quote becomes an invoice, the repair shows those charges as billed, so they are never billed twice."
+              : "Pick one of this customer’s open repairs. Anything charged on it and not billed yet goes on this bill, and the repair shows it as billed once you save."}
           </DialogDescription>
         </DialogHeader>
         <RepairList repairs={repairs} currentId={currentId} onPick={(id) => { onPick(id); onOpenChange(false); }} />

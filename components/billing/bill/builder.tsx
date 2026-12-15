@@ -430,6 +430,7 @@ export function BillBuilder({
 
       <RepairDialog
         open={repairOpen}
+        quote={kind === "estimate"}
         repairs={repairs.filter((repair) => repair.customerId === state.customerId)}
         currentId={state.ticketId}
         onPick={(id) => {

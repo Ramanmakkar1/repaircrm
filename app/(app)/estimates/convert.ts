@@ -1,5 +1,12 @@
 import { db } from "@/lib/db";
 import { quoteStockMoves, takenForRepair } from "@/lib/inventory/stock-moves";
+import {
+  billedElsewhere,
+  billedElsewhereMessage,
+  chargeIsFree,
+  matchQuoteLinesToCharges,
+  stockCoveredByRepair,
+} from "@/lib/quote-charges";
 import { newRecordLocationId } from "@/lib/location";
 import { withNextNumber } from "@/lib/sequence";
 import { warrantyDaysByProduct } from "@/lib/warranty";
@@ -23,15 +30,30 @@ import { warrantyDaysByProduct } from "@/lib/warranty";
  * the stock. A double tap or two staff converting at once: the second claim
  * matches nothing, the whole transaction rolls back, and neither a second
  * invoice nor a second stock movement is written.
+ *
+ * THE REPAIR'S CHARGES (QA round 3). A quote for a repair usually lists the
+ * repair's own charges ("From repair"). Those lines are matched to the charges
+ * (lib/quote-charges.ts): a charge not billed yet is stamped with the new
+ * invoice in the same transaction, so the repair's Make invoice and the till
+ * never bill it again; a charge already on a live invoice refuses the whole
+ * conversion with a message naming that invoice. The stamp is conditional
+ * (still unbilled), so a charge billed elsewhere a moment ago rolls it all back.
  */
 
 export const CONVERTIBLE_QUOTE_STATUSES = ["DRAFT", "SENT", "APPROVED"] as const;
 
 export type ConvertResult =
-  | { ok: true; invoiceId: string; invoiceNumber: number; quoteNumber: number; stockMoved: number }
-  | { ok: false; reason: "missing" | "not-convertible" | "empty" | "taken" };
+  | { ok: true; invoiceId: string; invoiceNumber: number; quoteNumber: number; stockMoved: number; chargesBilled: number }
+  | { ok: false; reason: "missing" | "not-convertible" | "empty" | "taken" }
+  /** Some of the repair's charges on the quote are already on an invoice. */
+  | { ok: false; reason: "billed"; message: string };
+
+/** Said when a charge was billed elsewhere between the check and the write. */
+export const CHARGES_BILLED_MEANWHILE =
+  "Some of this repair's charges were put on an invoice while you were working. Nothing was saved: look at the repair to see what is left to bill.";
 
 class AlreadyConverted extends Error {}
+class ChargesBilledMeanwhile extends Error {}
 
 export async function convertQuoteToInvoice(ctx: { shopId: string; userId: string }, estimateId: string): Promise<ConvertResult> {
   const { shopId, userId } = ctx;
@@ -39,12 +61,22 @@ export async function convertQuoteToInvoice(ctx: { shopId: string; userId: strin
     where: { id: estimateId, shopId },
     include: {
       lines: { orderBy: { sortOrder: "asc" } },
-      ticket: { select: { number: true } },
+      ticket: { select: { id: true, number: true } },
     },
   });
   if (!estimate) return { ok: false, reason: "missing" };
   if (!(CONVERTIBLE_QUOTE_STATUSES as readonly string[]).includes(estimate.status)) return { ok: false, reason: "not-convertible" };
   if (estimate.lines.length === 0) return { ok: false, reason: "empty" };
+
+  // The repair's charges the quote's lines are (From repair): never billed twice.
+  const matches = estimate.ticket
+    ? matchQuoteLinesToCharges(estimate.lines, await loadRepairCharges(shopId, estimate.ticket.id))
+    : [];
+  const conflicts = billedElsewhere(matches);
+  if (conflicts.length > 0) {
+    return { ok: false, reason: "billed", message: billedElsewhereMessage(conflicts, estimate.ticket?.number ?? null) };
+  }
+  const chargeIds = matches.filter((match) => chargeIsFree(match.charge)).map((match) => match.charge.id);
 
   const locationId = await newRecordLocationId(shopId, userId);
   // Warranty is snapshotted at INVOICE time, not quote time: a quote is not a
@@ -92,6 +124,23 @@ export async function convertQuoteToInvoice(ctx: { shopId: string; userId: strin
           select: { id: true, number: true },
         });
 
+        // ------------------------------------------------ repair charges
+        // Stamped with this invoice, so the repair shows them billed and its
+        // Make invoice and the till leave them alone. Conditional: a charge
+        // that went on another invoice since the check above rolls back all.
+        if (chargeIds.length > 0 && estimate.ticket) {
+          const stamped = await tx.ticketCharge.updateMany({
+            where: {
+              id: { in: chargeIds },
+              shopId,
+              ticketId: estimate.ticket.id,
+              OR: [{ invoiceId: null }, { invoice: { status: "VOID" } }],
+            },
+            data: { invoiceId: invoice.id },
+          });
+          if (stamped.count !== chargeIds.length) throw new ChargesBilledMeanwhile();
+        }
+
         // ------------------------------------------------------ stock
         const products = productIds.length
           ? await tx.product.findMany({
@@ -105,7 +154,9 @@ export async function convertQuoteToInvoice(ctx: { shopId: string; userId: strin
             taken.set(product.id, await takenForRepair(tx, { shopId, productId: product.id, ticketNumber: estimate.ticket.number }));
           }
         }
-        const moves = quoteStockMoves(estimate.lines, new Map(products.map((p) => [p.id, p])), taken);
+        // A repair charge's part leaves the shelf at the bench: what the repair
+        // took, and at least what its matched charges hold, is not taken again.
+        const moves = quoteStockMoves(estimate.lines, new Map(products.map((p) => [p.id, p])), stockCoveredByRepair(matches, taken));
         let stockMoved = 0;
         for (const [productId, quantity] of moves) {
           await tx.product.updateMany({ where: { id: productId, shopId }, data: { stockQty: { decrement: quantity } } });
@@ -115,12 +166,29 @@ export async function convertQuoteToInvoice(ctx: { shopId: string; userId: strin
           stockMoved += quantity;
         }
 
-        return { invoiceId: invoice.id, invoiceNumber: invoice.number, stockMoved };
+        return { invoiceId: invoice.id, invoiceNumber: invoice.number, stockMoved, chargesBilled: chargeIds.length };
       }),
     );
     return { ok: true, quoteNumber: estimate.number, ...result };
   } catch (error) {
     if (error instanceof AlreadyConverted) return { ok: false, reason: "taken" };
+    if (error instanceof ChargesBilledMeanwhile) return { ok: false, reason: "billed", message: CHARGES_BILLED_MEANWHILE };
     throw error;
   }
+}
+
+/** Every charge on the repair, with the invoice it is on, for the matching. */
+export async function loadRepairCharges(shopId: string, ticketId: string) {
+  return db.ticketCharge.findMany({
+    where: { shopId, ticketId },
+    orderBy: { createdAt: "asc" },
+    select: {
+      id: true,
+      productId: true,
+      description: true,
+      quantity: true,
+      unitPriceCents: true,
+      invoice: { select: { id: true, number: true, status: true } },
+    },
+  });
 }

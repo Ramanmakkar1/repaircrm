@@ -61,14 +61,14 @@ describe("quoteStockMoves: what a quote takes out when it becomes an invoice", (
 // Quote -> invoice, end to end against the recording fake
 // ---------------------------------------------------------------------------
 
-function stubQuote(over: { status?: string; ticket?: { number: number } | null } = {}) {
+function stubQuote(over: { status?: string; ticket?: { id?: string; number: number } | null } = {}) {
   handlers["estimate.findFirst"] = () => ({
     id: "est_1",
     number: 1003,
     status: over.status ?? "APPROVED",
     customerId: "cus_1",
     ticketId: over.ticket ? "tkt_1" : null,
-    ticket: over.ticket ?? null,
+    ticket: over.ticket ? { id: "tkt_1", ...over.ticket } : null,
     taxRateBps: 825,
     notes: null,
     lines: [
@@ -87,6 +87,8 @@ function stubQuote(over: { status?: string; ticket?: { number: number } | null }
   handlers["product.updateMany"] = () => ({ count: 1 });
   handlers["stockAdjustment.create"] = () => ({ id: "adj" });
   handlers["stockAdjustment.aggregate"] = () => ({ _sum: { delta: null } });
+  // The repair has no charges of its own here; tests/round3-quote-charges.test.ts covers those.
+  handlers["ticketCharge.findMany"] = () => [];
 }
 
 describe("convertQuoteToInvoice (owner decision: quotes move stock)", () => {
