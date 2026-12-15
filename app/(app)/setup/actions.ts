@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { setSessionCookie } from "@/lib/session";
 import { parseBps, parseCents } from "@/lib/money";
 import { percentProblem, priceProblem } from "@/lib/number-input";
 import { inviteUserAction } from "@/app/(app)/settings/actions";
@@ -237,7 +238,23 @@ export async function saveShopBasicsAction(input: {
   });
 
   if (ownerName !== undefined) {
-    await db.user.update({ where: { id: session.userId }, data: { name: ownerName } });
+    const user = await db.user.update({
+      where: { id: session.userId },
+      data: { name: ownerName },
+      select: { id: true, shopId: true, role: true, name: true, email: true, passwordChangedAt: true },
+    });
+    // The name is baked into the session cookie (the app shell, the Home
+    // greeting and audit lines read it), so re-issue it: otherwise the owner
+    // keeps seeing the name guessed from their email until they sign in again.
+    await setSessionCookie({
+      ...(session.pinv ? { pinv: session.pinv, pinExpiresAt: session.pinExpiresAt } : {}),
+      userId: user.id,
+      shopId: user.shopId,
+      role: user.role,
+      name: user.name,
+      email: user.email,
+      pv: user.passwordChangedAt ? Math.floor(user.passwordChangedAt.getTime() / 1000) : 0,
+    });
   }
 
   // The shop block is on every printed document and in the app shell.

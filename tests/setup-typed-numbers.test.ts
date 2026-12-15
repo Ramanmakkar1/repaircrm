@@ -16,10 +16,12 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth", () => ({
   requireUser: vi.fn(async () => ({ userId: "user_1", shopId: "shop_1", role: "OWNER", name: "Owner" })),
 }));
+vi.mock("@/lib/session", () => ({ setSessionCookie: vi.fn() }));
 // Step 2's invite lives in settings; not exercised here.
 vi.mock("@/app/(app)/settings/actions", () => ({ inviteUserAction: vi.fn() }));
 
 const { createStarterItemsAction, saveShopBasicsAction } = await import("@/app/(app)/setup/actions");
+const { setSessionCookie } = await import("@/lib/session");
 
 beforeEach(() => resetDb());
 
@@ -77,5 +79,15 @@ describe("saveShopBasicsAction: the tax rate", () => {
     handlers["shop.update"] = () => ({});
     expect(await saveShopBasicsAction(basics("8.25%"))).toEqual({ ok: true });
     expect(dataOf("shop.update").taxRateBps).toBe(825);
+  });
+});
+
+describe("saveShopBasicsAction: the owner's name", () => {
+  it("re-issues the session cookie so the shell shows the new name at once", async () => {
+    handlers["shop.update"] = () => ({});
+    handlers["user.update"] = () => ({ id: "user_1", shopId: "shop_1", role: "OWNER", name: "Quinn Owner", email: "q@x.test", passwordChangedAt: null });
+    const result = await saveShopBasicsAction({ name: "Fix It", phone: "", address1: "", city: "", state: "", postalCode: "", taxRate: "", ownerName: "Quinn Owner" });
+    expect(result).toEqual({ ok: true });
+    expect(setSessionCookie).toHaveBeenCalledWith(expect.objectContaining({ userId: "user_1", name: "Quinn Owner", pv: 0 }));
   });
 });
