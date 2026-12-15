@@ -80,7 +80,8 @@ import { cn } from "@/components/ui/cn";
 import { formatDate, formatDateTime, isOverdue } from "@/components/billing/format";
 import { overdueLabel } from "@/components/billing/record-format";
 import { PaymentDialog } from "@/components/billing/payment-dialog";
-import { BillingFlashToast, invoiceFlashMessage } from "@/components/billing/flash-toast";
+import { BillingFlashToast } from "@/components/billing/flash-toast";
+import { invoiceFlashMessage } from "@/components/billing/flash-messages";
 import { HandOverNowButton } from "@/components/billing/hand-over-now";
 import { readCardMachine, resolveCardFlow } from "@/lib/payments/card-machine";
 import {

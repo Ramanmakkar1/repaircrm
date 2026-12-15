@@ -27,13 +27,3 @@ export function BillingFlashToast({ message }: { message: string | null }) {
 
   return null;
 }
-
-/** The words for each flash the invoice page knows. Null for anything else. */
-export function invoiceFlashMessage(flash: string | undefined, input: { invoiceNumber: number; quoteNumber: number | null }): string | null {
-  if (flash === "from-quote") {
-    return input.quoteNumber !== null
-      ? `Quote #${input.quoteNumber} is now invoice #${input.invoiceNumber}.`
-      : `Invoice #${input.invoiceNumber} created.`;
-  }
-  return null;
-}

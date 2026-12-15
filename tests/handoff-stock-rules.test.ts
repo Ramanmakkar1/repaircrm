@@ -157,3 +157,11 @@ describe("POS sale of a service (QA HE-30)", () => {
     expect(callsTo("stockAdjustment.create")).toHaveLength(0);
   });
 });
+
+describe("the toast after Convert to invoice (QA HE-28)", () => {
+  it("names the quote and the invoice it became", async () => {
+    const { invoiceFlashMessage } = await import("@/components/billing/flash-messages");
+    expect(invoiceFlashMessage("from-quote", { invoiceNumber: 1017, quoteNumber: 1003 })).toBe("Quote #1003 is now invoice #1017.");
+    expect(invoiceFlashMessage(undefined, { invoiceNumber: 1017, quoteNumber: 1003 })).toBeNull();
+  });
+});
