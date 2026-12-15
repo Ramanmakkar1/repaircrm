@@ -173,3 +173,55 @@ export function rejectionReason(file: {
   }
   return null;
 }
+
+// ---------------------------------------------------------------------------
+// Do the bytes match the type? (QA HE-29)
+// ---------------------------------------------------------------------------
+
+const ascii = (text: string) => Array.from(text, (ch) => ch.charCodeAt(0));
+const startsWith = (head: Uint8Array, sig: readonly number[], at = 0) => sig.every((byte, i) => head[at + i] === byte);
+const ISO_BRANDS = ["avif", "avis", "heic", "heix", "hevc", "hevx", "heim", "heis", "mif1", "msf1"];
+/** An ISO media file (AVIF, HEIC): "ftyp" at byte 4, then a brand we accept. */
+const isoImage = (head: Uint8Array) => startsWith(head, ascii("ftyp"), 4) && ISO_BRANDS.some((brand) => startsWith(head, ascii(brand), 8));
+
+/** The file signatures each type must start with. A type not listed here is not checked. */
+const SIGNATURES: Record<string, (head: Uint8Array) => boolean> = {
+  "image/png": (h) => startsWith(h, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+  "image/jpeg": (h) => startsWith(h, [0xff, 0xd8, 0xff]),
+  "image/jpg": (h) => startsWith(h, [0xff, 0xd8, 0xff]),
+  "image/gif": (h) => startsWith(h, ascii("GIF87a")) || startsWith(h, ascii("GIF89a")),
+  "image/webp": (h) => startsWith(h, ascii("RIFF")) && startsWith(h, ascii("WEBP"), 8),
+  "image/bmp": (h) => startsWith(h, ascii("BM")),
+  "image/tiff": (h) => startsWith(h, [0x49, 0x49, 0x2a, 0x00]) || startsWith(h, [0x4d, 0x4d, 0x00, 0x2a]),
+  "image/avif": isoImage,
+  "image/heic": isoImage,
+  "image/heif": isoImage,
+  "application/pdf": (h) => startsWith(h, ascii("%PDF-")),
+  "application/zip": (h) => startsWith(h, [0x50, 0x4b, 0x03, 0x04]) || startsWith(h, [0x50, 0x4b, 0x05, 0x06]),
+  "application/x-zip-compressed": (h) => startsWith(h, [0x50, 0x4b, 0x03, 0x04]) || startsWith(h, [0x50, 0x4b, 0x05, 0x06]),
+};
+
+/**
+ * Whether the first bytes of a file are what its type claims. A text file
+ * renamed photo.png is not a PNG: it is refused rather than stored and shown
+ * as a broken picture. Text types must not contain NUL bytes (a binary file
+ * renamed .txt). Types with no known signature pass.
+ */
+export function bytesMatchType(mimeType: string, head: Uint8Array): boolean {
+  const check = SIGNATURES[mimeType];
+  if (check) return check(head);
+  if (mimeType.startsWith("text/") || mimeType === "application/json") return !head.subarray(0, 8192).includes(0);
+  return true;
+}
+
+/** "photo.png isn't really a PNG image, so it wasn't added." */
+export function mismatchReason(fileName: string, mimeType: string): string {
+  const kind = fileKind(mimeType);
+  const label =
+    kind === "image" ? `${(EXT_BY_MIME[mimeType] ?? "image").toUpperCase()} image`
+    : kind === "pdf" ? "PDF"
+    : kind === "archive" ? "zip file"
+    : "text file";
+  const article = /^[AEFHILMNORSX]/.test(label) ? "an" : "a";
+  return `${fileName} isn't really ${article} ${label}, so it wasn't added.`;
+}

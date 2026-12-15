@@ -1,7 +1,9 @@
 import { randomBytes } from "node:crypto";
 
 import {
+  bytesMatchType,
   MAX_UPLOAD_BYTES,
+  mismatchReason,
   resolveMimeType,
   safeExtension,
 } from "@/components/tickets/attachment-meta";
@@ -109,6 +111,13 @@ export async function storeUpload(
     };
   }
 
+  // The type came from the browser or the name; the bytes must agree. A text
+  // file renamed photo.png is refused, not stored as a broken picture (QA HE-29).
+  const body = Buffer.from(await file.arrayBuffer());
+  if (!bytesMatchType(mimeType, body.subarray(0, 8192))) {
+    return { ok: false, reason: mismatchReason(fileName, mimeType) };
+  }
+
   const key = `${shopId}/${randomBytes(16).toString("hex")}.${safeExtension(fileName, mimeType)}`;
   const driver = activeDriver();
 
@@ -142,7 +151,7 @@ export async function storeUpload(
   try {
     const path = await driver.put({
       key,
-      body: Buffer.from(await file.arrayBuffer()),
+      body,
       contentType: mimeType,
     });
 
