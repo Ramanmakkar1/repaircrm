@@ -15,7 +15,8 @@ import {
   Steps,
 } from "@/components/marketing/parts";
 import { SOFTWARE_VISUALS } from "@/components/marketing/visuals";
-import { PRICING_LINK, relatedFeatureLinks } from "@/components/marketing/related";
+import { PRICING_LINK, guideLinks, relatedFeatureLinks } from "@/components/marketing/related";
+import { ContentSections } from "@/components/marketing/sections";
 import { MarketingShell } from "@/components/marketing/shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -76,10 +77,11 @@ export default async function SoftwarePage({ params }: Props) {
         </div>
       </Band>
 
+      <ContentSections sections={page.sections} />
       <FaqSection faqs={page.faqs} />
       <Related
-        links={[...relatedFeatureLinks(page.related).slice(0, 2), PRICING_LINK]}
-        title="Read more about the features"
+        links={[...relatedFeatureLinks(page.related).slice(0, 3), ...guideLinks(page.guides).slice(0, 2), PRICING_LINK]}
+        title="Features and guides for this kind of shop"
       />
       <ClosingCta
         title="Set it up for your shop"

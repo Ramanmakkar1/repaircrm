@@ -25,6 +25,8 @@ export const FEATURE_VISUALS: Record<string, PageVisual> = {
   "customer-portal": { scene: "checkin" },
   "ai-assistant": { scene: "assistant" },
   "integrations-and-api": { object: "chip" },
+  "phone-diagnostics": { object: "battery" },
+  "parts-ordering": { object: "phoneOpen" },
 };
 
 export const SOFTWARE_VISUALS: Record<string, PageVisual> = {

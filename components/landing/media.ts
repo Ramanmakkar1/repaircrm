@@ -65,6 +65,23 @@ export const SHOTS = {
     src: `${app}/assistant-husky-tablet.webp`,
     alt: "The shop assistant open over Home: suggestions such as What's ready for pickup, Which repairs are late and How did we do today, with a box to type and a microphone button.",
   },
+  // The four below are 1x captures (the PC app at 1536x1050, the web app at 1024x768) in sample mode.
+  diagnosticsPc: {
+    src: `${app}/diagnostics-pc-app.webp`,
+    alt: "The Windows PC app reading a sample iPhone 13 over USB: Worth a look, with battery health 84% and 612 charge cycles marked Check, battery temperature marked Pass, and the battery and screen parts marked Not readable over USB.",
+  },
+  diagnosticsTicket: {
+    src: `${app}/diagnostics-ticket-tablet.webp`,
+    alt: "A repair ticket with a Diagnostics card listing two saved health reports, an iPhone 13 and a Google Pixel 7, each with counts of fail, to check, pass and not read, and the battery percentage.",
+  },
+  findPart: {
+    src: `${app}/find-part-tablet.webp`,
+    alt: "Find a part searching iPhone 13 across three suppliers: charging port, battery and screen parts, each with the supplier, its part number, a price, stock and Add to order and Add to stock buttons.",
+  },
+  reorder: {
+    src: `${app}/reorder-tablet.webp`,
+    alt: "The Reorder screen: low-stock products with a quantity and a supplier to buy each from, and draft orders grouped by supplier with a Create 4 draft orders button.",
+  },
 } as const;
 
 /** Photoreal white-background product pictures from the app's built-in library. */

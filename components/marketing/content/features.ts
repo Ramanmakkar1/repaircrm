@@ -2,6 +2,7 @@ import { SHOTS } from "@/components/landing/media";
 import type { Faq } from "@/lib/seo/schema";
 
 import type { ShotData } from "../parts";
+import type { ContentSection } from "./sections";
 
 /**
  * The feature pages under /features/<slug>.
@@ -37,6 +38,12 @@ export type FeaturePage = {
   setup: string[];
   faqs: Faq[];
   related: string[];
+  /** Extra bands after the details, for pages that need more than steps and points. */
+  sections?: ContentSection[];
+  /** Guide slugs to link to under the related features. */
+  guides?: string[];
+  /** ISO date the page's content last changed, for the sitemap. Omitted when unknown. */
+  updated?: string;
 };
 
 export const FEATURE_PAGES: FeaturePage[] = [
@@ -141,7 +148,8 @@ export const FEATURE_PAGES: FeaturePage[] = [
         a: "Yes. Each person can set a six-digit staff PIN and switch from the account menu, so work is recorded under the right name without a full sign-in each time.",
       },
     ],
-    related: ["estimates-and-invoices", "inventory-management", "customer-portal"],
+    related: ["estimates-and-invoices", "phone-diagnostics", "customer-portal"],
+    guides: ["repair-intake-checklist", "repair-work-order-template"],
   },
   {
     slug: "point-of-sale",
@@ -234,6 +242,7 @@ export const FEATURE_PAGES: FeaturePage[] = [
       },
     ],
     related: ["estimates-and-invoices", "inventory-management", "integrations-and-api"],
+    guides: ["repair-invoice-template"],
   },
   {
     slug: "estimates-and-invoices",
@@ -325,6 +334,7 @@ export const FEATURE_PAGES: FeaturePage[] = [
       },
     ],
     related: ["repair-ticket-management", "point-of-sale", "customer-portal"],
+    guides: ["repair-invoice-template", "how-much-do-repairs-cost"],
   },
   {
     slug: "inventory-management",
@@ -409,8 +419,13 @@ export const FEATURE_PAGES: FeaturePage[] = [
         q: "Can I order a part for a specific repair?",
         a: "Yes. Order the part from the ticket with supplier, cost and expected date. The ticket shows the part is on order, and the order can be added to a purchase order.",
       },
+      {
+        q: "Can I see my suppliers' prices while I restock?",
+        a: "Yes, once a supplier is connected. Load its price list (or connect MobileSentrix with API keys) and the Reorder screen suggests what to buy from whom, then creates draft purchase orders that are emailed as PDF and CSV.",
+      },
     ],
-    related: ["point-of-sale", "repair-ticket-management", "integrations-and-api"],
+    related: ["parts-ordering", "point-of-sale", "repair-ticket-management"],
+    guides: ["how-to-price-repairs", "how-to-start-a-phone-repair-business"],
   },
   {
     slug: "customer-portal",
@@ -611,6 +626,10 @@ export const FEATURE_PAGES: FeaturePage[] = [
         title: "Website leads",
         body: "Connect a Splitforms form to your Leads page with a webhook, or post enquiries from your own form to the public leads endpoint.",
       },
+      {
+        title: "Parts suppliers",
+        body: "Search MobileSentrix live with API keys from your account manager, or load any supplier's price list, and email purchase orders as PDF and CSV.",
+      },
     ],
     pointsTitle: "For developers",
     points: [
@@ -652,8 +671,248 @@ export const FEATURE_PAGES: FeaturePage[] = [
         q: "Can I move from another repair system?",
         a: "Customers and products can be imported from a spreadsheet or CSV. A one-click migration of repair history from another system is not available yet.",
       },
+      {
+        q: "Which parts suppliers does it connect to?",
+        a: "MobileSentrix (live search with API access, or its price list), Injured Gadgets and any other supplier through a price list. Purchase orders are emailed to the supplier as PDF and CSV.",
+      },
     ],
-    related: ["estimates-and-invoices", "point-of-sale", "customer-portal"],
+    related: ["parts-ordering", "estimates-and-invoices", "point-of-sale"],
+  },
+  {
+    slug: "phone-diagnostics",
+    name: "Phone diagnostics",
+    summary:
+      "Plug an iPhone or Android phone into the counter PC and save a battery and device health report to the repair.",
+    metaTitle: "Phone Diagnostics Software for Repair Shops | Repairs helper",
+    metaDescription:
+      "Check iPhone and Android battery health, charge cycles and storage over USB from a Windows PC, and save the report to the repair and customer portal.",
+    query: "phone diagnostics software for repair shops",
+    h1: "USB phone diagnostics that save to the repair ticket",
+    lede:
+      "Plug a customer's iPhone or Android phone into the counter PC and press Diagnose. The Repairs helper PC app reads what the phone shares over USB (battery, storage, identity and security details), adds the hands-on checks your staff do, and saves one report to the repair, a printable sheet and the customer's portal.",
+    shot: SHOTS.diagnosticsPc,
+    shotCaption:
+      "The Windows PC app reading a sample iPhone in sample mode: an overall verdict, then each reading marked Pass, Check, Fail or Not read, with a sentence a customer can follow.",
+    workflowTitle: "From USB cable to saved report",
+    workflowIntro:
+      "The PC app is a Windows app for the counter computer. It is not a public download yet; the downloads page says where it stands.",
+    steps: [
+      {
+        title: "Connect the PC once",
+        body: "In Settings under PC app, get a one-time code (it works for 10 minutes), or choose Connect with my sign-in in the app. The PC then saves reports as that person, and it can be disconnected from the same settings page.",
+      },
+      {
+        title: "Plug the phone in",
+        body: "Unlock an iPhone and tap Trust. On Android, turn on USB debugging and allow the computer. The app lists every phone it finds.",
+      },
+      {
+        title: "Diagnose, then check by hand",
+        body: "Press Diagnose. The app reads the phone, then staff mark what USB cannot test (touch, screen, cameras, speakers, microphone, buttons, charging port, Face ID or fingerprint) as pass, fail or skip.",
+      },
+      {
+        title: "Save it to a repair",
+        body: "Pick an open repair or start a new one, and save. Opened from a repair page, the app goes straight to that repair.",
+      },
+    ],
+    pointsTitle: "What it reads, and what it cannot",
+    points: [
+      {
+        title: "Battery health",
+        body: "On iPhone, the charge the battery holds now against when it was new, shown as a percentage with the mAh figures. Below 85% is marked Check and below 80% Fail. Android phones report it only when they expose their battery capacity.",
+      },
+      {
+        title: "Charge cycles",
+        body: "The cycle count against what the battery is rated for: 500 cycles up to iPhone 14 and 1,000 from iPhone 15, from Apple's published figures. Android phones report it when they expose it.",
+      },
+      {
+        title: "Temperature, voltage and charge",
+        body: "Read on iPhone and Android. A battery over 45 °C is marked Fail and one at 40 °C or more is marked Check, with advice to let it cool and test again.",
+      },
+      {
+        title: "Model, serial and IMEI",
+        body: "Model, software version and serial number on both. The IMEI is read on cellular iPhones; Android 10 and later block it, so staff type it in from *#06#.",
+      },
+      {
+        title: "Storage, security and cameras",
+        body: "Free and total storage on both. On iPhone, whether it is activated. On Android, signs of root, an unlocked bootloader, how old the last security update is, and how many cameras answer.",
+      },
+      {
+        title: "Replaced parts",
+        body: "iOS lists replaced and unknown parts in Settings > General > About > Parts and Service History but does not share that list with a computer. The app marks those parts Not read and gives staff a check to read that screen. Android does not record a replaced screen at all.",
+      },
+    ],
+    setup: [
+      "The PC app runs on Windows. It is not a public download yet and is not yet code-signed, so Windows may warn about an unknown publisher when it is installed.",
+      "iPhones need Apple's USB driver on the PC: install Apple Devices from the Microsoft Store, or iTunes, once.",
+      "Android phones need USB debugging switched on for the test. Switch it off again afterwards.",
+      "Anything a phone does not share is shown as Not read with the reason. Nothing is guessed.",
+    ],
+    faqs: [
+      {
+        q: "Can it tell whether an iPhone screen or battery was replaced?",
+        a: "Not over USB. iOS keeps that list in Settings > General > About > Parts and Service History and does not share it with a computer. The app marks those parts Not read and gives staff a check to read that screen, and the answer goes on the report.",
+      },
+      {
+        q: "Does it work with Android phones?",
+        a: "Yes. It reads the model, serial, battery condition, temperature and charge, storage, cameras and security details such as root and the last security update. Battery health and cycle count appear only on phones that expose them, and Android 10 and later do not share the IMEI.",
+      },
+      {
+        q: "What do I need at the counter?",
+        a: "A Windows PC and the phone's USB cable. For iPhones, Apple Devices (or iTunes) must be installed on the PC once.",
+      },
+      {
+        q: "Can customers see the report?",
+        a: "Yes. It is saved to their repair, prints as a one-page device health report, and shows on that repair in their customer portal with the serial number and IMEI shortened to the last four digits.",
+      },
+      {
+        q: "How do I get the PC app?",
+        a: "It is not a public download yet. The downloads page says where it stands. Everything else in Repairs helper works in the browser today.",
+      },
+    ],
+    related: ["repair-ticket-management", "customer-portal", "parts-ordering"],
+    guides: ["check-iphone-battery-health-and-replaced-parts", "repair-intake-checklist"],
+    sections: [
+      {
+        id: "where-it-goes",
+        title: "Where the report ends up",
+        points: [
+          {
+            title: "On the repair ticket",
+            body: "A Diagnostics card on the ticket lists each saved report with its fail, check, pass and not-read counts and the battery percentage.",
+          },
+          {
+            title: "On a printed report",
+            body: "A one-page device health report with every reading, the hand checks and what could not be read. Print it from the browser or save it as a PDF.",
+          },
+          {
+            title: "In the customer portal",
+            body: "Customers see the same report on their repair in the portal, with the serial number and IMEI shortened to the last four digits.",
+          },
+          {
+            title: "Checked again by the server",
+            body: "The server does not trust the PC's verdicts. It runs the same rules again on the raw readings before saving, so the counter, the ticket and the printout always agree.",
+          },
+        ],
+      },
+      {
+        id: "why-test-first",
+        title: "Why test a phone before you repair it",
+        paragraphs: [
+          "A report at check-in records the state the phone arrived in: a worn battery, storage that is nearly full, a security update that is years old. If a customer later says the battery was fine before the screen repair, you have the reading, with the date and who took it.",
+          "It also helps you offer the right repair. A phone in for a screen with a battery at 78% is a fair moment to mention a battery too, and the printed report explains why in words the customer can follow.",
+        ],
+      },
+    ],
+    updated: "2026-12-14",
+  },
+  {
+    slug: "parts-ordering",
+    name: "Parts ordering",
+    summary:
+      "Search your suppliers' parts, prices and stock in one place, reorder low stock, and email purchase orders as PDF and CSV.",
+    metaTitle: "Repair Parts Ordering From Your Suppliers | Repairs helper",
+    metaDescription:
+      "Search MobileSentrix and your other suppliers' price lists from a repair, turn low stock into draft orders, and email purchase orders as PDF and CSV.",
+    query: "repair shop parts ordering software",
+    h1: "Order parts from your suppliers without leaving the repair",
+    lede:
+      "Find a part searches every supplier you have connected and shows their part number, your price and whether it is in stock. Add the part to the repair, the estimate, your stock or a purchase order, then send the order to the supplier from Repairs helper.",
+    shot: SHOTS.findPart,
+    shotCaption:
+      "Find a part searching for iPhone 13 across three suppliers, captured from the app with demo data. The part numbers, prices and stock shown are samples, not real supplier quotes.",
+    workflowTitle: "Connecting a supplier",
+    workflowIntro:
+      "An owner connects suppliers in Settings under Integrations. Each supplier is also a vendor, so its price list and its orders sit with the rest of your purchasing.",
+    steps: [
+      {
+        title: "Pick the supplier",
+        body: "MobileSentrix, Injured Gadgets or any other supplier. Every option works from a price list, and MobileSentrix can also be searched live.",
+      },
+      {
+        title: "Load its price list",
+        body: "Upload a CSV, TSV or Excel file of up to 8 MB, or paste a CSV link and press Sync now whenever the supplier updates it. Match the columns once: part number and name are required, price, stock, brand, category, UPC, link and picture are optional.",
+      },
+      {
+        title: "Set where orders go",
+        body: "Enter the email address the supplier takes orders at. If it is left empty, the vendor's own email is used.",
+      },
+      {
+        title: "Search and add",
+        body: "Open Find a part from Stock, a repair, an estimate or a product, search by model or part, and add the part where you need it.",
+      },
+    ],
+    pointsTitle: "What you can do with a part once it is found",
+    points: [
+      {
+        title: "Add it to the repair",
+        body: "Opened from a repair, the main button adds the part to that repair's parts on order, with the supplier and the cost.",
+      },
+      {
+        title: "Add it to an estimate",
+        body: "Opened from an estimate, the part becomes an estimate line at the price you set for the customer.",
+      },
+      {
+        title: "Add it to stock",
+        body: "Create a stock product from the supplier's listing with your own selling price, or record which supplier part an existing product is.",
+      },
+      {
+        title: "Add it to a purchase order",
+        body: "The line goes onto a draft purchase order for that supplier, joining any draft already open.",
+      },
+      {
+        title: "Reorder low stock",
+        body: "The Reorder screen lists products at their low-stock level with a suggested quantity. It picks your usual supplier unless that one is out of stock, then the cheapest supplier that has it, and creates one draft order per supplier.",
+      },
+      {
+        title: "Send the order",
+        body: "A purchase order is emailed to the supplier with the order attached as a PDF and a CSV. The order records when and how it was sent; marking it placed stays your decision.",
+      },
+    ],
+    setup: [
+      "Suppliers are connected by an owner. Emailed purchase orders need an email sender set up for your shop.",
+      "A price list is only as current as its last upload or Sync now. Live price and stock come only from MobileSentrix, with API access.",
+      "Repairs helper is not affiliated with MobileSentrix or Injured Gadgets; their names are used only to say which suppliers it can connect to.",
+    ],
+    faqs: [
+      {
+        q: "Does Repairs helper connect to MobileSentrix?",
+        a: "Yes. With API credentials from your MobileSentrix account manager, Find a part searches MobileSentrix live for price and stock. Without them, upload a MobileSentrix price list and search that. Orders to MobileSentrix are sent by email.",
+      },
+      {
+        q: "Can I use a supplier that is not listed?",
+        a: "Yes. Any supplier that can send a price list as a CSV, TSV or Excel file, or a CSV link, can be connected. Purchase orders go to the email address you set for it.",
+      },
+      {
+        q: "How does reordering work?",
+        a: "Give products a low-stock level and a reorder quantity. The Reorder screen lists what is low, suggests a quantity, picks a supplier from the price lists and creates draft purchase orders grouped by supplier, for you to check and send.",
+      },
+      {
+        q: "What does the supplier receive?",
+        a: "An email with the purchase order attached as a PDF and as a CSV: your shop's details, your account number with them if you saved one, their part numbers, quantities and costs.",
+      },
+    ],
+    related: ["inventory-management", "repair-ticket-management", "estimates-and-invoices"],
+    guides: ["how-to-start-a-phone-repair-business", "how-to-price-repairs"],
+    sections: [
+      {
+        id: "mobilesentrix",
+        title: "MobileSentrix live search",
+        paragraphs: [
+          "With MobileSentrix API access, Find a part asks MobileSentrix directly and shows today's price and stock. MobileSentrix gives API access on request only: ask your MobileSentrix account manager for API consumer credentials (consumer key and secret, access token and secret) and the private ms-token value, then enter them in Settings.",
+          "The US (.com) and Canadian (.ca) MobileSentrix stores are separate accounts, so you choose which store the keys belong to. Until the keys arrive, upload their price list and search that instead.",
+          "Orders to MobileSentrix are sent by email with the PDF and CSV attached, the same as for every other supplier.",
+        ],
+      },
+      {
+        id: "any-supplier",
+        title: "Any supplier that sends a price list",
+        paragraphs: [
+          "Most parts suppliers will send a spreadsheet of what they sell and what they charge you. Load it once, match the columns, and it becomes searchable next to your other suppliers. Prices are read with or without currency signs, and stock as a number or as words such as In stock and Out of stock.",
+          "Injured Gadgets publishes no API or feed, so it is connected the same way: ask your rep for a price list, or a CSV link that stays up to date, and the email address orders should go to.",
+        ],
+      },
+    ],
+    updated: "2026-12-14",
   },
 ];
 
