@@ -3,13 +3,13 @@ import Link from "next/link";
 
 import { ReorderForm } from "@/components/suppliers/reorder-form";
 import { Button } from "@/components/ui/button";
+import { HOME_ART } from "@/components/counter/home-art";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ACTIONS } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireRole } from "@/lib/auth";
 import { loadReorderPlan } from "@/lib/suppliers/reorder-data";
-import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata: Metadata = { title: "Reorder · Repairs helper" };
 export const dynamic = "force-dynamic";
@@ -42,20 +42,21 @@ export default async function ReorderPage() {
           </Button>
         }
       />
-      {plan.items.length === 0 ? (
-        <Card>
-          <EmptyState
-            picture={HOME_ART.allClear}
-            photo="parts-bin"
-            title="Nothing needs reordering"
-            hint="Products at or below their reorder point show up here."
-            actionLabel="See stock"
-            actionHref="/inventory"
-          />
-        </Card>
-      ) : (
-        <ReorderForm items={plan.items} />
-      )}
+      <ReorderForm
+        items={plan.items}
+        empty={
+          <Card>
+            <EmptyState
+              picture={HOME_ART.allClear}
+              photo="parts-bin"
+              title="Nothing needs reordering"
+              hint="Products at or below their reorder point show up here."
+              actionLabel="See stock"
+              actionHref="/inventory"
+            />
+          </Card>
+        }
+      />
     </div>
   );
 }

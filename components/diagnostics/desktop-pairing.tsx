@@ -7,6 +7,15 @@ import { toast } from "sonner";
 import { createPairCodeAction, revokeDesktopAction } from "@/app/(app)/settings/desktop-actions";
 import { Button } from "@/components/ui/button";
 import { StatusPill } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 export type PairedPc = {
   id: string;
@@ -65,11 +74,14 @@ export function PairCodePanel() {
 export function PairedPcList({ pcs }: { pcs: PairedPc[] }) {
   const router = useRouter();
   const [busy, setBusy] = React.useState<string | null>(null);
+  // Disconnecting cannot be undone from here (the PC needs a new code), so it asks first.
+  const [confirming, setConfirming] = React.useState<string | null>(null);
 
   async function revoke(id: string) {
     setBusy(id);
     const result = await revokeDesktopAction(id);
     setBusy(null);
+    setConfirming(null);
     if (!result.ok) {
       toast.error(result.error ?? "Could not disconnect that PC.");
       return;
@@ -96,9 +108,29 @@ export function PairedPcList({ pcs }: { pcs: PairedPc[] }) {
           {pc.revoked ? (
             <StatusPill tone="neutral" label="Disconnected" />
           ) : (
-            <Button type="button" variant="outline" onClick={() => revoke(pc.id)} disabled={busy === pc.id}>
-              {busy === pc.id ? "Disconnecting…" : "Disconnect"}
-            </Button>
+            <Dialog open={confirming === pc.id} onOpenChange={(open) => setConfirming(open ? pc.id : null)}>
+              <DialogTrigger asChild>
+                <Button type="button" variant="outline" disabled={busy === pc.id}>
+                  {busy === pc.id ? "Disconnecting…" : "Disconnect"}
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Disconnect {pc.name}?</DialogTitle>
+                  <DialogDescription>
+                    It stops saving health reports straight away. To use it again, connect it with a new code.
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                  <Button type="button" variant="outline" onClick={() => setConfirming(null)} disabled={busy === pc.id}>
+                    Keep it connected
+                  </Button>
+                  <Button type="button" variant="destructive" onClick={() => revoke(pc.id)} disabled={busy === pc.id}>
+                    {busy === pc.id ? "Disconnecting…" : "Disconnect"}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           )}
         </li>
       ))}

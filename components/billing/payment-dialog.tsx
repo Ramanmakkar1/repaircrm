@@ -160,6 +160,10 @@ export function PaymentDialog({
             ? `Paid in full. Give ${formatCents(changeCents)} change.`
             : "Paid in full — nothing left owing.",
         );
+      } else {
+        // A part-payment used to close the dialog without a word; say what was
+        // taken and what is still owed, so the cashier knows it went through.
+        toast.success(partPaymentWords(parseCents(String(formData.get("amount") ?? "")), balanceCents, result.settled === true));
       }
       return result;
     },
@@ -399,6 +403,13 @@ export function PaymentDialog({
 }
 
 /** The words on the one big button: what pressing it does, with the amount. */
+/** The toast after a payment that did not offer a receipt: what was taken and what is still owed. */
+export function partPaymentWords(amountCents: number, balanceCents: number, settled: boolean): string {
+  const left = balanceCents - amountCents;
+  if (settled || left <= 0) return "Paid in full — nothing left owing.";
+  return `${formatCents(amountCents)} taken. ${formatCents(left)} still owing.`;
+}
+
 export function paymentButtonLabel(method: string, amountCents: number): string {
   const amount = formatCents(amountCents);
   switch (method) {

@@ -3,8 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { CashTender, QuickAmount, billLabel, cashChange, quickBillsFor } from "@/components/pos/tender-pieces";
-import { MethodTiles, paymentButtonLabel } from "@/components/billing/payment-dialog";
-import { defaultRefundPayment, refundOutcome, type RefundablePayment } from "@/components/billing/refund-dialog";
+import { MethodTiles, partPaymentWords, paymentButtonLabel } from "@/components/billing/payment-dialog";
+import { defaultRefundPayment, refundDoneWords, refundOutcome, type RefundablePayment } from "@/components/billing/refund-dialog";
 
 /**
  * Take payment on an invoice works like the register's tender: the same cash
@@ -89,5 +89,22 @@ describe("Refund: what will happen, before it happens", () => {
     expect(refundOutcome({ amountCents: 2_705, method: "CREDIT", toCard: false, customerName: "Owen" })).toBe(
       "Adds $27.05 to Owen's store credit to spend next time.",
     );
+  });
+});
+
+describe("partPaymentWords", () => {
+  it("says what a part-payment took and what is still owed", () => {
+    expect(partPaymentWords(20_000, 47_414, false)).toBe("$200.00 taken. $274.14 still owing.");
+  });
+
+  it("says paid in full once nothing is left", () => {
+    expect(partPaymentWords(27_414, 27_414, true)).toBe("Paid in full — nothing left owing.");
+    expect(partPaymentWords(30_000, 27_414, false)).toBe("Paid in full — nothing left owing.");
+  });
+});
+
+describe("refundDoneWords", () => {
+  it("confirms the amount recorded", () => {
+    expect(refundDoneWords(2_500)).toBe("Refund of $25.00 recorded.");
   });
 });

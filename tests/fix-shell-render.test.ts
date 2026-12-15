@@ -198,6 +198,16 @@ describe("toasts", () => {
     expect(options.description).toBeUndefined();
   });
 
+  it("adds no 'try again' under a refusal that trying again cannot fix", () => {
+    expect(errorNextStep("An account with that email already exists.")).toBeNull();
+    expect(errorNextStep("Only an owner can run shop setup.")).toBeNull();
+    expect(errorNextStep("That is more than the $124.14 still outstanding.")).toBeNull();
+    expect(errorNextStep("Customer not found.")).toBeNull();
+    // A failure that might pass on a second go still gets the advice.
+    expect(errorNextStep("Could not save")).toBe("Try again. If it keeps happening, reload the page.");
+    expect(errorNextStep("Couldn't reach the server. Try again.")).toBe("If it keeps happening, reload the page.");
+  });
+
   it("wraps toast.error once", () => {
     const original = vi.fn();
     const target = { error: original as never };
@@ -206,6 +216,25 @@ describe("toasts", () => {
     (target.error as unknown as (m: string) => void)("Could not save");
     expect(original).toHaveBeenCalledOnce();
     expect(original.mock.calls[0][1]).toMatchObject({ duration: Number.POSITIVE_INFINITY });
+  });
+
+  it("clears the errors still showing once something succeeds", () => {
+    let next = 0;
+    const error = vi.fn(() => ++next);
+    const success = vi.fn(() => ++next);
+    const dismiss = vi.fn();
+    const target = { error: error as never, success: success as never, dismiss };
+    makeErrorsSticky(target);
+    const show = target.error as unknown as (m: string) => number;
+    const ok = target.success as unknown as (m: string) => number;
+    const first = show("Enter a tax rate between 0 and 100%.");
+    const second = show("Could not save");
+    ok("Saved. Tax rate added.");
+    expect(dismiss.mock.calls.map((call) => call[0])).toEqual([first, second]);
+    expect(success).toHaveBeenCalledWith("Saved. Tax rate added.");
+    // Already cleared: a second success dismisses nothing more.
+    ok("Saved again.");
+    expect(dismiss).toHaveBeenCalledTimes(2);
   });
 
   it("sits bottom-right (bottom-center on the till, clear of its Pay button), clear of headers, the tab bar and the Ask button", () => {

@@ -52,6 +52,7 @@ import {
 import {
   intakePhotoId,
   jobTabHref,
+  offerQuoteToBill,
   openPartCount,
   parseCompose,
   parseJobTab,
@@ -884,7 +885,7 @@ export default async function TicketDetailPage({
                         unbilledTime={unbilledTimeWords}
                       />
                     ) : null}
-                    {showMoney && quoted !== null && quoted > 0 && ticket.charges.length === 0 ? (
+                    {showMoney && quoted !== null && offerQuoteToBill({ quotedCents: quoted, charges: ticket.charges.length, invoices: ticket.invoices }) ? (
                       <QuoteToBill ticketId={ticket.id} quotedCents={quoted} description={ticket.subject} />
                     ) : null}
                     {partsCard}

@@ -40,10 +40,19 @@ export const TOAST_MOBILE_OFFSET = {
  */
 const SAYS_WHAT_TO_TYPE = /^(enter|type|pick|choose|fill|give|add|tell|use|keep|write|select)\b/;
 
+/**
+ * A refusal that trying again cannot fix: the email is taken, the role may not
+ * do it, the amount is over the limit, the record is gone. "Try again. If it
+ * keeps happening, reload the page." under "An account with that email already
+ * exists." sent people round in circles.
+ */
+const A_REFUSAL = /\b(already|only|not allowed|isn't allowed|no longer|more than|less than|at least|at most|can't|cannot|must|needs? (a|an|the|to)|not found|doesn't|don't have|isn't|aren't|too (long|short|many|big|large|small))\b/;
+
 /** What to do, added under an error that does not already say; null when the message is the instruction. */
 export function errorNextStep(message: unknown): string | null {
   const words = typeof message === "string" ? message.trim().toLowerCase() : "";
   if (SAYS_WHAT_TO_TYPE.test(words)) return null;
+  if (A_REFUSAL.test(words) && !/try again/.test(words)) return null;
   return /try again/.test(words)
     ? "If it keeps happening, reload the page."
     : "Try again. If it keeps happening, reload the page.";
@@ -61,20 +70,47 @@ export function errorToastOptions(message: unknown, data?: ExternalToast): Exter
 }
 
 type ErrorFn = typeof toast.error & { __rfSticky?: true };
+type SuccessFn = typeof toast.success & { __rfClearsErrors?: true };
+type StickyTarget = {
+  error: ErrorFn;
+  success?: SuccessFn;
+  dismiss?: (id?: string | number) => unknown;
+};
 
 /**
  * Every `toast.error(...)` in the app (there are about 150) gets the sticky,
  * says-what-to-do behaviour without touching each call: the error function
  * is wrapped once, here, when the toaster loads. A caller that passes its own
  * duration or description keeps it.
+ *
+ * Because an error stays until closed, it also has to go once the thing it
+ * complained about has worked: "Enter a tax rate between 0 and 100%." still
+ * on screen beside "Saved. Tax rate added." reads as if the save failed. A
+ * success therefore clears the errors still showing.
  */
-export function makeErrorsSticky(target: { error: ErrorFn } = toast as unknown as { error: ErrorFn }): void {
+export function makeErrorsSticky(target: StickyTarget = toast as unknown as StickyTarget): void {
   if (target.error.__rfSticky) return;
+  const showing = new Set<string | number>();
   const original = target.error;
-  const sticky: ErrorFn = ((message: Parameters<ErrorFn>[0], data?: ExternalToast) =>
-    original(message, errorToastOptions(message, data))) as ErrorFn;
+  const sticky: ErrorFn = ((message: Parameters<ErrorFn>[0], data?: ExternalToast) => {
+    const id = original(message, errorToastOptions(message, data));
+    showing.add(id);
+    return id;
+  }) as ErrorFn;
   sticky.__rfSticky = true;
   target.error = sticky;
+
+  const success = target.success;
+  const dismiss = target.dismiss;
+  if (success && dismiss && !success.__rfClearsErrors) {
+    const clearing: SuccessFn = ((...args: Parameters<SuccessFn>) => {
+      for (const id of showing) dismiss(id);
+      showing.clear();
+      return success(...args);
+    }) as SuccessFn;
+    clearing.__rfClearsErrors = true;
+    target.success = clearing;
+  }
 }
 
 makeErrorsSticky();

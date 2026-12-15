@@ -106,7 +106,7 @@ export function SupplierManage(props: SupplierManageProps) {
             <p className="text-[13px] text-muted-foreground">
               Last price list: {props.lastImport.imported.toLocaleString("en-US")} parts from{" "}
               {props.lastImport.source === "url" ? "the link" : "an upload"}
-              {props.lastImport.skipped ? `, ${props.lastImport.skipped} rows skipped` : ""}.
+              {props.lastImport.skipped ? `, ${props.lastImport.skipped} ${props.lastImport.skipped === 1 ? "row" : "rows"} skipped` : ""}.
             </p>
           ) : null}
           {props.lastError ? (
@@ -288,7 +288,10 @@ function PriceList(props: SupplierManageProps) {
         </div>
 
         {source === "upload" ? (
-          <Field label="Price list file" htmlFor="price-file" hint="CSV, TSV or Excel, with a header row. Up to 8 MB.">
+          // Keyed apart: without keys React reuses one <input> for both, and
+          // switching tabs turned the uncontrolled file box into the controlled
+          // link box (a console error, and a stale value risk).
+          <Field key="file" label="Price list file" htmlFor="price-file" hint="CSV, TSV or Excel, with a header row. Up to 8 MB.">
             <Input
               id="price-file"
               type="file"
@@ -302,6 +305,7 @@ function PriceList(props: SupplierManageProps) {
           </Field>
         ) : (
           <Field
+            key="url"
             label="Price list link (CSV)"
             htmlFor="price-url"
             hint={

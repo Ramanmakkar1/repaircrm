@@ -14,6 +14,7 @@ import { requireRole, requireUser } from "@/lib/auth";
 import { bulkIds, plural, type BulkResult } from "@/lib/bulk";
 import { db } from "@/lib/db";
 import { emitLeadEvent } from "@/lib/events";
+import { phoneProblem } from "@/lib/customers/phone-check";
 import { fieldErrorsOf, firstIssueMessage } from "@/lib/form-errors";
 import { newRecordLocationId } from "@/lib/location";
 import { slaDueDate } from "@/lib/sla";
@@ -58,6 +59,10 @@ const leadSchema = z.object({
   phone: z.string().max(40).optional(),
   source: z.string().max(60).optional(),
   message: z.string().max(5000).optional(),
+}).superRefine((lead, ctx) => {
+  // A number that can never be called back is the one thing an enquiry must not lose.
+  const problem = phoneProblem(lead.phone, "their");
+  if (problem) ctx.addIssue({ code: "custom", path: ["phone"], message: problem });
 });
 
 function readLead(fd: FormData) {

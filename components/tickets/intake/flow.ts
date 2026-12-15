@@ -430,7 +430,7 @@ export function validate(state: CheckInState, ctx: Pick<CheckInContext, "assetsB
       for (const issue of parsed.error.issues) {
         const key = String(issue.path[0]);
         const field = key === "email" ? "newCustomerEmail" : key === "phone" ? "newCustomerPhone" : "newCustomerName";
-        const message = issue.code === "too_big" ? MSG.tooLong : key === "email" ? MSG.email : MSG.contact;
+        const message = issue.code === "too_big" ? MSG.tooLong : key === "email" ? MSG.email : key === "phone" ? issue.message : MSG.contact;
         issues.push({ step: 0, field, message });
       }
     }

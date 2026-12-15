@@ -120,6 +120,8 @@ async function findTicket(shopId: string, ticketId: string) {
       assignedToId: true,
       customerId: true,
       customer: { select: { email: true, mobile: true, smsOptIn: true } },
+      createdAt: true,
+      dueDate: true,
     },
   });
 }
@@ -392,6 +394,14 @@ export async function updateTicketAction(
     optionalId(formData, "warrantyInvoiceLineId"),
   );
   const zone = await shopZoneFor(shopId, formData, "dueDate");
+  const dueDate = optionalDate(formData, "dueDate", zone);
+  // A slip of the date picker (2020 for 2026) used to save without a word and
+  // print as the promise on the work order. A due date already on file is left
+  // alone, so editing an old repair's other fields still works.
+  const dueChanged = dueDate?.getTime() !== (ticket.dueDate?.getTime() ?? undefined);
+  if (dueDate && dueChanged && ticket.createdAt && dueDate.getTime() < ticket.createdAt.getTime() - 86_400_000) {
+    return { error: "Pick a due date on or after the day this repair was checked in." };
+  }
 
   await db.ticket.update({
     where: { id: ticket.id },
@@ -408,7 +418,7 @@ export async function updateTicketAction(
         ticket.customerId,
         optionalId(formData, "assetId"),
       ),
-      dueDate: optionalDate(formData, "dueDate", zone),
+      dueDate,
       // The claim is only kept when the line is still one of THIS customer's
       // warranted purchases — clearing the picker clears the flag with it.
       warrantyInvoiceLineId: warrantyLineId,
@@ -581,7 +591,11 @@ export async function postUpdateAction(
   }
 
   revalidateTicket(ticket.id);
-  return tookIt ? { ok: true, done: "Started. It's yours now." } : { ok: true };
+  if (tookIt) return { ok: true, done: "Started. It's yours now." };
+  // Say what moved: "Note added." after a status change with no note read as
+  // if nothing had happened to the repair.
+  if (statusChanged && nextStatus.toLowerCase() !== ticket.status.toLowerCase()) return { ok: true, done: isPublic ? `Moved to ${nextStatus}. Update posted.` : `Moved to ${nextStatus}.` };
+  return { ok: true };
 }
 
 // ---------------------------------------------------------------------------

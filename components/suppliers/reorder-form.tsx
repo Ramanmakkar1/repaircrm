@@ -39,7 +39,16 @@ function optionWords(option: ReorderOption): string {
  * choices make, grouped by supplier, before anything is written. The grouping
  * is the same pure function the server action re-runs (lib/suppliers/reorder.ts).
  */
-export function ReorderForm({ items }: { items: ReorderItem[] }) {
+export function ReorderForm({ items, empty = null }: {
+  items: ReorderItem[];
+  /**
+   * What to show when nothing is low. Rendered here rather than by the page so
+   * this component stays mounted after "Create draft orders": the refresh that
+   * follows empties `items`, and the page swapping in its empty state used to
+   * unmount the form before the links to the new orders could show.
+   */
+  empty?: React.ReactNode;
+}) {
   const router = useRouter();
   const [choices, setChoices] = React.useState(
     () => new Map(items.map((item) => [item.productId, { vendorId: item.chosenVendorId, quantity: item.quantity }])),
@@ -69,6 +78,8 @@ export function ReorderForm({ items }: { items: ReorderItem[] }) {
     setDone(result.orders);
     router.refresh();
   }
+
+  if (!done && items.length === 0) return <>{empty}</>;
 
   if (done) {
     return (

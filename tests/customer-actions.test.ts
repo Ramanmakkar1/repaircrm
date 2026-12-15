@@ -111,6 +111,23 @@ describe("createCustomerAction — neither a name nor a phone number", () => {
   });
 });
 
+describe("createCustomerAction — a phone number that cannot be one", () => {
+  it("refuses a two-digit mobile under its box and saves nothing", async () => {
+    const result = await createCustomerAction(undefined, form({ name: "Sam Lee", mobile: "12" }));
+
+    expect(result).toEqual({
+      error: "Please fix the highlighted fields.",
+      fieldErrors: { mobile: "Check the phone number. It needs at least 7 digits (2 so far)." },
+    });
+    expect(callsTo("customer.create")).toEqual([]);
+  });
+
+  it("refuses words in the office phone", async () => {
+    const result = await createCustomerAction(undefined, form({ name: "Sam Lee", phone: "call me" }));
+    expect(result).toMatchObject({ fieldErrors: { phone: "Check the phone number. Use digits, like (512) 555-0178." } });
+  });
+});
+
 describe("updateCustomerAction", () => {
   function stubOwned(firstName: string, lastName: string) {
     handlers["customer.findFirst"] = () => ({ id: "cus_1", firstName, lastName });
