@@ -18,6 +18,8 @@ export type AttentionItem = {
   /** The list it opens, already filtered to exactly these. */
   href: string;
   label: string;
+  /** Two words at most, for Home's two-up list on a narrow phone (under 400px). */
+  short: string;
   /** One plain line: what to do about it. */
   hint: string;
   count: number;
@@ -27,12 +29,12 @@ export type AttentionItem = {
 
 /** Most urgent first: a customer standing at the counter beats a shelf running low. */
 const ITEMS: Omit<AttentionItem, "count">[] = [
-  { key: "ready", href: "/tickets?status=Ready%20for%20Pickup", label: "Ready for pickup", hint: "Let them know, or hand it over", photo: HOME_ART.pickup },
-  { key: "replies", href: "/tickets?status=needs-reply", label: "Customer replies", hint: "A customer wrote back", photo: HOME_ART.findCustomer },
-  { key: "overdue", href: "/tickets?due=overdue", label: "Overdue repairs", hint: "Past the promised date", photo: HOME_ART.timeClock },
-  { key: "enquiries", href: "/leads?status=NEW", label: "New enquiries", hint: "Someone asked for help", photo: HOME_ART.addCustomer },
-  { key: "unpaid", href: "/invoices?status=unpaid", label: "Unpaid invoices", hint: "Waiting for payment", photo: HOME_ART.payment },
-  { key: "low", href: "/inventory?filter=low", label: "Low stock", hint: "Running low or out", photo: HOME_ART.lowStock },
+  { key: "ready", href: "/tickets?status=Ready%20for%20Pickup", label: "Ready for pickup", short: "To pick up", hint: "Let them know, or hand it over", photo: HOME_ART.pickup },
+  { key: "replies", href: "/tickets?status=needs-reply", label: "Customer replies", short: "Replies", hint: "A customer wrote back", photo: HOME_ART.findCustomer },
+  { key: "overdue", href: "/tickets?due=overdue", label: "Overdue repairs", short: "Overdue", hint: "Past the promised date", photo: HOME_ART.timeClock },
+  { key: "enquiries", href: "/leads?status=NEW", label: "New enquiries", short: "Enquiries", hint: "Someone asked for help", photo: HOME_ART.addCustomer },
+  { key: "unpaid", href: "/invoices?status=unpaid", label: "Unpaid invoices", short: "Unpaid", hint: "Waiting for payment", photo: HOME_ART.payment },
+  { key: "low", href: "/inventory?filter=low", label: "Low stock", short: "Low stock", hint: "Running low or out", photo: HOME_ART.lowStock },
 ];
 
 /** May this role see money? Technicians see no invoices or amounts anywhere else either. */

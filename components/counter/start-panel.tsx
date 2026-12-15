@@ -148,7 +148,11 @@ export function AttentionList({ items }: { items: AttentionItem[] }) {
                   FOCUS,
                 )}
               >
-                <span className="min-w-0">{item.label}</span>
+                {/* Under 400px two tiles share a row, so the short word keeps each label on one line. */}
+                <span className="min-w-0">
+                  <span className="min-[400px]:hidden" aria-hidden>{item.short}</span>
+                  <span className="max-[399px]:sr-only">{item.label}</span>
+                </span>
                 <span className="min-w-8 shrink-0 rounded-full bg-destructive px-2.5 py-0.5 text-center text-sm font-semibold tabular-nums text-destructive-foreground">
                   {countLabel(item.count)}
                 </span>
