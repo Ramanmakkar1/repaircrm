@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useActionState } from "react";
+import { toast } from "sonner";
 import { AlertCircle, Info } from "lucide-react";
 
 import { Button, type ButtonProps } from "@/components/ui/button";
@@ -91,6 +92,11 @@ export function refundOutcome(input: {
   }
 }
 
+/** The toast once a refund is recorded. */
+export function refundDoneWords(amountCents: number): string {
+  return `Refund of ${formatCents(Math.max(amountCents, 0))} recorded.`;
+}
+
 /**
  * Give money back on an invoice.
  *
@@ -166,7 +172,11 @@ export function RefundDialog({
   const [state, formAction] = useActionState(
     async (previous: FormState, formData: FormData) => {
       const result = await action(previous, formData);
-      if (result.done) setOpen(false);
+      if (result.done) {
+        setOpen(false);
+        // The dialog used to close without a word; say what was recorded.
+        toast.success(refundDoneWords(parseCents(String(formData.get("amount") ?? ""))));
+      }
       return result;
     },
     IDLE_FORM_STATE,

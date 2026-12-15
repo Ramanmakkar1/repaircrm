@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { CashTender, QuickAmount, billLabel, cashChange, quickBillsFor } from "@/components/pos/tender-pieces";
 import { MethodTiles, partPaymentWords, paymentButtonLabel } from "@/components/billing/payment-dialog";
-import { defaultRefundPayment, refundOutcome, type RefundablePayment } from "@/components/billing/refund-dialog";
+import { defaultRefundPayment, refundDoneWords, refundOutcome, type RefundablePayment } from "@/components/billing/refund-dialog";
 
 /**
  * Take payment on an invoice works like the register's tender: the same cash
@@ -100,5 +100,11 @@ describe("partPaymentWords", () => {
   it("says paid in full once nothing is left", () => {
     expect(partPaymentWords(27_414, 27_414, true)).toBe("Paid in full — nothing left owing.");
     expect(partPaymentWords(30_000, 27_414, false)).toBe("Paid in full — nothing left owing.");
+  });
+});
+
+describe("refundDoneWords", () => {
+  it("confirms the amount recorded", () => {
+    expect(refundDoneWords(2_500)).toBe("Refund of $25.00 recorded.");
   });
 });
