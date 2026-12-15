@@ -265,7 +265,7 @@ describe("JobPrimaryAction", () => {
   it("takes payment on the invoice that owes, with the hand-over beside it", () => {
     const out = render("Ready for Pickup", { invoice });
     expect(out).toContain("Take payment");
-    expect(out).toContain('href="/invoices/inv1?from=repair"');
+    expect(out).toContain('href="/invoices/inv1?from=repair&amp;pay=1"');
     expect(out).toContain("Hand over anyway");
   });
 
@@ -306,7 +306,7 @@ describe("JobPrimaryAction", () => {
 
   it("makes the big button 48px tall (the screen's one finishing action) and the quiet one the 40px control", () => {
     const out = render("Ready for Pickup", { invoice });
-    expect(out).toMatch(/<a[^>]*class="[^"]*\bh-12\b[^"]*"[^>]*href="\/invoices\/inv1\?from=repair"|<a[^>]*href="\/invoices\/inv1\?from=repair"[^>]*class="[^"]*\bh-12\b/);
+    expect(out).toMatch(/<a[^>]*class="[^"]*\bh-12\b[^"]*"[^>]*href="\/invoices\/inv1\?from=repair&amp;pay=1"|<a[^>]*href="\/invoices\/inv1\?from=repair&amp;pay=1"[^>]*class="[^"]*\bh-12\b/);
     expect(out).toMatch(/<button[^>]*class="[^"]*\bh-10\b[^"]*"[^>]*>[\s\S]*?Hand over anyway/);
   });
 

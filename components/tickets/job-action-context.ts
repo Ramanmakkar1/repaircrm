@@ -292,5 +292,20 @@ export async function loadJobActionContext(input: {
     showMoney,
     sending: { sms: smsDriverName() !== "log", email: emailDriverName() !== "log" },
   });
-  return { ...context, shop, cannedResponses };
+  return { ...context, shop, cannedResponses: uniqueCanned(cannedResponses) };
+}
+
+/**
+ * One entry per name in the saved-reply picker. Saving refuses a second reply
+ * with the same name, but rows made before that rule (a double tap on Undo)
+ * would still show twice and could not be told apart.
+ */
+export function uniqueCanned<T extends { title: string }>(rows: readonly T[]): T[] {
+  const seen = new Set<string>();
+  return rows.filter((row) => {
+    const key = row.title.trim().toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }

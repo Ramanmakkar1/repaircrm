@@ -81,7 +81,7 @@ async function ownerOnly() {
 async function cannedManager() {
   const session = await requireUser();
   if (session.role !== "OWNER" && session.role !== "FRONT_DESK") {
-    return { session, denied: "Only an owner or front desk can manage canned responses." };
+    return { session, denied: "Only an owner or front desk can manage saved replies." };
   }
   return { session, denied: null as string | null };
 }
@@ -475,8 +475,22 @@ export async function saveCannedResponseAction(input: {
 
   const title = input.title.trim().slice(0, 120);
   const body = input.body.trim().slice(0, 5000);
-  if (!title) return { ok: false, error: "Give the response a title." };
-  if (!body) return { ok: false, error: "Write the message body." };
+  // The words match the form's labels, Name and Message.
+  if (!title) return { ok: false, error: "Give the saved reply a name." };
+  if (!body) return { ok: false, error: "Write the message." };
+
+  // One reply per name: staff pick them by name, and two "Ready for pickup"
+  // entries in the picker cannot be told apart (QA hand-off 6). A double tap
+  // on Save or on Undo would otherwise make the second one.
+  const clash = await db.cannedResponse.findFirst({
+    where: {
+      shopId: session.shopId,
+      title: { equals: title, mode: "insensitive" },
+      ...(input.id ? { NOT: { id: input.id } } : {}),
+    },
+    select: { id: true },
+  });
+  if (clash) return { ok: false, error: `You already have a saved reply called “${title}”. Give this one another name.` };
 
   if (input.id) {
     // updateMany with the shop filter — a forged id from another tenant simply
@@ -486,7 +500,7 @@ export async function saveCannedResponseAction(input: {
       data: { title, body },
     });
     if (updated.count === 0) {
-      return { ok: false, error: "That canned response no longer exists." };
+      return { ok: false, error: "That saved reply no longer exists." };
     }
   } else {
     await db.cannedResponse.create({
@@ -507,14 +521,14 @@ export async function deleteCannedResponseAction(
   // Prisma treats `id: undefined` as "no filter" — without this guard a
   // malformed call would delete every canned response in the shop.
   if (typeof id !== "string" || !id) {
-    return { ok: false, error: "That canned response no longer exists." };
+    return { ok: false, error: "That saved reply no longer exists." };
   }
 
   const deleted = await db.cannedResponse.deleteMany({
     where: { id, shopId: session.shopId },
   });
   if (deleted.count === 0) {
-    return { ok: false, error: "That canned response no longer exists." };
+    return { ok: false, error: "That saved reply no longer exists." };
   }
 
   revalidatePath("/settings");

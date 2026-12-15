@@ -73,7 +73,7 @@ export function CannedManager({ responses }: { responses: Canned[] }) {
         if (restored.error) throw new Error(restored.error);
         router.refresh();
       },
-      onUndoError: "Could not put that response back.",
+      onUndoError: "Could not put that reply back.",
     });
   }
 
@@ -82,7 +82,7 @@ export function CannedManager({ responses }: { responses: Canned[] }) {
       const result = await createCannedResponseAction(previous, formData);
       if (result.ok) {
         formRef.current?.reset();
-        toast.success("Canned response saved.");
+        toast.success("Saved. The new reply is ready to use.");
       }
       return result;
     },
@@ -99,7 +99,7 @@ export function CannedManager({ responses }: { responses: Canned[] }) {
       </DialogTrigger>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Canned responses</DialogTitle>
+          <DialogTitle>Saved replies</DialogTitle>
           <DialogDescription>
             Reusable messages available to everyone in the shop.
           </DialogDescription>
@@ -108,7 +108,7 @@ export function CannedManager({ responses }: { responses: Canned[] }) {
         <div className="flex max-h-64 flex-col gap-2 overflow-y-auto">
           {responses.length === 0 ? (
             <p className="py-2 text-xs text-muted-foreground">
-              No canned responses yet.
+              No saved replies yet.
             </p>
           ) : (
             responses.map((response) => (
@@ -155,7 +155,7 @@ export function CannedManager({ responses }: { responses: Canned[] }) {
             </p>
           ) : null}
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="canned-title">Title</Label>
+            <Label htmlFor="canned-title">Name</Label>
             <Input
               id="canned-title"
               name="title"

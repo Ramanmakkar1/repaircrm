@@ -74,7 +74,11 @@ export function UpdateComposer({
   const isPublic = chosePublic || mustMessage;
   const [body, setBody] = React.useState("");
   const [subject, setSubject] = React.useState("");
-  const [cannedValue, setCannedValue] = React.useState("none");
+  // "" shows the placeholder: the picker lists only the replies themselves, with
+  // no "Insert…" row repeating the placeholder (QA hand-off 6).
+  const [cannedValue, setCannedValue] = React.useState("");
+  // Two composers can be on one page (the Updates tab and the status sheet), so the id is per instance.
+  const cannedId = React.useId();
 
   /*
    * The header badge and the pipeline tracker move the instant this is
@@ -101,7 +105,7 @@ export function UpdateComposer({
       if (result.ok) {
         setBody("");
         setSubject("");
-        setCannedValue("none");
+        setCannedValue("");
         toast.success(result.done ?? (formData.get("isPublic") === "on" ? "Update posted." : "Note added."));
         onPosted?.();
       }
@@ -120,7 +124,8 @@ export function UpdateComposer({
   }
 
   function applyCanned(id: string) {
-    setCannedValue(id);
+    // Back to the placeholder, so the same reply can be put in again.
+    setCannedValue("");
     const canned = cannedResponses.find((c) => c.id === id);
     if (!canned) return;
     // Append rather than overwrite — losing half-typed text to a mis-click is
@@ -178,15 +183,14 @@ export function UpdateComposer({
 
         <div className="flex min-w-[12rem] flex-1 flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <Label htmlFor="composer-canned">Canned response</Label>
+            <Label htmlFor={cannedId}>Saved reply</Label>
             <CannedManager responses={cannedResponses} />
           </div>
-          <Select value={cannedValue} onValueChange={applyCanned}>
-            <SelectTrigger id="composer-canned">
-              <SelectValue placeholder="Insert…" />
+          <Select value={cannedValue} onValueChange={applyCanned} disabled={cannedResponses.length === 0}>
+            <SelectTrigger id={cannedId}>
+              <SelectValue placeholder={cannedResponses.length === 0 ? "No saved replies yet" : "Choose a saved reply"} />
             </SelectTrigger>
             <SelectContent className="max-h-64">
-              <SelectItem value="none">Insert…</SelectItem>
               {cannedResponses.map((canned) => (
                 <SelectItem key={canned.id} value={canned.id}>
                   {canned.title}

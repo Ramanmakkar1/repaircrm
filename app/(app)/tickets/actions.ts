@@ -1359,10 +1359,18 @@ export async function createCannedResponseAction(
 ): Promise<ActionState> {
   const { shopId } = await requireUser();
 
-  const title = str(formData, "title");
-  const body = str(formData, "body");
-  if (!title) return { error: "Give the response a title." };
-  if (!body) return { error: "The response needs a body." };
+  const title = str(formData, "title").slice(0, 120);
+  const body = str(formData, "body").slice(0, 5000);
+  // The words match the form's labels, Name and Message (as in Settings).
+  if (!title) return { error: "Give the saved reply a name." };
+  if (!body) return { error: "Write the message." };
+  // One reply per name, as Settings > Saved replies enforces: two entries with
+  // the same name in the picker cannot be told apart.
+  const clash = await db.cannedResponse.findFirst({
+    where: { shopId, title: { equals: title, mode: "insensitive" } },
+    select: { id: true },
+  });
+  if (clash) return { error: `You already have a saved reply called “${title}”. Give this one another name.` };
 
   await db.cannedResponse.create({ data: { shopId, title, body } });
 
