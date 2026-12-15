@@ -218,6 +218,25 @@ describe("toasts", () => {
     expect(original.mock.calls[0][1]).toMatchObject({ duration: Number.POSITIVE_INFINITY });
   });
 
+  it("clears the errors still showing once something succeeds", () => {
+    let next = 0;
+    const error = vi.fn(() => ++next);
+    const success = vi.fn(() => ++next);
+    const dismiss = vi.fn();
+    const target = { error: error as never, success: success as never, dismiss };
+    makeErrorsSticky(target);
+    const show = target.error as unknown as (m: string) => number;
+    const ok = target.success as unknown as (m: string) => number;
+    const first = show("Enter a tax rate between 0 and 100%.");
+    const second = show("Could not save");
+    ok("Saved. Tax rate added.");
+    expect(dismiss.mock.calls.map((call) => call[0])).toEqual([first, second]);
+    expect(success).toHaveBeenCalledWith("Saved. Tax rate added.");
+    // Already cleared: a second success dismisses nothing more.
+    ok("Saved again.");
+    expect(dismiss).toHaveBeenCalledTimes(2);
+  });
+
   it("sits bottom-right (bottom-center on the till, clear of its Pay button), clear of headers, the tab bar and the Ask button", () => {
     const toaster = read("components/ui/toaster.tsx");
     expect(toaster).toContain('position={till ? "bottom-center" : "bottom-right"}');

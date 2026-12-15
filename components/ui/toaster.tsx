@@ -70,20 +70,47 @@ export function errorToastOptions(message: unknown, data?: ExternalToast): Exter
 }
 
 type ErrorFn = typeof toast.error & { __rfSticky?: true };
+type SuccessFn = typeof toast.success & { __rfClearsErrors?: true };
+type StickyTarget = {
+  error: ErrorFn;
+  success?: SuccessFn;
+  dismiss?: (id?: string | number) => unknown;
+};
 
 /**
  * Every `toast.error(...)` in the app (there are about 150) gets the sticky,
  * says-what-to-do behaviour without touching each call: the error function
  * is wrapped once, here, when the toaster loads. A caller that passes its own
  * duration or description keeps it.
+ *
+ * Because an error stays until closed, it also has to go once the thing it
+ * complained about has worked: "Enter a tax rate between 0 and 100%." still
+ * on screen beside "Saved. Tax rate added." reads as if the save failed. A
+ * success therefore clears the errors still showing.
  */
-export function makeErrorsSticky(target: { error: ErrorFn } = toast as unknown as { error: ErrorFn }): void {
+export function makeErrorsSticky(target: StickyTarget = toast as unknown as StickyTarget): void {
   if (target.error.__rfSticky) return;
+  const showing = new Set<string | number>();
   const original = target.error;
-  const sticky: ErrorFn = ((message: Parameters<ErrorFn>[0], data?: ExternalToast) =>
-    original(message, errorToastOptions(message, data))) as ErrorFn;
+  const sticky: ErrorFn = ((message: Parameters<ErrorFn>[0], data?: ExternalToast) => {
+    const id = original(message, errorToastOptions(message, data));
+    showing.add(id);
+    return id;
+  }) as ErrorFn;
   sticky.__rfSticky = true;
   target.error = sticky;
+
+  const success = target.success;
+  const dismiss = target.dismiss;
+  if (success && dismiss && !success.__rfClearsErrors) {
+    const clearing: SuccessFn = ((...args: Parameters<SuccessFn>) => {
+      for (const id of showing) dismiss(id);
+      showing.clear();
+      return success(...args);
+    }) as SuccessFn;
+    clearing.__rfClearsErrors = true;
+    target.success = clearing;
+  }
 }
 
 makeErrorsSticky();
