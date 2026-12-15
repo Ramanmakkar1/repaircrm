@@ -497,6 +497,7 @@ export default async function EstimateDetailPage({
                 customerName={customerName}
                 printHref={printHref}
                 editHref={canEdit ? `${basePath}/edit` : null}
+                findPartHref={canEdit ? `/inventory/find-part?estimateId=${estimate.id}` : null}
                 approve={canApprove && primary !== "approve" ? { action: approveEstimateAction } : null}
                 approveWithSignature={canApprove ? { action: approveWithSignatureAction } : null}
                 decline={canDecline ? { action: declineEstimateAction } : null}

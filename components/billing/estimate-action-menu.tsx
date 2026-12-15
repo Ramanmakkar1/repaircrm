@@ -45,6 +45,7 @@ export function EstimateActionMenu({
   customerName,
   printHref,
   editHref,
+  findPartHref = null,
   approve,
   approveWithSignature,
   decline,
@@ -58,6 +59,12 @@ export function EstimateActionMenu({
   printHref: string;
   /** Null once the estimate has been converted and is frozen. */
   editHref: string | null;
+  /**
+   * Find a part with the shop's suppliers and add it as a line (lib/suppliers).
+   * Null hides it. Easy mode's estimate screen had no way to it at all; the
+   * classic header carries it as a button.
+   */
+  findPartHref?: string | null;
   approve: { action: FormAction } | null;
   approveWithSignature: { action: SignatureAction } | null;
   decline: { action: FormAction } | null;
@@ -118,6 +125,15 @@ export function EstimateActionMenu({
               <Link href={editHref}>
                 <ACTIONS.edit className="size-4 text-muted-foreground" />
                 Edit
+              </Link>
+            </DropdownMenuItem>
+          ) : null}
+
+          {findPartHref ? (
+            <DropdownMenuItem asChild>
+              <Link href={findPartHref}>
+                <ACTIONS.search className="size-4 text-muted-foreground" />
+                Find a part
               </Link>
             </DropdownMenuItem>
           ) : null}
