@@ -9,9 +9,9 @@ import { breadcrumbSchema } from "@/lib/seo/schema";
 import { formatLongDate } from "@/lib/seo/site";
 
 export const metadata = pageMetadata({
-  title: "Repair Shop Guides: Intake, Pricing, Warranty and More | Repairs helper",
+  title: "Repair Shop Guides and Free Templates | Repairs helper",
   description:
-    "Practical guides for phone, computer and electronics repair shops: intake checklists, pricing repairs, warranty policies, unclaimed devices and choosing software.",
+    "Practical guides and free printable templates for repair shops: pricing, intake, work orders, invoices, warranties and starting a phone repair shop.",
   path: "/guides",
 });
 

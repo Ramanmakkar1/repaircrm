@@ -15,7 +15,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema, faqSchema, softwareSchema } from "@/lib/seo/schema";
 
 export const metadata = pageMetadata({
-  title: "Repair Shop Software Pricing: Free in Early Access | Repairs helper",
+  title: "Repair Shop Software Cost and Pricing | Repairs helper",
   description:
     "Repairs helper is free during early access: no tiers, no per-seat fees, no credit card. See what is included and which third-party fees can apply.",
   path: "/pricing",

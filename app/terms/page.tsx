@@ -4,7 +4,8 @@ import { LegalPage } from "@/components/legal/legal-page";
 
 export const metadata: Metadata = {
   title: "Terms of service · Repairs helper",
-  description: "Terms governing access to and use of Repairs helper.",
+  description:
+    "The terms for using Repairs helper: accounts, your data, third-party services, fees during early access, suspension, liability and governing law.",
   alternates: { canonical: "/terms" },
   robots: { index: true, follow: true },
 };

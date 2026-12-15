@@ -21,9 +21,9 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema, faqSchema, softwareSchema } from "@/lib/seo/schema";
 
 export const metadata = pageMetadata({
-  title: "Free Repair Shop Software, All Staff Included | Repairs helper",
+  title: "Free Repair Shop Software, No Card Needed | Repairs helper",
   description:
-    "Free repair shop software for phone, computer and electronics shops: tickets, POS, inventory, invoices and a customer portal. Free in early access, no card.",
+    "Free repair shop software for tickets, POS, stock and a customer portal. Free in early access: no time-limited trial, no card and nothing to install.",
   path: "/free-repair-shop-software",
 });
 

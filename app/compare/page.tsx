@@ -12,7 +12,7 @@ import { formatLongDate } from "@/lib/seo/site";
 import { breadcrumbSchema, faqSchema } from "@/lib/seo/schema";
 
 export const metadata = pageMetadata({
-  title: "Repair Shop Software Compared: Alternatives Side by Side | Repairs helper",
+  title: "Compare Repair Shop Software Side by Side | Repairs helper",
   description:
     "Repairs helper compared with other repair shop software, using each company's own published pricing and features, with sources and the date checked.",
   path: "/compare",

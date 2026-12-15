@@ -87,9 +87,9 @@ export const COMPARE_PAGES: ComparePage[] = [
     slug: "repairshopr-alternative",
     competitor: "RepairShopr",
     summary: "Published pricing, user and location limits, portal, POS, inventory and integrations, side by side.",
-    metaTitle: "RepairShopr Alternative: Repairs helper Compared | Repairs helper",
+    metaTitle: "RepairShopr Alternative: Pricing Compared | Repairs helper",
     metaDescription:
-      "Repairs helper and RepairShopr side by side: published pricing, users, locations, portal, POS, inventory and integrations. Checked October 2026, with sources.",
+      "RepairShopr alternative: its published pricing, users, locations and integrations next to Repairs helper, with sources, plus how to switch.",
     query: "RepairShopr alternative",
     h1: "Repairs helper as a RepairShopr alternative",
     lede:
@@ -215,9 +215,9 @@ export const COMPARE_PAGES: ComparePage[] = [
     slug: "repairdesk-alternative",
     competitor: "RepairDesk",
     summary: "Per-store pricing, users per location, SMS credits, card terminals and integrations, side by side.",
-    metaTitle: "RepairDesk Alternative: Repairs helper Compared | Repairs helper",
+    metaTitle: "RepairDesk Alternative: Pricing Compared | Repairs helper",
     metaDescription:
-      "Repairs helper and RepairDesk side by side: per-store pricing, users, SMS credits, card terminals, portal, inventory and integrations. Checked November 2026.",
+      "RepairDesk alternative: its per-store pricing, users, SMS credits and integrations next to Repairs helper, with sources and the date checked.",
     query: "RepairDesk alternative",
     h1: "Repairs helper as a RepairDesk alternative",
     lede:
@@ -363,7 +363,7 @@ export const COMPARE_PAGES: ComparePage[] = [
     slug: "orderry-alternative",
     competitor: "Orderry",
     summary: "Plans with per-employee and per-location fees, card terminals, field service and integrations, side by side.",
-    metaTitle: "Orderry Alternative: Repairs helper Compared | Repairs helper",
+    metaTitle: "Orderry Alternative: Pricing Compared | Repairs helper",
     metaDescription:
       "Repairs helper and Orderry side by side: plans, per-employee and per-location fees, card terminals, inventory and integrations. Checked November 2026.",
     query: "Orderry alternative",
@@ -528,7 +528,7 @@ export const COMPARE_PAGES: ComparePage[] = [
     slug: "mygadgetrepairs-alternative",
     competitor: "MyGadgetRepairs",
     summary: "Plans in pounds with user, ticket and shop limits, the free plan, portal, card terminals and integrations, side by side.",
-    metaTitle: "MyGadgetRepairs Alternative: Repairs helper Compared | Repairs helper",
+    metaTitle: "MyGadgetRepairs Alternative: Plans Compared | Repairs helper",
     metaDescription:
       "Repairs helper and MyGadgetRepairs side by side: published plans and limits, free options, portal, POS, inventory and integrations. Checked November 2026.",
     query: "MyGadgetRepairs alternative",

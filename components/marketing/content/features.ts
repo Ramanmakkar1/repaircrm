@@ -582,7 +582,7 @@ export const FEATURE_PAGES: FeaturePage[] = [
     name: "Integrations and API",
     summary:
       "Sync with QuickBooks Online or Xero, take payments through Stripe or Square, and connect anything else through the REST API and webhooks.",
-    metaTitle: "Repair Shop Software Integrations, API and Webhooks | Repairs helper",
+    metaTitle: "Repair Shop Integrations, API and Webhooks | Repairs helper",
     metaDescription:
       "Connect Repairs helper to QuickBooks Online, Xero, Stripe, Square and Twilio, export CSV, and build on a REST API with webhooks for 12 shop events.",
     query: "repair shop software QuickBooks integration",

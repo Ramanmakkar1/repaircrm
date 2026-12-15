@@ -53,7 +53,7 @@ export const GUIDES: Guide[] = [
     slug: "what-is-repair-shop-software",
     name: "What is repair shop software?",
     summary: "What it does, who uses it, how it is priced and a checklist for choosing one.",
-    metaTitle: "What Is Repair Shop Software? Features, Costs, Choosing | Repairs helper",
+    metaTitle: "What Is Repair Shop Software? How to Choose | Repairs helper",
     metaDescription:
       "Repair shop software explained: what it does for phone, computer and electronics repair shops, how it is priced, and a checklist for choosing one.",
     query: "what is repair shop software",
@@ -162,9 +162,9 @@ export const GUIDES: Guide[] = [
     slug: "repair-intake-checklist",
     name: "Repair intake checklist",
     summary: "What to record when a customer drops a device off, so the bench has what it needs and pickup has no surprises.",
-    metaTitle: "Repair Intake Checklist: What to Record at Check-In | Repairs helper",
+    metaTitle: "Repair Intake Checklist: What to Record | Repairs helper",
     metaDescription:
-      "A repair intake checklist for phone, computer and electronics shops: customer details, device condition, accessories, passcodes, spending limits and signature.",
+      "A repair intake checklist for phone, computer and electronics shops: customer details, condition, accessories, passcodes, spending limits and a signature.",
     query: "repair intake checklist",
     h1: "Repair intake checklist: what to record when a device is dropped off",
     answer:
@@ -378,7 +378,7 @@ export const GUIDES: Guide[] = [
     slug: "repair-warranty-policy",
     name: "Repair warranty policy",
     summary: "What a repair warranty should cover, how long it lasts, what voids it, and sample wording.",
-    metaTitle: "Repair Warranty Policy: What to Cover, With a Sample | Repairs helper",
+    metaTitle: "Repair Warranty Policy, With Sample Wording | Repairs helper",
     metaDescription:
       "How to write a repair warranty for a phone, computer or electronics shop: what it covers, how long it lasts, what voids it, and sample wording to adapt.",
     query: "repair shop warranty policy",
@@ -457,7 +457,7 @@ export const GUIDES: Guide[] = [
     slug: "unclaimed-repairs-policy",
     name: "Unclaimed repairs",
     summary: "How to prevent devices being left behind, a reminder schedule, and what to check before disposing of anything.",
-    metaTitle: "What to Do When Customers Don't Pick Up Repairs | Repairs helper",
+    metaTitle: "When Customers Don't Pick Up Their Repairs | Repairs helper",
     metaDescription:
       "How repair shops prevent and handle unclaimed devices: clear terms at drop-off, deposits, a reminder schedule, a final notice and checking local law.",
     query: "customer not picking up repaired device",
