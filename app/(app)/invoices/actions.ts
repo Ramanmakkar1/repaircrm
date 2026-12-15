@@ -865,6 +865,13 @@ export async function voidInvoiceAction(formData: FormData): Promise<void> {
       where: { invoiceId: invoice.id, shopId },
       data: { invoiceId: null },
     });
+    // The repair's parts and labour charges go back to unbilled as well, so the
+    // repair can be billed again on a fresh invoice. Bench stock is untouched:
+    // the parts are still in the device.
+    await tx.ticketCharge.updateMany({
+      where: { invoiceId: invoice.id, shopId },
+      data: { invoiceId: null },
+    });
     const released = await releaseInvoiceSerials(tx, {
       shopId,
       invoiceId: invoice.id,
