@@ -327,6 +327,7 @@ export default async function TicketDetailPage({
     warranties,
     vendors,
     diagnostics,
+    pairedPcs,
   ] = await Promise.all([
     // The shop row, the canned replies and the next step of this repair: the
     // same loader the side panel on the Repairs board uses, so the two never
@@ -370,6 +371,8 @@ export default async function TicketDetailPage({
     }),
     // USB health checks from the counter PC app (components/diagnostics).
     listTicketDiagnostics(shopId, ticket.id),
+    // Whether "Run phone diagnostics" can say "press Diagnose" or must offer setup.
+    db.desktopDevice.count({ where: { shopId, pairedAt: { not: null }, revokedAt: null } }),
   ]);
   const { shop, cannedResponses } = job;
 
@@ -665,6 +668,9 @@ export default async function TicketDetailPage({
 
   const diagnosticsCard = (
     <DiagnosticsCard
+      ticketId={ticket.id}
+      ticketNumber={ticket.number}
+      pcReady={pairedPcs > 0}
       rows={diagnostics.map((row) => ({
         ...row,
         when: format(row.createdAt, "MMM d, yyyy h:mm a"),

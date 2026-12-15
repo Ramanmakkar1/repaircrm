@@ -5,6 +5,7 @@ import { overallStatus } from "@/lib/diagnostics/evaluate";
 import { StatusPill } from "@/components/ui/badge";
 import { Card, CardHeader } from "@/components/ui/card";
 import { CHECK_TONE, OVERALL_WORD, deviceTitle } from "./diagnostic-meta";
+import { RunDiagnostics } from "./run-diagnostics";
 
 export type DiagnosticRow = {
   id: string;
@@ -28,28 +29,38 @@ export type DiagnosticRow = {
  *
  * Server component, no client state: the rows are links.
  */
-export function DiagnosticsCard({ rows }: { rows: DiagnosticRow[] }) {
+export function DiagnosticsCard({
+  rows,
+  ticketId,
+  ticketNumber,
+  pcReady,
+}: {
+  rows: DiagnosticRow[];
+  ticketId: string;
+  ticketNumber: number;
+  /** At least one PC is connected to this shop, so the steps can say "press Diagnose". */
+  pcReady: boolean;
+}) {
   return (
     <Card data-diagnostics-card="">
       <CardHeader
         icon={Usb}
-        title="Diagnostics"
-        description={rows.length === 0 ? "Plug the phone into the counter PC and press Diagnose." : undefined}
+        title="Phone diagnostics"
+        description="Battery health, storage and more, read over USB."
         action={
-          <Link
-            href="/settings/desktop"
-            className="inline-flex min-h-10 items-center rounded-md px-2 text-label font-semibold text-accent-soft-foreground hover:underline pointer-coarse:min-h-11"
-          >
-            PC app
-          </Link>
+          pcReady ? (
+            <Link
+              href="/settings/desktop"
+              className="inline-flex min-h-10 items-center rounded-md px-2 text-label font-semibold text-accent-soft-foreground hover:underline pointer-coarse:min-h-11"
+            >
+              PC app
+            </Link>
+          ) : undefined
         }
       />
-      {rows.length === 0 ? (
-        <p className="px-4 py-4 text-[14px] leading-relaxed text-muted-foreground">
-          No health checks yet. The PC app reads battery health, storage and more over USB and saves the report here.
-        </p>
-      ) : (
-        <ul className="divide-y divide-border">
+      <RunDiagnostics ticketId={ticketId} ticketNumber={ticketNumber} pcReady={pcReady} hasReports={rows.length > 0} />
+      {rows.length === 0 ? null : (
+        <ul className="divide-y divide-border border-t border-border">
           {rows.map((row) => {
             const overall = overallStatus({
               pass: row.passCount,
