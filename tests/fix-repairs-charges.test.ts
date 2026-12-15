@@ -12,7 +12,7 @@ vi.mock("@/lib/auth", () => ({
   requireUser: vi.fn(async () => ({ userId: "user_1", shopId: "shop_1", role: "FRONT_DESK", name: "Tess" })),
 }));
 
-const { removeChargeAction, restoreChargeAction } = await import("@/app/(app)/tickets/actions");
+const { addChargeAction, removeChargeAction, restoreChargeAction } = await import("@/app/(app)/tickets/actions");
 
 /**
  * A charge removed from a repair comes back with Undo: `removeChargeAction`
@@ -59,6 +59,31 @@ beforeEach(() => {
     return { count: where.shopId === SHOP && where.id === "prod_1" ? 1 : 0 };
   };
   handlers["stockAdjustment.create"] = (args) => args.data;
+  // The stock ledger: repair #1008 took 2 of prod_1 when the charge was added.
+  handlers["stockAdjustment.aggregate"] = (args) => {
+    const where = args.where as { productId?: string; reason?: { endsWith?: string } };
+    return { _sum: { delta: where.productId === "prod_1" && where.reason?.endsWith === "repair #1008" ? -2 : null } };
+  };
+});
+
+describe("stock on a repair's parts (QA HE-30)", () => {
+  it("puts back no more than the repair took out", async () => {
+    handlers["stockAdjustment.aggregate"] = () => ({ _sum: { delta: null } });
+    await removeChargeAction("ch_1");
+    expect(callsTo("product.updateMany")).toEqual([]);
+    expect(callsTo("stockAdjustment.create")).toEqual([]);
+  });
+
+  it("never takes a service (no reorder point, nothing on the shelf) below zero", async () => {
+    handlers["product.findFirst"] = () => ({ id: "prod_1", name: "Labour", priceCents: 6_000, taxable: false, serialized: false, lowStockAt: null, stockQty: 0 });
+    const form = new FormData();
+    form.set("productId", "prod_1");
+    form.set("quantity", "1");
+    await addChargeAction("tkt_1", {}, form);
+    expect(callsTo("ticketCharge.create")).toHaveLength(1);
+    expect(callsTo("product.updateMany")).toEqual([]);
+    expect(callsTo("stockAdjustment.create")).toEqual([]);
+  });
 });
 
 describe("removeChargeAction", () => {

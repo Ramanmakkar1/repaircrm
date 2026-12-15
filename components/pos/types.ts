@@ -7,6 +7,8 @@
  * Split saves separate CASH and CARD rows; it never adds a database method.
  */
 
+import { isStockTracked } from "@/lib/inventory/stock-moves";
+
 export type TenderMethod = "CASH" | "CARD" | "CHECK" | "OTHER" | "CREDIT" | "SPLIT";
 
 export const TENDER_METHODS: readonly TenderMethod[] = [
@@ -57,13 +59,14 @@ export type PosSerial = { id: string; serial: string };
  * the reorder threshold, with null meaning "no low-stock alerts for this one" —
  * which is exactly what a labour line is. Treating null-threshold-and-no-stock
  * as untracked keeps every hourly rate on the register from wearing a red
- * out-of-stock dot forever.
+ * out-of-stock dot forever. The sale itself uses the same rule, so a service
+ * never moves stock either (lib/inventory/stock-moves.ts).
  */
 export function tracksStock(product: {
   stockQty: number;
   lowStockAt: number | null;
 }): boolean {
-  return product.lowStockAt !== null || product.stockQty > 0;
+  return isStockTracked(product);
 }
 
 /** A customer the sale can be attached to. */

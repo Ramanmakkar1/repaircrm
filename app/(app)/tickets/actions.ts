@@ -43,6 +43,7 @@ import { newCustomerSchema, newDeviceSchema, splitCustomerName, promisedDate } f
 import { firstIssueMessage } from "@/lib/form-errors";
 import { parseZonedDateInput } from "@/lib/shop-time";
 import { samePhoneClause } from "@/lib/customers/phone-search";
+import { isStockTracked, takenForRepair } from "@/lib/inventory/stock-moves";
 
 /**
  * Every action here re-reads the session and verifies the target row belongs to
@@ -624,15 +625,24 @@ function chargeOutOfRange(quantity: number, unitPriceCents: number): string | nu
  */
 async function moveChargeStock(
   tx: Prisma.TransactionClient,
-  input: { shopId: string; userId: string; productId: string | null; delta: number; reason: string },
+  input: { shopId: string; userId: string; productId: string | null; delta: number; reason: string; ticketNumber: number },
 ): Promise<void> {
-  const { shopId, userId, productId, delta, reason } = input;
+  const { shopId, userId, productId, reason, ticketNumber } = input;
+  let { delta } = input;
   if (!productId || delta === 0) return;
   const product = await tx.product.findFirst({
     where: { id: productId, shopId },
-    select: { serialized: true },
+    select: { serialized: true, lowStockAt: true, stockQty: true },
   });
   if (!product || product.serialized) return;
+  // A service (labour, a bench fee) has no shelf: charging it never drives it negative (QA HE-30).
+  if (delta < 0 && !isStockTracked(product)) return;
+  // Putting back: never more than this repair took out, so a service that was
+  // never taken (or a charge from before stock moved) cannot add phantom stock.
+  if (delta > 0) {
+    delta = Math.min(delta, await takenForRepair(tx, { shopId, productId, ticketNumber }));
+    if (delta === 0) return;
+  }
   const moved = await tx.product.updateMany({
     where: { id: productId, shopId },
     data: { stockQty: { increment: delta } },
@@ -695,6 +705,7 @@ export async function addChargeAction(
       productId,
       delta: -quantity,
       reason: `Used on repair #${ticket.number}`,
+      ticketNumber: ticket.number,
     });
   });
 
@@ -745,6 +756,7 @@ export async function updateChargeAction(
         productId: charge.productId,
         delta: charge.quantity - quantity,
         reason: `Quantity changed on repair #${charge.ticket.number}`,
+        ticketNumber: charge.ticket.number,
       });
     }
     return result;
@@ -779,6 +791,7 @@ export async function deleteChargeAction(chargeId: string): Promise<void> {
         productId: charge.productId,
         delta: charge.quantity,
         reason: `Taken off repair #${charge.ticket.number}`,
+        ticketNumber: charge.ticket.number,
       });
     }
     return result;
@@ -842,6 +855,7 @@ export async function removeChargeAction(
         productId: charge.productId,
         delta: charge.quantity,
         reason: `Taken off repair #${charge.ticket.number}`,
+        ticketNumber: charge.ticket.number,
       });
     }
     return result;
@@ -921,6 +935,7 @@ export async function restoreChargeAction(removed: RemovedCharge): Promise<Actio
       productId,
       delta: -quantity,
       reason: `Used on repair #${ticket.number}`,
+      ticketNumber: ticket.number,
     });
   });
 

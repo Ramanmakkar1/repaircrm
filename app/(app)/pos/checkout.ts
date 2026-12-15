@@ -13,6 +13,7 @@ import { verifyPosTerminalIntent } from "@/lib/payments";
 import { verifySquarePosTerminalCheckout } from "@/lib/payments/square";
 import { withNextNumber } from "@/lib/sequence";
 import { resolveTaxRate } from "@/lib/tax";
+import { isStockTracked } from "@/lib/inventory/stock-moves";
 import {
   SerialError,
   markInvoiceSerialsSold,
@@ -147,6 +148,11 @@ type ResolvedLine = {
    * shop, which is what stops one handset being sold twice.
    */
   serial: string | null;
+  /**
+   * False for a service (labour, a bench fee): no shelf, so the sale moves no
+   * stock and writes no adjustment (lib/inventory/stock-moves.ts).
+   */
+  tracksStock: boolean;
 };
 
 /**
@@ -197,6 +203,8 @@ async function resolveSale(
           taxable: true,
           warrantyDays: true,
           serialized: true,
+          lowStockAt: true,
+          stockQty: true,
         },
       })
     : [];
@@ -268,6 +276,7 @@ async function resolveSale(
         warrantyDays: charge.product?.warrantyDays ?? null,
         ticketChargeId: charge.id,
         serial: null,
+        tracksStock: false,
       };
     }
     if (line.productId) {
@@ -288,6 +297,7 @@ async function resolveSale(
         warrantyDays: product.warrantyDays,
         ticketChargeId: null,
         serial: product.serialized ? line.serial : null,
+        tracksStock: product.serialized || isStockTracked(product),
       };
     }
     const description = line.description.trim();
@@ -304,6 +314,7 @@ async function resolveSale(
       warrantyDays: null,
       ticketChargeId: null,
       serial: null,
+      tracksStock: false,
     };
   });
 
@@ -707,6 +718,8 @@ export async function performCheckout(
         for (const line of lines) {
           if (line.ticketChargeId) continue;
           if (!line.productId) continue;
+          // A service has no shelf: selling it never takes it below zero (QA HE-30).
+          if (!line.tracksStock) continue;
           await tx.product.update({
             where: { id: line.productId },
             data: { stockQty: { decrement: line.quantity } },
