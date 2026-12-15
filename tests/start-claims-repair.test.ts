@@ -87,7 +87,7 @@ describe("postUpdateAction: Start hands the repair to whoever starts it", () => 
     seed({ status: "New", assignedToId: "user_other" });
     const result = await postUpdateAction("t_1", {}, form({ status: "In Progress" }));
 
-    expect(result).toEqual({ ok: true });
+    expect(result).toEqual({ ok: true, done: "Moved to In Progress." });
     expect(callsTo("ticket.updateMany")).toHaveLength(0);
   });
 
@@ -96,7 +96,7 @@ describe("postUpdateAction: Start hands the repair to whoever starts it", () => 
     seed({ status: "New", assignedToId: null });
     const result = await postUpdateAction("t_1", {}, form({ status: "In Progress" }));
 
-    expect(result).toEqual({ ok: true });
+    expect(result).toEqual({ ok: true, done: "Moved to In Progress." });
     expect(callsTo("ticket.updateMany")).toHaveLength(0);
     expect(dataOf("ticketComment.create").body).toBe("Status changed to In Progress.");
   });
@@ -119,7 +119,7 @@ describe("postUpdateAction: Start hands the repair to whoever starts it", () => 
     seed({ status: "New", assignedToId: null }, 0);
     const result = await postUpdateAction("t_1", {}, form({ status: "In Progress" }));
 
-    expect(result).toEqual({ ok: true });
+    expect(result).toEqual({ ok: true, done: "Moved to In Progress." });
     expect(callsTo("ticket.update")).toHaveLength(1);
     expect(dataOf("ticketComment.create").body).toBe("Status changed to In Progress.");
   });

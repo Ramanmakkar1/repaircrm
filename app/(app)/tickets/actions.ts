@@ -591,7 +591,11 @@ export async function postUpdateAction(
   }
 
   revalidateTicket(ticket.id);
-  return tookIt ? { ok: true, done: "Started. It's yours now." } : { ok: true };
+  if (tookIt) return { ok: true, done: "Started. It's yours now." };
+  // Say what moved: "Note added." after a status change with no note read as
+  // if nothing had happened to the repair.
+  if (statusChanged && nextStatus.toLowerCase() !== ticket.status.toLowerCase()) return { ok: true, done: isPublic ? `Moved to ${nextStatus}. Update posted.` : `Moved to ${nextStatus}.` };
+  return { ok: true };
 }
 
 // ---------------------------------------------------------------------------
