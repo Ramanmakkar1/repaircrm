@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 
+import { phoneProblem } from "@/lib/customers/phone-check";
 import { samePhoneClause } from "@/lib/customers/phone-search";
 import { db } from "@/lib/db";
 import { emitCustomerEvent } from "@/lib/events";
@@ -26,6 +27,8 @@ export function readQuickCustomer(formData: FormData): QuickCustomer | null {
   const phone = String(formData.get("newCustomerPhone") ?? "").trim().slice(0, 40) || null;
   // A name OR a phone number is enough — customers often only give their number.
   if (!name && !phone) return { ok: false, error: "Add the new customer's name or phone number." };
+  const badPhone = phoneProblem(phone, "the new customer's");
+  if (badPhone) return { ok: false, error: badPhone };
   const email = String(formData.get("newCustomerEmail") ?? "").trim().toLowerCase().slice(0, 200) || null;
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { ok: false, error: "That email doesn't look right — fix it or leave it blank." };

@@ -192,14 +192,14 @@ describe("createTicketAction — a new customer who is already on file", () => {
     });
   });
 
-  it("does not match on fewer digits than the other forms do", async () => {
-    // Too few digits to identify anybody: no lookup, so the customer is added.
+  it("refuses a number too short to reach anyone, before any lookup", async () => {
+    // Too few digits to identify anybody, or to text: asked to fix, nothing saved.
     const result = await submit({ customerId: "__new__", newCustomerName: "Sam Lee", newCustomerPhone: "555-01" });
 
-    expect(result).toEqual({ redirect: "/tickets/tkt_1?checkedIn=1" });
+    expect(result).toEqual({ error: "Check the customer’s phone number. It needs at least 7 digits (5 so far)." });
     expect(callsTo("$queryRaw")).toEqual([]);
     expect(callsTo("customer.findFirst")).toEqual([]);
-    expect(callsTo("customer.create")).toHaveLength(1);
+    expect(callsTo("customer.create")).toEqual([]);
   });
 
   it("adds the customer when nobody on file matches", async () => {

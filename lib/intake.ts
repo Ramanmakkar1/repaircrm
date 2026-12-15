@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { phoneProblem } from "@/lib/customers/phone-check";
 import { addDaysToKey, dayKeyIn, parseWallDateTime } from "@/lib/dashboard/zone";
 
 /** A name OR a phone number is enough — customers often only give their number. */
@@ -10,7 +11,11 @@ export const newCustomerSchema = z.object({
   name: z.string().trim().max(160, "Shorten the customer’s name to 160 characters or fewer.").default(""),
   email: z.union([z.email(CUSTOMER_EMAIL), z.literal("")], { error: CUSTOMER_EMAIL }).default(""),
   phone: z.string().trim().max(40, "Check the customer’s phone number. It’s too long.").default(""),
-}).refine((c) => Boolean(c.name || c.phone), { path: ["name"], message: "Enter a name or a phone number." });
+}).refine((c) => Boolean(c.name || c.phone), { path: ["name"], message: "Enter a name or a phone number." })
+  .superRefine((c, ctx) => {
+    const problem = phoneProblem(c.phone, "the customer’s");
+    if (problem) ctx.addIssue({ code: "custom", path: ["phone"], message: problem });
+  });
 
 export const newDeviceSchema = z.object({
   type: z.string().trim().min(1, "Pick what kind of device it is, like Phone or Laptop.").max(80, "Shorten the device type."),

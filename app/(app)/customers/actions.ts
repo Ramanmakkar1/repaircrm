@@ -11,6 +11,7 @@ import { db } from "@/lib/db";
 import { duplicateCheck, findDuplicateCustomers, type DuplicateCustomer } from "@/lib/customers/duplicates";
 import { emitCustomerEvent } from "@/lib/events";
 import { fieldErrorsOf, firstIssueMessage } from "@/lib/form-errors";
+import { phoneProblem } from "@/lib/customers/phone-check";
 
 /**
  * Server actions for the Customers module.
@@ -99,6 +100,11 @@ const customerSchema = z.object({
 }).refine((c) => Boolean(c.firstName || c.lastName || c.mobile || c.phone), {
   path: ["name"],
   message: "Add a name or a phone number",
+}).superRefine((c, ctx) => {
+  for (const key of ["mobile", "phone"] as const) {
+    const problem = phoneProblem(c[key]);
+    if (problem) ctx.addIssue({ code: "custom", path: [key], message: problem });
+  }
 });
 
 type CustomerInput = z.infer<typeof customerSchema>;
