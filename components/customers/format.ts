@@ -117,9 +117,11 @@ export function deleteBlockedReason(counts: {
   const parts: string[] = [];
   if (counts.tickets) parts.push(plural(counts.tickets, "repair"));
   if (counts.invoices) parts.push(plural(counts.invoices, "invoice"));
-  if (counts.estimates) parts.push(plural(counts.estimates, "estimate"));
+  // "quote": the word the Quotes list uses. Records cannot be moved to another
+  // customer, so the old "delete or reassign those records first" was a dead end.
+  if (counts.estimates) parts.push(plural(counts.estimates, "quote"));
   if (parts.length === 0) return null;
-  return `This customer has ${listOut(parts)}. Delete or reassign those records first.`;
+  return `This customer has ${listOut(parts)}, which stay on file, so they can't be deleted. You can still edit their details.`;
 }
 
 export function plural(n: number, noun: string): string {

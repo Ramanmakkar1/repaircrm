@@ -188,7 +188,8 @@ describe("Customers: dates in the shop's zone, and plain words", () => {
 
   it("says repairs, never tickets, when a customer can't be deleted", () => {
     expect(deleteBlockedReason({ tickets: 2, invoices: 1, estimates: 0 })).toBe(
-      "This customer has 2 repairs and 1 invoice. Delete or reassign those records first.",
+      "This customer has 2 repairs and 1 invoice, which stay on file, so they can't be deleted. You can still edit their details.",
     );
+    expect(deleteBlockedReason({ tickets: 0, invoices: 0, estimates: 2 })).toContain("2 quotes");
   });
 });
