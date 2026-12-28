@@ -15,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ACTIONS } from "@/components/ui/icons";
 import { FOOTER_ACTION } from "./record-with-actions";
 import { VendorDialog, type VendorFormValues } from "./vendor-dialog";
@@ -34,14 +35,18 @@ export function VendorActions({
   vendor,
   strip = false,
   easy = false,
+  menu = false,
 }: {
   vendor: VendorFormValues;
   strip?: boolean;
   easy?: boolean;
+  /** One "..." button holding both, for a row on a phone. */
+  menu?: boolean;
 }) {
   const [pending, startTransition] = React.useTransition();
   const [confirming, setConfirming] = React.useState(false);
-  const words = strip || easy;
+  const [editing, setEditing] = React.useState(false);
+  const words = strip || easy || menu;
 
   const toggleActive = () => {
     startTransition(async () => {
@@ -56,6 +61,30 @@ export function VendorActions({
 
   return (
     <>
+      {menu ? (
+        <>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label={`More for ${vendor.name}`} disabled={pending}>
+                {pending ? <Loader2 className="animate-spin" /> : <ACTIONS.more />}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => setEditing(true)}>
+                <ACTIONS.edit className="size-[18px] text-muted-foreground" />
+                Edit
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => (vendor.active ? setConfirming(true) : toggleActive())}>
+                {vendor.active ? <ACTIONS.archive className="size-[18px] text-muted-foreground" /> : <ACTIONS.retry className="size-[18px] text-muted-foreground" />}
+                {vendor.active ? "Deactivate" : "Reactivate"}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {/* Mounted per opening, so a cancelled edit is forgotten. */}
+          {editing ? <VendorDialog vendor={vendor} easy open onOpenChange={setEditing} /> : null}
+        </>
+      ) : (
+        <>
       <VendorDialog
         vendor={vendor}
         easy={words}
@@ -93,6 +122,8 @@ export function VendorActions({
         )}
         {vendor.active ? "Deactivate" : "Reactivate"}
       </Button>
+        </>
+      )}
 
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent>

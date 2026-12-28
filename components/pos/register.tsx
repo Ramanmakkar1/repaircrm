@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { focusRaisesKeyboard } from "@/lib/touch-only";
 import { AlertCircle, Banknote, CreditCard, PackageCheck, Package, Plus, Smartphone, Split } from "lucide-react";
 
 import { PhoneScanDialog } from "@/components/scan/phone-scan-dialog";
@@ -136,6 +137,10 @@ export function Register({
   const [pending, startTransition] = React.useTransition();
 
   const scanRef = React.useRef<HTMLInputElement | null>(null);
+  /** Ready for the next scan, except where that would raise a keyboard over the products. */
+  const focusScan = (options?: FocusOptions) => {
+    if (!focusRaisesKeyboard()) scanRef.current?.focus(options);
+  };
   const keySeq = React.useRef(0);
   const nextKey = () => `line-${keySeq.current++}`;
 
@@ -227,7 +232,7 @@ export function Register({
         serial,
       },
     ]);
-    scanRef.current?.focus();
+    focusScan();
   };
 
   /**
@@ -375,7 +380,7 @@ export function Register({
         stockQty: null,
       },
     ]);
-    scanRef.current?.focus();
+    focusScan();
   };
 
   /**
@@ -406,7 +411,7 @@ export function Register({
       })),
       ...current.filter((line) => !isTicketLine(line)),
     ]);
-    scanRef.current?.focus();
+    focusScan();
   };
 
   // Arriving from a repair's "Take payment at the till": it is on the bill before the first tap.
@@ -426,7 +431,7 @@ export function Register({
     setLines((current) => current.filter((line) => !isTicketLine(line)));
     setTicketId(null);
     setCustomerId(null);
-    scanRef.current?.focus();
+    focusScan();
   };
 
   /** Stepping a quantity to zero removes the row — one less button to hunt for. */
@@ -446,7 +451,7 @@ export function Register({
 
   const removeLine = (key: string) => {
     setLines((current) => current.filter((line) => line.key !== key));
-    scanRef.current?.focus();
+    focusScan();
   };
 
   const clearCart = () => {
@@ -457,7 +462,7 @@ export function Register({
     setDiscount(null);
     setTicketId(null);
     setError(null);
-    scanRef.current?.focus();
+    focusScan();
     toastWithUndo({
       message: "Cart cleared",
       undo: async () => {
@@ -639,7 +644,7 @@ export function Register({
   const backToSale = () => {
     setPaying(false);
     setError(null);
-    requestAnimationFrame(() => scanRef.current?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => focusScan({ preventScroll: true }));
   };
 
   const startNewSale = () => {
@@ -648,7 +653,7 @@ export function Register({
     setError(null);
     setView("products");
     // The next customer is already at the counter — put the caret in the scanner.
-    requestAnimationFrame(() => scanRef.current?.focus());
+    requestAnimationFrame(() => focusScan());
   };
 
   /** "Sam Carter · Repair #1043 and 1 item" — what is being paid for, in words. */
@@ -939,7 +944,8 @@ export function Register({
     <div
       className={cn(
         "grid w-full grid-cols-1 md:h-full md:grid-cols-[minmax(0,1fr)_minmax(0,340px)] md:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] xl:grid-cols-[minmax(0,1fr)_minmax(0,384px)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,410px)]",
-        paying && !sale && "max-md:pb-28",
+        // Room under the page for the pinned button: Take payment, then Hand over or New sale.
+        (paying || sale) && "max-md:pb-28",
       )}
     >
       <section ref={tillRef} aria-label={sale ? "Paid" : paying ? "Take payment" : "POS"} className="@container/till flex min-w-0 flex-col gap-3.5 p-3 sm:p-4 md:min-h-0 md:p-5">

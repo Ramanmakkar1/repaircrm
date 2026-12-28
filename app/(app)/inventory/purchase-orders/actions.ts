@@ -14,7 +14,7 @@ import {
 import { planLowStockOrders } from "@/components/inventory/restock";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { sendPurchaseOrder } from "@/lib/suppliers/service";
+import { markOrderPlaced, sendPurchaseOrder } from "@/lib/suppliers/service";
 import { parseDayInput } from "@/lib/inventory/dates";
 import {
   SerialError,
@@ -290,21 +290,12 @@ export async function markPurchaseOrderedAction(
 
   const order = await db.purchaseOrder.findFirst({
     where: { id: poId, shopId },
-    select: { id: true, status: true },
+    select: { id: true },
   });
   if (!order) return { error: "Purchase order not found." };
-  if (order.status !== "DRAFT") {
+  if (!(await markOrderPlaced(shopId, order.id, dateValue(formData, "expectedAt")))) {
     return { error: "This order has already been placed." };
   }
-
-  await db.purchaseOrder.update({
-    where: { id: order.id },
-    data: {
-      status: "ORDERED",
-      orderedAt: new Date(),
-      expectedAt: dateValue(formData, "expectedAt"),
-    },
-  });
 
   revalidatePo(order.id);
   return { ok: true };
@@ -610,7 +601,7 @@ async function closeCoveredPartOrders(
  * Goes through the vendor's parts-supplier driver (lib/suppliers): an API
  * order where the supplier has one, otherwise an email to the supplier's
  * order desk (or the vendor's email) with the order attached as a PDF and a
- * CSV. Stamps `sentAt`; placing the order stays its own explicit step.
+ * CSV. A draft that was really sent becomes Ordered, as "Mark ordered" does.
  *
  * Deliberately NOT logged to CommunicationLog: that table is the customer's
  * conversation history, and a vendor is staff-side correspondence. It goes

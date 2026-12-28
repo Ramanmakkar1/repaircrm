@@ -1,5 +1,7 @@
 import nodemailer from "nodemailer";
 
+import { NO_ANSWER } from "./status";
+
 /** Hostinger SMTP on the VPS. TLS verification is never disabled. */
 export async function deliverSmtp(message: {
   to: string; subject: string; text: string; html: string; from?: string;
@@ -30,7 +32,15 @@ export async function deliverSmtp(message: {
       })),
     });
     return result.accepted.length ? "sent" : "failed: SMTP recipient was not accepted";
-  } catch {
+  } catch (error) {
+    // Refused, or never connected, is certain. A connection lost part-way is
+    // not: the server may already have taken the message.
+    const { code = "", message = "", responseCode } = error as { code?: string; message?: string; responseCode?: number };
+    const certain =
+      Boolean(responseCode) ||
+      ["EAUTH", "EDNS", "ETLS", "EENVELOPE", "ENOAUTH"].includes(code) ||
+      /Connection timeout|Greeting never|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH/.test(message);
+    if (!certain) return NO_ANSWER;
     // SMTP server responses can contain recipient details; do not log them.
     return "failed: SMTP delivery failed; check mailbox configuration";
   } finally { transport.close(); }

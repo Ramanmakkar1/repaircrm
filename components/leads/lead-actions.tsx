@@ -16,6 +16,7 @@ import {
   updateLeadAction,
 } from "@/app/(app)/leads/actions";
 import { Button } from "@/components/ui/button";
+import { ShortLabel } from "@/components/ui/page-header";
 import { ACTIONS } from "@/components/ui/icons";
 import {
   Dialog,
@@ -125,8 +126,14 @@ export function LeadActions({
           Reopen enquiry
         </Button>
       ) : null}
-      {/* Two to a row on a phone; from sm each is as wide as its words. */}
-      <div className="flex gap-2 sm:shrink-0">
+      <div data-action-row="" className="flex gap-2 sm:shrink-0">
+        {/* A phone says these as words over an icon; Edit is in More from a tablet up. */}
+        {!isConverted ? (
+          <Button variant="outline" size="lg" className="sm:hidden" disabled={busy} onClick={() => setEditing(true)}>
+            <ACTIONS.edit />
+            Edit
+          </Button>
+        ) : null}
         {lead.status === "NEW" ? (
           <Button
             variant="outline"
@@ -136,7 +143,7 @@ export function LeadActions({
             onClick={() => run(() => markContactedAction(lead.id), "Marked as called.")}
           >
             <PhoneCall />
-            Mark as called
+            <ShortLabel short="Called">Mark as called</ShortLabel>
           </Button>
         ) : null}
         {!isConverted ? (

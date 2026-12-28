@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
 import { PAGE_TITLE_CLASS } from "@/components/ui/page-header";
 
 import { createTicketAction } from "@/app/(app)/tickets/actions";
@@ -213,7 +214,7 @@ export function EasyCheckIn({
 
         {/* md:relative: the scroller is the containing block of the hidden native <select>s and checkboxes that
             Radix positions absolutely, so they are clipped here instead of stretching the whole page. */}
-        <div ref={leftRef} className="flex min-w-0 flex-col gap-4 p-3 pb-32 sm:p-4 sm:pb-32 md:relative md:min-h-0 md:overflow-y-auto md:px-6 md:py-5 [&_[data-inline-next]]:hidden">
+        <div ref={leftRef} className="flex min-w-0 flex-col gap-4 px-4 pb-32 pt-3.5 sm:p-4 sm:pb-32 md:relative md:min-h-0 md:overflow-y-auto md:px-6 md:py-5 [&_[data-inline-next]]:hidden">
           <div className="flex min-h-10 items-center justify-between gap-3">
             <h1 className={PAGE_TITLE_CLASS}>New repair</h1>
             <Button asChild variant="outline" className="h-10 rounded-lg">
@@ -236,7 +237,8 @@ export function EasyCheckIn({
               <h2 id="ci-heading" ref={headingRef} tabIndex={-1} className="text-[20px] font-semibold tracking-tight outline-none">
                 {STEPS[step].title}
               </h2>
-              <p className="text-[14px] text-muted-foreground">{STEPS[step].hint}</p>
+              {/* On a phone the search box and New customer right below say this themselves. */}
+              <p className={cn("text-[14px] text-muted-foreground", step === 0 && "max-sm:hidden")}>{STEPS[step].hint}</p>
             </div>
 
             {step === 0 ? <CustomerStep state={state} ctx={ctx} setState={setState} onChosen={() => goTo(1)} onNext={goNext} issues={issues} /> : null}

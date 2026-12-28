@@ -6,7 +6,10 @@ import { EntryDialog } from "@/app/(app)/time-clock/entry-dialog";
 import { formatHours } from "@/app/(app)/time-clock/meta";
 import { StatusPill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
+import { ShortLabel } from "@/components/ui/page-header";
+import { PeriodNav } from "@/components/ui/period-nav";
 import { InitialsVisual } from "@/components/ui/record-card";
 import { wallDateTimeValue } from "@/lib/dashboard/zone";
 import { forgottenShift, shiftDay, shiftRange, shiftSeconds } from "./shift-meta";
@@ -59,7 +62,8 @@ export function TodayShifts({
   zone?: string;
 }) {
   return (
-    <section aria-label="Today" className="flex flex-col gap-3">
+    // Nothing today: on a phone the clock right above already says so.
+    <section aria-label="Today" className={cn("flex flex-col gap-3", entries.length === 0 && "max-sm:hidden")}>
       <div>
         <h2 className="text-base font-semibold">Today</h2>
         <p className="text-[13px] text-muted-foreground">{caption}</p>
@@ -139,14 +143,25 @@ export function TeamWeek({
   return (
     <section aria-label="The team" className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h2 className="text-base font-semibold">The team · {range}</h2>
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+          <h2 className="text-base font-semibold">
+            The team<span className="max-sm:hidden"> · {range}</span>
+          </h2>
           <p className="text-[13px] text-muted-foreground">
             {formatHours(totalSeconds)} across{" "}
             {rows.length === 1 ? "1 person" : `${rows.length} people`}
           </p>
+          </div>
+          <Button variant="outline" className="shrink-0 sm:hidden" asChild>
+            <a href={exportHref}>
+              <ACTIONS.download />
+              <ShortLabel short="Timesheet">Download timesheet</ShortLabel>
+            </a>
+          </Button>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <PeriodNav className="sm:hidden" title={range} prevHref={prevHref} nextHref={nextHref} homeHref={thisWeekHref} homeLabel="This week" atHome={isThisWeek} />
+        <div className="flex flex-wrap gap-2 max-sm:hidden">
           <Button variant="outline" size="lg" className="h-10 pointer-coarse:h-12 px-4 text-[14px] pointer-coarse:text-base" asChild>
             <Link href={prevHref}>
               <ChevronLeft />

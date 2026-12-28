@@ -5,11 +5,13 @@ import {
   emailAddress,
   emailDisplayName,
   htmlToText,
+  inboundRecordId,
   ingestInbound,
   stripQuotedReply,
 } from "../_lib/inbound";
 import { verifyResendSignature } from "../_lib/signatures";
 import { resolveShopByEmail } from "../_lib/shop";
+import { recordUnplaced } from "../_lib/unplaced";
 
 /**
  * POST /api/inbound/email — a customer replied to one of our emails.
@@ -32,7 +34,8 @@ import { resolveShopByEmail } from "../_lib/shop";
  *
  * ALWAYS 200 ONCE AUTHENTICATED. A message we cannot place (no matching shop,
  * an empty body) is acknowledged rather than rejected, because every provider
- * treats a non-2xx as "retry", and retrying will not make the address match.
+ * treats a non-2xx as "retry", and retrying will not make the address match. An
+ * email for no shop is kept for the platform operator (../_lib/unplaced.ts).
  * The reason rides in the body for whoever is reading the provider's log.
  */
 
@@ -107,6 +110,9 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   const shop = await resolveShopByEmail(message.to);
   if (!shop.ok) {
+    // Without a message id, the same words from the same person are the same email.
+    const key = message.messageId ?? [message.from, message.subject, message.body].join("|");
+    await recordUnplaced({ channel: "EMAIL", recordId: inboundRecordId("EMAIL", key), ...message, reason: shop.reason });
     return json({ ok: true, ignored: shop.reason });
   }
 

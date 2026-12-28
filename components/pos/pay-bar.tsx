@@ -75,9 +75,10 @@ export function PayBar({
   return (
     <div
       role="region"
+      data-pinned=""
       aria-label="Take payment"
       className={cn(
-        "sticky bottom-3 z-20 mx-3 flex items-center gap-3 rounded-xl border border-border-strong bg-surface py-2 pl-4 pr-2 shadow-lg print:hidden",
+        "sticky bottom-0 z-20 flex items-center gap-3 border-t border-border-strong bg-surface px-4 py-3 print:hidden",
         className,
       )}
     >

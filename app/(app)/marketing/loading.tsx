@@ -1,12 +1,6 @@
-import { RecordCardsSkeleton, PageHeaderSkeleton, Skeleton } from "@/components/ui/skeleton";
+import { ListPageSkeleton } from "@/components/ui/skeleton";
 
-/** Header, the starter-template rail, then the campaign cards. */
+/** Marketing in grey: title and New, the views, the campaigns. */
 export default function MarketingLoading() {
-  return (
-    <div className="flex flex-col gap-6">
-      <PageHeaderSkeleton />
-      <Skeleton className="h-24 rounded-lg" />
-      <RecordCardsSkeleton count={3} />
-    </div>
-  );
+  return <ListPageSkeleton search={false} views={3} rows={4} />;
 }

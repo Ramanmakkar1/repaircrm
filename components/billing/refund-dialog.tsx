@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useActionState } from "react";
 import { toast } from "sonner";
-import { AlertCircle, Info } from "lucide-react";
+import { AlertCircle, Info, Minus, Plus } from "lucide-react";
 
 import { Button, type ButtonProps } from "@/components/ui/button";
 import {
@@ -23,6 +23,7 @@ import { formatCents, parseCents } from "@/lib/money";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { QuickAmount } from "@/components/pos/tender-pieces";
 import { MethodTiles } from "./payment-dialog";
+import { defaultReturns, ITEM_RETURNED, type ReturnableItem } from "./refund-returns";
 import { IDLE_FORM_STATE, type FormState } from "./types";
 import { useDialogOpen, type ControlledDialog } from "./dialog-open";
 
@@ -48,7 +49,7 @@ export type RefundablePayment = {
 };
 
 /** Ready-made reasons, one tap each. The field stays free text. */
-const REASONS = ["Item returned", "Couldn't fix it", "Goodwill", "Charged twice"] as const;
+const REASONS = [ITEM_RETURNED, "Couldn't fix it", "Goodwill", "Charged twice"] as const;
 
 /** The method tiles' words on a refund: where the money goes. */
 const REFUND_LABELS = { CARD: "Their card", CASH: "Cash", CHECK: "Check", CREDIT: "Store credit", OTHER: "Other" } as const;
@@ -97,6 +98,11 @@ export function refundDoneWords(amountCents: number): string {
   return `Refund of ${formatCents(Math.max(amountCents, 0))} recorded.`;
 }
 
+export type Returnable = { items: ReturnableItem[]; neverTaken: string[]; taxRateBps: number };
+/** Empty where the browser has none (plain http on a LAN address): the server then names the refund itself. */
+const newAttempt = () => (typeof crypto.randomUUID === "function" ? crypto.randomUUID() : "");
+const NOTHING_RETURNABLE: Returnable = { items: [], neverTaken: [], taxRateBps: 0 };
+
 /**
  * Give money back on an invoice.
  *
@@ -110,8 +116,9 @@ export function refundDoneWords(amountCents: number): string {
  * to the card" is the default, so the obvious button really returns the money;
  * the plain sentence above the button says what will happen either way.
  *
- * Posts exactly what it always did: invoiceId, amount, method, paymentId,
- * viaStripe and reason.
+ * Posts invoiceId, amount, method, paymentId, viaStripe and reason, plus
+ * `returns` (what goes back in stock) and `attempt` (this press's own id, so
+ * the same form arriving twice is one refund).
  */
 export function RefundDialog({
   action,
@@ -124,6 +131,7 @@ export function RefundDialog({
   /** Pre-selects store credit — used when the invoice was paid with credit. */
   defaultMethod = "CARD",
   owingNowCents,
+  returnable = NOTHING_RETURNABLE,
   size,
 }: ControlledDialog & {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
@@ -134,6 +142,8 @@ export function RefundDialog({
   defaultMethod?: string;
   /** What the invoice owes now (refund-aware); a refund leaves it unchanged, and the dialog says so. */
   owingNowCents?: number;
+  /** What this invoice took off the shelf and can still go back (lib/inventory/returns.ts). */
+  returnable?: Returnable;
   /** Detail-page action rows run at `sm`; everywhere else keeps the default. */
   size?: ButtonProps["size"];
 }) {
@@ -147,6 +157,9 @@ export function RefundDialog({
   const [amount, setAmount] = React.useState(() =>
     (Math.max(refundableCents, 0) / 100).toFixed(2),
   );
+  // Null until somebody changes a count: then theirs stands, whatever the reason says.
+  const [picked, setPicked] = React.useState<Record<string, number> | null>(null);
+  const [attempt, setAttempt] = React.useState("");
 
   // The declaration order in this block is load-bearing: the reset closure
   // below reaches the field setters above it, and the submit handler below
@@ -164,6 +177,8 @@ export function RefundDialog({
       setPaymentId(defaultRefundPayment(payments, defaultMethod));
       setViaStripe(true);
       setReason("");
+      setPicked(null);
+      setAttempt(newAttempt());
     },
   });
 
@@ -176,6 +191,10 @@ export function RefundDialog({
         setOpen(false);
         // The dialog used to close without a word; say what was recorded.
         toast.success(refundDoneWords(parseCents(String(formData.get("amount") ?? ""))));
+        if (result.warning) toast.warning(result.warning);
+      } else {
+        // Refused, so the next press is a new try. A lost answer keeps the id.
+        setAttempt(newAttempt());
       }
       return result;
     },
@@ -185,6 +204,11 @@ export function RefundDialog({
   const typedCents = parseCents(amount);
   const overCeiling = typedCents > refundableCents;
   const fullCents = Math.max(refundableCents, 0);
+
+  const returns =
+    picked ??
+    (reason.trim() === ITEM_RETURNED ? defaultReturns(returnable.items, typedCents, fullCents, returnable.taxRateBps) : {});
+  const returnedCount = Object.values(returns).reduce((sum, quantity) => sum + quantity, 0);
 
   const pickMethod = (next: string) => {
     setMethod(next);
@@ -236,6 +260,14 @@ export function RefundDialog({
             type="hidden"
             name="viaStripe"
             value={refundToCard ? "true" : "false"}
+          />
+          <input type="hidden" name="attempt" value={attempt} />
+          <input
+            type="hidden"
+            name="returns"
+            value={JSON.stringify(
+              Object.entries(returns).flatMap(([key, quantity]) => (quantity > 0 ? [{ key, quantity }] : [])),
+            )}
           />
 
           {state.error ? (
@@ -378,6 +410,27 @@ export function RefundDialog({
             </div>
           </div>
 
+          {returnable.items.length > 0 ? (
+            <fieldset className="flex flex-col">
+              <legend className="mb-1 text-sm font-semibold">What goes back in stock?</legend>
+              <ul className="divide-y divide-border">
+                {returnable.items.map((item) => (
+                  <ReturnRow
+                    key={item.key}
+                    item={item}
+                    quantity={returns[item.key] ?? 0}
+                    onChange={(quantity) => setPicked({ ...returns, [item.key]: quantity })}
+                  />
+                ))}
+              </ul>
+            </fieldset>
+          ) : null}
+          {returnable.neverTaken.length > 0 && reason.trim() === ITEM_RETURNED ? (
+            <p className="text-[14px] leading-snug text-muted-foreground">
+              Not counted out of stock by this invoice, so nothing to put back: {returnable.neverTaken.join(", ")}.
+            </p>
+          ) : null}
+
           <div role="status" className="flex flex-col gap-1 rounded-xl bg-surface-hover px-4 py-3 text-body leading-relaxed">
             <span className="font-semibold text-foreground">
               {refundOutcome({
@@ -388,6 +441,13 @@ export function RefundDialog({
                 customerName,
               })}
             </span>
+            {returnable.items.length > 0 ? (
+              <span className="text-muted-foreground">
+                {returnedCount > 0
+                  ? `${returnedCount} ${returnedCount === 1 ? "item goes" : "items go"} back in stock.`
+                  : "Nothing goes back in stock."}
+              </span>
+            ) : null}
             {/* A refund closes, it does not re-open: components/billing/refund-math.ts. */}
             <span className="text-muted-foreground">
               A refund never adds to what they owe.
@@ -423,6 +483,34 @@ export function RefundDialog({
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** One item on the invoice: how many came back, from none to all that can. */
+function ReturnRow({
+  item,
+  quantity,
+  onChange,
+}: {
+  item: ReturnableItem;
+  quantity: number;
+  onChange: (quantity: number) => void;
+}) {
+  const name = item.serial ? `${item.name} (${item.serial})` : item.name;
+  return (
+    <li className="flex items-center gap-3 py-2">
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-body font-medium [overflow-wrap:anywhere]">{item.name}</span>
+        <span className="text-[14px] text-muted-foreground">{item.serial ? `Serial ${item.serial}` : `Up to ${item.quantity}`}</span>
+      </span>
+      <Button type="button" variant="outline" size="icon" className="pointer-coarse:size-12" aria-label={`One less ${name}`} disabled={quantity <= 0} onClick={() => onChange(quantity - 1)}>
+        <Minus aria-hidden />
+      </Button>
+      <span className="rf-num w-6 text-center text-body font-semibold" aria-label={`${quantity} of ${name} back in stock`}>{quantity}</span>
+      <Button type="button" variant="outline" size="icon" className="pointer-coarse:size-12" aria-label={`One more ${name}`} disabled={quantity >= item.quantity} onClick={() => onChange(quantity + 1)}>
+        <Plus aria-hidden />
+      </Button>
+    </li>
   );
 }
 

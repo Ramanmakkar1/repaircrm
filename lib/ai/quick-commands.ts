@@ -50,6 +50,6 @@ export type CommandSuggestion = { label: string; command: string; detail: string
 const EXAMPLES = ["Low stock", "My repairs", "Overdue repairs", "Ready for pickup", "Appointments today", "Appointments tomorrow", "Sales today", "Sales this week", "Unpaid invoices", "Open register", "Open inventory", "Open new repair", "Help"];
 export function commandSuggestions(input: string, showMoney: boolean): CommandSuggestion[] {
   const words = input.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return EXAMPLES.filter(command => (showMoney || !/sales|invoices/i.test(command)) && words.every(word => command.toLowerCase().includes(word)))
+  return EXAMPLES.filter(command => (showMoney || !/sales|invoices|register/i.test(command)) && words.every(word => command.toLowerCase().includes(word)))
     .slice(0, 4).map(command => ({ label: command, command, detail: "Quick command" }));
 }

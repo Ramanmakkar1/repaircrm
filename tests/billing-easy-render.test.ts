@@ -39,7 +39,7 @@ describe("InvoiceCard", () => {
     expect(out).toContain("#1014 · Okonkwo Dental Group");
     expect(out).toContain("Raised Sep 18");
     expect(out).toContain("due Oct 2");
-    expect(out).toContain("$450.00 due");
+    expect(out).toMatch(/\$450\.00<\/span><span[^>]*>due</);
     // Status always shows its word.
     expect(out).toContain(">Sent<");
   });
@@ -84,7 +84,8 @@ describe("InvoiceCard", () => {
 
   it("says the money once, right-aligned in tabular figures on every screen", () => {
     const out = html(createElement(InvoiceCard, { invoice, now: NOW }));
-    expect(out.match(/\$450\.00 due/g)).toHaveLength(1);
+    // Nothing paid yet: the total IS what is due, so the figure is printed once with "due" under it.
+    expect(out.match(/\$450\.00/g)).toHaveLength(1);
     expect(out).toContain("text-right");
     expect(out).toContain("tabular-nums");
   });

@@ -72,10 +72,11 @@ export function CustomerCards({
               }
               meta={
                 facts.length > 0
-                  ? facts.map((fact) => (
-                      <MetaChip key={fact.key} tone={fact.tone}>
-                        {fact.label}
-                      </MetaChip>
+                  ? facts.map((fact, index) => (
+                      // One line on a phone: the third fact shows where there are columns.
+                      <span key={fact.key} className={index > 1 ? "hidden @md:inline-flex" : "inline-flex"}>
+                        <MetaChip tone={fact.tone}>{fact.label}</MetaChip>
+                      </span>
                     ))
                   : null
               }

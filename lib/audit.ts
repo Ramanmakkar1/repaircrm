@@ -57,6 +57,7 @@ export type AuditAction =
   | "customer.merged"
   | "invoice.voided"
   | "invoice.refunded"
+  | "invoice.items_returned"
   | "product.price_changed"
   | "product.removed";
 

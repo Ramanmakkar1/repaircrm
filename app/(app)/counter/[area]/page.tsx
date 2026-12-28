@@ -67,6 +67,7 @@ export default async function TaskWorkspace({ params }: { params: Promise<{ area
                   title={action.label}
                   detail={detail}
                   trailing={alert ? <StatusPill tone="danger" label={alert} /> : undefined}
+                  inline
                   // The first two are what the hub is for; the rest load on tap.
                   prefetch={actions.indexOf(action) < 2 ? undefined : false}
                 />

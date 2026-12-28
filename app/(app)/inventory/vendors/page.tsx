@@ -11,7 +11,8 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
-import { PageHeader } from "@/components/ui/page-header";
+import { HeaderLinks } from "@/components/ui/header-links";
+import { PageHeader, ShortLabel } from "@/components/ui/page-header";
 import { RecordGrid } from "@/components/ui/record-card";
 import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -92,14 +93,14 @@ export default async function VendorsPage({
       trigger={
         <Button>
           <ACTIONS.add />
-          {easy ? "Add supplier" : "New vendor"}
+          <ShortLabel short={easy ? "Add" : "New"}>{easy ? "Add supplier" : "New vendor"}</ShortLabel>
         </Button>
       }
     />
   );
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3 sm:gap-6">
       {easy ? null : (
         <Link
           href="/inventory"
@@ -114,16 +115,21 @@ export default async function VendorsPage({
         title={easy ? "Suppliers" : "Vendors"}
         actions={
           <>
-            <Button variant="outline" asChild>
-              <Link href="/inventory/purchase-orders">
-                <ICONS.purchaseOrder />
-                Purchase orders
-              </Link>
-            </Button>
+            <HeaderLinks links={[{ href: "/inventory/purchase-orders", label: "Purchase orders", icon: <ICONS.purchaseOrder /> }]} />
             {newVendor}
           </>
         }
       />
+
+      {easy ? (
+        <ListSearch
+          path="/inventory/vendors"
+          query={query}
+          keep={{ show: includeInactive ? "all" : "" }}
+          placeholder="Search name, phone or email"
+          label="Search suppliers"
+        />
+      ) : null}
 
       {inactiveCount > 0 ? (
         <FilterTabs
@@ -139,16 +145,6 @@ export default async function VendorsPage({
                   { label: "Include inactive", href: "/inventory/vendors?show=all", active: includeInactive, count: inactiveCount },
                 ]
           }
-        />
-      ) : null}
-
-      {easy ? (
-        <ListSearch
-          path="/inventory/vendors"
-          query={query}
-          keep={{ show: includeInactive ? "all" : "" }}
-          placeholder="Search name, phone or email"
-          label="Search suppliers"
         />
       ) : null}
 

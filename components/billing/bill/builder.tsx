@@ -6,6 +6,7 @@ import { AlertCircle } from "lucide-react";
 
 import { resolveScanAction } from "@/app/(app)/scan/actions";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
 import {
   Dialog,
   DialogContent,
@@ -334,7 +335,7 @@ export function BillBuilder({
                 <h2 id="bill-heading" ref={headingRef} tabIndex={-1} className="text-base font-semibold leading-tight outline-none">
                   {title}
                 </h2>
-                <p className="mt-0.5 text-[13px] text-muted-foreground">{hint}</p>
+                <p className={cn("mt-0.5 text-[13px] text-muted-foreground", step === 0 && "max-sm:hidden")}>{hint}</p>
               </div>
 
               {step === 0 ? (

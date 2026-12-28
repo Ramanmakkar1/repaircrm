@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
-import { appUrl } from "@/lib/comms/config";
+import { appUrl, emailDriverName } from "@/lib/comms/config";
 import { deliverEmail } from "@/lib/comms/drivers";
+import { wasSent } from "@/lib/comms/status";
 import { RESOLVED_STATUS } from "@/components/tickets/ticket-meta";
 import { formatInZone } from "@/lib/shop-time";
 
@@ -77,6 +78,10 @@ export async function runSlaChecksForShop(shopId: string): Promise<SlaRunResult>
   });
   result.breached = stamped.count;
 
+  // Email is off: nobody can be told, and nobody is marked as told. When it comes
+  // on, the one-day rule above keeps it to what went overdue today.
+  if (emailDriverName() === "log") return result;
+
   // Loaded once, not per ticket: the unassigned-ticket fallback is the same
   // list of owners every time.
   const owners = await db.user.findMany({
@@ -125,11 +130,8 @@ export async function runSlaChecksForShop(shopId: string): Promise<SlaRunResult>
         text: message.text,
         html: message.html,
       });
-      if (status.startsWith("failed")) {
-        result.errors.push(`ticket #${ticket.number} -> ${recipient.email}: ${status}`);
-      } else {
-        sent = true;
-      }
+      if (wasSent(status)) sent = true;
+      else result.errors.push(`ticket #${ticket.number} -> ${recipient.email}: ${status}`);
     }
 
     // Only a delivery that actually went somewhere closes the alert out; a

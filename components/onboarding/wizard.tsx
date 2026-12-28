@@ -28,6 +28,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { StickyActionBar } from "@/components/ui/sticky-action-bar";
+import { ShortLabel } from "@/components/ui/page-header";
 import { StepWords, stepClass } from "@/components/ui/step-line";
 import { cn } from "@/components/ui/cn";
 import { ROLE_BLURB, ROLE_OPTIONS } from "@/components/settings/types";
@@ -100,7 +102,8 @@ export function OnboardingWizard({ data }: { data: WizardData }) {
 
   function show(target: StepKey) {
     setStep(target);
-    if ((top.current?.getBoundingClientRect().top ?? 0) < 0) top.current?.scrollIntoView({ block: "start" });
+    // A new step starts at the top of the page, title and all.
+    top.current?.closest("main")?.scrollTo({ top: 0 });
   }
 
   async function advance(outcome: "completed" | "skipped") {
@@ -146,7 +149,8 @@ export function OnboardingWizard({ data }: { data: WizardData }) {
   return (
     <div ref={top} className="mx-auto flex w-full max-w-4xl scroll-mt-24 flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+        {/* A phone has the step line right below and Leave beside the page title. */}
+        <div className="flex flex-wrap items-baseline justify-between gap-2 max-sm:hidden">
           <p className="text-body font-semibold text-foreground">{stepWords(step)}</p>
           <Button asChild variant="ghost" className="px-3">
             <Link href="/counter">Leave setup for now</Link>
@@ -166,7 +170,7 @@ export function OnboardingWizard({ data }: { data: WizardData }) {
 
       <StepRow current={step} completed={completed} skipped={skipped} onSelect={show} />
 
-      <section aria-labelledby="setup-step-title" className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-4 sm:p-5">
+      <section aria-labelledby="setup-step-title" className="flex flex-col gap-5 sm:rounded-xl sm:border sm:border-border sm:bg-surface sm:p-5">
         <div className="flex items-center gap-4">
           <ArtIcon art={STEPS[index].photo} size="lg" />
           <div className="min-w-0">
@@ -255,12 +259,12 @@ function StepFooter({
   skipLabel?: string;
 }) {
   return (
-    <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-border bg-surface px-4 pt-4 sm:static sm:mx-0 sm:px-0">
+    <StickyActionBar inline className="max-sm:flex-row-reverse max-sm:[&>:first-child]:min-w-0 max-sm:[&>:first-child]:flex-1">
       {primary}
-      <Button variant="ghost" className="h-11 px-4 pointer-coarse:h-12" onClick={onSkip}>
-        {skipLabel}
+      <Button variant="ghost" className="h-11 px-4 pointer-coarse:h-12 max-sm:shrink-0" onClick={onSkip}>
+        {skipLabel === "Do this later" ? <ShortLabel short="Later">Do this later</ShortLabel> : skipLabel}
       </Button>
-    </div>
+    </StickyActionBar>
   );
 }
 
@@ -352,7 +356,7 @@ function ShopStep({ data, onDone, onSkip, nextTitle }: StepProps) {
             What kind of repair shop do you run?
           </span>
           <span className="text-label text-muted-foreground">
-            Tailors your counter buttons and sidebar immediately
+            Sets up your Home buttons and menu to match
           </span>
         </div>
 
@@ -428,12 +432,15 @@ function ShopStep({ data, onDone, onSkip, nextTitle }: StepProps) {
           <Field label="City" htmlFor="setup-city">
             <Input id="setup-city" {...field("city")} maxLength={80} className={BOX} />
           </Field>
+          {/* Two short answers share a row on a phone. */}
+          <div className="grid grid-cols-2 gap-3 sm:contents">
           <Field label="State / province" htmlFor="setup-state">
             <Input id="setup-state" {...field("state")} maxLength={80} className={BOX} />
           </Field>
           <Field label="Postal code" htmlFor="setup-postal">
             <Input id="setup-postal" {...field("postalCode")} maxLength={20} className={BOX} />
           </Field>
+          </div>
           <Field label="Sales tax" htmlFor="setup-tax" hint="What new invoices start with. You can change it any time.">
             <div className="flex items-center gap-2">
               <Input id="setup-tax" {...field("taxRate")} inputMode="decimal" placeholder="5" className={cn(BOX, "w-28 text-right tabular-nums")} />
@@ -447,7 +454,7 @@ function ShopStep({ data, onDone, onSkip, nextTitle }: StepProps) {
         onSkip={onSkip}
         primary={
           <Button onClick={save} disabled={busy} className={BIG}>
-            <Store aria-hidden /> {busy ? "Saving…" : nextTitle ? `Save and go to ${nextTitle.toLowerCase()}` : "Save"}
+            <Store aria-hidden /> {busy ? "Saving…" : nextTitle ? "Save and continue" : "Save"}
           </Button>
         }
       />
@@ -685,6 +692,11 @@ function PaymentsStep({ data, onDone, onSkip, nextTitle }: StepProps) {
         You can bill customers and take cash today; card payments can wait until the paperwork is done.
       </p>
 
+      {/* A phone's pinned bar holds one button, so this one sits in the page there. */}
+      <Button asChild variant="outline" className={cn(BIG, "w-full sm:hidden")}>
+        <Link href="/settings?tab=payments">Set up card payments</Link>
+      </Button>
+
       <StepFooter
         onSkip={onSkip}
         skipLabel="Do this later"
@@ -693,7 +705,7 @@ function PaymentsStep({ data, onDone, onSkip, nextTitle }: StepProps) {
             <Button onClick={onDone} className={BIG}>
               {nextTitle ? `Next: ${nextTitle.toLowerCase()}` : "Done"} <ACTIONS.next aria-hidden />
             </Button>
-            <Button asChild variant="outline" className={BIG}>
+            <Button asChild variant="outline" className={cn(BIG, "max-sm:hidden")}>
               <Link href="/settings?tab=payments">Set up card payments</Link>
             </Button>
           </>
@@ -928,7 +940,7 @@ function ReadyStep({
         they can approve, follow the repair and pay. Nothing to set up.
       </p>
 
-      <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 border-t border-border bg-surface px-4 pt-4 sm:static sm:mx-0 sm:px-0">
+      <StickyActionBar inline>
         <Button
           onClick={() => {
             setBusy(true);
@@ -939,7 +951,7 @@ function ReadyStep({
         >
           <Check aria-hidden /> {busy ? "Opening…" : "Start selling"}
         </Button>
-      </div>
+      </StickyActionBar>
     </>
   );
 }

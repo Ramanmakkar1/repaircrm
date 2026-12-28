@@ -173,3 +173,10 @@ describe("merging and paging", () => {
     expect(new Set(seen).size).toBe(all.length);
   });
 });
+
+it("names a customer's unplaced message for what it is, not as product feedback", async () => {
+  const { feedbackToActivity } = await import("@/lib/platform-activity");
+  const row = { kind: "OTHER", title: "Text from +1", createdAt: new Date(0) };
+  expect(feedbackToActivity({ ...row, id: "in_abc" }).title).toBe("Customer message: Text from +1");
+  expect(feedbackToActivity({ ...row, id: "cmabc" }).title).toBe("Feedback: Text from +1");
+});

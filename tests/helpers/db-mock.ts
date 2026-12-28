@@ -134,7 +134,10 @@ export const fakeClient: Record<string, unknown> = new Proxy(
 
       if (property === "$executeRaw") {
         // Tagged template: the bound values, in order, are what a test asserts on.
-        return async (strings: TemplateStringsArray, ...values: unknown[]) => {
+        // `Prisma.sql` carries its own strings and values, as for $queryRaw.
+        return async (query: TemplateStringsArray | { strings: readonly string[]; values: unknown[] }, ...rest: unknown[]) => {
+          const strings: readonly string[] = "values" in query && Array.isArray(query.values) ? (query as { strings: readonly string[] }).strings : (query as TemplateStringsArray);
+          const values = strings === query ? rest : (query as { values: unknown[] }).values;
           calls.push({ path: "$executeRaw", args: { sql: strings.join("?"), values } });
           const handler = handlers["$executeRaw"];
           if (!handler) {

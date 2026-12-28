@@ -15,6 +15,8 @@ import { newRecordLocationId, validLocationId } from "@/lib/location";
 import { warrantyDaysByProduct } from "@/lib/warranty";
 import { slaDueDate } from "@/lib/sla";
 import { sendEmail, sendSms } from "@/lib/comms";
+import { OWNER_MESSAGING_HINT } from "@/lib/comms/status";
+import { delivery, type Delivery } from "@/lib/inbox/messages";
 import { intakeCustomFields } from "@/lib/ticket-quote";
 import { emitTicketEvent } from "@/lib/events";
 import { withNextNumber } from "@/lib/sequence";
@@ -569,7 +571,8 @@ export async function postUpdateAction(
   if (isPublic) {
     const emailSubject = subject ?? `Update on repair #${ticket.number}`;
 
-    await sendEmail({
+    const results: Delivery[] = [];
+    const emailed = await sendEmail({
       shopId,
       customerId: ticket.customerId,
       ticketId: ticket.id,
@@ -578,17 +581,28 @@ export async function postUpdateAction(
       context: `Repair #${ticket.number} · ${ticket.subject}`,
       portalPath: `/portal/tickets/${ticket.id}`,
     });
+    results.push(delivery("EMAIL", emailed.status));
 
     // A text is a nudge, not a second copy of the email — it only goes to a
     // customer who asked for texts and gave us a mobile to use.
     if (ticket.customer.smsOptIn && ticket.customer.mobile) {
-      await sendSms({
+      const texted = await sendSms({
         shopId,
         customerId: ticket.customerId,
         ticketId: ticket.id,
         body: `Repair #${ticket.number} — ${commentBody}`,
         portalPath: `/portal/tickets/${ticket.id}`,
       });
+      results.push(delivery("SMS", texted.status));
+    }
+    // It is on their repair page either way; if nothing reached them, say so.
+    if (!results.some((result) => result.ok)) {
+      const owner = role === "OWNER" ? ` ${OWNER_MESSAGING_HINT}` : "";
+      revalidateTicket(ticket.id);
+      return {
+        ok: true,
+        notice: `Saved on the repair, but the customer has not been told. ${results.map((result) => `${result.words}.`).join(" ")} Give them a call.${owner}`,
+      };
     }
   }
 
@@ -1690,7 +1704,7 @@ function fillPickupTokens(
 export async function notifyReadyForPickupAction(
   ticketId: string,
 ): Promise<ActionState> {
-  const { shopId, userId } = await requireUser();
+  const { shopId, userId, role } = await requireUser();
 
   const ticket = await db.ticket.findFirst({
     where: { id: ticketId, shopId },
@@ -1797,7 +1811,7 @@ export async function notifyReadyForPickupAction(
   }
 
   revalidateTicket(ticket.id);
-  return pickupOutcome(sent.status, channel);
+  return pickupOutcome(sent.status, channel, role === "OWNER");
 }
 
 /**
@@ -1805,7 +1819,7 @@ export async function notifyReadyForPickupAction(
  * button used to say "Customer told" whatever happened — including for the
  * customer with no email and no mobile, who then never came in.
  */
-function pickupOutcome(status: string, channel: "text" | "email"): ActionState {
+function pickupOutcome(status: string, channel: "text" | "email", owner: boolean): ActionState {
   if (status === "sent") {
     return { ok: true, done: `Marked ready and the customer was ${channel === "text" ? "texted" : "emailed"}.` };
   }
@@ -1813,7 +1827,7 @@ function pickupOutcome(status: string, channel: "text" | "email"): ActionState {
     return {
       ok: true,
       notice:
-        "Marked ready — but messaging isn't switched on yet, so nothing actually went out. Give the customer a call.",
+        `Marked ready — but messaging isn't switched on yet, so nothing actually went out. Give the customer a call.${owner ? ` ${OWNER_MESSAGING_HINT}` : ""}`,
     };
   }
   if (status === "skipped: no address") {

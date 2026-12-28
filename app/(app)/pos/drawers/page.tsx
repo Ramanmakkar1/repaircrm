@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Banknote } from "lucide-react";
 
-import { requireRole } from "@/lib/auth";
+import { requireMoneyUser } from "@/lib/money-guard";
 import { db } from "@/lib/db";
 import { formatCents } from "@/lib/money";
 import { safeTimeZone } from "@/lib/dashboard/logic";
@@ -21,7 +21,6 @@ import {
   drawerCardWords,
   drawerOffSentence,
   drawerViewCounts,
-  shopClockLabel,
 } from "@/components/pos/drawer-history";
 import { getDrawerSummaryAction } from "./actions";
 
@@ -33,9 +32,10 @@ const PAGE_SIZE = 40;
 /**
  * Cash drawers: the shop's over/short record, in the register's look.
  *
- * OWNER only, and guarded by `requireRole` rather than a hidden link: a
- * technician who types the URL gets bounced, because a pattern of short
- * drawers is a management conversation, not shop-floor reading.
+ * Front desk opens and counts today's drawer here and sees nothing else: a
+ * pattern of short drawers is a management conversation, so the history and
+ * what a drawer should hold are read for the OWNER only. A technician gets the
+ * money pages' 404.
  *
  * Today's drawer first (open since when, what it should hold, and the one big
  * button to count and close it at the register), then how often the till is
@@ -48,7 +48,8 @@ export default async function DrawersPage({
 }: {
   searchParams: Promise<{ view?: string | string[] }>;
 }) {
-  const { shopId, userId } = await requireRole("OWNER");
+  const { shopId, userId, role } = await requireMoneyUser();
+  const isOwner = role === "OWNER";
   const [{ view: rawView }, shop] = await Promise.all([
     searchParams,
     db.shop.findUnique({ where: { id: shopId }, select: { timezone: true } }),
@@ -56,7 +57,7 @@ export default async function DrawersPage({
   const zone = safeTimeZone(shop?.timezone);
   const view = asDrawerView(rawView);
 
-  const sessions = await db.cashDrawerSession.findMany({
+  const sessions = !isOwner ? [] : await db.cashDrawerSession.findMany({
     where: { shopId },
     orderBy: { openedAt: "desc" },
     take: PAGE_SIZE,
@@ -73,12 +74,10 @@ export default async function DrawersPage({
     },
   });
 
-  // The drawer that is open right now, and what it should hold (the same sum
-  // the close dialog shows: float + cash in − cash refunds).
-  const openSession = sessions.find((session) => session.closedAt === null) ?? null;
-  const openSummary = openSession ? await getDrawerSummaryAction(openSession.id) : null;
-
-  const openDrawer = await loadOpenDrawer(shopId, userId);
+  // This branch's open drawer (the one the button beside it closes), and for
+  // the owner what it should hold: float + cash in − cash refunds.
+  const openDrawer = await loadOpenDrawer(shopId, userId, zone);
+  const openSummary = openDrawer && isOwner ? await getDrawerSummaryAction(openDrawer.id) : null;
 
   const counts = drawerViewCounts(sessions, zone);
   const shown = view
@@ -99,38 +98,33 @@ export default async function DrawersPage({
         <IconVisual icon={Banknote} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <p className="text-[13px] font-medium text-muted-foreground">Today&rsquo;s drawer</p>
-          {openSession ? (
+          {openDrawer ? (
             <>
               <p className="text-lg font-semibold leading-tight tracking-tight text-foreground">
-                Open since {shopClockLabel(openSession.openedAt, zone)}
+                Open since {openDrawer.openedAtLabel}
               </p>
               <p className="text-[14px] text-muted-foreground">
-                {openSummary?.ok
-                  ? `${formatCents(openSummary.summary.expectedCents)} should be in it now · opened by ${openSession.openedBy.name}`
-                  : `Opened by ${openSession.openedBy.name}`}
+                {openSummary?.ok && openSummary.summary
+                  ? `${formatCents(openSummary.summary.expectedCents)} should be in it now · opened by ${openDrawer.openedByName}`
+                  : `Opened by ${openDrawer.openedByName}`}
               </p>
             </>
           ) : (
             <>
               <p className="text-lg font-semibold leading-tight tracking-tight text-foreground">Not open</p>
-              <p className="text-[14px] text-muted-foreground">Open it at the register with the float that is in the till.</p>
+              <p className="text-[14px] text-muted-foreground">Open it with the float that is in the till.</p>
             </>
           )}
         </div>
-        <DrawerChip drawer={openDrawer} isOwner={false} />
+        <DrawerChip drawer={openDrawer} isOwner={isOwner} showHistory={false} />
       </section>
 
-      {sessions.length === 0 ? (
+      {!isOwner ? null : sessions.length === 0 ? (
         <div className="rounded-xl border border-border bg-surface">
           <EmptyState
             icon={ICONS.cash}
             title="No drawers yet"
-            hint="Open the drawer at the register at the start of the day, and count it at the end. Each day shows here."
-            action={
-              <Button asChild className="h-10 px-5 text-[14px] pointer-coarse:h-12">
-                <Link href="/pos">Open today&rsquo;s drawer</Link>
-              </Button>
-            }
+            hint="Open the drawer above at the start of the day, and count it at the end. Each day shows here."
           />
         </div>
       ) : (

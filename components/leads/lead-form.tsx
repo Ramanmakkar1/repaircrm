@@ -8,6 +8,7 @@ import { AlertCircle, Globe, MoreHorizontal, Phone, Store, Users, type LucideIco
 import { createLeadAction } from "@/app/(app)/leads/actions";
 import { Button } from "@/components/ui/button";
 import { ACTIONS } from "@/components/ui/icons";
+import { StickyActionBar } from "@/components/ui/sticky-action-bar";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/components/ui/cn";
@@ -282,15 +283,15 @@ function EasyLeadForm() {
       </div>
 
       {/* One big button: pinned to the bottom of a phone, at the end of the form on a tablet. */}
-      <div className="fixed inset-x-0 bottom-[var(--rf-tabbar)] z-30 border-t border-border bg-surface p-3 sm:static sm:z-auto sm:flex sm:items-center sm:justify-end sm:gap-3 sm:border-0 sm:bg-transparent sm:p-0">
-        <Button variant="ghost" asChild className="hidden h-11 px-5 pointer-coarse:h-14 pointer-coarse:text-base sm:inline-flex">
+      <StickyActionBar inline className="sm:justify-end">
+        <Button variant="ghost" asChild className="hidden h-11 px-5 pointer-coarse:h-12 pointer-coarse:text-base sm:inline-flex">
           <Link href="/leads">Cancel</Link>
         </Button>
-        <SubmitButton pendingLabel="Saving…" className="h-11 w-full pointer-coarse:h-14 pointer-coarse:text-base sm:w-auto sm:min-w-44">
+        <SubmitButton pendingLabel="Saving…" className="h-11 w-full pointer-coarse:h-12 pointer-coarse:text-base sm:w-auto sm:min-w-44">
           <ACTIONS.save />
           Save enquiry
         </SubmitButton>
-      </div>
+      </StickyActionBar>
     </form>
   );
 }

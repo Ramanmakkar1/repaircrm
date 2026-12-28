@@ -1,6 +1,6 @@
-import { BillingListSkeleton } from "@/components/billing/skeletons";
+import { ListPageSkeleton } from "@/components/ui/skeleton";
 
-/** Six status pills (All + five statuses) above a three-up card grid. */
+/** Quotes in grey: title and New, search, the views, rows. */
 export default function EstimatesLoading() {
-  return <BillingListSkeleton filters={6} />;
+  return <ListPageSkeleton views={5} />;
 }

@@ -286,7 +286,7 @@ export function SettingsTabs({
         reviewsOn: Boolean(checkin?.reviews?.enabled),
         accounting: connect?.accounting ?? { connected: 0, error: 0, configured: false },
         developerKeys: apiKeys.filter((key) => key.active).length,
-        automationIntervalMin: automation?.intervalMin ?? 0,
+        automation: automation?.health ?? { state: "stopped", label: "Not running by itself", detail: "Only when you press Run now" },
       }),
     [shop, deviceKinds, problemTypes, locations, cannedResponses, members, profile, payments, connect, messaging, checkin, apiKeys, automation],
   );

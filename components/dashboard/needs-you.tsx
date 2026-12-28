@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CircleCheck, Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { ShortLabel } from "@/components/ui/page-header";
 import { MetaChip } from "@/components/ui/record-card";
 import type { NeedsYouRow } from "@/lib/dashboard/logic";
 import { SectionTitle } from "./panel";
@@ -34,14 +35,14 @@ export function NeedsYouList({ rows }: { rows: readonly NeedsYouRow[] }) {
   return (
     <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
       {rows.map((row) => (
-        <li key={row.key} className="grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 px-4 py-3 sm:grid-cols-[2.75rem_minmax(0,1fr)_auto]">
+        <li key={row.key} className="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 sm:grid-cols-[2.75rem_minmax(0,1fr)_auto]">
           <RowVisual visual={row.visual} className="size-11" />
           <div className="flex min-w-0 flex-col items-start gap-0.5">
             <MetaChip>{row.tag}</MetaChip>
             <p className="text-sm font-medium leading-snug">{row.sentence}</p>
           </div>
-          <Button asChild size="xl" variant="outline" className="col-span-2 min-w-20 sm:col-span-1">
-            {row.action.call ? <a href={row.action.href}>{row.action.label}</a> : <Link href={row.action.href}>{row.action.label}</Link>}
+          <Button asChild size="xl" variant="outline" className="max-sm:px-3.5 sm:min-w-20">
+            {row.action.call ? <a href={row.action.href}>{row.action.label}</a> : <Link href={row.action.href}>{row.action.label === "Take payment" ? <ShortLabel short="Payment">Take payment</ShortLabel> : row.action.label}</Link>}
           </Button>
         </li>
       ))}

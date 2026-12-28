@@ -30,6 +30,7 @@ export function NavRow({
   title,
   detail,
   trailing,
+  inline = false,
   ...link
 }: Omit<React.ComponentProps<typeof Link>, "title" | "className" | "children"> & {
   icon?: LucideIcon;
@@ -39,20 +40,22 @@ export function NavRow({
   detail?: string;
   /** A StatusPill: something waiting, or how this is set. */
   trailing?: React.ReactNode;
+  /** Keep a short state ("2 new") at the end of the row on a phone too, instead of under the words. */
+  inline?: boolean;
   [data: `data-${string}`]: string | undefined;
 }) {
   return (
     <li>
       <Link
         {...link}
-        className="group relative flex min-h-16 items-center gap-3.5 px-4 py-2.5 transition-colors duration-150 hover:bg-surface-hover/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transition-none"
+        className="group relative flex min-h-16 items-center gap-3.5 px-4 py-2.5 transition-colors duration-150 hover:bg-surface-hover/60 active:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transition-none"
       >
         <span aria-hidden className="flex size-6 shrink-0 items-center justify-center text-muted-foreground">
           {visual ?? (Icon ? <Icon className="size-5" strokeWidth={1.8} /> : null)}
         </span>
         {/* On a phone the state drops under the words, so it never squeezes them. */}
-        <span className="flex min-w-0 flex-1 flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-4">
-          <span className="flex min-w-0 flex-col gap-0.5 sm:flex-1">
+        <span className={cn("flex min-w-0 flex-1", inline ? "items-center gap-3" : "flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-4")}>
+          <span className={cn("flex min-w-0 flex-col gap-0.5", inline ? "flex-1" : "sm:flex-1")}>
             <span className="text-[14.5px] font-semibold leading-snug text-foreground">{title}</span>
             {detail ? <span className="text-[13px] leading-snug text-muted-foreground">{detail}</span> : null}
           </span>

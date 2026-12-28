@@ -10,20 +10,37 @@
  *                         a reminder, it is a reproach.
  *   startsAt <= now + 24h the shop's promise to the customer.
  *
- * `reminderSentAt` is the claim: it is stamped whether or not the message left
- * the building, so an opted-out customer is not re-attempted every fifteen
- * minutes until their appointment. lib/comms has already filed the outbox row
- * explaining what happened.
+ * `reminderSentAt` is stamped before the message is handed over, so two passes
+ * cannot both send it, and taken off again if it did not go: the diary shows
+ * "Reminder sent" only for one that was.
+ *
+ * TRYING AGAIN. Every try leaves an outbox row carrying the appointment and its
+ * time (`reference`), and those rows are the count: a try that plainly failed is
+ * repeated after the waits in RETRY_AFTER_MIN, then given up. Anything else is
+ * final: sent, an opt-out, no address, or no answer from the provider (it may
+ * have gone out, and a second reminder is worse than none). Nothing is ever
+ * sent once the appointment has started; a moved appointment starts afresh.
+ *
+ * SWITCHED OFF. With email or texting off nothing is tried or marked. When it
+ * comes on, only appointments still inside the 24 hours get their reminder.
  */
 
 import { db } from "@/lib/db";
 import { sendEmail, sendSms } from "@/lib/comms";
+import { emailDriverName, smsDriverName } from "@/lib/comms/config";
+import { NO_ANSWER } from "@/lib/comms/status";
 import { dayWords, safeTimeZone, timeIn } from "@/lib/dashboard/logic";
 
 const HORIZON_MS = 24 * 60 * 60 * 1000;
 
 /** A morning's worth of bookings; more than any one shop sends in a pass. */
 const MAX_PER_RUN = 50;
+
+/** Minutes to wait before the second and third (last) try. */
+const RETRY_AFTER_MIN = [10, 60];
+
+/** Names one appointment at one time on its outbox rows. */
+const referenceFor = (id: string, startsAt: Date) => `reminder:${id}:${startsAt.getTime()}`;
 
 export type ReminderRunResult = {
   sent: number;
@@ -45,11 +62,38 @@ export async function runDueAppointmentRemindersForShop(
   if (!shop) return result;
   const zone = safeTimeZone(shop.timezone);
 
+  const emailOn = emailDriverName() !== "log";
+  const smsOn = smsDriverName() !== "log";
+  if (!emailOn && !smsOn) return result;
+
+  // Every try for anything in the window is at most a day old.
+  const tries = await db.communicationLog.findMany({
+    where: { shopId, direction: "OUT", providerMessageId: { startsWith: "reminder:" }, createdAt: { gte: new Date(now.getTime() - HORIZON_MS - 60 * 60_000) } },
+    orderBy: { createdAt: "asc" },
+    select: { providerMessageId: true, status: true, createdAt: true },
+  });
+  const settled = new Set<string>();
+  const failures = new Map<string, Date[]>();
+  for (const row of tries) {
+    const key = row.providerMessageId as string;
+    if (!row.status.startsWith("failed") || row.status === NO_ANSWER) settled.add(key);
+    else failures.set(key, [...(failures.get(key) ?? []), row.createdAt]);
+  }
+  /** Settled, out of tries, or still waiting for the next one. */
+  const notYet = (key: string) => {
+    const failed = failures.get(key) ?? [];
+    if (settled.has(key) || failed.length > RETRY_AFTER_MIN.length) return true;
+    return failed.length > 0 && now.getTime() - failed[failed.length - 1].getTime() < RETRY_AFTER_MIN[failed.length - 1] * 60_000;
+  };
+  const waiting = [...settled, ...failures.keys()].filter(notYet).map((key) => key.split(":"));
+
   const appointments = await db.appointment.findMany({
     where: {
       shopId,
+      // Left out by the query, so they cannot crowd out ones never tried.
+      NOT: waiting.map(([, id, at]) => ({ id, startsAt: new Date(Number(at)) })),
       status: "SCHEDULED",
-      startsAt: { gte: now, lte: horizon },
+      startsAt: { gt: now, lte: horizon },
       reminderSentAt: null,
       // A booking with nobody attached (a bench block, a delivery window) has
       // no one to remind.
@@ -84,14 +128,26 @@ export async function runDueAppointmentRemindersForShop(
         : "Let us know if you need to move it.",
     ].join("\n\n");
 
-    try {
-      const useSms = customer.smsOptIn && Boolean(customer.mobile);
+    const canText = customer.smsOptIn && Boolean(customer.mobile);
+    const useSms = canText && smsOn;
+    // Their only way in is switched off: nothing is tried, so it can still go if it comes on.
+    if (!useSms && !emailOn) continue;
+    // Slow sends before this one may have carried us past its start.
+    if (appointment.startsAt.getTime() <= Date.now()) continue;
 
+    const mine = { id: appointment.id, shopId, startsAt: appointment.startsAt, status: "SCHEDULED" as const };
+    const claimed = await db.appointment.updateMany({ where: { ...mine, reminderSentAt: null }, data: { reminderSentAt: now } });
+    if (claimed.count === 0) continue;
+
+    let sent = false;
+    const reference = referenceFor(appointment.id, appointment.startsAt);
+    try {
       const outcome = useSms
         ? await sendSms({
             shopId,
             customerId,
             ticketId: appointment.ticketId,
+            reference,
             // One line, because it is a text: the paragraphs above are an email.
             body: `Reminder: ${appointment.title} — ${when} at ${shop.name}.`,
           })
@@ -99,22 +155,22 @@ export async function runDueAppointmentRemindersForShop(
             shopId,
             customerId,
             ticketId: appointment.ticketId,
+            reference,
             subject: `Reminder: ${appointment.title}`,
             body,
             context: `${when} · ${shop.name}`,
           });
 
-      await db.appointment.update({
-        where: { id: appointment.id },
-        data: { reminderSentAt: new Date() },
-      });
-
-      if (outcome.ok) result.sent += 1;
+      sent = outcome.ok;
+      if (sent) result.sent += 1;
     } catch (error) {
       result.errors.push(
         `${appointment.title}: ${error instanceof Error ? error.message : String(error)}`,
       );
+      // It broke somewhere between sending and noting it: treat it as sent.
+      sent = true;
     }
+    if (!sent) await db.appointment.updateMany({ where: { id: appointment.id, shopId, reminderSentAt: now }, data: { reminderSentAt: null } });
   }
 
   return result;

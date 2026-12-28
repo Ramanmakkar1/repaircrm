@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import QRCode from "qrcode";
 
@@ -6,7 +7,8 @@ import { appUrl } from "@/lib/comms";
 import { db } from "@/lib/db";
 import { paymentsLive } from "@/lib/payments";
 import { formatBps } from "@/lib/money";
-import { PageHeader } from "@/components/ui/page-header";
+import { Button } from "@/components/ui/button";
+import { PageHeader, ShortLabel } from "@/components/ui/page-header";
 import { OnboardingWizard, type WizardData } from "@/components/onboarding/wizard";
 import { isStepKey, readOnboarding, resumeStep } from "@/components/onboarding/steps";
 import { readPublicHub } from "@/components/settings/hub-meta";
@@ -105,6 +107,13 @@ export default async function SetupPage({
       <PageHeader
         title="Set up your shop"
         description="Five short steps. Anything can wait until later."
+        actions={
+          <Button asChild variant="ghost" className="sm:hidden">
+            <Link href="/counter">
+              <ShortLabel short="Leave">Leave setup for now</ShortLabel>
+            </Link>
+          </Button>
+        }
       />
       <OnboardingWizard data={data} />
     </div>

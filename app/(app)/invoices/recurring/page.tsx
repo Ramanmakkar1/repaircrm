@@ -14,7 +14,7 @@ import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader, ShortLabel } from "@/components/ui/page-header";
 import { TBody, Table, Td, Th, THead, Tr } from "@/components/ui/table";
 import { cn } from "@/components/ui/cn";
 import { customerLabel } from "@/components/customers/format";
@@ -128,7 +128,7 @@ export default async function RecurringSchedulesPage({
         schedules.length === 0 ? (
           <Button asChild className="pointer-coarse:h-12">
             <Link href="/invoices/recurring/new">
-              <ACTIONS.add /> New recurring invoice
+              <ACTIONS.add /> <ShortLabel short="New">New recurring invoice</ShortLabel>
             </Link>
           </Button>
         ) : (
@@ -141,7 +141,7 @@ export default async function RecurringSchedulesPage({
   );
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3 sm:gap-6">
       {/* Easy mode keeps one Back: the shell's. */}
       {easy ? null : (
         <Link
@@ -157,7 +157,7 @@ export default async function RecurringSchedulesPage({
         title="Recurring invoices"
         description={
           easy
-            ? "Bills that make themselves on a schedule, like a monthly support plan."
+            ? undefined
             : "Contracts and retainers that make a draft invoice on a schedule."
         }
         actions={
@@ -171,7 +171,7 @@ export default async function RecurringSchedulesPage({
             {dueCount > 0 ? <GenerateDueButton dueCount={dueCount} /> : null}
             <Button variant={dueCount > 0 ? "outline" : "default"} asChild className={cn(easy && "pointer-coarse:h-12")}>
               <Link href="/invoices/recurring/new">
-                <ACTIONS.add /> New recurring invoice
+                <ACTIONS.add /> <ShortLabel short="New">New recurring invoice</ShortLabel>
               </Link>
             </Button>
           </div>
@@ -181,16 +181,6 @@ export default async function RecurringSchedulesPage({
       {/* Tabs and search as one block, 12px apart, as on Invoices and Estimates. */}
       {schedules.length > 0 ? (
         <div className="flex flex-col gap-3">
-          <FilterTabs
-            aria-label="Schedule views"
-            tabs={VIEWS.map((key) => ({
-              label: VIEW_LABELS[key],
-              href: hrefFor(key, q),
-              active: view === key,
-              count: counts[key],
-            }))}
-          />
-
           {easy ? (
             <BillingFilterBar
               basePath="/invoices/recurring"
@@ -201,6 +191,16 @@ export default async function RecurringSchedulesPage({
               large
             />
           ) : null}
+          <FilterTabs
+            aria-label="Schedule views"
+            tabs={VIEWS.map((key) => ({
+              label: VIEW_LABELS[key],
+              href: hrefFor(key, q),
+              active: view === key,
+              count: counts[key],
+            }))}
+          />
+
         </div>
       ) : null}
 

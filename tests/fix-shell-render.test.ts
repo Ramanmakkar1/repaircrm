@@ -95,7 +95,7 @@ describe("phone tab bar", () => {
     // Invoices and Quotes are opened from More, so More lights on them (QA hand-off 1).
     expect(activeTab(tabs, "/invoices/i1")).toBe("more");
     expect(activeTab(tabs, "/estimates")).toBe("more");
-    expect(activeTab(tabs, "/appointments")).toBe("repairs");
+    expect(activeTab(tabs, "/appointments")).toBe("more");
     expect(activeTab(tabs, "/counter/tools")).toBe("more");
     // More carries the rail places without a tab (Customers, Stock, Reports) and Settings.
     expect(activeTab(tabs, "/customers/c1")).toBe("more");
@@ -244,7 +244,8 @@ describe("toasts", () => {
     expect(toaster).toContain('const till = path === "/pos" || path === "/tickets/new";');
     expect(toaster).not.toContain("top-center");
     expect(toaster).toContain("var(--rf-dock-space");
-    expect(toaster).toContain("4rem + env(safe-area-inset-bottom)");
+    // Above the tab bar, and above a pinned button when the screen has one.
+    expect(toaster).toContain("var(--rf-tabbar, 0px) + var(--rf-pinned, 0px)");
     expect(read("app/layout.tsx")).toContain("<AppToaster theme={prefs.theme} />");
     const css = read("app/globals.css");
     expect(css).toMatch(/\[data-close-button\] \{[^}]*width: 48px;[^}]*height: 48px;/);

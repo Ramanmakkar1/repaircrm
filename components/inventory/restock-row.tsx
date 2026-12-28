@@ -24,7 +24,8 @@ export type RestockLink = {
 export function RestockRow({ links, className }: { links: RestockLink[]; className?: string }) {
   return (
     <nav aria-label="Restock" className={className}>
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {/* On a phone the shared action row, so the picture boxes below start on the first screen. */}
+      <ul data-action-row="" className="grid gap-3 sm:grid-cols-3">
         {links.map((link) => (
           <li key={link.key}>
             <Link
@@ -38,13 +39,13 @@ export function RestockRow({ links, className }: { links: RestockLink[]; classNa
               )}
             >
               <ArtIcon art={link.photo} size="lg" />
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate text-[15px] font-semibold leading-snug">{link.title}</span>
-                <span className={cn("line-clamp-2 text-[13px] leading-snug", link.alert ? "font-semibold text-foreground" : "text-muted-foreground")}>
+              <span className="flex min-w-0 flex-col gap-0.5 sm:flex-1">
+                <span className="truncate font-semibold leading-snug sm:text-[15px]">{link.title}</span>
+                <span className={cn("line-clamp-2 text-[13px] max-sm:sr-only leading-snug", link.alert ? "font-semibold text-foreground" : "text-muted-foreground")}>
                   {link.detail}
                 </span>
               </span>
-              <ChevronRight aria-hidden className="size-4 shrink-0 text-faint-foreground" />
+              <ChevronRight aria-hidden className="size-4 shrink-0 text-faint-foreground max-sm:hidden" />
             </Link>
           </li>
         ))}

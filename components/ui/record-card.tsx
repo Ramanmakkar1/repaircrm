@@ -70,11 +70,11 @@ export function RecordCard({
       href={href}
       scroll={scroll}
       className={cn(
-        "group flex min-h-[68px] w-full items-center gap-3.5 rounded-xl border border-border bg-surface px-4 py-3",
-        "transition-colors duration-150 hover:bg-surface-hover/60 motion-reduce:transition-none",
+        "group flex min-h-[68px] w-full items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 @3xl:gap-3.5",
+        "transition-colors duration-150 hover:bg-surface-hover/60 active:bg-surface-hover motion-reduce:transition-none",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
         // A row of the list's panel: the panel owns the border and the corners.
-        "in-data-record-list:rounded-none in-data-record-list:border-0 in-data-record-list:bg-transparent in-data-record-list:hover:bg-surface-hover/60",
+        "in-data-record-list:rounded-none in-data-record-list:border-0 in-data-record-list:bg-transparent in-data-record-list:hover:bg-surface-hover/60 in-data-record-list:active:bg-surface-hover",
         className,
       )}
     >
@@ -91,12 +91,12 @@ export function RecordCard({
         ) : null}
         {/* One wrapping line of status and facts when stacked; two separate columns when wide. */}
         {has(status) || has(meta) ? (
-          <span className={cn("flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 @3xl:contents", !status && !meta && "hidden")}>
+          <span className={cn("flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 @3xl:contents", !status && !meta && "hidden")}>
             {has(status) ? (
               <span className={cn("flex min-w-0 items-center @3xl:w-40 @3xl:shrink-0", !status && "hidden @3xl:flex")}>{status}</span>
             ) : null}
             {has(meta) ? (
-              <span className={cn("flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 @3xl:flex-[4] @3xl:basis-0", !meta && "hidden @3xl:flex")}>
+              <span className={cn("flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 @3xl:flex-[4] @3xl:gap-x-3 @3xl:basis-0", !meta && "hidden @3xl:flex")}>
                 {meta}
               </span>
             ) : null}

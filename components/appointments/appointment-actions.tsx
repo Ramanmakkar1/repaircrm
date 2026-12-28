@@ -13,6 +13,7 @@ import {
   setAppointmentStatusAction,
 } from "@/app/(app)/appointments/actions";
 import { Button } from "@/components/ui/button";
+import { ShortLabel } from "@/components/ui/page-header";
 import { ACTIONS } from "@/components/ui/icons";
 import {
   Dialog,
@@ -55,11 +56,10 @@ export function NewAppointmentButton({
   return (
     <>
       <Button
-        size={simple ? "lg" : "default"}
         onClick={() => setOpen(true)}
       >
         <CalendarPlus />
-        Book appointment
+        <ShortLabel short="Book">Book appointment</ShortLabel>
       </Button>
       {/* Remounting on open throws away whatever a cancelled draft left behind. */}
       {open ? (

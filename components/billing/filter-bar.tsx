@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
-import { cn } from "@/components/ui/cn";
+import { ListSearch } from "@/components/inventory/list-search";
 import { Input } from "@/components/ui/input";
 import { ACTIONS } from "@/components/ui/icons";
 import { searchField } from "@/components/ui/search-field";
@@ -29,9 +29,6 @@ import { searchField } from "@/components/ui/search-field";
  * requirements that hook imposes, and keeps the page the single source of
  * truth for what the query actually filtered on.
  */
-/** Level with the 44px Easy search field (48px on touch); a square icon button on a phone. */
-const LARGE_BUTTON = "h-11 pointer-coarse:h-12 max-sm:w-11 max-sm:px-0 max-sm:pointer-coarse:w-12";
-
 export function BillingFilterBar({
   basePath,
   q,
@@ -48,11 +45,7 @@ export function BillingFilterBar({
   /** Same, for the customer filter the customer page links in with. */
   customerId?: string;
   placeholder: string;
-  /**
-   * Easy mode: the large 44px field (48px on touch) with buttons the same
-   * height beside it, the same search the register uses. On a phone the
-   * buttons are icon-only so the placeholder has room.
-   */
+  /** Easy mode: the one large search box every list shares (ListSearch). */
   large?: boolean;
   /** The URL param the view travels in. Recurring billing calls it "view". */
   statusParam?: string;
@@ -75,6 +68,9 @@ export function BillingFilterBar({
     [basePath, customerId, router, status, statusParam],
   );
 
+  // Easy mode searches as you type, like Customers, Stock and Suppliers: one box, no button beside it.
+  if (large) return <ListSearch path={basePath} query={q} keep={{ [statusParam]: status, customerId }} placeholder={placeholder} label="Search" />;
+
   return (
     <form
       onSubmit={(event) => {
@@ -84,30 +80,29 @@ export function BillingFilterBar({
       role="search"
       className="flex flex-wrap items-center gap-2"
     >
-      <div className={cn("relative flex-1", large ? "min-w-0 basis-56 sm:max-w-xl" : "min-w-[240px] sm:max-w-sm")}>
-        <ACTIONS.search className={searchField(large).icon} />
+      <div className="relative min-w-[240px] flex-1 sm:max-w-sm">
+        <ACTIONS.search className={searchField(false).icon} />
         <Input
           key={q}
           ref={queryRef}
           defaultValue={q}
           placeholder={placeholder}
-          className={searchField(large).input}
+          className={searchField(false).input}
           aria-label="Search"
         />
       </div>
 
-      <Button type="submit" variant="outline" className={large ? LARGE_BUTTON : undefined}>
-        <ACTIONS.search /> <span className={large ? "max-sm:sr-only" : undefined}>Search</span>
+      <Button type="submit" variant="outline">
+        <ACTIONS.search /> Search
       </Button>
 
       {q ? (
         <Button
           type="button"
           variant="ghost"
-          className={large ? LARGE_BUTTON : undefined}
           onClick={() => navigate("")}
         >
-          <ACTIONS.cancel /> <span className={large ? "max-sm:sr-only" : undefined}>Clear</span>
+          <ACTIONS.cancel /> Clear
         </Button>
       ) : null}
     </form>

@@ -1,7 +1,10 @@
+import { createHash } from "node:crypto";
+
 import { Prisma } from "@prisma/client";
 
 import { db } from "@/lib/db";
 import { withNextNumber } from "@/lib/sequence";
+import { UNPLACED_ID } from "@/lib/product-feedback";
 import { emitLeadEvent, emitTicketEvent } from "@/lib/events";
 import { RESOLVED_STATUS } from "@/components/tickets/ticket-meta";
 
@@ -23,7 +26,13 @@ import { RESOLVED_STATUS } from "@/components/tickets/ticket-meta";
  * DEDUPE IS NOT OPTIONAL. Every provider retries, and a retry that appends a
  * second copy of a customer's message is worse than a dropped one: staff read
  * the timeline as a conversation. `providerMessageId` on CommunicationLog is
- * the key, checked before anything is written.
+ * the key, checked before anything is written; and the row written (a log or a
+ * lead) takes its id from that key, so two deliveries at the same instant
+ * cannot both be saved.
+ *
+ * STOP. A text that is only STOP (or another word the phone networks treat as
+ * STOP) turns texts off for that number at THIS shop, and START turns them back
+ * on. Another shop's own customer record is never touched.
  */
 
 export type InboundMessage = {
@@ -43,6 +52,7 @@ export type InboundOutcome =
   | { kind: "duplicate"; logId: string }
   | { kind: "comment"; ticketId: string; ticketNumber: number; created: boolean }
   | { kind: "lead"; leadId: string }
+  | { kind: "preference"; smsOptIn: boolean }
   | { kind: "ignored"; reason: string };
 
 /** Digits only, last 10 kept — how two spellings of one number are compared. */
@@ -128,6 +138,37 @@ export function ticketNumberIn(...parts: (string | null | undefined)[]): number 
   return null;
 }
 
+/**
+ * The id of the row an inbound message is saved as. A text's id is unique
+ * across the provider account, so it carries no shop; an email copied to two
+ * shops is a message for each.
+ */
+export function inboundRecordId(channel: "EMAIL" | "SMS", providerMessageId: string, shopId = ""): string {
+  return `${UNPLACED_ID}${createHash("sha256").update(`${channel}|${shopId}|${providerMessageId}`).digest("hex").slice(0, 32)}`;
+}
+
+/** Has this text been saved already, for any shop or for the operator? */
+export async function textAlreadyFiled(sid: string, recordId: string): Promise<boolean> {
+  const [log, lead, unplaced] = await Promise.all([
+    db.communicationLog.findFirst({ where: { providerMessageId: sid, type: "SMS", direction: "IN" }, select: { id: true } }),
+    db.lead.findUnique({ where: { id: recordId }, select: { id: true } }),
+    db.productFeedback.findUnique({ where: { id: recordId }, select: { id: true } }),
+  ]);
+  return Boolean(log || lead || unplaced);
+}
+
+export function isDuplicate(error: unknown): boolean {
+  return typeof error === "object" && error !== null && (error as { code?: string }).code === "P2002";
+}
+
+/** What a text that is only one of the networks' own keywords asks for. */
+export function textPreference(body: string): "stop" | "start" | null {
+  const word = body.trim().replace(/[.!]+$/, "").toUpperCase().replace(/\s+/g, "");
+  if (["STOP", "STOPALL", "UNSUBSCRIBE", "CANCEL", "END", "QUIT", "OPTOUT", "REVOKE"].includes(word)) return "stop";
+  if (["START", "UNSTOP"].includes(word)) return "start";
+  return null;
+}
+
 // ---------------------------------------------------------------------------
 // Customer lookup
 // ---------------------------------------------------------------------------
@@ -196,14 +237,25 @@ export async function ingestInbound(
     if (existing) return { kind: "duplicate", logId: existing.id };
   }
 
+  const recordId = message.providerMessageId
+    ? inboundRecordId(message.channel, message.providerMessageId, message.channel === "EMAIL" ? message.shopId : "")
+    : null;
+  const row = recordId ? { id: recordId } : {};
+
   const customer = await findCustomer(message.shopId, message.channel, message.from);
+
+  const preference = message.channel === "SMS" ? textPreference(body) : null;
+  if (preference) await setTextOptIn(message.shopId, message.from, preference === "start");
 
   // Nobody we know wrote in. That is a LEAD, not a mystery to be dropped: it is
   // somebody asking a repair shop a question, which is the most valuable email
   // a repair shop receives.
   if (!customer) {
-    const lead = await db.lead.create({
+    // "STOP" from a stranger is not an enquiry.
+    if (preference) return { kind: "preference", smsOptIn: preference === "start" };
+    const lead = await saveOnce(() => db.lead.create({
       data: {
+        ...row,
         shopId: message.shopId,
         name: message.fromName?.trim() || message.from,
         email: message.channel === "EMAIL" ? emailAddress(message.from) : null,
@@ -213,18 +265,40 @@ export async function ingestInbound(
         status: "NEW",
       },
       select: { id: true },
-    });
+    }));
+    if (!lead) return { kind: "duplicate", logId: recordId ?? "" };
 
     await emitLeadEvent(message.shopId, "lead.created", lead.id);
 
     return { kind: "lead", leadId: lead.id };
   }
 
-  const { ticket, created } = await resolveTicket(message, customer.id, body);
+  // STOP or START belongs on the job in progress when there is one, but never
+  // opens a new one.
+  const placed = await resolveTicket(message, customer.id, body, { create: !preference });
+  const log = {
+    ...row,
+    shopId: message.shopId,
+    customerId: customer.id,
+    type: message.channel,
+    direction: "IN" as const,
+    // `to` on an inbound row is who it came FROM — the column is the other
+    // party either way, which is what the outbox screen renders.
+    to: message.from,
+    subject: message.subject?.slice(0, 200) ?? null,
+    body,
+    status: "received",
+    providerMessageId: message.providerMessageId ?? null,
+  };
+  if (!placed) {
+    await saveOnce(() => db.communicationLog.create({ data: log, select: { id: true } }));
+    return { kind: "preference", smsOptIn: preference === "start" };
+  }
+  const { ticket, created } = placed;
 
   const now = new Date();
 
-  await db.$transaction(async (tx) => {
+  const saved = await saveOnce(() => db.$transaction(async (tx) => {
     await tx.ticketComment.create({
       data: {
         shopId: message.shopId,
@@ -240,22 +314,7 @@ export async function ingestInbound(
       },
     });
 
-    await tx.communicationLog.create({
-      data: {
-        shopId: message.shopId,
-        customerId: customer.id,
-        ticketId: ticket.id,
-        type: message.channel,
-        direction: "IN",
-        // `to` on an inbound row is who it came FROM — the column is the other
-        // party either way, which is what the outbox screen renders.
-        to: message.from,
-        subject: message.subject?.slice(0, 200) ?? null,
-        body,
-        status: "received",
-        providerMessageId: message.providerMessageId ?? null,
-      },
-    });
+    await tx.communicationLog.create({ data: { ...log, ticketId: ticket.id } });
 
     await tx.ticket.update({
       where: { id: ticket.id },
@@ -263,7 +322,9 @@ export async function ingestInbound(
       // customer chasing a job resets its staleness heat on the board.
       data: { lastInboundAt: now },
     });
-  });
+    return true;
+  }));
+  if (!saved) return { kind: "duplicate", logId: recordId ?? "" };
 
   if (created) {
     await emitTicketEvent(message.shopId, "ticket.created", ticket.id);
@@ -275,6 +336,27 @@ export async function ingestInbound(
     ticketNumber: ticket.number,
     created,
   };
+}
+
+/** Runs a write whose id comes from the message; null when the same message got there first. */
+async function saveOnce<T>(write: () => Promise<T>): Promise<T | null> {
+  try {
+    return await write();
+  } catch (error) {
+    if (isDuplicate(error)) return null;
+    throw error;
+  }
+}
+
+/** Every customer record of this one shop with that number. */
+async function setTextOptIn(shopId: string, from: string, smsOptIn: boolean): Promise<void> {
+  const digits = phoneDigits(from);
+  if (digits.length < 7) return;
+  await db.$executeRaw`
+    UPDATE "Customer" SET "smsOptIn" = ${smsOptIn}, "updatedAt" = now()
+    WHERE "shopId" = ${shopId}
+      AND (right(regexp_replace(COALESCE("mobile", ''), '\\D', '', 'g'), 10) = ${digits}
+        OR right(regexp_replace(COALESCE("phone", ''), '\\D', '', 'g'), 10) = ${digits})`;
 }
 
 /**
@@ -292,7 +374,8 @@ async function resolveTicket(
   message: InboundMessage,
   customerId: string,
   body: string,
-): Promise<{ ticket: { id: string; number: number }; created: boolean }> {
+  options: { create: boolean },
+): Promise<{ ticket: { id: string; number: number }; created: boolean } | null> {
   const number = ticketNumberIn(message.subject, body);
 
   if (number !== null) {
@@ -313,6 +396,7 @@ async function resolveTicket(
     select: { id: true, number: true },
   });
   if (open) return { ticket: open, created: false };
+  if (!options.create) return null;
 
   const created = await withNextNumber(message.shopId, "ticket", (next) =>
     db.ticket.create({

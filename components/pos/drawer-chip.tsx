@@ -35,11 +35,15 @@ const ITEM = "min-h-12 px-3 text-body";
 export function DrawerChip({
   drawer,
   isOwner,
+  showHistory = isOwner,
   compact = false,
 }: {
   /** The open session, or null when the till is closed. */
   drawer: OpenDrawer | null;
+  /** The history and the end-of-day report (short or over) are the owner's. */
   isOwner: boolean;
+  /** False on the history page itself. */
+  showHistory?: boolean;
   /** The top bar size (44px) rather than the register toolbar size (48px). */
   compact?: boolean;
 }) {
@@ -109,7 +113,7 @@ export function DrawerChip({
               Open drawer
             </DropdownMenuItem>
           )}
-          {isOwner ? (
+          {showHistory ? (
             <DropdownMenuItem asChild className={ITEM}>
               <Link href="/pos/drawers">
                 <ACTIONS.view className="size-5" aria-hidden />
@@ -133,7 +137,7 @@ export function DrawerChip({
           onClosed={() => {
             // The end-of-day report is one tap away the moment the count is saved.
             const closedId = drawer.id;
-            toast.success("Drawer closed.", {
+            toast.success("Drawer closed.", !isOwner ? undefined : {
               duration: 15000,
               action: { label: "Print report", onClick: () => window.open(`/print/drawers/${closedId}`, "_blank", "noopener") },
             });

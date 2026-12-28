@@ -133,7 +133,13 @@ export function InvoiceCard({
   const words = invoiceMoneyLine({ status: invoice.status, balanceCents: invoice.balanceCents, overdue, refundedCents: invoice.refundedCents });
   // A plain settled bill already says Paid twice (the chip and "Paid Nov 29"),
   // so under its total there is nothing more to add. A refunded one keeps it.
-  const money = invoice.status === "PAID" && words.tone === "paid" && !invoice.refundedCents ? { ...words, text: "" } : words;
+  // Nothing paid yet: the amount above is the amount due, so it is not printed twice.
+  const money =
+    invoice.status === "PAID" && words.tone === "paid" && !invoice.refundedCents
+      ? { ...words, text: "" }
+      : invoice.balanceCents === invoice.totalCents && words.text === `${formatCents(invoice.balanceCents)} due`
+        ? { ...words, text: "due" }
+        : words;
 
   return (
     <RecordCard

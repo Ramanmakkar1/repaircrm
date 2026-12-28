@@ -1,6 +1,6 @@
-import { BillingListSkeleton } from "@/components/billing/skeletons";
+import { ListPageSkeleton } from "@/components/ui/skeleton";
 
-/** Six status pills, and two header actions — "Recurring" and "New invoice". */
+/** Invoices in grey: title and New, search, the views, rows. */
 export default function InvoicesLoading() {
-  return <BillingListSkeleton filters={6} actions={2} />;
+  return <ListPageSkeleton views={6} />;
 }

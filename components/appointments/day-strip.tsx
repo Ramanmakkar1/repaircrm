@@ -25,7 +25,8 @@ export function DayStrip({
         role="navigation"
         aria-label="Days of the week"
         className={cn(
-          "flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:grid sm:grid-cols-7 sm:overflow-visible [&::-webkit-scrollbar]:hidden",
+          // The whole week on screen at every width: a phone shows "Mon 28" and the number booked.
+          "grid grid-cols-7 gap-1 sm:gap-2",
           className,
         )}
       >
@@ -37,7 +38,7 @@ export function DayStrip({
             data-touch-control
             aria-current={day.selected ? "page" : undefined}
             className={cn(
-              "flex min-h-14 min-w-[5.25rem] shrink-0 flex-col items-center justify-center gap-1 rounded-lg border px-2 py-1.5 text-center transition-colors sm:min-w-0",
+              "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-lg border px-0.5 py-1.5 text-center transition-colors active:bg-surface-hover sm:px-2",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               day.selected
                 ? "border-border-strong bg-selected text-foreground"
@@ -48,13 +49,15 @@ export function DayStrip({
           >
             {/* The day and its date on one line where there is room (a laptop), stacked on a narrow screen. */}
             <span className="flex flex-col items-center leading-tight lg:flex-row lg:items-baseline lg:gap-1.5">
-              <span className={cn("text-[14px]", day.isToday ? "font-bold" : "font-semibold")}>{day.label}</span>
+              <span className={cn("text-[12px] sm:text-[14px]", day.isToday ? "font-bold" : "font-semibold")}>{day.label}</span>
               <span className={cn("text-[12.5px]", "text-muted-foreground")}>
-                {day.date}
+                <span className="max-sm:sr-only">{day.date}</span>
+                <span aria-hidden className="rf-num text-[16px] font-semibold text-foreground sm:hidden">{day.date.replace(/^\D+/, "")}</span>
               </span>
             </span>
             <span
               className={cn(
+                day.visits === 0 && "max-sm:sr-only",
                 "rf-num rounded-full px-1.5 py-px text-[12px] font-medium leading-4",
                 day.selected
                   ? "bg-surface text-foreground"
@@ -63,7 +66,8 @@ export function DayStrip({
                     : "text-muted-foreground",
               )}
             >
-              {visitsWord(day.visits)}
+              <span className="max-sm:sr-only">{visitsWord(day.visits)}</span>
+              <span aria-hidden className="sm:hidden">{day.visits}</span>
             </span>
           </Link>
         ))}

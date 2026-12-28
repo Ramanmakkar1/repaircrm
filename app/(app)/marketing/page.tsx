@@ -8,7 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader, ShortLabel } from "@/components/ui/page-header";
 import { TBody, Table, Td, Th, THead, Tr } from "@/components/ui/table";
 import { cn } from "@/components/ui/cn";
 import { RowLink } from "@/components/list/row-link";
@@ -110,20 +110,20 @@ export default async function MarketingPage({
       : campaigns.filter((c) => (view === "live" ? c.active : !c.active));
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3 sm:gap-6">
       <PageHeader
         title="Marketing"
         description={
           empty
             ? "Follow-ups that send themselves — pick one below and it starts working today."
-            : "Follow-ups that send themselves, so a finished repair keeps earning."
+            : undefined
         }
         actions={
           <>
             {!empty && !simple ? <SyncAndSendButton dueCount={dueCount} /> : null}
             <Button variant={empty || simple ? "default" : "outline"} asChild>
               <Link href="/marketing/new">
-                <ACTIONS.add /> New campaign
+                <ACTIONS.add /> <ShortLabel short="New">New campaign</ShortLabel>
               </Link>
             </Button>
           </>

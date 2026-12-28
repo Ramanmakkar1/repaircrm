@@ -169,6 +169,7 @@ export function IconTile({
   onClick,
   className,
   compact = false,
+  row = false,
 }: {
   icon: LucideIcon;
   title: string;
@@ -177,12 +178,21 @@ export function IconTile({
   onClick: () => void;
   className?: string;
   compact?: boolean;
+  /** A row at every width: the icon, then its words. */
+  row?: boolean;
 }) {
   return (
-    <button type="button" aria-pressed={selected} onClick={onClick} className={cn(TILE, tone(selected), "min-h-36", compact && ROW, className)}>
-      <TileFace icon={Icon} compact={compact} />
-      <Caption title={title} detail={detail} className={compact ? ROW_CAPTION : undefined} />
-      {selected ? <Tick compact={compact} /> : null}
+    // `row`: a row at every width, for a list of icon choices (a campaign's). Beside photo boxes it stays a box.
+    <button type="button" aria-pressed={selected} onClick={onClick} className={cn(TILE, tone(selected), "min-h-36", (compact || row) && ROW, row && "min-h-16 flex-row items-center gap-3 p-1.5 pr-3", className)}>
+      {row ? (
+        <span aria-hidden className="flex size-11 shrink-0 items-center justify-center text-foreground">
+          <Icon className="size-6" />
+        </span>
+      ) : (
+        <TileFace icon={Icon} compact={compact} />
+      )}
+      <Caption title={title} detail={detail} className={row ? cn(ROW_CAPTION, "flex-1 p-0 pr-7") : compact ? ROW_CAPTION : undefined} />
+      {selected ? <Tick compact={compact || row} /> : null}
     </button>
   );
 }

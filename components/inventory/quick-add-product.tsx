@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { ShortLabel } from "@/components/ui/page-header";
 import {
   Dialog,
   DialogContent,
@@ -47,6 +48,7 @@ export function QuickAddProduct({
   cloudVoice = false,
   className,
   label = "New product",
+  short,
   variant = "default",
 }: {
   /** Whether the AI driver is configured — gates the mic (voice needs a model). */
@@ -55,6 +57,8 @@ export function QuickAddProduct({
   cloudVoice?: boolean;
   className?: string;
   label?: string;
+  /** The button's word on a phone, where it shares a row with the page title. */
+  short?: string;
   /** "outline" while an empty Stock page's own big button is the one primary. */
   variant?: "default" | "outline";
 }) {
@@ -133,7 +137,7 @@ export function QuickAddProduct({
       <DialogTrigger asChild>
         <Button variant={variant} className={className}>
           <ACTIONS.add />
-          {label}
+          {short ? <ShortLabel short={short}>{label}</ShortLabel> : label}
         </Button>
       </DialogTrigger>
 

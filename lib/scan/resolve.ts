@@ -1,4 +1,6 @@
 import { db } from "@/lib/db";
+import { canSeeMoney } from "@/lib/money-access";
+import { canOpen } from "@/lib/page-access";
 import { normalizeScan, parseDocCode, scanCodeVariants } from "./codes";
 import type { ScanResult } from "./types";
 
@@ -30,11 +32,17 @@ import type { ScanResult } from "./types";
  * scanned string itself is treated as data throughout: it is only ever an
  * equality operand, never a path, a redirect target or an identifier the
  * caller trusts.
+ *
+ * ROLES. A price goes only to those who see money, a sold unit points a
+ * technician at the product rather than its invoice, and paperwork the role
+ * cannot open answers as if it were not found (lib/page-access.ts).
  */
 export async function resolveScan(
   shopId: string,
   raw: string,
+  role: string,
 ): Promise<ScanResult> {
+  const money = canSeeMoney(role);
   const value = normalizeScan(raw);
   if (!value) return { kind: "none", value };
 
@@ -74,7 +82,7 @@ export async function resolveScan(
       value,
       matchedOn: "upc",
       href: `/inventory/${byUpc.id}`,
-      product: byUpc,
+      product: { ...byUpc, priceCents: money ? byUpc.priceCents : 0 },
     };
   }
 
@@ -88,7 +96,7 @@ export async function resolveScan(
       value,
       matchedOn: "sku",
       href: `/inventory/${bySku.id}`,
-      product: bySku,
+      product: { ...bySku, priceCents: money ? bySku.priceCents : 0 },
     };
   }
 
@@ -103,13 +111,14 @@ export async function resolveScan(
     },
   });
   if (unit) {
+    const invoice = money ? unit.invoiceLine?.invoice : null;
     return {
       kind: "serial",
       value,
       // A sold unit's story is on its invoice; anything else is answered on the
       // product's serial list — the same rule the ⌘K palette follows.
-      href: unit.invoiceLine?.invoice
-        ? `/invoices/${unit.invoiceLine.invoice.id}`
+      href: invoice
+        ? `/invoices/${invoice.id}`
         : `/inventory/${unit.product.id}`,
       serial: {
         id: unit.id,
@@ -117,7 +126,7 @@ export async function resolveScan(
         status: unit.status,
         productId: unit.product.id,
         productName: unit.product.name,
-        invoiceNumber: unit.invoiceLine?.invoice?.number ?? null,
+        invoiceNumber: invoice?.number ?? null,
       },
     };
   }
@@ -134,14 +143,14 @@ export async function resolveScan(
       value,
       matchedOn: "id",
       href: `/inventory/${byId.id}`,
-      product: byId,
+      product: { ...byId, priceCents: money ? byId.priceCents : 0 },
     };
   }
 
   const doc = parseDocCode(value);
   if (doc) {
     const hit = await resolveDocCode(shopId, doc.kind, doc.number);
-    if (hit) return { ...hit, value };
+    if (hit && canOpen(role, hit.href)) return { ...hit, value };
   }
 
   return { kind: "none", value };

@@ -391,19 +391,22 @@ describe("JobQuickActions", () => {
     expect(out).not.toContain("Add a charge or log time first");
   });
 
-  it("makes every tile at least 72px tall on a phone and a 40px row from sm", () => {
+  it("is the shared action row on a phone (64px tiles, globals.css) and a 40px row from sm", () => {
     const out = html(h(JobQuickActions, props));
-    expect(out).toContain("min-h-[4.5rem]");
+    expect(out).toContain("data-action-row");
+    // Print and the invoice are the two that move into More there, and More has them.
+    expect(out.match(/data-phone-hide/g)).toHaveLength(2);
+    expect(out).toMatch(/aria-label="More"/);
     expect(out).toContain("sm:min-h-10");
   });
 
   it("is a plain grid at every width, so all six tiles show and nothing scrolls sideways", () => {
     const out = html(h(JobQuickActions, props));
-    const row = out.match(/<div class="([^"]*\bgrid\b[^"]*)"/)?.[1] ?? "";
+    const row = out.match(/<div [^>]*class="([^"]*\bgrid\b[^"]*)"/)?.[1] ?? "";
     expect(row).toContain("grid-cols-3");
     expect(row).not.toMatch(/overflow-x|\bflex\b/);
     // Every tile fills its grid cell and lets its word wrap, so a long label cannot make one tile wider than the rest.
-    const tiles = out.match(/class="[^"]*min-h-\[4\.5rem\][^"]*"/g) ?? [];
+    const tiles = out.match(/class="[^"]*sm:min-h-10[^"]*"/g) ?? [];
     expect(tiles).toHaveLength(6);
     for (const tile of tiles) {
       expect(tile).toContain("min-w-0");

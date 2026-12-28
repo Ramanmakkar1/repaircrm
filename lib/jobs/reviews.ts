@@ -11,14 +11,18 @@
  * older than the shop's delay and has no `reviewRequestedAt` — so the counter
  * pressing "Mark picked up" IS the enqueue, and the stamp is the claim.
  *
- * `reviewRequestedAt` is written whether or not the message actually left the
- * building. A shop that has opted a customer out, or a provider that bounced,
- * must not turn into a request retried every fifteen minutes forever; lib/comms
- * has already filed the outbox row saying what happened.
+ * `reviewRequestedAt` means a request really went. One try is all a repair gets:
+ * an opt-out or a bounce leaves its outbox row (`reference`) and that row, not a
+ * false stamp, is what stops a second try.
+ *
+ * NO BACKLOG. Only requests that fell due since the channel came on
+ * (lib/comms/switched-on.ts), and in the last week, are sent. Switching email on
+ * after a month never asks a month of customers at once.
  */
 
 import { db } from "@/lib/db";
 import { sendEmail, sendSms } from "@/lib/comms";
+import { messagingOnSince } from "@/lib/comms/switched-on";
 import {
   readReviewSettings,
   renderReviewMessage,
@@ -27,6 +31,9 @@ import {
 
 /** Enough to clear a busy Saturday; small enough that one pass stays quick. */
 const MAX_PER_RUN = 50;
+
+/** A request this late is no longer about the visit. */
+const MAX_LATE_MS = 7 * 24 * 60 * 60 * 1000;
 
 export type ReviewRunResult = {
   sent: number;
@@ -56,19 +63,29 @@ export async function runDueReviewRequestsForShop(
 
   const cutoff = new Date(Date.now() - settings.delayHours * 60 * 60 * 1000);
 
+  const on = await messagingOnSince(shopId);
+  if (!on.EMAIL && !on.SMS) return result;
+  const oldest = Date.now() - MAX_LATE_MS;
+  /** The earliest pickup whose request fell due after this channel came on. */
+  const from = (since: Date) => new Date(Math.max(since.getTime(), oldest) - settings.delayHours * 60 * 60 * 1000);
+
+  const tried = await db.communicationLog.findMany({
+    where: { shopId, direction: "OUT", providerMessageId: { startsWith: "review:" }, createdAt: { gte: new Date(oldest - 24 * 60 * 60 * 1000) } },
+    select: { providerMessageId: true },
+  });
+
   const tickets = await db.ticket.findMany({
     where: {
       shopId,
+      id: { notIn: tried.map((row) => (row.providerMessageId as string).slice("review:".length)) },
       pickedUpAt: { not: null, lte: cutoff },
       reviewRequestedAt: null,
       // Somebody we can actually reach: an address, or a mobile they asked us
       // to text. Anyone else stays pending rather than burning their one shot.
-      customer: {
-        OR: [
-          { email: { not: null } },
-          { AND: [{ smsOptIn: true }, { mobile: { not: null } }] },
-        ],
-      },
+      OR: [
+        ...(on.EMAIL ? [{ pickedUpAt: { gte: from(on.EMAIL) }, customer: { email: { not: null } } }] : []),
+        ...(on.SMS ? [{ pickedUpAt: { gte: from(on.SMS) }, customer: { smsOptIn: true, mobile: { not: null } } }] : []),
+      ],
     },
     orderBy: { pickedUpAt: "asc" },
     take: MAX_PER_RUN,
@@ -90,13 +107,21 @@ export async function runDueReviewRequestsForShop(
     });
 
     try {
-      const useSms = ticket.customer.smsOptIn && Boolean(ticket.customer.mobile);
+      const useSms = Boolean(on.SMS) && ticket.customer.smsOptIn && Boolean(ticket.customer.mobile);
+      // Claimed first, so two passes cannot both ask; given back if it did not go.
+      const claimed = await db.ticket.updateMany({
+        where: { id: ticket.id, shopId, reviewRequestedAt: null },
+        data: { reviewRequestedAt: new Date() },
+      });
+      if (claimed.count === 0) continue;
+      const reference = `review:${ticket.id}`;
 
       const outcome = useSms
         ? await sendSms({
             shopId,
             customerId: ticket.customerId,
             ticketId: ticket.id,
+            reference,
             body,
             portalPath: `/portal/tickets/${ticket.id}`,
           })
@@ -104,19 +129,15 @@ export async function runDueReviewRequestsForShop(
             shopId,
             customerId: ticket.customerId,
             ticketId: ticket.id,
+            reference,
             subject: `How did we do?`,
             body,
             context: `Ticket #${ticket.number} · ${shop.name}`,
             portalPath: `/portal/tickets/${ticket.id}`,
           });
 
-      // Stamped either way — see the note at the top of this file.
-      await db.ticket.update({
-        where: { id: ticket.id },
-        data: { reviewRequestedAt: new Date() },
-      });
-
       if (outcome.ok) result.sent += 1;
+      else await db.ticket.updateMany({ where: { id: ticket.id, shopId }, data: { reviewRequestedAt: null } });
     } catch (error) {
       result.errors.push(
         `ticket #${ticket.number}: ${error instanceof Error ? error.message : String(error)}`,

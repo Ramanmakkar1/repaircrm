@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { emailDriverName } from "@/lib/comms/config";
 import { redirect } from "next/navigation";
 import { AlertCircle, Mail, MailCheck, Phone } from "lucide-react";
 
@@ -84,6 +85,8 @@ export default async function PortalEntryPage({
   if (live) redirect(next ?? "/portal/home");
 
   const sent = first("sent") === "1";
+  // Only on the live site: in development the link is printed to the log.
+  const emailOff = process.env.NODE_ENV === "production" && emailDriverName() === "log";
   const error = session ? STALE_SESSION_MESSAGE : (ERRORS[first("error")] ?? null);
 
   // Whose repairs: the shop in the link, else the shop of the (stale) cookie.
@@ -103,12 +106,13 @@ export default async function PortalEntryPage({
         <section className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-6">
           {sent ? (
             <div className="flex flex-col items-center gap-3 text-center">
-              <MailCheck className="size-14 text-foreground" strokeWidth={1.5} aria-hidden />
-              <h1 className="text-display font-bold leading-tight tracking-tight">Now open your email</h1>
+              {emailOff ? null : <MailCheck className="size-14 text-foreground" strokeWidth={1.5} aria-hidden />}
+              <h1 className="text-display font-bold leading-tight tracking-tight">{emailOff ? "We can’t email you a link right now" : "Now open your email"}</h1>
               {/* Intentionally says nothing about whether the address matched. */}
               <p className="text-body leading-relaxed text-muted-foreground">
-                If the shop has this email address, a sign-in link is on its way. Tap it to see your repairs. It works for the next
-                24 hours. Not there? Check your spam folder.
+                {emailOff
+                  ? "Nothing was sent. Call the shop and they can tell you about your repair, or send you a link another way."
+                  : "If the shop has this email address, a sign-in link is on its way. Tap it to see your repairs. It works for the next 24 hours. Not there? Check your spam folder."}
               </p>
               <Link href={shopParam ? `/portal?shop=${shopParam}` : "/portal"} className={TOUCH_LINK}>
                 Use a different email address

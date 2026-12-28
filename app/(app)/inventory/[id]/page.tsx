@@ -23,7 +23,7 @@ import { ProductImage } from "@/components/inventory/product-image";
 import { PRODUCT_IMAGE_SELECT } from "@/lib/inventory/product-images";
 import { StatusPill } from "@/components/ui/badge";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
-import { Breadcrumbs } from "@/components/ui/page-header";
+import { Breadcrumbs, ShortLabel } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -234,16 +234,14 @@ export default async function ProductPage({
             </div>
           </div>
 
-          {/* On a phone the buttons grow to fill each row, so a wrapped third
-              button is a full-width row instead of a ragged leftover. */}
-          <div className="flex min-w-0 flex-wrap items-center gap-2.5 max-sm:[&>*]:flex-auto sm:justify-end">
+          <div data-action-row="" className="flex min-w-0 flex-wrap items-center gap-2.5 sm:justify-end">
             {/* Labels print the price and the edit form holds price and cost: money pages. */}
             {showMoney ? (
               <>
                 <Button variant="outline" asChild>
                   <Link href={`/print/labels/${product.id}`}>
                     <ACTIONS.print />
-                    {easy ? "Shelf labels" : "Print labels"}
+                    <ShortLabel short="Labels">{easy ? "Shelf labels" : "Print labels"}</ShortLabel>
                   </Link>
                 </Button>
                 <Button variant="outline" asChild>
@@ -259,7 +257,7 @@ export default async function ProductPage({
               <Button variant="outline" asChild>
                 <Link href={`/inventory/find-part?productId=${product.id}`}>
                   <ACTIONS.search />
-                  {easy ? "Check suppliers" : "Supplier prices"}
+                  <ShortLabel short={easy ? "Suppliers" : "Prices"}>{easy ? "Check suppliers" : "Supplier prices"}</ShortLabel>
                 </Link>
               </Button>
             ) : null}
@@ -321,29 +319,31 @@ export default async function ProductPage({
             <CardTitle>Details</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-5">
-            <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
+            {showMoney || showCost ? (
+            <div className="grid grid-cols-2 gap-5 border-b border-border pb-5 sm:grid-cols-3">
               {showMoney ? <Stat label="Price" value={formatCents(product.priceCents ?? 0)} big /> : null}
               {showCost ? (
                 <Stat
                   label="Cost"
                   value={
-                    product.costCents == null ? "—" : formatCents(product.costCents)
+                    product.costCents == null ? "Not set" : formatCents(product.costCents)
                   }
                   big
                 />
               ) : null}
               {showCost ? (
-                <Stat label="Margin" value={margin == null ? "—" : `${margin}%`} big />
+                <Stat label="Margin" value={margin == null ? "Not known" : `${margin}%`} big />
               ) : null}
             </div>
+            ) : null}
 
-            <div className="grid grid-cols-2 gap-5 border-t border-border pt-5 sm:grid-cols-3">
-              <Stat label="SKU" value={product.sku ?? "—"} mono />
-              <Stat label="UPC" value={product.upc ?? "—"} mono />
+            <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
+              <Stat label="SKU" value={product.sku ?? "None"} mono={Boolean(product.sku)} />
+              <Stat label="UPC" value={product.upc ?? "None"} mono={Boolean(product.upc)} />
               <Stat label="Category" value={product.category ?? "Uncategorised"} />
               <Stat label="Taxable" value={product.taxable ? "Yes" : "No"} />
-              <Stat label={easy ? "Supplier" : "Vendor"} value={product.vendor?.name ?? "—"} />
-              <Stat label={easy ? "Their part number" : "Vendor SKU"} value={product.vendorSku ?? "—"} mono />
+              <Stat label={easy ? "Supplier" : "Vendor"} value={product.vendor?.name ?? "None"} />
+              <Stat label={easy ? "Their part number" : "Vendor SKU"} value={product.vendorSku ?? "None"} mono={Boolean(product.vendorSku)} />
               <Stat
                 label={easy ? "Usually order" : "Reorder qty"}
                 value={product.reorderQty == null ? "Auto" : String(product.reorderQty)}

@@ -60,6 +60,14 @@ function report(result: SyncAndSendResult): void {
         : undefined;
 
   if (result.failed > 0) toast.error(summary, { description });
+  else if (result.sent === 0 && result.firstProblem?.endsWith("switched off")) {
+    toast.warning("Nothing was sent", {
+      description: result.firstProblem.includes("texting")
+        ? "Texting is switched off, so messages that fall due now are skipped. They will not go out later."
+        : "Email is switched off, so messages that fall due now are skipped. They will not go out later.",
+      duration: 12_000,
+    });
+  }
   else toast.success(summary, { description });
 }
 

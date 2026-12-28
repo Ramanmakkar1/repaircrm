@@ -1,26 +1,11 @@
-import { PageHeaderSkeleton, Skeleton } from "@/components/ui/skeleton";
+import { ListPageSkeleton, Skeleton } from "@/components/ui/skeleton";
 
-/**
- * The report runs a dozen aggregates, so the shell is painted immediately and
- * the numbers land when they land — the operator sees the page they asked for
- * rather than a blank screen and a spinner.
- */
+/** Reports in grey: title and Export, the period, the panel of figures, the first chart. */
 export default function ReportsLoading() {
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeaderSkeleton filters={4} />
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {[0, 1, 2, 3].map((index) => (
-          <Skeleton key={index} className="h-[170px] rounded-lg" />
-        ))}
-      </div>
-
-      <div className="grid items-start gap-5 lg:grid-cols-2">
-        <Skeleton className="h-80 rounded-lg lg:col-span-2" />
-        <Skeleton className="h-72 rounded-lg" />
-        <Skeleton className="h-72 rounded-lg" />
-      </div>
-    </div>
+    <ListPageSkeleton description search={false} views={5}>
+      <Skeleton className="h-[430px] rounded-xl sm:h-[300px]" />
+      <Skeleton className="h-80 rounded-xl" />
+    </ListPageSkeleton>
   );
 }

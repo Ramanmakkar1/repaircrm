@@ -113,7 +113,9 @@ describe("design guards", () => {
 describe("pinned bottom bars", () => {
   it("sit above the tab bar on a phone, on the bottom edge from md where the rail takes over", () => {
     const css = readFileSync(path.join(root, "app/globals.css"), "utf8");
-    expect(css).toMatch(/:root \{ --rf-tabbar: calc\(4rem \+ env\(safe-area-inset-bottom\)\)/);
+    // The tab bar is 4rem and its hairline, plus the device's bottom inset (env, or the variable Android's WebView gets).
+    expect(css).toMatch(/--rf-inset-bottom: max\(env\(safe-area-inset-bottom\), var\(--safe-area-inset-bottom, 0px\)\)/);
+    expect(css).toMatch(/--rf-tabbar: calc\(4rem \+ 1px \+ var\(--rf-inset-bottom\)\)/);
     expect(css).toMatch(/@media \(min-width: 48rem\) \{[^@]*--rf-tabbar: 0px/);
     expect(css).toMatch(/\.rf-sticky-bar \{[^}]*bottom: var\(--rf-tabbar\)/);
   });
@@ -121,7 +123,8 @@ describe("pinned bottom bars", () => {
   it("never hard-code the old phone-only offset", () => {
     for (const file of APP) {
       const source = readFileSync(path.join(root, file), "utf8");
-      expect(source, file).not.toContain("bottom-[calc(4rem+env(safe-area-inset-bottom))]");
+      // A `sticky` bar with a hand-worked offset floats mid-page: <main> has bottom padding. Use StickyActionBar.
+      expect(source, file).not.toMatch(/bottom-\[calc\(4(?:\.5)?rem\+env\(safe-area-inset-bottom\)\)\]/);
     }
   });
 });

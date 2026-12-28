@@ -421,6 +421,7 @@ export async function syncSupplier(
 export async function loadPurchaseOrderDoc(shopId: string, poId: string): Promise<
   | (PurchaseOrderDoc & {
       id: string;
+      status: string;
       vendorId: string;
       vendorEmail: string | null;
       connection: ConnectionRow | null;
@@ -432,6 +433,7 @@ export async function loadPurchaseOrderDoc(shopId: string, poId: string): Promis
       where: { id: poId, shopId },
       select: {
         id: true,
+        status: true,
         number: true,
         notes: true,
         shippingCents: true,
@@ -468,6 +470,7 @@ export async function loadPurchaseOrderDoc(shopId: string, poId: string): Promis
   const connection = order.vendor.supplierConnection;
   return {
     id: order.id,
+    status: order.status,
     vendorId: order.vendorId,
     vendorEmail: order.vendor.email,
     connection: connection && connection.status !== "disconnected" ? connection : null,
@@ -504,10 +507,27 @@ export type SendOutcome =
   | { ok: false; error: string };
 
 /**
+ * DRAFT → ORDERED: the one place an order becomes placed, for "Place order"
+ * and for an order the supplier has just been sent. Conditional on DRAFT, so
+ * sending again never restamps an order already placed or received. False when
+ * it was not a draft.
+ */
+export async function markOrderPlaced(shopId: string, poId: string, expectedAt?: Date | null): Promise<boolean> {
+  const placed = await db.purchaseOrder.updateMany({
+    where: { id: poId, shopId, status: "DRAFT" },
+    data: { status: "ORDERED", orderedAt: new Date(), ...(expectedAt === undefined ? {} : { expectedAt }) },
+  });
+  return placed.count === 1;
+}
+
+/**
  * Sends a purchase order to its supplier through the supplier's driver: an API
  * order where one exists, otherwise the email with the PDF and CSV attached.
- * Stamps `sentAt`/`sentVia` on success. Does not change the order's status:
- * "placed" stays the owner's explicit step, as before.
+ *
+ * Only when it was really accepted (the supplier's API took it, or the mail
+ * provider answered "sent") is it stamped `sentAt`/`sentVia` and, if it was a
+ * draft, placed. With email switched off the driver answers "logged": nothing
+ * left the building, so it says so and changes nothing.
  */
 export async function sendPurchaseOrder(
   shopId: string,
@@ -516,6 +536,7 @@ export async function sendPurchaseOrder(
 ): Promise<SendOutcome> {
   const doc = await loadPurchaseOrderDoc(shopId, poId);
   if (!doc) return { ok: false, error: "Purchase order not found." };
+  if (doc.status === "CANCELED") return { ok: false, error: "This order was canceled. Make a new one to send it." };
   if (doc.lines.length === 0) return { ok: false, error: "Add at least one line before sending." };
 
   const driver = driverFor(doc.connection?.driver ?? "generic");
@@ -534,6 +555,7 @@ export async function sendPurchaseOrder(
       where: { id: doc.id, shopId },
       data: { sentAt: new Date(), sentVia: "api", supplierOrderRef: outcome.reference.slice(0, 120) },
     });
+    await markOrderPlaced(shopId, doc.id);
     return { ok: true, via: "api", reference: outcome.reference };
   }
 
@@ -543,9 +565,13 @@ export async function sendPurchaseOrder(
   if (status.startsWith("failed")) {
     return { ok: false, error: `Could not send: ${status.slice("failed: ".length)}` };
   }
+  if (status !== "sent") {
+    return { ok: false, error: "Email is not switched on here, so the order was not sent. Send it yourself, then mark it as ordered." };
+  }
   await db.purchaseOrder.updateMany({
     where: { id: doc.id, shopId },
     data: { sentAt: new Date(), sentVia: "email" },
   });
+  await markOrderPlaced(shopId, doc.id);
   return { ok: true, via: "email", to };
 }

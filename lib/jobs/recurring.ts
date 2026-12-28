@@ -2,6 +2,7 @@ import { appUrl } from "@/lib/comms/config";
 import { invoiceMessage } from "@/lib/comms/documents";
 import { deliverEmail } from "@/lib/comms/drivers";
 import { sendEmail } from "@/lib/comms";
+import { wasSwitchedOff } from "@/lib/comms/status";
 import { db } from "@/lib/db";
 import { loadShopZone } from "@/lib/dashboard/shop-zone";
 import { recurringCalendarDate } from "@/lib/recurring-clock";
@@ -319,6 +320,7 @@ async function autoSendInvoice(
     linkTargetsInvoice: paymentsLive() && totals.balanceCents > 0,
   });
 
+  if (wasSwitchedOff(result.status)) return "email is switched off, so it was not sent and is still a draft";
   if (!result.ok) return `email ${result.status}`;
 
   if (invoice.status === "DRAFT") {

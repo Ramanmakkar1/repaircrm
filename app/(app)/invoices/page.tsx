@@ -13,7 +13,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterChips, FilterTabs } from "@/components/ui/filter-tabs";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
-import { PageHeader } from "@/components/ui/page-header";
+import { HeaderLinks } from "@/components/ui/header-links";
+import { PageHeader, ShortLabel } from "@/components/ui/page-header";
 import { TBody, Table, Td, Th, THead, Tr } from "@/components/ui/table";
 import { cn } from "@/components/ui/cn";
 import { customerLabel } from "@/components/customers/format";
@@ -199,7 +200,7 @@ export default async function InvoicesPage({
     );
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3 sm:gap-6">
       <PageHeader
         title={receipts ? "Find a receipt" : "Invoices"}
         description={
@@ -209,15 +210,11 @@ export default async function InvoicesPage({
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button asChild variant="outline">
-              <Link href="/invoices/recurring">
-                <ICONS.recurring /> Recurring invoices
-              </Link>
-            </Button>
+            <HeaderLinks links={[{ href: "/invoices/recurring", label: "Recurring invoices", icon: <ICONS.recurring /> }]} />
             {/* Steps back to an outline only while the empty welcome below carries the one primary. */}
             <Button asChild variant={total === 0 && empty.action === "new" ? "outline" : "default"}>
               <Link href="/invoices/new">
-                <ACTIONS.add /> New invoice
+                <ACTIONS.add /> <ShortLabel short="New">New invoice</ShortLabel>
               </Link>
             </Button>
           </div>
@@ -225,6 +222,21 @@ export default async function InvoicesPage({
       />
 
       <div className="flex flex-col gap-3">
+        <BillingFilterBar
+          basePath="/invoices"
+          q={q}
+          // Searching inside "Find a receipt" stays inside it.
+          status={receipts ? "receipts" : status}
+          statusParam={receipts ? "view" : "status"}
+          customerId={customerId}
+          placeholder={
+            easy
+              ? "Name, phone or number"
+              : "Search by invoice #, customer or phone…"
+          }
+          large={easy}
+        />
+
         <FilterTabs
           aria-label="Invoice views"
           tabs={[
@@ -258,21 +270,6 @@ export default async function InvoicesPage({
               }))}
             />
           }
-        />
-
-        <BillingFilterBar
-          basePath="/invoices"
-          q={q}
-          // Searching inside "Find a receipt" stays inside it.
-          status={receipts ? "receipts" : status}
-          statusParam={receipts ? "view" : "status"}
-          customerId={customerId}
-          placeholder={
-            easy
-              ? "Name, phone or number"
-              : "Search by invoice #, customer or phone…"
-          }
-          large={easy}
         />
 
         {filteredCustomer ? (

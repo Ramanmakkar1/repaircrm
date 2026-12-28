@@ -11,6 +11,7 @@
 import { db } from "@/lib/db";
 import { reportDays } from "@/lib/dashboard/logic";
 import { loadShopZone } from "@/lib/dashboard/shop-zone";
+import { needsReplyTicketIds } from "@/lib/needs-reply";
 import { READY_FOR_PICKUP_STATUS, RESOLVED_STATUS } from "@/components/tickets/ticket-meta";
 import type { HubCountKey, WorkspaceAction } from "@/lib/touch-workspace";
 
@@ -48,6 +49,7 @@ export async function loadHubCounts(
     "estimates-open": () => db.estimate.count({ where: { shopId, status: { in: ["DRAFT", "SENT"] } } }),
     "customers-total": () => db.customer.count({ where: { shopId } }),
     "enquiries-new": () => db.lead.count({ where: { shopId, status: "NEW" } }),
+    replies: async () => (await needsReplyTicketIds(shopId, branch.locationId)).length,
     "stock-low": () => db.product.count({ where: { shopId, active: true, lowStockAt: { gte: db.product.fields.stockQty } } }),
     "orders-open": () => db.purchaseOrder.count({ where: { shopId, status: { in: ["DRAFT", "ORDERED", "PARTIAL"] } } }),
     "suppliers-total": () => db.vendor.count({ where: { shopId, active: true } }),
@@ -80,6 +82,7 @@ export function hubCountWords(key: HubCountKey, count: number): string {
     case "estimates-open": return `${count} open`;
     case "customers-total": return `${count} ${count === 1 ? "customer" : "customers"}`;
     case "enquiries-new": return `${count} new`;
+    case "replies": return `${count} to answer`;
     case "stock-low": return `${count} low`;
     case "orders-open": return `${count} open`;
     case "suppliers-total": return `${count} ${count === 1 ? "supplier" : "suppliers"}`;

@@ -93,12 +93,17 @@
  * `--rf-bar-safe` is the home-indicator inset a pinned bar must clear itself
  * when there is no tab bar under it.
  */
-:root { --rf-tabbar: calc(4rem + env(safe-area-inset-bottom)); --rf-bar-safe: 0px; }
+:root {
+  /* Android's WebView can report 0 for env() and hand the real inset over as a variable (Capacitor), as the top bar already allows for. */
+  --rf-inset-bottom: max(env(safe-area-inset-bottom), var(--safe-area-inset-bottom, 0px));
+  --rf-tabbar: calc(4rem + 1px + var(--rf-inset-bottom));
+  --rf-bar-safe: 0px;
+}
 @media (min-width: 48rem) {
-  :root { --rf-tabbar: 0px; --rf-bar-safe: env(safe-area-inset-bottom); }
+  :root { --rf-tabbar: 0px; --rf-bar-safe: var(--rf-inset-bottom); }
 }
 
-/* One pinned action bar (components/ui/sticky-action-bar.tsx): above the tab bar, clear of the notch, softly frosted. In a layer, so a bar's own utilities (sm:pr-24, lg:hidden) still win. */
+/* One pinned action bar (components/ui/sticky-action-bar.tsx): above the tab bar, clear of the notch, solid (frosted, the page showed through as grey smudges). In a layer, so a bar's own utilities (sm:pr-24, lg:hidden) still win. */
 @layer components {
   .rf-sticky-bar {
     position: fixed;
@@ -107,13 +112,33 @@
     z-index: 20;
     padding: 0.75rem max(1rem, env(safe-area-inset-right)) calc(0.75rem + var(--rf-bar-safe)) max(1rem, env(safe-area-inset-left));
     border-top: 1px solid var(--border-strong);
-    background: color-mix(in srgb, var(--surface) 94%, transparent);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    background: var(--surface);
+    /* Many Android screens round to a hairline gap above the tab bar; this fills it. */
+    box-shadow: 0 1px 0 var(--border);
   }
 }
+/* How much of the bottom a pinned bar takes, so toasts ride above it instead of on its button. */
+@media (max-width: 39.99rem) { html:has(:is(.rf-sticky-bar, [data-pinned]):not(:empty, .max-sm\:hidden)) { --rf-pinned: 6rem; } }
+/* Over an open sheet the message goes to the top: the sheet's own button is at the bottom. */
+@media (max-width: 39.99rem) { html:has(.rf-dialog-content[data-state="open"]) { --rf-pinned: calc(100dvh - 13rem); } }
+@media (min-width: 40rem) and (max-width: 63.99rem) { html:has(.rf-sticky-bar.lg\:hidden) { --rf-pinned: 5rem; } }
 .rf-main { padding-bottom: 7rem; }
 @media (min-width: 40rem) { .rf-main { padding-bottom: calc(var(--rf-dock-space) + 1.5rem); } }
+/* A bar that stays pinned past `sm` (New repair, New order: until `lg`) still leaves room for the end of the page above it. */
+@media (min-width: 40rem) and (max-width: 63.99rem) { .rf-main:has(.rf-sticky-bar:not(.sm\:static, .sm\:hidden, .md\:hidden)) { padding-bottom: 7rem; } }
+/*
+ * Typing on a phone: with the keyboard up the screen is about 300px shorter, so
+ * the tab bar steps aside and a pinned Save sits straight on the keyboard. Only
+ * while a field has the focus, at a height that still covers the shorter number
+ * pad (a tall Android phone keeps about 570px above it).
+ */
+@media (max-width: 47.99rem) and (max-height: 38rem) and (pointer: coarse) and (orientation: portrait), (max-width: 26rem) and (max-height: 38rem) and (pointer: coarse) {
+  html:has([data-app-shell] :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, [contenteditable="true"]):focus) {
+    --rf-tabbar: 0px;
+    --rf-bar-safe: var(--rf-inset-bottom);
+  }
+  html:has([data-app-shell] :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, [contenteditable="true"]):focus) [data-phone-tabs] { display: none; }
+}
 
 /*
  * A sideways-scrolling row (FilterTabs, the Staff chips) fades out at the edge
@@ -209,6 +234,53 @@
 }
 @media (min-width: 40rem) and (max-width: 47.99rem) {
   .rf-bleed { margin-inline: -1.5rem; padding-inline: 1.5rem; }
+}
+
+/*
+ * THE ACTION ROW: what else you can do to a record (customer, invoice, quote,
+ * repair, enquiry, purchase order, product, supplier), the same on every page.
+ * On a phone `data-action-row` turns its buttons into one panel of icon-over-
+ * word tiles: up to four actions, then "More". From `sm` the buttons keep their
+ * own look. `data-phone-hide` leaves an action out of the phone's row; it must
+ * then be in that page's More menu. Labels are one short word (ShortLabel).
+ */
+@media (max-width: 39.99rem) {
+  [data-action-row] {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  [data-action-row]:not(:has(> *)) { display: none; }
+  [data-action-row] > * { grid-column: auto; min-width: 0; }
+  [data-action-row] > :is(a, button), [data-action-row] > * > :is(a, button) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    height: 64px;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    box-shadow: none;
+    color: var(--foreground);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    white-space: nowrap;
+  }
+  [data-action-row] > :is(a, button):active, [data-action-row] > * > :is(a, button):active, [data-action-row] > button[data-state="open"], [data-action-row] > * > button[aria-expanded="true"] { background: var(--surface-hover); }
+  [data-action-row] > :is(a, button) svg, [data-action-row] > * > :is(a, button) svg { width: 22px; height: 22px; color: var(--accent-soft-foreground); }
+  [data-action-row] [data-phone-hide] { display: none; }
 }
 
 /* Moving between areas: a calm 200ms fade (app/(app)/template.tsx). Opacity only. */
@@ -811,8 +883,8 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
 
 /* A phone app has no scrollbar down its side (Android's WebView drew ours, 10px wide, all the time). */
 @media (max-width: 47.99rem) and (pointer: coarse) {
-  [data-app-shell] main { scrollbar-width: none; }
-  [data-app-shell] main::-webkit-scrollbar { display: none; }
+  [data-app-shell], [data-app-shell] * { scrollbar-width: none; }
+  [data-app-shell]::-webkit-scrollbar, [data-app-shell] *::-webkit-scrollbar { display: none; }
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1105,12 +1177,12 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
   [data-touch-workspace="true"] table[data-mobile-cards="true"] td[data-mobile-select="true"]::before { display: none; }
   [data-touch-workspace="true"] table[data-mobile-cards="true"] td[data-mobile-select="true"] { position: absolute; top: 14px; right: 14px; width: 28px; align-items: center; }
   [data-touch-workspace="true"] table[data-mobile-cards="true"] td[colspan] { grid-column: 1 / -1; }
-  .rf-dialog-content { --tw-translate-x: 0px !important; --tw-translate-y: 0px !important; top: auto !important; bottom: 0; left: 0 !important; width: 100%; max-width: none; max-height: 92dvh; transform: none !important; translate: none !important; border-radius: 20px 20px 0 0; overflow-y: auto; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+  .rf-dialog-content { --tw-translate-x: 0px !important; --tw-translate-y: 0px !important; top: auto !important; bottom: 0; left: 0 !important; width: 100%; max-width: none; max-height: 92dvh; transform: none !important; translate: none !important; border-radius: 20px 20px 0 0; overflow-y: auto; padding-bottom: max(20px, var(--rf-inset-bottom)); }
   .rf-dialog-content :is(button, input, select, [role="combobox"]):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([role="checkbox"]):not([role="switch"]) { min-height: 48px; }
   .rf-dialog-content :is(input, select, textarea) { font-size: 16px; }
   /* The sheet's button is always on screen: a long form scrolls behind it instead of hiding Save under the fold. */
   .rf-dialog-content [data-slot="dialog-footer"] {
-    --foot: max(20px, env(safe-area-inset-bottom));
+    --foot: max(20px, var(--rf-inset-bottom));
     position: sticky;
     bottom: calc(-1 * var(--foot));
     z-index: 1;

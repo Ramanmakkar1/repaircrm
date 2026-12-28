@@ -64,6 +64,7 @@ export const NATIVE_LINK_PATHS: readonly string[] = [
   "/invoices",
   "/estimates",
   "/customers",
+  "/inbox",
   "/inventory",
   "/pos",
   "/appointments",

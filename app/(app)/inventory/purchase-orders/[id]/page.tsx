@@ -500,17 +500,19 @@ function EasyOrderBody({
           </h2>
           <ul className="flex flex-wrap gap-2">
             {partOrders.map((part) => (
-              <li key={part.id}>
+              <li key={part.id} className="max-sm:w-full">
                 <Link
                   href={`/tickets/${part.ticket.id}`}
                   data-touch-control
-                  className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-[14px] font-semibold pointer-coarse:min-h-12 text-foreground transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex min-h-10 items-center gap-x-2.5 rounded-lg border border-border bg-surface px-3 py-2 text-[14px] font-semibold pointer-coarse:min-h-12 text-foreground transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <ICONS.ticket className="size-4 text-muted-foreground" aria-hidden />
+                  <ICONS.ticket className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                  <span className="flex min-w-0 flex-col leading-snug sm:flex-row sm:gap-2">
                   Repair #{part.ticket.number}
                   <span className="font-normal text-muted-foreground">
                     {part.quantity} × {part.description}
                     {part.status === "RECEIVED" ? " · arrived" : ""}
+                  </span>
                   </span>
                 </Link>
               </li>

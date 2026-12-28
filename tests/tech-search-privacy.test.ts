@@ -83,9 +83,9 @@ describe("search for a technician", () => {
 
 describe("search shortcuts for a technician", () => {
   it("offers no New sale box and no Sell, invoice or estimate place", () => {
-    expect(startTiles(false).map((tile) => tile.href)).not.toContain("/pos");
-    expect(startTiles(true).map((tile) => tile.href)).toContain("/pos");
-    const typed = localMatches("sel", false);
+    expect(startTiles("TECH").map((tile) => tile.href)).not.toContain("/pos");
+    expect(startTiles("OWNER").map((tile) => tile.href)).toContain("/pos");
+    const typed = localMatches("sel", "TECH");
     expect([...typed.starts, ...typed.places].some((row) => isMoneyHref(row.href))).toBe(false);
   });
 

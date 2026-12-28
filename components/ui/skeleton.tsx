@@ -60,6 +60,52 @@ export function PageHeaderSkeleton({
 }
 
 /**
+ * Every list screen in grey, the parts at the height and in the order the page
+ * draws them (docs/touch-style-guide.md, "List"): the title with its button on
+ * the same row, the search box, the row of views, then the panel of rows.
+ */
+export function ListPageSkeleton({
+  action = true,
+  description = false,
+  search = true,
+  views = 0,
+  rows = 7,
+  children,
+}: {
+  action?: boolean;
+  description?: boolean;
+  search?: boolean;
+  /** How many view chips the row shows. */
+  views?: number;
+  rows?: number;
+  /** In place of the rows: a board, the stock boxes. */
+  children?: React.ReactNode;
+}) {
+  return (
+    <div role="status" aria-label="Loading" className="flex flex-col gap-3 sm:gap-5">
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-2 pb-1 pointer-coarse:min-h-12">
+        <Skeleton className="h-[25px] w-36 sm:h-[27px] sm:w-48" />
+        {action ? <Skeleton className="h-10 w-24 rounded-md pointer-coarse:h-12 sm:w-36" /> : null}
+        {description ? <Skeleton className="h-[22px] w-56 max-w-full basis-full sm:max-w-56" /> : null}
+      </div>
+      {search || views > 0 ? (
+        <div className="flex flex-col gap-3">
+          {search ? <Skeleton className="h-11 w-full rounded-lg pointer-coarse:h-12 sm:max-w-xl" /> : null}
+          {views > 0 ? (
+            <div className="flex gap-1 overflow-hidden pb-1">
+              {Array.from({ length: views }, (_, index) => (
+                <Skeleton key={index} className="h-10 w-24 shrink-0 rounded-lg pointer-coarse:h-12" />
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+      {children ?? <RecordCardsSkeleton count={rows} />}
+    </div>
+  );
+}
+
+/**
  * `ObjectHeader`'s silhouette: the short "back to the list" link over the card
  * that holds the headline figure, the status, the actions and the metadata
  * strip.

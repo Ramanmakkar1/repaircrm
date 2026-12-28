@@ -10,7 +10,7 @@ export type HubMark = "add" | "find" | "ask" | "import";
 export type HubCountKey =
   | "repairs-open" | "repairs-ready" | "repairs-overdue"
   | "invoices-unpaid" | "invoices-partial" | "recurring-active" | "estimates-open"
-  | "customers-total" | "enquiries-new"
+  | "customers-total" | "enquiries-new" | "replies"
   | "stock-low" | "orders-open" | "suppliers-total"
   | "appointments-today" | "drawers-open";
 
@@ -74,7 +74,7 @@ export const TOUCH_WORKSPACES: Record<string, Workspace> = {
     actions: [
       { label: "New sale", description: "Sell products or collect a repair payment.", href: "/pos", photo: "card-terminal" },
       { label: "Find a receipt", description: "Open the invoice from an earlier sale.", href: "/invoices", photo: "printer", mark: "find" },
-      { label: "Cash drawers", description: "Open, count, or close a drawer.", href: "/pos/drawers", ownerOnly: true, photo: "cash-register", count: "drawers-open" },
+      { label: "Cash drawers", description: "Open, count, or close a drawer.", href: "/pos/drawers", photo: "cash-register", count: "drawers-open" },
     ],
   },
   customers: {
@@ -108,29 +108,35 @@ export const TOUCH_WORKSPACES: Record<string, Workspace> = {
     ],
   },
   tools: {
-    title: "More tools", description: "Everything else your shop needs, grouped in one place.", route: "/settings",
+    title: "More", description: "Everything else your shop needs, grouped in one place.", route: "/settings",
     steps: [],
+    // A phone has four tabs, so this page holds every place that is not one of them
+    // (tests/touch-workspace.test.ts checks it for each role). Most used first.
     actions: [
-      // The till rail holds the counter's everyday places; these two, which the old sidebar
-      // listed under "More", now head the More screen so nothing is further away than before.
-      { label: "Inbox", description: "Customers' texts and emails.", href: "/inbox", group: "Customers", photo: "phone" },
-      { label: "Appointments", description: "The calendar and today's bookings.", href: "/appointments", group: "Customers", photo: "diary", count: "appointments-today" },
-      { label: "Invoices", description: "Bills sent, part-paid and paid.", href: "/invoices", group: "Money", photo: "card-terminal", money: true },
-      { label: "Shop settings", description: "Staff, printing and shop preferences.", href: "/settings", group: "Shop", photo: "gears" },
-      { label: "Reports", description: "Review your shop’s performance.", href: "/reports", group: "Shop", photo: "report-chart" },
-      { label: "Marketing", description: "Manage customer campaigns.", href: "/marketing", group: "Customers", photo: "megaphone" },
-      { label: "Time clock", description: "Clock in or out and view time entries.", href: "/time-clock", group: "Shop", photo: "time-clock" },
-      { label: "Shop display", description: "Open the customer-facing display.", href: "/display", group: "Shop", photo: "display-screen" },
-      { label: "Assistant settings", description: "Set up the shop assistant.", href: "/settings/assistant", group: "Shop", ownerOnly: true, photo: "microphone" },
-      { label: "New quote", description: "Prepare a quote for a customer.", href: "/estimates/new", group: "Money", photo: "price-tag", mark: "add", money: true },
-      { label: "Shop overview", description: "Priorities, queues and money at a glance.", href: "/dashboard", group: "Shop", photo: "tablet" },
-      { label: "Enquiries", description: "Questions and booking requests.", href: "/leads", group: "Customers", photo: "gaming-headset", mark: "ask", count: "enquiries-new", alert: true },
-      { label: "Purchase orders", description: "Order parts and receive deliveries.", href: "/inventory/purchase-orders", group: "Stock", ownerOnly: true, photo: "delivery-boxes", count: "orders-open" },
-      { label: "Suppliers", description: "Where you buy parts.", href: "/inventory/vendors", group: "Stock", ownerOnly: true, photo: "delivery-van" },
-      { label: "Import stock", description: "Excel, CSV or Google Sheets.", href: "/inventory/import", group: "Stock", ownerOnly: true, photo: "import-folder", mark: "import" },
-      { label: "Import customers", description: "Bring in your contact list.", href: "/customers/import", group: "Customers", hideForTech: true, photo: "usb-flash-drive", mark: "import" },
-      { label: "Cash drawers", description: "Open, count and close the till.", href: "/pos/drawers", group: "Money", ownerOnly: true, photo: "cash-register", count: "drawers-open" },
-      { label: "Recurring invoices", description: "Invoices that repeat.", href: "/invoices/recurring", group: "Money", hideForTech: true, photo: "invoice-pad", count: "recurring-active" },
+      { label: "Customers", description: "Find someone or add them.", href: "/customers", group: "Every day", photo: "customers-cards", count: "customers-total" },
+      { label: "Inbox", description: "Texts and emails.", href: "/inbox", group: "Every day", photo: "inbox", count: "replies", alert: true },
+      { label: "Stock", description: "Parts and prices.", href: "/inventory", group: "Every day", photo: "parts-bin", count: "stock-low", alert: true },
+      { label: "Invoices", description: "Bills you have sent.", href: "/invoices", group: "Every day", photo: "card-terminal", money: true, count: "invoices-unpaid", alert: true },
+      { label: "Quotes", description: "Prices waiting for a yes.", href: "/estimates", group: "Every day", photo: "price-tag", money: true, count: "estimates-open" },
+      { label: "Appointments", description: "The calendar and bookings.", href: "/appointments", group: "Every day", photo: "diary", count: "appointments-today" },
+      { label: "Enquiries", description: "People asking for help.", href: "/leads", group: "Every day", photo: "gaming-headset", mark: "ask", count: "enquiries-new", alert: true },
+      { label: "Settings", description: "Shop details, staff and printing.", href: "/settings", group: "Shop", photo: "gears" },
+      { label: "Reports", description: "Takings, repairs and stock.", href: "/reports", group: "Shop", photo: "report-chart" },
+      { label: "Shop overview", description: "Today's jobs, queues and money.", href: "/dashboard", group: "Shop", photo: "tablet" },
+      { label: "Time clock", description: "Clock in, clock out and hours.", href: "/time-clock", group: "Shop", photo: "time-clock" },
+      { label: "Switch staff", description: "Hand this device to someone else.", href: "/staff-switch", group: "Shop", photo: "switch-staff" },
+      { label: "New quote", description: "Price a job for a customer.", href: "/estimates/new", group: "Money", photo: "new-quote", mark: "add", money: true },
+      { label: "Recurring invoices", description: "Bills that repeat.", href: "/invoices/recurring", group: "Money", hideForTech: true, photo: "invoice-pad", count: "recurring-active" },
+      { label: "Cash drawers", description: "Open, count and close the till.", href: "/pos/drawers", group: "Money", money: true, photo: "cash-register", count: "drawers-open" },
+      { label: "Purchase orders", description: "Order parts and receive deliveries.", href: "/inventory/purchase-orders", group: "Buying parts", ownerOnly: true, photo: "delivery-boxes", count: "orders-open" },
+      { label: "Suppliers", description: "Where you buy parts.", href: "/inventory/vendors", group: "Buying parts", ownerOnly: true, photo: "delivery-van" },
+      { label: "Find a part", description: "Search your suppliers' prices.", href: "/inventory/find-part", group: "Buying parts", photo: "find-part", mark: "find" },
+      { label: "Marketing", description: "Follow-ups that send themselves.", href: "/marketing", group: "Set up and grow", photo: "megaphone" },
+      { label: "Shop display", description: "The wall screen for the workshop.", href: "/display", group: "Set up and grow", photo: "display-screen" },
+      { label: "Assistant settings", description: "Set up the shop assistant.", href: "/settings/assistant", group: "Set up and grow", ownerOnly: true, photo: "microphone" },
+      { label: "Import customers", description: "Bring in your contact list.", href: "/customers/import", group: "Set up and grow", hideForTech: true, photo: "usb-flash-drive", mark: "import" },
+      { label: "Import stock", description: "Excel, CSV or Google Sheets.", href: "/inventory/import", group: "Set up and grow", ownerOnly: true, photo: "import-folder", mark: "import" },
+      { label: "Import repairs", description: "Old jobs from another system.", href: "/tickets/import", group: "Set up and grow", ownerOnly: true, photo: "toolbox", mark: "import" },
     ],
   },
 };
@@ -235,6 +241,8 @@ const LIST_NAMES: Record<string, string> = {
   "/inventory/purchase-orders": "Purchase orders",
   "/inventory/import": "Import stock",
   "/inventory/find-part": "Find a part",
+  "/staff-switch": "Switch staff",
+  "/account": "Account",
   "/inventory/reorder": "Reorder",
   "/customers/import": "Import customers",
   "/tickets/import": "Import repairs",

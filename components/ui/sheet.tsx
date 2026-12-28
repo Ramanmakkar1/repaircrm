@@ -37,7 +37,7 @@ export function SheetContent({
         className={cn(
           "fixed z-50 flex flex-col border-border bg-surface shadow-xl outline-none",
           // Phone: a bottom sheet, rounded on top, clear of the home bar.
-          "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-[20px] border-t pb-[env(safe-area-inset-bottom)]",
+          "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-[20px] border-t pb-[var(--rf-inset-bottom)]",
           // From 640px: a full-height panel on the right.
           "sm:inset-y-0 sm:left-auto sm:max-h-none sm:w-[min(30rem,100vw)] sm:rounded-none sm:border-l sm:border-t-0 sm:pb-0",
           // Slides in; leaves at once (closing is a navigation, and a lingering panel reads as stuck).

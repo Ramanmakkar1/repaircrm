@@ -81,8 +81,9 @@ describe("CustomerHeader", () => {
     expect(html).toContain(">More<");
     expect(html.indexOf("New repair")).toBeLessThan(html.indexOf("New invoice"));
     expect(html.indexOf("New invoice")).toBeLessThan(html.indexOf("Book appointment"));
-    // The black button leaves the panel on a phone (the pinned bar takes over).
-    expect(repair?.open).toContain("max-sm:hidden");
+    // On a phone these are the shared action row, without New repair (the pinned bar carries it).
+    expect(html).toContain("data-action-row");
+    expect(repair?.open).toContain("data-phone-hide");
   });
 
   it("puts the business name under the person's name", () => {
@@ -318,7 +319,7 @@ describe("the two menu tiles", () => {
       React.createElement(MessageMenu, { options: [{ key: "text", label: "Text", detail: "(512) 555-0111", href: "sms:5125550111" }] }),
     );
     expect(html).toContain("Message");
-    expect(html).toContain("min-h-20");
+    expect(html).toContain("h-10");
     expect(html).toContain('aria-haspopup="menu"');
   });
 
@@ -327,7 +328,7 @@ describe("the two menu tiles", () => {
       React.createElement(CustomerActionsMenu, { easy: true, tile: true, customerId: "cus_1", customerName: "Elena Marquez", canDelete: true, blockedReason: null }),
     );
     expect(html).toContain("More");
-    expect(html).toContain("min-h-20");
+    expect(html).toContain("h-10");
     expect(html).not.toContain("h-14 px-5");
   });
 });

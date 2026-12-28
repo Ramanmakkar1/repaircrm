@@ -4,19 +4,22 @@ import * as React from "react";
 import Link from "next/link";
 import { MessageSquare, Package, Printer, Receipt, StickyNote } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { useShopProfile } from "@/components/shop-profile/shop-profile-provider";
 import { PartOrderDialog, type PartProductOption, type PartVendorOption } from "./part-order-dialog";
 import { JobPhotoTile } from "./job-photo-tile";
 import { jobTabHref, type JobInvoice } from "./job-screen-logic";
 import { TILE_CLASS as TILE, TileFace } from "./job-tile";
+import { MoreActions } from "./more-actions";
 import { MakeInvoiceButton } from "./ticket-actions";
 
 type InvoiceProps = React.ComponentProps<typeof MakeInvoiceButton>;
 
 /**
- * The six things people do to a repair at the counter: small tiles (an icon in
- * a soft square above one plain word) on a phone, 40px icon-and-word rows from `sm`.
+ * The six things people do to a repair at the counter: 40px icon-and-word rows
+ * from `sm`; on a phone the shared action row (Part, Photo, Message, Note and
+ * More, with the invoice and Print inside More).
  *
  * Client component on purpose: `PartOrderDialog` and `MakeInvoiceButton` slot
  * their trigger `<button>` onto Radix's `<DialogTrigger asChild>`. Building
@@ -34,7 +37,7 @@ type InvoiceProps = React.ComponentProps<typeof MakeInvoiceButton>;
  *   Print        the work order
  *
  * A plain grid, so all six are on screen at once and nothing scrolls sideways:
- * three columns (two rows) on a phone and a tablet held upright, two columns
+ * three columns (two rows) on a tablet held upright, two columns
  * (three rows) in the side column from `lg`.
  */
 export function JobQuickActions({
@@ -47,6 +50,7 @@ export function JobQuickActions({
   offerInvoice = true,
   invoiceWhenPosOff = false,
   linkInvoice = true,
+  more,
 }: {
   ticketId: string;
   products: PartProductOption[];
@@ -65,6 +69,8 @@ export function JobQuickActions({
    * (`invoiceDoorway`, QA round 3).
    */
   linkInvoice?: boolean;
+  /** Everything else about the repair (Edit, New quote, Delete...). On a phone it is this row's More; from `sm` it is in the header. */
+  more?: React.ReactNode;
 }) {
   const shopProfile = useShopProfile();
   const posOff = shopProfile?.profile.enabledModules.counter_pos === false;
@@ -72,15 +78,15 @@ export function JobQuickActions({
   const nothingToBill = invoiceProps.chargeCount === 0 && invoiceProps.unbilledTimeCount === 0;
 
   return (
-    <section aria-label="Quick actions" className="lg:order-2">
-      <div className="grid grid-cols-3 gap-2 lg:grid-cols-2">
+    <section aria-label="Quick actions" className="max-sm:order-2 lg:order-2">
+      <div data-action-row="" className="grid grid-cols-3 gap-2 lg:grid-cols-2">
         <PartOrderDialog
           ticketId={ticketId}
           products={products}
           vendors={vendors}
           trigger={
             <button type="button" className={TILE}>
-              <TileFace icon={Package} label="Add part" />
+              <TileFace icon={Package} label="Add part" short="Part" />
             </button>
           }
         />
@@ -88,14 +94,14 @@ export function JobQuickActions({
         {/* scroll={false}: the composer focuses itself on arrival, which brings it into view;
             Next's scroll-to-top after the navigation would otherwise put it back off-screen. */}
         <Link href={jobTabHref(ticketId, "updates", "message")} scroll={false} className={TILE} data-touch-control>
-          <TileFace icon={MessageSquare} label="Message customer" />
+          <TileFace icon={MessageSquare} label="Message customer" short="Message" />
         </Link>
         <Link href={jobTabHref(ticketId, "updates", "note")} scroll={false} className={TILE} data-touch-control>
-          <TileFace icon={StickyNote} label="Add note" />
+          <TileFace icon={StickyNote} label="Add note" short="Note" />
         </Link>
         {!showMoney ? null : invoice ? (
           linkInvoice ? (
-            <Link href={`/invoices/${invoice.id}`} className={TILE} data-touch-control>
+            <Link href={`/invoices/${invoice.id}`} className={TILE} data-touch-control data-phone-hide="">
               <TileFace icon={Receipt} label={`Invoice #${invoice.number}`} />
             </Link>
           ) : null
@@ -107,6 +113,7 @@ export function JobQuickActions({
               <button
                 type="button"
                 className={cn(TILE, "disabled:opacity-50")}
+                data-phone-hide=""
                 disabled={nothingToBill}
                 title={nothingToBill ? "Add a charge or log time first" : undefined}
               >
@@ -116,9 +123,23 @@ export function JobQuickActions({
             }
           />
         )}
-        <Link href={`/print/tickets/${ticketId}`} className={TILE} data-touch-control>
+        <Link href={`/print/tickets/${ticketId}`} className={TILE} data-touch-control data-phone-hide="">
           <TileFace icon={Printer} label="Print" />
         </Link>
+        {/* A phone's row is four actions and More: the invoice and Print (in `more`) are inside it. */}
+        <MoreActions className="sm:hidden">
+          {showMoney && invoice && linkInvoice ? (
+            <Button asChild variant="outline">
+              <Link href={`/invoices/${invoice.id}`}>
+                <Receipt />
+                Invoice #{invoice.number}
+              </Link>
+            </Button>
+          ) : showMoney && !invoice && shouldOfferInvoice && !nothingToBill ? (
+            <MakeInvoiceButton {...invoiceProps} trigger={{ variant: "outline", size: "default" }} />
+          ) : null}
+          {more}
+        </MoreActions>
       </div>
     </section>
   );

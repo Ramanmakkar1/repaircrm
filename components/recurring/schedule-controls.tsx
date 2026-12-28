@@ -124,7 +124,7 @@ export function ScheduleActiveButton({
     return (
       <button type="button" className={tileClassName} disabled={busy} onClick={toggle}>
         {icon}
-        {active ? "Pause" : "Turn back on"}
+        {active ? "Pause" : "Resume"}
       </button>
     );
   }

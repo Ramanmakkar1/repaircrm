@@ -33,7 +33,7 @@ Character limits are in brackets. Counts include spaces.
 
 **Promotional text** [170]:
 
-> Check in a repair, track it on the bench and hand it back paid. Tickets, invoices, stock and customer updates for phone and computer repair shops, free in early access.
+> Check in a repair, track it on the bench and hand it back paid. Tickets, invoices, stock and customer updates for phone and computer repair shops, free during the beta.
 
 **Keywords** [100, comma-separated, no spaces needed]:
 
@@ -45,38 +45,41 @@ repair shop,repair tickets,phone repair,computer repair,work order,invoice,pos,i
 
 **Description** [4000]:
 
-> Repairs helper is shop software for phone, computer, tablet and console repair businesses. It keeps every job in one place, from the moment a device comes in to the moment it goes home.
+> Repairs helper runs the counter of a phone, computer, tablet or console repair shop. Every job stays on one ticket, from the moment a device comes in to the moment it goes home.
 >
-> CHECK IN A REPAIR IN SECONDS
-> • Find or add the customer, pick the device and describe the problem
-> • Take photos of the device with your phone's camera
-> • Scan serial numbers and barcodes
-> • The customer signs on screen
+> CHECK IN A REPAIR
+> • Find or add the customer with a name or a phone number
+> • Tap a picture for the device and the fault
+> • Take photos, scan the serial number, and get a signature on screen
 >
-> TRACK EVERY JOB ON THE BENCH
-> • See what is new, in progress, waiting for parts and ready for pickup
-> • Assign jobs to technicians and set due dates
-> • Add notes and parts, and log time on the job
-> • Get a notification when work needs you
+> KEEP THE BENCH MOVING
+> • See what is new, in progress, waiting and ready for pickup
+> • Assign jobs, set due dates, and use checklists
+> • Order parts, add notes and log time on the job
 >
 > GET PAID
-> • Turn a job into an invoice with parts and labour
-> • Take cash, card or split payments at the counter
-> • Send invoices and payment links by email or text
-> • Print or save receipts, work orders and labels
+> • Turn a repair into an invoice, or sell accessories at the till
+> • Cash, card, split payments and deposits
+> • Send a quote your customer can approve on their own phone
+> • Receipts, work orders and labels
 >
-> KEEP CUSTOMERS IN THE LOOP
-> • Send status updates by text or email
-> • Customers check their repair's status online, with no app needed
+> KEEP CUSTOMERS POSTED
+> • Customers check their repair online, with no app to install
+> • Their emails to your shop arrive in one inbox
 >
 > RUN THE SHOP
-> • Inventory with low-stock alerts
+> • Stock with low-stock alerts, suppliers and purchase orders
 > • Appointments, enquiries and a public check-in form
-> • Reports on revenue, tickets, products and technicians, with CSV export
-> • Owner, technician and front-desk roles
+> • Reports on money, repairs, products and staff, with CSV export
+> • Staff switch with a PIN, and technicians never see your takings
 > • Several locations under one shop
 >
-> Repairs helper is free during early access. Create your shop at repairshelper.com or in the app, and sign in with the same account on the web, on a counter tablet and on your phone.
+> MOVING FROM ANOTHER SYSTEM?
+> Import your customers, products and past repairs from a spreadsheet, and check every row before it is saved.
+>
+> Free during the beta: no card, no limit on staff. Use the same login on the web, on a counter tablet and on your phone.
+>
+> Taking cards needs your own Stripe or Square account. Sending emails and texts to customers needs a provider set up for your shop.
 
 **Category:** Business. Secondary: Productivity.
 
@@ -163,7 +166,7 @@ Suggested set, signed in to the reviewer shop: (1) Home / counter, (2) ticket li
 
 **Short description** [80]:
 
-> Repair shop software: check-ins, repair tickets, invoices, POS and stock. (72)
+> Run your repair shop: check-ins, repair tickets, payments, stock and customers (78)
 
 **Full description** [4000]: use the App Store description above. It contains no iOS-only claims. Play does not allow emoji or "best"/"#1" claims in the title, and the text above uses neither.
 
@@ -183,15 +186,7 @@ Suggested set, signed in to the reviewer shop: (1) Home / counter, (2) ticket li
 
 Note that a 1080 × 2400 phone capture (20:9) is wider than 2:1 and gets rejected. Crop or pad it to 1080 × 1920.
 
-**Ready-made screenshots** (Android emulator, local demo shop from `npm run db:seed`, clean 9:41 status bar), in `D:\Website\repaircrm-design-refs\mobile\`:
-
-| Folder | Size | Use for |
-| --- | --- | --- |
-| `play-phone-1080x1920` | 1080 × 1920 | Phone screenshots |
-| `play-tablet7-1200x1920` | 1200 × 1920 | 7" tablet screenshots |
-| `play-tablet10-1600x2560` | 1600 × 2560 | 10" tablet screenshots |
-
-Each has the same 8 screens: 01 point of sale, 02 repairs board, 03 repair ticket, 04 check-in, 05 invoice, 06 stock, 07 customers, 08 reports. The demo data says "Demo Repair Shop"; retake them from the reviewer shop if you prefer its name. The web UI is being redesigned, so retake after that ships (same sizes: in the emulator, `adb shell wm size 1080x1920` and `adb shell wm density 420`; tablets 1200x1920 and 1600x2560 at density 320).
+**Screenshots:** 8 phone (1080 × 1920) and 8 ten-inch tablet (1600 × 2560) PNGs of the December 2026 design, made from a local demo shop and kept outside this repository. Retake them when a screen in them changes.
 
 ### Target API level and permissions
 

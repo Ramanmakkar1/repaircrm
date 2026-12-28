@@ -298,7 +298,8 @@ describe("lineRow", () => {
 describe("messageOutcome", () => {
   it("reads the raw log status in words", () => {
     expect(messageOutcome("sent")).toEqual({ text: "Sent", alert: false });
-    expect(messageOutcome("logged")).toEqual({ text: "Sent", alert: false });
+    // The channel was switched off: nothing left the shop.
+    expect(messageOutcome("logged")).toEqual({ text: "Not sent: messages were switched off", alert: true });
     expect(messageOutcome("skipped: opted out")).toEqual({ text: "Not sent: opted out", alert: true });
     expect(messageOutcome("failed: mailbox full")).toEqual({ text: "Failed: mailbox full", alert: true });
     expect(messageOutcome("failed")).toEqual({ text: "Failed", alert: true });

@@ -129,7 +129,7 @@ describe("Reminders & follow-ups", () => {
     const markup = html(
       inZone(
         h(AutomationTab, {
-          config: { intervalMin: 15, firstDelayS: 60, cronSecretSet: false, cronUrl: "http://localhost:3020/api/cron", lastRunAt: "2026-10-04T03:30:00.000Z", lastSummary: null, recentRuns: [], canRun: true },
+          config: { intervalMin: 15, health: { state: "running", label: "Running", detail: "" }, firstDelayS: 60, cronSecretSet: false, cronUrl: "http://localhost:3020/api/cron", lastRunAt: "2026-10-04T03:30:00.000Z", lastSummary: null, recentRuns: [], canRun: true },
         }),
       ),
     );

@@ -11,7 +11,8 @@
  *   - Exactly one CommunicationLog row per call. Always. Including the calls
  *     that never leave the building — an opt-out or a missing address is a fact
  *     staff need to see, not silence.
- *   - `status` records what actually happened: "logged" | "sent" |
+ *   - `status` records what actually happened: "logged" (switched off here, so
+ *     nothing left the shop; `ok` is false) | "sent" |
  *     "skipped: opted out" | "skipped: no address" | "failed: <reason>".
  *   - Never throws for a delivery problem. Callers are Server Actions in the
  *     middle of a business transaction; a bounced email must not undo a ticket
@@ -26,6 +27,7 @@ import { paymentsLive } from "@/lib/payments/config";
 import { squareConnectionStatus } from "@/lib/payments/square";
 import { portalUrl } from "./config";
 import { deliverEmail, deliverSms } from "./drivers";
+import { wasSent } from "./status";
 import {
   renderEmail,
   renderSms,
@@ -68,6 +70,11 @@ export type SendInput = {
    * cannot use it to promise a payment page that does not exist.
    */
   linkTargetsInvoice?: boolean;
+  /**
+   * What this message is FOR, when a job must know whether it already tried
+   * ("reminder:<appointment>:<time>"). Kept on the outbox row, never sent.
+   */
+  reference?: string;
 };
 
 export type SendEmailInput = SendInput & {
@@ -81,7 +88,7 @@ export type SendEmailInput = SendInput & {
 };
 
 export type SendResult = {
-  /** True only when the message was handed to a provider (or the log driver). */
+  /** True only when a provider took the message. */
   ok: boolean;
   /** The value written to `CommunicationLog.status`. */
   status: string;
@@ -92,10 +99,6 @@ export type SendResult = {
 const SKIP_OPTED_OUT = "skipped: opted out";
 const SKIP_NO_ADDRESS = "skipped: no address";
 
-/** A status that means "we handed it off" rather than "we filed a note". */
-function delivered(status: string): boolean {
-  return status === "sent" || status === "logged";
-}
 
 /**
  * Loads the customer *within the shop*, so a mismatched pair can never address
@@ -132,6 +135,7 @@ async function writeLog(input: {
   subject?: string | null;
   body: string;
   status: string;
+  reference?: string;
 }): Promise<string> {
   const row = await db.communicationLog.create({
     data: {
@@ -147,6 +151,8 @@ async function writeLog(input: {
       // a delivery detail; re-reading it in the timeline is just noise.
       body: input.body,
       status: input.status,
+      // The column holds the provider's id on inbound rows only.
+      ...(input.reference ? { providerMessageId: input.reference } : {}),
     },
     select: { id: true },
   });
@@ -183,6 +189,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendResult> {
     type: "EMAIL" as const,
     subject: input.subject,
     body: loggedBody,
+    reference: input.reference,
   };
 
   if (!customer.emailOptIn) {
@@ -226,7 +233,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendResult> {
   });
 
   const logId = await writeLog({ ...base, to, status });
-  return { ok: delivered(status), status, logId };
+  return { ok: wasSent(status), status, logId };
 }
 
 // ---------------------------------------------------------------------------
@@ -252,6 +259,7 @@ export async function sendSms(input: SendInput): Promise<SendResult> {
     type: "SMS" as const,
     subject: null,
     body: input.body,
+    reference: input.reference,
   };
 
   if (!customer.smsOptIn) {
@@ -272,7 +280,7 @@ export async function sendSms(input: SendInput): Promise<SendResult> {
   const status = await deliverSms({ to, body: text });
 
   const logId = await writeLog({ ...base, to, status });
-  return { ok: delivered(status), status, logId };
+  return { ok: wasSent(status), status, logId };
 }
 
 // ---------------------------------------------------------------------------

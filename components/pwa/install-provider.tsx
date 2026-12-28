@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { isOwnAppUserAgent } from "@/lib/native-app";
 import { createInstructionsGate } from "./install-gate";
 
 type InstallPromptEvent = Event & {
@@ -25,7 +26,8 @@ export function InstallProvider({ children }: { children: React.ReactNode }) {
   const gate = React.useMemo(() => createInstructionsGate(() => setInstructions(true)), []);
   React.useEffect(() => {
     const standalone = window.matchMedia("(display-mode: standalone)");
-    const update = () => setInstalled(standalone.matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone));
+    // The Play Store, App Store and computer apps are this site already installed.
+    const update = () => setInstalled(isOwnAppUserAgent(navigator.userAgent) || standalone.matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone));
     const onPrompt = (event: Event) => { event.preventDefault(); setPrompt(event as InstallPromptEvent); };
     const onInstalled = () => { setPrompt(null); setInstalled(true); setInstructions(false); };
     update();

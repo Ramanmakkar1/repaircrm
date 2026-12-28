@@ -381,11 +381,12 @@ export interface MessageRow {
   status: string;
 }
 
-/** The raw `CommunicationLog.status` in words. "logged" is how a dev mailbox records a send. */
+/** The raw `CommunicationLog.status` in words. "logged" means the channel was switched off and nothing left. */
 export function messageOutcome(status: string): { text: string; alert: boolean } {
   const raw = status.trim();
   const lower = raw.toLowerCase();
-  if (lower === "sent" || lower === "logged") return { text: "Sent", alert: false };
+  if (lower === "sent") return { text: "Sent", alert: false };
+  if (lower === "logged") return { text: "Not sent: messages were switched off", alert: true };
   if (lower.startsWith("skipped")) {
     const why = raw.slice(raw.indexOf(":") + 1).trim();
     return { text: lower.includes(":") && why ? `Not sent: ${why}` : "Not sent", alert: true };

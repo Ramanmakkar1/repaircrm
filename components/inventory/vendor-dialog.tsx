@@ -53,14 +53,21 @@ export function VendorDialog({
   vendor,
   trigger,
   easy = false,
+  open: openProp,
+  onOpenChange,
 }: {
   vendor?: VendorFormValues | null;
-  trigger: React.ReactNode;
+  /** The button that opens it. Left out when a menu opens it through `open`. */
+  trigger?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   /** Easy mode's words: "supplier", not "vendor". */
   easy?: boolean;
 }) {
   const noun = easy ? "supplier" : "vendor";
-  const [open, setOpen] = React.useState(false);
+  const [ownOpen, setOwnOpen] = React.useState(false);
+  const open = openProp ?? ownOpen;
+  const setOpen = onOpenChange ?? setOwnOpen;
   const isEdit = Boolean(vendor);
 
   const [values, setValues] = React.useState(() => initial(vendor));
@@ -96,7 +103,7 @@ export function VendorDialog({
         setOpen(next);
       }}
     >
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-lg">{isEdit ? `Edit ${noun}` : easy ? "Add a supplier" : "New vendor"}</DialogTitle>

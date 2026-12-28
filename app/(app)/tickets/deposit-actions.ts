@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { requireUser } from "@/lib/auth";
 import { sendEmail } from "@/lib/comms";
+import { switchedOffWords, wasSwitchedOff } from "@/lib/comms/status";
 import { db } from "@/lib/db";
 import { formatCents, parseCents } from "@/lib/money";
 import { formatInZone } from "@/lib/shop-time";
@@ -286,6 +287,9 @@ export async function emailDepositReceiptAction(
 
   revalidatePath(`/tickets/${deposit.ticketId}`);
 
+  if (wasSwitchedOff(result.status)) {
+    return { ok: false, error: switchedOffWords("EMAIL", { owner: session.role === "OWNER", instead: "Print the receipt instead." }) };
+  }
   if (!result.ok) {
     return { ok: false, error: `Receipt not sent — ${result.status}.` };
   }

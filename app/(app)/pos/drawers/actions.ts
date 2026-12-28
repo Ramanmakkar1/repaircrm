@@ -30,6 +30,10 @@ import type { DrawerSummary } from "@/components/pos/drawer-types";
  * in two branches therefore each keep their own float and their own takings;
  * "all locations" selected in the top bar opens the shop's default branch,
  * because a till is a physical thing and has to be somewhere.
+ *
+ * WHO. Owner and front desk open and count. What the drawer SHOULD hold, and so
+ * whether a count was short or over, is the owner's: front desk counts blind,
+ * and the figures are withheld here, not just left off the screen.
  */
 
 export type DrawerResult = { ok: true } | { ok: false; error: string };
@@ -58,20 +62,26 @@ export async function openDrawerAction(
   const { shopId, userId } = await requireMoneyUser();
   const locationId = await newRecordLocationId(shopId, userId);
 
-  const open = await db.cashDrawerSession.findFirst({
-    where: { shopId, locationId, closedAt: null },
-    select: { id: true },
+  const opened = await db.$transaction(async (tx) => {
+    // Two presses at once queue here, per branch, so the second one sees the
+    // first one's drawer. The lock lets go when the transaction ends.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`drawer:${shopId}:${locationId ?? ""}`}, 0))`;
+    const open = await tx.cashDrawerSession.findFirst({
+      where: { shopId, locationId, closedAt: null },
+      select: { id: true },
+    });
+    if (open) return false;
+    await tx.cashDrawerSession.create({
+      data: {
+        shopId,
+        locationId,
+        openedById: userId,
+        openingCents: clampCents(openingCents),
+      },
+    });
+    return true;
   });
-  if (open) return { ok: false, error: "A drawer is already open." };
-
-  await db.cashDrawerSession.create({
-    data: {
-      shopId,
-      locationId,
-      openedById: userId,
-      openingCents: clampCents(openingCents),
-    },
-  });
+  if (!opened) return { ok: false, error: "A drawer is already open." };
 
   revalidatePath("/pos");
   revalidatePath("/pos/drawers");
@@ -88,17 +98,20 @@ export async function openDrawerAction(
  * Called by the close dialog when it opens rather than baked into the POS page
  * render: a counter can sit on /pos for an hour taking sales, and an expected
  * total computed at page load would be an hour stale by the time anybody counts.
+ *
+ * `summary` is null for front desk (see WHO above).
  */
 export async function getDrawerSummaryAction(
   drawerId: string,
-): Promise<{ ok: true; summary: DrawerSummary } | { ok: false; error: string }> {
-  const { shopId } = await requireMoneyUser();
+): Promise<{ ok: true; summary: DrawerSummary | null } | { ok: false; error: string }> {
+  const { shopId, role } = await requireMoneyUser();
 
   const drawer = await db.cashDrawerSession.findFirst({
     where: { id: drawerId, shopId },
     select: { id: true, locationId: true, openedAt: true, openingCents: true, closedAt: true },
   });
   if (!drawer) return { ok: false, error: "That drawer no longer exists." };
+  if (role !== "OWNER") return { ok: true, summary: null };
 
   const summary = await summarise(shopId, drawer);
   return { ok: true, summary };
@@ -180,8 +193,9 @@ export async function closeDrawerAction(
 
   const summary = await summarise(shopId, drawer);
 
-  await db.cashDrawerSession.update({
-    where: { id: drawer.id },
+  // Conditional, so of two people counting at once only the first count stands.
+  const closed = await db.cashDrawerSession.updateMany({
+    where: { id: drawer.id, shopId, closedAt: null },
     data: {
       closedAt: new Date(),
       closedById: userId,
@@ -190,6 +204,7 @@ export async function closeDrawerAction(
       note: input.note.trim().slice(0, 500) || null,
     },
   });
+  if (closed.count === 0) return { ok: false, error: "That drawer is already closed." };
 
   revalidatePath("/pos");
   revalidatePath("/pos/drawers");

@@ -530,7 +530,7 @@ describe("PayBar: the sticky bar for phones", () => {
     expect(html).toContain("3 items");
     expect(html).toContain("$245.45");
     expect(html).toContain(">Pay</button>");
-    expect(html).toContain("sticky bottom-3");
+    expect(html).toContain("sticky bottom-0");
     expect(html).not.toContain("bottom-[-");
   });
 

@@ -83,9 +83,59 @@ export type AutomationSettings = {
   lastFinishedAt?: string;
   /** Alias of lastFinishedAt, kept for the settings screen's "last run". */
   lastRunAt?: string;
+  /**
+   * When a run last finished that nobody pressed a button for: the in-app timer
+   * or an outside scheduler. "Run now" never touches it, so it answers "does
+   * this run by itself?" on its own.
+   */
+  lastAutoRunAt?: string;
   lastSource?: JobSource;
   lastSummary?: JobsSummary;
 };
+
+/** Read what is stored: summaries from before `lastAutoRunAt` still say who ran them. */
+export function lastAutoRun(stored: AutomationSettings): string | null {
+  if (stored.lastAutoRunAt) return stored.lastAutoRunAt;
+  return stored.lastSource && stored.lastSource !== "manual" ? (stored.lastRunAt ?? null) : null;
+}
+
+export type AutomationHealth = {
+  /**
+   *   running   a run nobody pressed for finished recently
+   *   starting  the in-app timer is on and has not had its first run here yet
+   *   stopped   neither
+   */
+  state: "running" | "starting" | "stopped";
+  label: string;
+  detail: string;
+};
+
+/** An outside scheduler's pace is unknown; daily is the slowest that is any use. */
+const OUTSIDE_LIMIT_MS = 26 * 60 * 60 * 1000;
+
+/**
+ * Do reminders and follow-ups go out by themselves? Judged by when jobs last
+ * ran on their own, not by whether this server's own timer is on: an outside
+ * scheduler can be doing it, and a timer that is on can still have stopped.
+ */
+export function automationHealth(input: { intervalMin: number; lastAutoRunAt: string | null; now: number }): AutomationHealth {
+  const { intervalMin, now } = input;
+  const at = input.lastAutoRunAt ? Date.parse(input.lastAutoRunAt) : Number.NaN;
+  const timerOn = intervalMin > 0;
+  // Three missed turns (at least an hour) is a stopped timer, not a slow one.
+  const limit = timerOn ? Math.max(3 * intervalMin, 60) * 60_000 : OUTSIDE_LIMIT_MS;
+  if (Number.isFinite(at) && now - at <= limit) {
+    return { state: "running", label: "Running", detail: timerOn ? `Runs every ${intervalMin} minutes` : "Run by an outside scheduler" };
+  }
+  if (timerOn && !Number.isFinite(at)) {
+    return { state: "starting", label: "Starting", detail: `First run within ${intervalMin} minutes` };
+  }
+  return {
+    state: "stopped",
+    label: "Not running by itself",
+    detail: Number.isFinite(at) ? "It used to run by itself and has stopped" : "Only when you press Run now",
+  };
+}
 
 export function emptySummary(source: JobSource): JobsSummary {
   return {

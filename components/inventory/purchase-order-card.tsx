@@ -66,9 +66,12 @@ export function PurchaseOrderCard({
           <span className="whitespace-nowrap">{poDateLabel({ status, expectedAt: order.expectedAt, receivedAt: order.receivedAt }, zone)}</span>
         </MetaChip>
         {received ? (
-          <MetaChip>
-            <span className="whitespace-nowrap">{received}</span>
-          </MetaChip>
+          // "Nothing received yet" is what Ordered already means, so a phone leaves it off.
+          <span className={totals.receivedQty === 0 ? "hidden @md:inline-flex" : "inline-flex"}>
+            <MetaChip>
+              <span className="whitespace-nowrap">{received}</span>
+            </MetaChip>
+          </span>
         ) : null}
       </>
     ),

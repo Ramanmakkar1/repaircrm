@@ -33,17 +33,22 @@ picture helps, plain words.
 | --- | --- | --- |
 | Picture box on Home | `HomeTile` | `components/counter/home-tile.tsx` |
 | Picture box for a stock group | `PictureTile` | `components/counter/picture-tile.tsx` |
-| A menu of places (Settings, More tools) | `NavGroup` + `NavRow` | `components/ui/nav-rows.tsx` |
+| A menu of places (Settings, More) | `NavGroup` + `NavRow` | `components/ui/nav-rows.tsx` |
 | Steps of a flow, states of a repair | `stepClass` + `StepWords` | `components/ui/step-line.tsx` |
 | Row of pill views (All / Unpaid / ...) | `FilterTabs` | `components/ui/filter-tabs.tsx` |
 | A record in a list | `RecordCard` + `RecordGrid` | `components/ui/record-card.tsx` |
 | Picture for a record | `PhotoVisual`, `InitialsVisual`, `IconVisual` | same |
 | A small fact on a card | `MetaChip` | same |
 | Status | `StatusBadge` / `StatusPill` | `components/ui/badge.tsx` |
-| Page title + one action | `PageHeader` | `components/ui/page-header.tsx` |
+| Page title + one action | `PageHeader`, the button's words in `ShortLabel` ("Add" on a phone, "Add customer" wider) | `components/ui/page-header.tsx` |
+| Related screens beside a list's title | `HeaderLinks` (buttons; one "..." on a phone) | `components/ui/header-links.tsx` |
+| A record's other actions | `data-action-row` on their container | `app/globals.css` |
+| The pinned next step | `StickyActionBar` (`inline` for a form) | `components/ui/sticky-action-bar.tsx` |
+| Week or day arrows on a phone | `PeriodNav` | `components/ui/period-nav.tsx` |
+| A list's search box | `ListSearch` | `components/inventory/list-search.tsx` |
 | Empty list | `EmptyState` with `icon`, and `actionLabel` + `actionHref` | `components/ui/empty-state.tsx` |
 | Device picture | `DeviceVisual` | `components/dashboard/device-visual.tsx` |
-| Loading screen | `PageHeaderSkeleton`, `RecordCardsSkeleton`, `PictureTileGridSkeleton` | `components/ui/skeleton.tsx` |
+| Loading screen | `ListPageSkeleton` for a list, `PageHeaderSkeleton`, `RecordCardsSkeleton`, `PictureTileGridSkeleton` | `components/ui/skeleton.tsx` |
 | Focus a field on arrival | `useFineAutoFocus` (never bare `autoFocus` on a form) | `components/ui/auto-focus.ts` |
 | A search field | `{...SEARCH_INPUT_PROPS}` (type=search, Search key) | same |
 | "Done · Undo" | `toastWithUndo` | `components/ui/undo-toast.ts` |
@@ -62,20 +67,29 @@ own photo from `public/images/home`, `products` or `catalog`, and it shows what
 the label says; no two boxes on one screen share one
 (`tests/hub-pictures.test.ts`). Only the first few prefetch.
 
-### Menu of places (More tools, Money, Settings)
+### Menu of places (More, Money, Settings)
 Title, then `NavGroup`s of `NavRow`s: a plain heading and one panel of rows, each
 an icon, a name, one line and its state in words at the end.
+
+The phone has four tabs, so **More** (`/counter/tools`, `lib/touch-workspace.ts`)
+holds every place that is not one of them, the everyday ones first
+(`tests/touch-workspace.test.ts` checks it for each role). A new screen gets a row
+there. `inline` on a row keeps a short state ("2 new") at its end on a phone.
 
 ### List (Repairs, Invoices, Estimates, Customers, Enquiries, Stock, Orders, ...)
 1. `PageHeader`: title, ONE primary action, and a line under the title only when
    it says something the title does not ("10 open · 2 ready · 8 late").
-2. `FilterTabs` for the main views, with counts.
-3. One large search field (min 48px) and, if needed, one "Filters" button.
+   On a phone the action shares the title's row and says one word.
+2. One large search field (min 48px, searches as you type) and, if needed, one
+   "Filters" button.
+3. `FilterTabs` for the main views, with counts, under the search.
 4. Easy mode: `RecordGrid` of `RecordCard`: one panel, a hairline between rows.
    Where the list is 768px or wider the parts are columns (who, status, facts,
    amount on the right); narrower, they stack under the title. At most three
    facts. Late is said in words and a red pill, never a red box round the row.
    Full mode: keep the existing table.
+   A rare action on a row (Edit, Deactivate) goes in one row menu on a phone
+   (`RecordWithActions menu`), never a strip of buttons under every row.
 5. Empty state that names the next action.
 6. Pagination as two big buttons (Previous / Next) with "Page 2 of 5".
 
@@ -83,6 +97,11 @@ an icon, a name, one line and its state in words at the end.
 The header sits straight on the page (no box): title, status, the single next
 action as a big black button, then simple sections. A repair shows one progress
 line. No coloured side stripes. Facts as label/value pairs, not nested cards.
+On a phone the header has no box, the next step is pinned (`StickyActionBar`),
+and everything else is the **action row**: put `data-action-row` on the buttons'
+container and it becomes one panel of icon-over-word tiles, four at most and then
+More. `data-phone-hide` leaves one out of the row; it must then be in that page's
+More menu.
 
 ### Form (new repair, new invoice, new customer)
 Already one screen with optional "more details". Keep it: at most four visible
@@ -140,12 +159,19 @@ inputs, everything else behind one toggle.
   on Purchase orders, Back goes to Appointments' parent (Home), not "Back to
   Purchase orders". A record in another section (the customer a repair was
   opened from) and Home's hubs still count as "where I came from".
+- **Pinned bars** sit exactly on the tab bar (`--rf-tabbar`, which carries the
+  device's bottom inset, from `env()` or Capacitor's variable on Android), are
+  solid, and `<main>` leaves room under the page for them. Use `StickyActionBar`;
+  a `sticky` bar with a hand-worked offset floats mid-page.
+- **Keyboard up** (a phone, a field in focus, a short screen): the tab bar steps
+  aside in CSS, so the pinned Save rests on the keyboard.
 - The bottom belongs to the tab bar and the flows' Next bars. In Easy mode
   Ask lives in the tab bar / slim rail; the wide Ask bar shows on Home and its
   hubs from 1024px. Full view adds the round Ask button from 768px. The
   register (/pos) has no floating Ask: it covered the total and Pay. `<main>`
-  keeps `--rf-dock-space` free at its foot. Toasts appear top centre, never
-  at the bottom.
+  keeps `--rf-dock-space` free at its foot. Toasts rise from the bottom, above
+  the tab bar and any pinned button (`--rf-pinned`), and go to the top while a
+  sheet is open.
 - **Whole-row targets.** A checkbox or switch sits inside a `<label>` row, and
   that row is the 48px target (globals.css lifts any such label, and any
   `[data-touch-row]`). A link in a table cell or a card header fills the row.

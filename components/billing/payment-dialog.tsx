@@ -34,6 +34,7 @@ import { formatCents, parseCents } from "@/lib/money";
 import { CashTender, QuickAmount, cashChange } from "@/components/pos/tender-pieces";
 import { tenderedReference } from "./receipt-math";
 import { offerReceiptToast, type ReceiptAction } from "./send-receipt";
+import { ShortLabel } from "@/components/ui/page-header";
 import { TILE_CLASS } from "./tile-style";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { IDLE_FORM_STATE, type FormState } from "./types";
@@ -221,7 +222,7 @@ export function PaymentDialog({
         {appearance === "tile" ? (
           <button type="button" data-touch-control className={TILE_CLASS}>
             <ACTIONS.pay aria-hidden />
-            Take payment
+            <ShortLabel short="Payment">Take payment</ShortLabel>
           </button>
         ) : (
           <Button size={size}>
@@ -458,14 +459,15 @@ export function MethodTiles({
   labelId?: string;
   /** The form field the choice posts as. */
   name?: string;
-  /** Other words for a method, e.g. "Back to their card" on a refund. */
+  /** Other words for a method, e.g. "Back to their card" on a refund. Only the methods named are offered. */
   labels?: Partial<Record<(typeof METHODS)[number]["value"], string>>;
 }) {
+  const methods = labels ? METHODS.filter((m) => m.value in labels) : METHODS;
   const move = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
     const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
     if (!step) return;
     event.preventDefault();
-    const next = METHODS[(index + step + METHODS.length) % METHODS.length];
+    const next = methods[(index + step + methods.length) % methods.length];
     onChange(next.value);
     const group = event.currentTarget.parentElement;
     window.requestAnimationFrame(() => group?.querySelector<HTMLButtonElement>(`[data-method="${next.value}"]`)?.focus());
@@ -475,7 +477,7 @@ export function MethodTiles({
     <>
       <input type="hidden" name={name} value={value} />
       <div role="radiogroup" aria-labelledby={labelId} className="flex flex-wrap gap-2">
-        {METHODS.map((m, index) => {
+        {methods.map((m, index) => {
           const Icon = METHOD_ICONS[m.value];
           const checked = m.value === value;
           return (

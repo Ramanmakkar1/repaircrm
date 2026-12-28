@@ -106,7 +106,7 @@ export function EntryDialog({
       {easy ? (
         // One worded button per shift; deleting is a choice inside the dialog, never a red bin beside the pencil.
         <Button
-          variant={suggestedOut ? "default" : "outline"}
+          variant="outline"
           className="h-10 pointer-coarse:h-12 shrink-0 px-4 text-[14px] pointer-coarse:text-base"
           onClick={openEditor}
           aria-label={`Fix ${userName}'s shift`}

@@ -114,6 +114,7 @@ vi.mock("@/lib/comms", () => ({
   renderEmail: () => ({ html: "", text: "" }),
   renderSms: () => "",
   appUrl: () => "https://shop.test",
+  emailDriverName: () => "smtp",
 }));
 
 const { emitTicketEvent } = await import("@/lib/events");

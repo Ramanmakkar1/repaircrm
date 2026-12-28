@@ -347,6 +347,7 @@ describe("no side effects", () => {
       return Object.entries(want as Row).every(([op, value]) => {
         if (op === "not") return have !== value;
         if (op === "in") return (value as unknown[]).includes(have);
+        if (op === "notIn") return !(value as unknown[]).includes(have);
         if (have === null) return false;
         const [a, b] = [Number(have), Number(value)];
         if (op === "gte") return a >= b;
@@ -365,8 +366,11 @@ describe("no side effects", () => {
       { id: "c2", trigger: "CUSTOMER_CREATED", delayDays: 0 },
     ];
     handlers["campaignSend.findMany"] = () => [];
+    handlers["communicationLog.findMany"] = () => [];
+    handlers["$executeRaw"] = () => 1;
+    vi.stubEnv("EMAIL_DRIVER", "smtp");
     handlers["campaignSend.createMany"] = (args) => ({ count: (args.data as Row[]).length });
-    handlers["shop.findUnique"] = () => ({ name: "Shop", timezone: ZONE, settings: { reviews: { enabled: true, url: "https://example.com/review", delayHours: 0 } } });
+    handlers["shop.findUnique"] = () => ({ name: "Shop", timezone: ZONE, settings: { messagingOnSince: { EMAIL: "2020-01-01T00:00:00Z", SMS: null }, reviews: { enabled: true, url: "https://example.com/review", delayHours: 0 } } });
   }
 
   it("campaigns, review requests and late alerts find nothing in it", async () => {

@@ -2,6 +2,7 @@
 
 import { requireMoneyUser } from "@/lib/money-guard";
 import { sendEmail } from "@/lib/comms";
+import { switchedOffWords, wasSwitchedOff } from "@/lib/comms/status";
 import { formatCents } from "@/lib/money";
 import { formatDate } from "@/components/billing/format";
 import { loadShopZone } from "@/components/billing/print-queries";
@@ -10,7 +11,6 @@ import { resolvePeriod } from "@/components/statements/period";
 import {
   PAYMENT_METHOD_LABELS,
   loadStatement,
-  statementCustomerName,
 } from "@/components/statements/query";
 
 /**
@@ -41,7 +41,7 @@ export async function emailStatementAction(input: {
   from: string;
   to: string;
 }): Promise<EmailStatementResult> {
-  const { shopId } = await requireMoneyUser();
+  const { shopId, role } = await requireMoneyUser();
 
   // The statement's days are the shop's days, as on the screen it was sent from.
   const zone = await loadShopZone(shopId);
@@ -139,6 +139,9 @@ export async function emailStatementAction(input: {
     portalPath: "/portal",
   });
 
+  if (wasSwitchedOff(result.status)) {
+    return { ok: false, error: switchedOffWords("EMAIL", { owner: role === "OWNER", instead: "Print the statement instead." }) };
+  }
   if (!result.ok) {
     // "skipped: opted out" / "failed: …" — say what actually happened rather
     // than claiming a send that never left the building.
@@ -147,9 +150,6 @@ export async function emailStatementAction(input: {
 
   return {
     ok: true,
-    message:
-      result.status === "logged"
-        ? `Statement written to the outbox for ${statementCustomerName(customer)} (email driver is in log mode).`
-        : `Statement emailed to ${customer.email}.`,
+    message: `Statement emailed to ${customer.email}.`,
   };
 }

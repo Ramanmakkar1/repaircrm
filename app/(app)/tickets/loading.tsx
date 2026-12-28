@@ -1,20 +1,19 @@
-import { PageHeaderSkeleton, Skeleton } from "@/components/ui/skeleton";
+import { ListPageSkeleton, Skeleton } from "@/components/ui/skeleton";
 
-/**
- * The board counts the whole filtered set, resolves which tickets are owed a
- * reply, then pages 25 cards — so the filter rail and the grid are painted at
- * the real rhythm first and the cards land where the grey blocks were.
- */
+/** Repairs in grey: title and New, the count line, search, then the board's columns. */
 export default function TicketsLoading() {
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeaderSkeleton filters={6} />
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((index) => (
-          <Skeleton key={index} className="h-[232px] rounded-lg" />
+    <ListPageSkeleton description>
+      <div className="flex gap-3 overflow-hidden">
+        {[0, 1, 2, 3].map((column) => (
+          <div key={column} className="flex w-[17.5rem] shrink-0 flex-col gap-2 rounded-xl bg-surface-hover p-2 lg:w-auto lg:flex-1">
+            <Skeleton className="m-1 h-5 w-24 bg-surface" />
+            {[0, 1, 2].map((card) => (
+              <Skeleton key={card} className="h-40 rounded-lg bg-surface" />
+            ))}
+          </div>
         ))}
       </div>
-    </div>
+    </ListPageSkeleton>
   );
 }

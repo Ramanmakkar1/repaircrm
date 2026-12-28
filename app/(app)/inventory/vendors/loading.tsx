@@ -1,11 +1,6 @@
-import { RecordCardsSkeleton, PageHeaderSkeleton } from "@/components/ui/skeleton";
+import { ListPageSkeleton } from "@/components/ui/skeleton";
 
-/** Vendors are a 3-up card grid behind one count query. */
+/** Suppliers in grey: title and Add, search, rows. */
 export default function VendorsLoading() {
-  return (
-    <div className="flex flex-col gap-6">
-      <PageHeaderSkeleton description={false} />
-      <RecordCardsSkeleton count={6} />
-    </div>
-  );
+  return <ListPageSkeleton rows={6} />;
 }

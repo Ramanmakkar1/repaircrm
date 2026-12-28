@@ -161,14 +161,14 @@ function syncStatusBar() {
 export function NativeBridge() {
   const path = usePathname();
   // The top of the page changes colour from screen to screen: look again once the new one is drawn,
-  // and once more when it has settled (a slow screen, the page fade).
+  // and again when it has settled (the page fade, then a slow phone).
   React.useEffect(() => {
     if (!isNativeApp()) return;
     const frame = requestAnimationFrame(syncStatusBar);
-    const settled = window.setTimeout(syncStatusBar, 600);
+    const settled = [600, 2000].map((after) => window.setTimeout(syncStatusBar, after));
     return () => {
       cancelAnimationFrame(frame);
-      window.clearTimeout(settled);
+      settled.forEach((timer) => window.clearTimeout(timer));
     };
   }, [path]);
 

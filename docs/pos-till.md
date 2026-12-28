@@ -40,7 +40,9 @@ boxes (fewer outlines, lighter type, one filled button per area):
 
 There is no cash-drawer light in the top bar and no "drawer is closed" note on
 the payment screen any more. Shops that count a float still open, count and
-close drawers from **More → Cash drawers** (`/pos/drawers`, owners).
+close drawers from **More → Cash drawers** (`/pos/drawers`). Front desk sees only
+today's drawer there and counts it without being told the expected total; the
+history, short/over and the end-of-day report are the owner's.
 
 ## Home
 

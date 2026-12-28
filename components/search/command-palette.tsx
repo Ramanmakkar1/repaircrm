@@ -16,6 +16,7 @@ import { resolveScanAction } from "@/app/(app)/scan/actions";
 import type { ScanResult } from "@/lib/scan/types";
 import { OPEN_SEARCH } from "./open-search-button";
 import { arrangeResults, TYPE_LABEL, type SearchGroup, type SearchItem, type SearchResponse } from "./types";
+import { canOpen } from "@/lib/page-access";
 import { LIST_FOR, localMatches, PLACES, startTiles, type Row } from "./places";
 import { ArtIcon, artKeyFromSrc, isHomeArt, pictureSrc } from "@/components/ui/art";
 
@@ -98,12 +99,12 @@ function rememberRecent(row: Row) {
 export function CommandPalette({
   open,
   onOpenChange,
-  showMoney = true,
+  role = "OWNER",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** False for technicians: no invoice or estimate shortcuts. */
-  showMoney?: boolean;
+  /** Who is signed in: only what this role can open is offered. */
+  role?: string;
 }) {
   const router = useRouter();
 
@@ -197,8 +198,10 @@ export function CommandPalette({
 
   const sections = React.useMemo<Section[]>(() => {
     if (q.length === 0) {
-      const out: Section[] = [{ key: "start", label: "Start", rows: startTiles(showMoney), tiles: true }];
-      if (recent.length > 0) out.push({ key: "recent", label: "Opened lately", rows: recent });
+      const out: Section[] = [{ key: "start", label: "Start", rows: startTiles(role), tiles: true }];
+      // The list is kept on the device, which staff share: another role's pages are left out.
+      const mine = recent.filter((row) => canOpen(role, row.href));
+      if (mine.length > 0) out.push({ key: "recent", label: "Opened lately", rows: mine });
       return out;
     }
     const out: Section[] = [];
@@ -213,11 +216,11 @@ export function CommandPalette({
         more: list ? { label: `See all in ${TYPE_LABEL[group.type]}`, href: `${list}?q=${encodeURIComponent(q)}` } : undefined,
       });
     }
-    const local = localMatches(q, showMoney);
+    const local = localMatches(q, role);
     if (local.starts.length > 0) out.push({ key: "start", label: "Start", rows: local.starts });
     if (local.places.length > 0) out.push({ key: "places", label: "Go to", rows: local.places });
     return out;
-  }, [q, groups, recent, showMoney]);
+  }, [q, groups, recent, role]);
 
   /** Flat, in render order: what the arrow keys walk. */
   const rows = React.useMemo(() => sections.flatMap((section) => section.rows), [sections]);
@@ -406,7 +409,7 @@ export function CommandPalette({
                 </section>
               ))
             )}
-            {q.length === 0 ? <Places showMoney={showMoney} onGo={(href) => go({ href })} /> : null}
+            {q.length === 0 ? <Places role={role} onGo={(href) => go({ href })} /> : null}
           </div>
 
           {/* Keyboard hints only where there is a keyboard and a mouse. */}
@@ -522,12 +525,12 @@ function ResultPicture({ row }: { row: Row }) {
 }
 
 /** Every other place in the app, as big plain-word buttons. */
-function Places({ showMoney, onGo }: { showMoney: boolean; onGo: (href: string) => void }) {
+function Places({ role, onGo }: { role: string; onGo: (href: string) => void }) {
   return (
     <section aria-label="Go to" className="mt-4">
       <h3 className="px-1 pb-2 text-[13px] font-semibold text-muted-foreground">Go to</h3>
       <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-        {PLACES.filter((place) => (showMoney || !place.money) && !place.id.startsWith("go-new") && place.id !== "go-home").map((place) => {
+        {PLACES.filter((place) => canOpen(role, place.href) && !place.id.startsWith("go-new") && place.id !== "go-home").map((place) => {
           const Icon = place.icon ?? ICONS.search;
           return (
             <button

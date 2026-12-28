@@ -11,7 +11,7 @@ import type { VendorCardData } from "./vendor-card";
  * One supplier in the Easy-mode list: their initials, the name, how to reach them, how many parts
  * you buy from them, and what is on order only when something is. The card opens
  * the supplier (Call and Email are big buttons there); Edit and Deactivate sit
- * beside it (under it on a phone), and Deactivate asks first.
+ * beside it (behind one row menu on a phone), and Deactivate asks first.
  */
 export function VendorEasyCard({ vendor }: { vendor: VendorCardData }) {
   return (
@@ -37,6 +37,7 @@ export function VendorEasyCard({ vendor }: { vendor: VendorCardData }) {
       }
       actionsClassName="@3xl:w-56"
       actions={<VendorActions vendor={vendor} strip />}
+      menu={<VendorActions vendor={vendor} menu />}
     />
   );
 }

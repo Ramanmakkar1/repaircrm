@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, Clock, MessageSquare, Phone, User } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
 import { MetaChip } from "@/components/ui/record-card";
 import { DeviceVisual } from "@/components/dashboard/device-visual";
 import { asPriority } from "./ticket-meta";
@@ -32,6 +33,7 @@ export function JobHeader({
   deviceType,
   photoId,
   status,
+  statusOnPhone = false,
   due,
   priority,
   customer,
@@ -51,6 +53,8 @@ export function JobHeader({
   photoId?: string;
   /** The live status badge. */
   status: React.ReactNode;
+  /** The status slot shows something on a phone too (the progress line below already says the status there). */
+  statusOnPhone?: boolean;
   due: DueWords | null;
   priority: string;
   customer: { id: string; name: string; phone?: string | null };
@@ -74,7 +78,7 @@ export function JobHeader({
         </Link>
       ) : null}
 
-      {/* More sits in the top-right corner, three dots alone on a phone. */}
+      {/* More sits in the top-right corner; on a phone it is the last tile of the action row (JobQuickActions). */}
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3 gap-y-3 sm:gap-x-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-y-2">
         <DeviceVisual
           label={title}
@@ -90,14 +94,17 @@ export function JobHeader({
         </div>
 
         {/* The state of it, all in words. Under the picture on a phone so the three fit one line. */}
-        <div className="col-span-3 flex flex-wrap items-center gap-x-3 gap-y-2 sm:col-span-1 sm:col-start-2 sm:row-start-2">
+        <div className={cn("col-span-3 flex flex-wrap items-center gap-x-3 gap-y-2 sm:col-span-1 sm:col-start-2 sm:row-start-2", !statusOnPhone && !due && !extras && asPriority(priority) === "NORMAL" && "max-sm:hidden")}>
           {status}
           {due ? (
             <MetaChip icon={Clock} tone={due.alert ? "alert" : "neutral"}>
               {due.label}
             </MetaChip>
           ) : null}
-          <MetaChip tone={asPriority(priority) === "URGENT" ? "alert" : "neutral"}>{priorityWords(priority)}</MetaChip>
+          {/* Normal is what every repair is until someone says otherwise, so it goes unsaid. */}
+          {asPriority(priority) === "NORMAL" ? null : (
+            <MetaChip tone={asPriority(priority) === "URGENT" ? "alert" : "neutral"}>{priorityWords(priority)}</MetaChip>
+          )}
           {extras}
         </div>
 
@@ -112,14 +119,13 @@ export function JobHeader({
             <span className="min-w-0 break-words">{customer.name}</span>
           </Link>
           {phone ? (
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:flex sm:items-center">
               <Button asChild variant="outline" className="h-12 gap-2 px-3.5 text-[14px] sm:h-10 [&_svg]:size-4">
                 <a href={phone.tel} aria-label={`Call ${phone.display}`}>
                   <Phone aria-hidden />
-                  <span className="flex flex-col items-start leading-tight sm:flex-row sm:items-center sm:gap-1.5">
-                    <span>Call</span>
-                    <span className="rf-num text-label font-medium text-muted-foreground sm:text-[14px] sm:text-foreground">{phone.display}</span>
-                  </span>
+                  {/* One line: a phone shows the number beside the handset, which is the word enough. */}
+                  <span className="max-sm:sr-only">Call</span>
+                  <span className="rf-num font-semibold sm:font-medium">{phone.display}</span>
                 </a>
               </Button>
               <Button asChild variant="outline" className="h-12 px-3.5 text-[14px] sm:h-10 [&_svg]:size-4">
@@ -134,7 +140,7 @@ export function JobHeader({
           )}
         </div>
 
-        {more ? <div className="col-start-3 row-start-1 self-start">{more}</div> : null}
+        {more ? <div className="col-start-3 row-start-1 self-start max-sm:hidden">{more}</div> : null}
       </div>
     </header>
   );

@@ -13,6 +13,7 @@ import {
   startOfShopMonth,
   timeZoneChoices,
 } from "@/components/settings/shop-time";
+import { automationHealth, lastAutoRun } from "@/lib/jobs/types";
 import { escapeHtml, signHtml } from "@/components/settings/share-link";
 import { saveBarMessage } from "@/components/settings/save-bar";
 import { slaDraft, slaFromDraft } from "@/components/settings/sla-card";
@@ -58,7 +59,7 @@ const facts: HubFacts = {
   reviewsOn: true,
   accounting: { connected: 0, error: 0, configured: false },
   developerKeys: 1,
-  automationIntervalMin: 15,
+  automation: automationHealth({ intervalMin: 15, lastAutoRunAt: "2026-12-28T10:00:00Z", now: Date.parse("2026-12-28T10:10:00Z") }),
 };
 
 describe("Settings hub tiles say what each area is doing, in words", () => {
@@ -78,7 +79,7 @@ describe("Settings hub tiles say what each area is doing, in words", () => {
   });
 
   it("changes the word when the thing is on", () => {
-    const lines = hubLines({ ...facts, payments: { connected: true, live: true, squareConnected: false, readers: 2 }, emailLive: true, smsLive: true, automationIntervalMin: 0, accounting: { connected: 1, error: 0, configured: true } });
+    const lines = hubLines({ ...facts, payments: { connected: true, live: true, squareConnected: false, readers: 2 }, emailLive: true, smsLive: true, automation: automationHealth({ intervalMin: 0, lastAutoRunAt: null, now: 0 }), accounting: { connected: 1, error: 0, configured: true } });
     expect(lines.payments.state).toEqual({ label: "Card payments on", tone: "success" });
     expect(lines.payments.detail).toBe("Cards online and 2 card machines");
     expect(lines.messaging.state).toEqual({ label: "Sending", tone: "success" });
@@ -379,5 +380,29 @@ describe("joinsArrangeBurst", () => {
     expect(joinsArrangeBurst({ createdAt: new Date(now - 60_000), meta: null }, now)).toBe(false);
     expect(joinsArrangeBurst(null, now)).toBe(false);
     expect(joinsArrangeBurst({ createdAt: "garbage", meta: arrange }, now)).toBe(false);
+  });
+});
+
+describe("automationHealth: does it run by itself?", () => {
+  const now = Date.parse("2026-12-28T12:00:00Z");
+  const ago = (minutes: number) => new Date(now - minutes * 60_000).toISOString();
+
+  it("believes the last run, not this server's own timer", () => {
+    expect(automationHealth({ intervalMin: 0, lastAutoRunAt: ago(15), now })).toMatchObject({ state: "running", label: "Running", detail: "Run by an outside scheduler" });
+    expect(automationHealth({ intervalMin: 0, lastAutoRunAt: ago(60 * 24), now }).state).toBe("running");
+    expect(automationHealth({ intervalMin: 0, lastAutoRunAt: ago(60 * 30), now })).toMatchObject({ state: "stopped", detail: "It used to run by itself and has stopped" });
+    expect(automationHealth({ intervalMin: 0, lastAutoRunAt: null, now }).label).toBe("Not running by itself");
+  });
+
+  it("does not call a timer that has stopped Running", () => {
+    expect(automationHealth({ intervalMin: 15, lastAutoRunAt: ago(59), now }).state).toBe("running");
+    expect(automationHealth({ intervalMin: 15, lastAutoRunAt: ago(61), now }).state).toBe("stopped");
+    expect(automationHealth({ intervalMin: 15, lastAutoRunAt: null, now }).state).toBe("starting");
+  });
+
+  it("does not count a press of Run now, in new or older records", () => {
+    expect(lastAutoRun({ lastRunAt: ago(1), lastSource: "manual" })).toBeNull();
+    expect(lastAutoRun({ lastRunAt: ago(1), lastSource: "manual", lastAutoRunAt: ago(20) })).toBe(ago(20));
+    expect(lastAutoRun({ lastRunAt: ago(5), lastSource: "cron-endpoint" })).toBe(ago(5));
   });
 });

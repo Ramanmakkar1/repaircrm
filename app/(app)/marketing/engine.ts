@@ -25,6 +25,8 @@
 
 import { db } from "@/lib/db";
 import { sendEmail, sendSms } from "@/lib/comms";
+import { wasSwitchedOff } from "@/lib/comms/status";
+import { messagingOnSince } from "@/lib/comms/switched-on";
 import { IMPORTED_FINISHED, IMPORTED_SOURCES } from "@/lib/imported-repairs";
 import {
   addDays,
@@ -66,6 +68,7 @@ export const MAX_SENDS_PER_RUN = 200;
 const CLAIMED = "sending";
 
 const SKIPPED_TOO_OLD = "skipped: too old";
+const SKIPPED_OFF = { EMAIL: "skipped: email was switched off", SMS: "skipped: texting was switched off" } as const;
 
 // ---------------------------------------------------------------------------
 // Results
@@ -266,16 +269,40 @@ async function loadEvents(
  * mirrored straight onto the row, which is what makes the sends table and the
  * customer's communication log tell the same story — lib/comms owns the
  * CommunicationLog write, this function never touches it.
+ *
+ * SWITCHED OFF. A message whose day comes while its channel is off is skipped
+ * for good, not held: everything due before the channel came on is settled
+ * first (lib/comms/switched-on.ts), however many rows that is. Switching email
+ * on therefore sends only what falls due from then on.
  */
 export async function runDueCampaignSends(
   shopId: string,
   campaignId?: string,
 ): Promise<RunSummary> {
+  const now = new Date();
+  const on = await messagingOnSince(shopId, now);
+  let missed = 0;
+  let missedWhy: string | null = null;
+  for (const channel of ["EMAIL", "SMS"] as const) {
+    const settled = await db.campaignSend.updateMany({
+      where: {
+        shopId,
+        status: "scheduled",
+        scheduledAt: { lt: on[channel] ?? now },
+        campaign: { channel },
+        ...(campaignId ? { campaignId } : {}),
+      },
+      data: { status: SKIPPED_OFF[channel] },
+    });
+    missed += settled.count;
+    if (settled.count > 0) missedWhy ??= SKIPPED_OFF[channel];
+  }
+
   const due = await db.campaignSend.findMany({
     where: {
       shopId,
       status: "scheduled",
-      scheduledAt: { lte: new Date() },
+      scheduledAt: { lte: now },
       ...(campaignId ? { campaignId } : {}),
     },
     orderBy: { scheduledAt: "asc" },
@@ -290,7 +317,7 @@ export async function runDueCampaignSends(
     },
   });
   if (due.length === 0) {
-    return { sent: 0, skipped: 0, failed: 0, firstProblem: null };
+    return { sent: 0, skipped: missed, failed: 0, firstProblem: missedWhy };
   }
 
   const shop = await db.shop.findUnique({
@@ -299,7 +326,7 @@ export async function runDueCampaignSends(
   });
   const shopName = shop?.name ?? "";
 
-  const summary: RunSummary = { sent: 0, skipped: 0, failed: 0, firstProblem: null };
+  const summary: RunSummary = { sent: 0, skipped: missed, failed: 0, firstProblem: missedWhy };
 
   for (const send of due) {
     // A campaign paused between sync and run should stop, not drain its queue.
@@ -362,10 +389,9 @@ async function claim(id: string, shopId: string): Promise<boolean> {
  * Hands one message to lib/comms and normalises the answer to the four words
  * `CampaignSend.status` speaks.
  *
- * "logged" (the console driver used in development) counts as sent: the message
- * was handed to the configured provider and the outbox row exists. Anything
- * else — an opt-out, a missing address, a provider error — arrives already
- * phrased as "skipped: …" / "failed: …" and is stored verbatim, reason intact.
+ * "logged" means the channel is switched off and nothing left, so it is a skip.
+ * Anything else — an opt-out, a missing address, a provider error — arrives
+ * already phrased as "skipped: …" / "failed: …" and is stored verbatim.
  */
 async function deliver(input: {
   shopId: string;
@@ -398,7 +424,7 @@ async function deliver(input: {
             context: input.context,
           });
 
-    if (result.status === "logged" || result.status === "sent") return "sent";
+    if (wasSwitchedOff(result.status)) return SKIPPED_OFF[input.channel];
     return result.status;
   } catch (error) {
     // lib/comms is documented never to throw for a delivery problem, so this is

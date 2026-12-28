@@ -48,7 +48,7 @@ export function TakingsHero({ today, className }: { today: TodaySection; classNa
 
         <Comparison comparison={today.comparison} />
 
-        <ul className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-1 text-[13px]" aria-label="How it was paid">
+        <ul className={cn("mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-1 text-[13px]", chips.every((chip) => chip.cents === 0) && "max-sm:hidden")} aria-label="How it was paid">
           {chips.map((chip) => (
             <li key={chip.label}>
               <span className="text-muted-foreground">{chip.label}</span> <span className="rf-num font-semibold">{plainMoney(chip.cents)}</span>
@@ -80,7 +80,8 @@ export function Comparison({ comparison }: { comparison: TakingsComparison }) {
   const Icon = comparison.kind === "up" ? TrendingUp : comparison.kind === "down" ? TrendingDown : Minus;
   return (
     <p className={cn("inline-flex w-fit max-w-full items-center gap-1.5 rounded-md px-2 py-1 text-[13px] font-semibold leading-snug", COMPARISON_STYLE[comparison.kind])}>
-      <Icon className="size-4 shrink-0" aria-hidden />
+      {/* No arrow, no dash, when there is nothing to compare. */}
+      {comparison.kind === "none" ? null : <Icon className="size-4 shrink-0" aria-hidden />}
       <span>{comparison.text}</span>
     </p>
   );
@@ -111,11 +112,11 @@ export function WeekBars({ days, totalCents, href }: { days: readonly WeekDay[];
     <figure className="flex min-w-0 flex-col gap-2">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 text-[13px]">
         <span className="font-semibold">Last 7 days</span>
-        <span className="rf-num text-muted-foreground">{formatCents(totalCents)} in all</span>
+        <span className={cn("rf-num text-muted-foreground", totalCents === 0 && "max-sm:hidden")}>{formatCents(totalCents)} in all</span>
       </figcaption>
       {days.every((day) => day.netCents === 0) ? (
         // Seven "$0"s are not a chart: say it once.
-        <p className="flex min-h-24 flex-1 items-center text-[14px] text-muted-foreground">No payments in the last 7 days. They show here as bars, one a day.</p>
+        <p className="flex flex-1 items-center text-[14px] text-muted-foreground sm:min-h-24">No payments in the last 7 days. They show here as bars, one a day.</p>
       ) : (
       <ol className="grid min-h-32 flex-1 grid-cols-7 gap-1">
         {days.map((day) => {

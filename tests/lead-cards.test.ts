@@ -26,11 +26,11 @@ const render = (rows: LeadCardRow[]) => renderToStaticMarkup(React.createElement
 describe("leadFacts", () => {
   it("says when it came in, where from, and what it became, in words", () => {
     expect(leadFacts({ source: "website", customerId: null, ticketId: null, createdAt: THREE_DAYS_AGO, now: NOW })).toEqual([
-      "Received 3d ago",
+      "3 days ago",
       "Website",
     ]);
     expect(leadFacts({ source: "Phone", customerId: "c", ticketId: "t", createdAt: THREE_DAYS_AGO, now: NOW })).toEqual([
-      "Received 3d ago",
+      "3 days ago",
       "Phone",
       "Customer and repair",
     ]);
@@ -40,7 +40,7 @@ describe("leadFacts", () => {
     const base = { source: null, createdAt: THREE_DAYS_AGO, now: NOW };
     expect(leadFacts({ ...base, customerId: "c", ticketId: null }).at(-1)).toBe("Is a customer");
     expect(leadFacts({ ...base, customerId: null, ticketId: "t" }).at(-1)).toBe("Has a repair");
-    expect(leadFacts({ ...base, customerId: null, ticketId: null })).toEqual(["Received 3d ago"]);
+    expect(leadFacts({ ...base, customerId: null, ticketId: null })).toEqual(["3 days ago"]);
   });
 
   it("never gives more than three facts", () => {

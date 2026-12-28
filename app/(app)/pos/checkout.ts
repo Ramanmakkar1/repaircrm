@@ -13,6 +13,7 @@ import { verifyPosTerminalIntent } from "@/lib/payments";
 import { verifySquarePosTerminalCheckout } from "@/lib/payments/square";
 import { withNextNumber } from "@/lib/sequence";
 import { resolveTaxRate } from "@/lib/tax";
+import { soldOnInvoice } from "@/lib/inventory/returns";
 import { isStockTracked } from "@/lib/inventory/stock-moves";
 import { readMaxDiscountBps, saleDiscount } from "@/components/pos/discount";
 import {
@@ -752,7 +753,7 @@ export async function performCheckout(
               shopId,
               productId: line.productId,
               delta: -line.quantity,
-              reason: "Sold — POS",
+              reason: `Sold — POS ${soldOnInvoice(invoice.number)}`,
               userId,
             },
           });

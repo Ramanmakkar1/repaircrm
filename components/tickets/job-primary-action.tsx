@@ -174,7 +174,7 @@ function ActionButton({
       // The charges live on the Money tab (Easy); in Full they are on the page, under #charges.
       return (
         <Button {...mark} asChild variant={variant} className={size}>
-          <Link href={`${jobTabHref(ticketId, "money")}#charges`}>
+          <Link href={`${jobTabHref(ticketId, "money")}&charge=1#charges`}>
             <ACTIONS.add aria-hidden />
             {copy.label}
           </Link>

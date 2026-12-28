@@ -108,10 +108,17 @@ describe("createPurchaseOrderAction", () => {
 describe("markPurchaseOrderedAction", () => {
   it("stores the promised day as that calendar day", async () => {
     handlers["purchaseOrder.findFirst"] = () => ({ id: "po1", status: "DRAFT" });
-    handlers["purchaseOrder.update"] = () => ({});
+    handlers["purchaseOrder.updateMany"] = () => ({ count: 1 });
     expect(await markPurchaseOrderedAction("po1", {}, form({ expectedAt: "2026-10-04" }))).toEqual({ ok: true });
     expect(whereOf("purchaseOrder.findFirst")).toEqual({ id: "po1", shopId: "shop_1" });
-    expect((dataOf("purchaseOrder.update").expectedAt as Date).toISOString()).toBe("2026-10-04T00:00:00.000Z");
+    expect(whereOf("purchaseOrder.updateMany")).toEqual({ id: "po1", shopId: "shop_1", status: "DRAFT" });
+    expect((dataOf("purchaseOrder.updateMany").expectedAt as Date).toISOString()).toBe("2026-10-04T00:00:00.000Z");
+  });
+
+  it("refuses an order that is not a draft any more", async () => {
+    handlers["purchaseOrder.findFirst"] = () => ({ id: "po1" });
+    handlers["purchaseOrder.updateMany"] = () => ({ count: 0 });
+    expect(await markPurchaseOrderedAction("po1", {}, form({}))).toEqual({ error: "This order has already been placed." });
   });
 });
 

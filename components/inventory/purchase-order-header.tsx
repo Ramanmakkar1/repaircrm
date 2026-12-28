@@ -88,8 +88,7 @@ export function PurchaseOrderHeader({
           </div>
         </div>
 
-        {/* Phone: the buttons grow to fill each row, so a wrapped one is a full row. */}
-        <div className="flex flex-wrap items-center gap-2 max-sm:[&>*]:flex-auto">{actions}</div>
+        <div className="flex flex-wrap items-center gap-2">{actions}</div>
 
         {facts.length > 0 ? (
           <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t border-border pt-4 sm:grid-cols-3 xl:grid-cols-6">

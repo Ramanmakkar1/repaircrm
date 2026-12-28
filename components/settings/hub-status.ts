@@ -1,4 +1,5 @@
 import type { StatusTone } from "@/components/ui/badge";
+import type { AutomationHealth } from "@/lib/jobs/types";
 
 /**
  * The one line of live detail, and the one status word, on each Settings hub
@@ -25,7 +26,8 @@ export type HubFacts = {
   reviewsOn: boolean;
   accounting: { connected: number; error: number; configured: boolean };
   developerKeys: number;
-  automationIntervalMin: number;
+  /** Judged on the server from when jobs last ran (lib/jobs/types.ts). */
+  automation: Pick<AutomationHealth, "state" | "label" | "detail">;
 };
 
 export type HubLine = { detail: string; state?: { label: string; tone: StatusTone } };
@@ -78,8 +80,8 @@ export function hubLines(facts: HubFacts): Record<string, HubLine> {
     },
     "api-keys": { detail: facts.developerKeys === 0 ? "No program connected" : plural(facts.developerKeys, "program key") },
     automation: {
-      detail: facts.automationIntervalMin > 0 ? `Runs every ${facts.automationIntervalMin} minutes` : "Only when you press Run now",
-      state: facts.automationIntervalMin > 0 ? { label: "Running", tone: "success" } : { label: "Not running by itself", tone: "active" },
+      detail: facts.automation.detail,
+      state: { label: facts.automation.label, tone: facts.automation.state === "running" ? "success" : "active" },
     },
     audit: { detail: "Who changed what, day by day" },
   };

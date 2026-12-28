@@ -8,6 +8,18 @@
  * which is exactly why these cannot live next to the actions that return them.
  */
 
+import { switchedOffWords, wasSwitchedOff } from "@/lib/comms/status";
+
+/** "Last sent 2 hours ago by email", or what became of the last try. Only a message that left counts as sent. */
+export function lastSentWords(row: { type: string; status: string; createdAt: Date } | null | undefined): string | null {
+  if (!row) return null;
+  const channel = row.type === "SMS" ? "text" : "email";
+  const when = relativeTime(row.createdAt.toISOString());
+  if (row.status === "sent") return `Last sent ${when} by ${channel}`;
+  if (wasSwitchedOff(row.status)) return `Not sent ${when}: ${row.type === "SMS" ? "texting" : "email"} was switched off`;
+  return `Last ${channel} attempt ${when} — ${row.status}`;
+}
+
 export type SendChannel = "EMAIL" | "SMS";
 
 /** What the dialog posts. One shape for invoices and estimates alike. */
@@ -92,6 +104,11 @@ export type SendDocument = {
   alreadySent: boolean;
   /** "Last sent 2 hours ago by email", or null when it never has been. */
   lastSentHint: string | null;
+  /** False when this server is not set up to send on that channel (lib/comms/config.ts). */
+  emailOn?: boolean;
+  smsOn?: boolean;
+  /** What to do when nothing can be sent: the link, the paper, the phone; and for the owner, where to set it up. */
+  instead?: { viewUrl: string; printHref: string; phone: string | null; owner: boolean };
 };
 
 // ---------------------------------------------------------------------------
@@ -108,13 +125,15 @@ export type SendDocument = {
  */
 export function channelBlockedReason(
   channel: SendChannel,
-  doc: Pick<SendDocument, "email" | "emailOptIn" | "mobile" | "smsOptIn">,
+  doc: Pick<SendDocument, "email" | "emailOptIn" | "mobile" | "smsOptIn" | "emailOn" | "smsOn">,
 ): string | null {
   if (channel === "EMAIL") {
+    if (doc.emailOn === false) return "Email is switched off for now.";
     if (!doc.email?.trim()) return "No email address on this customer.";
     if (!doc.emailOptIn) return "This customer has opted out of email.";
     return null;
   }
+  if (doc.smsOn === false) return "Texting is switched off for now.";
   if (!doc.mobile?.trim()) return "No mobile number on this customer.";
   if (!doc.smsOptIn) return "This customer has opted out of SMS.";
   return null;
@@ -128,25 +147,22 @@ export function channelLabel(channel: SendChannel): string {
 /**
  * Turns a raw lib/comms status into the sentence the toast shows.
  *
- * The log driver's "logged" is reported honestly as "printed to the server log"
- * rather than dressed up as "sent" — on a laptop nothing left the building, and
- * a developer who believes it did will spend an afternoon looking in an inbox.
+ * "logged" means the channel is switched off here and nothing left the shop, so
+ * it is never ok: it says so, and what to do instead.
  */
 export function describeOutcome(
   channel: SendChannel,
   to: string,
   status: string,
+  owner = false,
 ): { ok: boolean; message: string } {
   const what = channelLabel(channel);
 
   if (status === "sent") {
     return { ok: true, message: `${what} sent to ${to}` };
   }
-  if (status === "logged") {
-    return {
-      ok: true,
-      message: `${what} for ${to} written to the server log — no provider is configured`,
-    };
+  if (wasSwitchedOff(status)) {
+    return { ok: false, message: switchedOffWords(channel, { owner }) };
   }
   if (status === "skipped: opted out") {
     return { ok: false, message: `${what} skipped — customer has opted out` };
@@ -177,17 +193,19 @@ export function relativeTime(iso: string): string {
   const seconds = Math.max(0, Math.round((Date.now() - then) / 1000));
   if (seconds < 90) return "just now";
 
+  // Whole words ("3 months ago"), never "3mo ago": it is read by people, not logs.
+  const ago = (count: number, unit: string) => `${count} ${unit}${count === 1 ? "" : "s"} ago`;
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 60) return ago(minutes, "minute");
 
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return ago(hours, "hour");
 
   const days = Math.round(hours / 24);
-  if (days < 30) return `${days}d ago`;
+  if (days < 30) return ago(days, "day");
 
   const months = Math.round(days / 30);
-  return months < 12 ? `${months}mo ago` : `${Math.round(months / 12)}y ago`;
+  return months < 12 ? ago(months, "month") : ago(Math.round(months / 12), "year");
 }
 
 /**

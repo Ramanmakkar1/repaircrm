@@ -174,7 +174,7 @@ export default async function InventoryPage({
   const firstProduct = !overview && products.length === 0 && empty.action === "add";
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3 sm:gap-6">
       <PageHeader
         title={<AreaName href="/inventory" fallback="Stock" />}
         actions={
@@ -220,6 +220,7 @@ export default async function InventoryPage({
                 aiEnabled={aiOn}
                 cloudVoice={sttOn}
                 label={prefs.simple ? "Add product" : undefined}
+                short={prefs.simple ? "Add" : "New"}
                 variant={firstProduct ? "outline" : "default"}
               />
             ) : null}
@@ -263,6 +264,8 @@ export default async function InventoryPage({
       ) : null}
 
       <div className="flex flex-col gap-3">
+        <InventoryFilters filter={filter} query={query} category={category} group={group} easy={prefs.simple} />
+
         <FilterTabs
           aria-label="Stock views"
           tabs={FILTERS.map((key) => ({
@@ -275,15 +278,14 @@ export default async function InventoryPage({
           }))}
         />
 
-        <InventoryFilters filter={filter} query={query} category={category} group={group} easy={prefs.simple} />
-
         {/* Not while the shelves are still empty: on a phone the three boxes pushed the
             welcome's "Add your first part" off the screen. Suppliers and Orders stay on
             Home's Stock tab and in search. */}
         {prefs.simple && canOrder && !firstProduct ? (
           <RestockRow
             // The same 24px above as below: its own row, not part of the search bar.
-            className="mt-3"
+            // A search on a phone goes straight to what it found.
+            className={cn("sm:mt-3", query && "max-sm:hidden")}
             links={[
               // While something is low, the first box says so and opens the shopping list.
               lowStockCount > 0

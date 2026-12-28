@@ -27,6 +27,7 @@ import {
 import { readCardMachine } from "@/lib/payments/card-machine";
 import { readMaxDiscountBps } from "@/components/pos/discount";
 import { readAutomation } from "@/lib/jobs";
+import { automationHealth, lastAutoRun } from "@/lib/jobs/types";
 import { readInboundEmail } from "@/app/api/inbound/_lib/shop";
 import { readUiPrefs } from "@/lib/prefs";
 import { loadIntegrationCards } from "@/lib/integrations/cards";
@@ -448,6 +449,11 @@ export default async function SettingsPage({
   const stored = readAutomation(shop.settings);
   const automation: AutomationConfig = {
     intervalMin: envNumber(process.env.JOBS_INTERVAL_MIN, 15),
+    health: automationHealth({
+      intervalMin: envNumber(process.env.JOBS_INTERVAL_MIN, 15),
+      lastAutoRunAt: lastAutoRun(stored),
+      now: requestNow(),
+    }),
     firstDelayS: envNumber(process.env.JOBS_FIRST_DELAY_S, 60),
     cronSecretSet: Boolean(process.env.CRON_SECRET?.trim()),
     cronUrl: `${appUrl()}/api/cron`,

@@ -1,15 +1,13 @@
 import { PageHeaderSkeleton, Skeleton } from "@/components/ui/skeleton";
 
-/**
- * The clock-in button is the reason anybody opens this page, so its box holds
- * its full height in grey rather than letting the card below jump up into it.
- */
+/** The time clock in grey: title, your clock, the team's week. */
 export default function TimeClockLoading() {
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeaderSkeleton />
-      <Skeleton className="h-[152px] rounded-lg" />
-      <Skeleton className="h-64 rounded-lg" />
+    <div role="status" aria-label="Loading" className="flex flex-col gap-6">
+      <PageHeaderSkeleton description={false} />
+      <Skeleton className="h-[188px] rounded-xl sm:h-[116px]" />
+      <Skeleton className="h-12 rounded-xl" />
+      <Skeleton className="h-64 rounded-xl" />
     </div>
   );
 }

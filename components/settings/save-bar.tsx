@@ -66,16 +66,17 @@ export function SaveBar({
       role="region"
       aria-label="Save"
       data-save-bar=""
+      data-pinned=""
       className={cn(
         // The scroller (.rf-main) keeps bottom padding (7rem on a phone, the dock space + 1.5rem
         // from sm up, app/globals.css) and a sticky inset is measured inside that padding: cancel
-        // it, so the bar rests 12px above the tab bar / the window edge instead of floating over
-        // the form with content showing under it.
-        "sticky bottom-[calc(0.75rem-7rem)] z-20 sm:bottom-[calc(0.75rem-var(--rf-dock-space)-1.5rem)] print:hidden",
+        // it, so the bar sits on the tab bar edge to edge on a phone, and rests 12px above the
+        // window edge from sm, instead of floating over the form with content showing under it.
+        "sticky bottom-[-7rem] z-20 max-sm:-mx-4 sm:bottom-[calc(0.75rem-var(--rf-dock-space)-1.5rem)] print:hidden",
         className,
       )}
     >
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border-strong bg-surface p-2.5 shadow-lg">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border-strong bg-surface px-4 py-3 sm:rounded-xl sm:border sm:p-2.5 sm:shadow-lg">
         <Button
           type={form ? "submit" : "button"}
           form={form}

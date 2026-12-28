@@ -104,8 +104,10 @@ describe("Visits: the day strip", () => {
     expect(markup.match(/<a /g)).toHaveLength(7);
     expect(markup).toContain("min-h-14");
     expect(markup).toContain('aria-current="page"');
-    expect(text(markup)).toContain("Today Oct 4 2 booked");
-    expect(text(markup)).toContain("Tue Sep 29 None");
+    // A phone's short figures are aria-hidden beside the full words, which are what is read out.
+    const spoken = text(markup.replace(/<span aria-hidden="true"[^>]*>[^<]*<\/span>/g, ""));
+    expect(spoken).toContain("Today Oct 4 2 booked");
+    expect(spoken).toContain("Tue Sep 29 None");
     expect(markup).not.toMatch(RAW_COLOUR);
   });
 });

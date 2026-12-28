@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { ICONS } from "@/components/ui/icons";
+import { canOpen } from "@/lib/page-access";
 import type { SearchType } from "./types";
 
 /**
@@ -73,17 +74,17 @@ export const LIST_FOR: Partial<Record<SearchType, string>> = {
 };
 
 /** The start boxes this person may use: no "New sale" for a technician. */
-export function startTiles(showMoney: boolean): Row[] {
-  return START_TILES.filter((row) => showMoney || !row.money);
+export function startTiles(role: string): Row[] {
+  return START_TILES.filter((row) => canOpen(role, row.href));
 }
 
 /** The local matches for what is typed: start boxes and places whose name contains it. */
-export function localMatches(query: string, showMoney: boolean): { starts: Row[]; places: Row[] } {
+export function localMatches(query: string, role: string): { starts: Row[]; places: Row[] } {
   const lower = query.trim().toLowerCase();
   if (!lower) return { starts: [], places: [] };
   const hit = (row: Row) => row.title.toLowerCase().includes(lower);
   return {
-    starts: startTiles(showMoney).filter(hit),
-    places: PLACES.filter((row) => (showMoney || !row.money) && hit(row)).slice(0, 4),
+    starts: startTiles(role).filter(hit),
+    places: PLACES.filter((row) => canOpen(role, row.href) && hit(row)).slice(0, 4),
   };
 }

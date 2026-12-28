@@ -14,9 +14,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
 import { ConfirmActionDialog } from "./action-form";
+import { CopyLinkMenuItem } from "./quick-tiles";
 import { TILE_CLASS } from "./tile-style";
 import { ChargeCardButton } from "./charge-card-button";
-import { RefundDialog, type RefundablePayment } from "./refund-dialog";
+import { RefundDialog, type RefundablePayment, type Returnable } from "./refund-dialog";
 import { EmailReceiptMenuItem, type ReceiptAction } from "./send-receipt";
 import { SignatureDialog } from "./signature-dialog";
 
@@ -76,6 +77,7 @@ export function InvoiceActionMenu({
   voidInvoice,
   large = false,
   tile = false,
+  copyUrl = null,
 }: {
   invoiceId: string;
   invoiceNumber: number;
@@ -100,6 +102,7 @@ export function InvoiceActionMenu({
     defaultMethod: string;
     /** What the invoice owes now, so the refund can say what it will owe after. */
     owingNowCents?: number;
+    returnable?: Returnable;
   } | null;
   /** OWNER only. `blockedReason` is set when payments are already recorded. */
   voidInvoice: { action: VoidAction; blockedReason: string | null } | null;
@@ -113,6 +116,8 @@ export function InvoiceActionMenu({
    * word, 64px) instead of an outline button. Same menu, same items.
    */
   tile?: boolean;
+  /** Set when the phone's action row has no room for "Copy link", so it is a line here. */
+  copyUrl?: string | null;
 }) {
   const [dialog, setDialog] = React.useState<DialogKey | null>(null);
 
@@ -184,6 +189,8 @@ export function InvoiceActionMenu({
               </Link>
             </DropdownMenuItem>
           ) : null}
+
+          {copyUrl ? <CopyLinkMenuItem url={copyUrl} /> : null}
 
           {editHref ? (
             <DropdownMenuItem asChild>
@@ -275,6 +282,7 @@ export function InvoiceActionMenu({
           customerName={customerName}
           defaultMethod={refund.defaultMethod}
           owingNowCents={refund.owingNowCents}
+          returnable={refund.returnable}
         />
       ) : null}
 

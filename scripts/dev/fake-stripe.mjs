@@ -550,7 +550,7 @@ async function route(ctx) {
   // ------------------------------------------- Terminal (server side) ------
 
   if (path === "/v1/terminal/connection_tokens" && req.method === "POST") {
-    return json({ object: "terminal.connection_token", secret: id("pst_test") });
+    return json({ object: "terminal.connection_token", secret: `${id("pst_test")}|${form.location ?? ""}` });
   }
 
   if (path === "/v1/terminal/locations" && req.method === "POST") {
@@ -688,7 +688,8 @@ async function route(ctx) {
   /** The browser stub asks this for the machines it can "see" on the network. */
   if (path === "/fake/terminal/discover") {
     return json({
-      data: [...db.readers.values()].map(withStatus).map((reader) => ({
+      // Like Stripe: a token scoped to a location sees only that location's readers.
+      data: [...db.readers.values()].filter((reader) => { const at = (url.searchParams.get("token") ?? "").split("|")[1]; return !at || reader.location === at; }).map(withStatus).map((reader) => ({
         id: reader.id,
         label: reader.label,
         status: reader.status,
@@ -792,7 +793,8 @@ function terminalStub() {
   create: function (config) {
     return {
       discoverReaders: async function () {
-        var res = await fetch('${SELF}/fake/terminal/discover');
+        var token = await config.onFetchConnectionToken();
+        var res = await fetch('${SELF}/fake/terminal/discover?token=' + encodeURIComponent(token));
         var body = await res.json();
         return { discoveredReaders: body.data };
       },

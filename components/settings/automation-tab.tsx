@@ -21,7 +21,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
 import { StatusPill } from "@/components/ui/badge";
 import { cn } from "@/components/ui/cn";
-import { JOB_SOURCE_LABEL, type JobsSummary } from "@/lib/jobs/types";
+import { JOB_SOURCE_LABEL, type AutomationHealth, type JobsSummary } from "@/lib/jobs/types";
 import { shopDateTime } from "./shop-time";
 import { useShopZone } from "./shop-zone";
 import { StatusTile } from "./status-tile";
@@ -45,6 +45,8 @@ import { TechnicalDetails } from "./technical-details";
 export type AutomationConfig = {
   /** Minutes between automatic runs; 0 means the in-app timer is off. */
   intervalMin: number;
+  /** Whether it runs by itself, judged from when it last did. */
+  health: AutomationHealth;
   /** Seconds before the first run after a restart. */
   firstDelayS: number;
   /** Whether CRON_SECRET is populated. Never the value. */
@@ -70,6 +72,7 @@ export function AutomationTab({ config }: { config: AutomationConfig }) {
   const [justRan, setJustRan] = React.useState<JobsSummary | null>(null);
 
   const timerOn = config.intervalMin > 0;
+  const { health } = config;
   const summary = justRan ?? config.lastSummary;
   const lastRunAt = justRan?.startedAt ?? config.lastRunAt;
 
@@ -106,14 +109,16 @@ export function AutomationTab({ config }: { config: AutomationConfig }) {
       <StatusTile
         photo="/images/home/gears.webp"
         title="Reminders and follow-ups"
-        state={timerOn ? "Running" : "Not running by itself"}
-        tone={timerOn ? "success" : "active"}
+        state={health.label}
+        tone={health.state === "running" ? "success" : "active"}
         detail={
           <>
             <p>
-              {timerOn
-                ? `Repeat invoices, review requests and marketing messages go out by themselves, every ${config.intervalMin} minutes.`
-                : "Nothing goes out by itself right now. Press Run now to send what is due, or ask your installer to switch the timer on."}
+              {health.state === "stopped"
+                ? "Nothing goes out by itself right now. Press Run now to send what is due, or ask your installer to check the timer."
+                : timerOn
+                  ? `Repeat invoices, review requests and marketing messages go out by themselves, every ${config.intervalMin} minutes.`
+                  : "Repeat invoices, review requests and marketing messages go out by themselves. An outside scheduler starts each run."}
             </p>
             <p className="mt-1 font-medium text-foreground">
               Last ran: <LastRunLabel iso={lastRunAt} source={summary?.source} />
@@ -175,7 +180,9 @@ export function AutomationTab({ config }: { config: AutomationConfig }) {
             description={
               timerOn
                 ? `Follow-ups and recurring invoices run themselves every ${config.intervalMin} minutes while the app is running.`
-                : "The built-in timer is switched off. Nothing runs on its own unless an outside scheduler calls the web address below."
+                : health.state === "running"
+                  ? "The built-in timer is switched off. An outside scheduler is calling the web address below."
+                  : "The built-in timer is switched off. Nothing runs on its own unless an outside scheduler calls the web address below."
             }
           />
 

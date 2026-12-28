@@ -12,7 +12,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterChips, FilterTabs } from "@/components/ui/filter-tabs";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader, ShortLabel } from "@/components/ui/page-header";
 import { TBody, Table, Td, Th, THead, Tr } from "@/components/ui/table";
 import { cn } from "@/components/ui/cn";
 import { customerLabel } from "@/components/customers/format";
@@ -137,32 +137,20 @@ export default async function EstimatesPage({
   );
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3 sm:gap-6">
       <PageHeader
         title={<AreaName href="/estimates" fallback="Quotes" />}
         actions={
           // Steps back to an outline while the welcome below carries the one primary.
           <Button asChild variant={welcome && total === 0 ? "outline" : "default"}>
             <Link href="/estimates/new">
-              <ACTIONS.add /> New quote
+              <ACTIONS.add /> <ShortLabel short="New">New quote</ShortLabel>
             </Link>
           </Button>
         }
       />
 
       <div className="flex flex-col gap-3">
-        <FilterTabs
-          aria-label="Quote views"
-          tabs={[{ value: "", label: "All" }, ...ESTIMATE_STATUS_OPTIONS].map(
-            (view) => ({
-              label: view.label,
-              href: hrefFor(view.value, q, customerId),
-              active: status === view.value,
-              ...(tabCounts ? { count: tabCounts[view.value] ?? 0 } : {}),
-            }),
-          )}
-        />
-
         <BillingFilterBar
           basePath="/estimates"
           q={q}
@@ -174,6 +162,18 @@ export default async function EstimatesPage({
               : "Search by quote #, customer or phone…"
           }
           large={easy}
+        />
+
+        <FilterTabs
+          aria-label="Quote views"
+          tabs={[{ value: "", label: "All" }, ...ESTIMATE_STATUS_OPTIONS].map(
+            (view) => ({
+              label: view.label,
+              href: hrefFor(view.value, q, customerId),
+              active: status === view.value,
+              ...(tabCounts ? { count: tabCounts[view.value] ?? 0 } : {}),
+            }),
+          )}
         />
 
         {filteredCustomer ? (

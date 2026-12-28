@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { focusRaisesKeyboard } from "@/lib/touch-only";
 import { ChevronDown, ChevronLeft, LayoutGrid, Package, PackageSearch, Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -151,8 +152,7 @@ export function ProductGrid({
     shownShelf.current = category;
     // On a touch-only device (no mouse or keyboard) focusing the scan box would raise the
     // on-screen keyboard over the shelf that was just opened, so leave focus alone there.
-    const touchOnly = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches && !window.matchMedia("(any-pointer: fine)").matches;
-    if (target === "scan") { if (!touchOnly) inputRef.current?.focus({ preventScroll: true }); }
+    if (target === "scan") { if (!focusRaisesKeyboard()) inputRef.current?.focus({ preventScroll: true }); }
     else if (target === "shelves") shelvesHeading.current?.focus({ preventScroll: true });
   }, [category, inputRef]);
 
@@ -180,7 +180,7 @@ export function ProductGrid({
     onAdd(product);
     setQuery("");
     setMiss(null);
-    inputRef.current?.focus({ preventScroll: true });
+    if (!focusRaisesKeyboard()) inputRef.current?.focus({ preventScroll: true });
   };
 
   const onSubmit = (event: React.FormEvent) => {
@@ -312,7 +312,7 @@ export function ProductGrid({
               {products.length === 0 ? (
                 <Button asChild variant="outline"><Link href="/inventory/new"><ACTIONS.add /> Add your first product</Link></Button>
               ) : (
-                <Button variant="outline" onClick={() => { setQuery(""); setCategory(ALL); setMiss(null); inputRef.current?.focus(); }}>
+                <Button variant="outline" onClick={() => { setQuery(""); setCategory(ALL); setMiss(null); if (!focusRaisesKeyboard()) inputRef.current?.focus(); }}>
                   <ACTIONS.cancel /> Show everything
                 </Button>
               )}
@@ -463,7 +463,7 @@ export function ProductGrid({
                     setQuery("");
                     setCategory(null);
                     setMiss(null);
-                    inputRef.current?.focus();
+                    if (!focusRaisesKeyboard()) inputRef.current?.focus();
                   }}
                 >
                   <ACTIONS.cancel /> Show everything

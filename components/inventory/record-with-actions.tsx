@@ -18,26 +18,30 @@ export function RecordWithActions({
   actions,
   className,
   actionsClassName,
+  menu,
   ...card
 }: React.ComponentProps<typeof RecordCard> & {
   /** Buttons, laid out side by side. `null` keeps the empty column. */
   actions: React.ReactNode;
   /** The width of the actions column in a wide list; every row of one list passes the same. */
   actionsClassName?: string;
+  /** For rare actions (Edit, Deactivate): one row menu at the end of a narrow row, in place of the strip under it. */
+  menu?: React.ReactNode;
 }) {
   return (
-    <li className={cn("flex flex-col @3xl:flex-row @3xl:items-center", className)}>
+    <li className={cn("flex @3xl:flex-row @3xl:items-center", menu ? "items-center" : "flex-col", className)}>
       <RecordCard {...card} className="min-w-0 flex-1" />
       <div
         className={cn(
           "divide-x divide-border border-t border-border",
           "@3xl:flex @3xl:w-52 @3xl:shrink-0 @3xl:justify-end @3xl:gap-1 @3xl:divide-x-0 @3xl:border-t-0 @3xl:pr-3",
-          actions ? "flex" : "hidden",
+          actions ? (menu ? "hidden" : "flex") : "hidden",
           actionsClassName,
         )}
       >
         {actions}
       </div>
+      {menu ? <div className="shrink-0 pr-1.5 @3xl:hidden">{menu}</div> : null}
     </li>
   );
 }

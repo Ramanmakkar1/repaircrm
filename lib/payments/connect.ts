@@ -30,11 +30,14 @@
 
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 
+import { Prisma } from "@prisma/client";
+
 import { appUrl } from "@/lib/comms/config";
 import { db } from "@/lib/db";
 
+import { PREVIOUS_ACCOUNT_KEY, previousStripeAccount, TERMINAL_LOCATION_KEY } from "./account";
 import { paymentsCurrency, stripeSecretKey } from "./config";
-import { clearShopWebhook, deleteShopWebhook } from "./endpoint";
+import { deleteShopWebhook } from "./endpoint";
 import {
   stripeClientId,
   stripeConnectBase,
@@ -200,19 +203,65 @@ export async function exchangeConnectCode(
  * disappeared between the redirect and the callback, and the currency is
  * stamped from the server's `PAYMENTS_CURRENCY` so the Payments tab can show
  * what this shop will actually be charged in.
+ *
+ * A DIFFERENT account from the one before (including a first account, after
+ * running on the platform's own key) forgets the saved cards and the reader
+ * location: they exist only on the old account, so keeping them would show a
+ * card that can never be charged and stop a new one being saved. The customers
+ * themselves are not touched. The SAME account again keeps everything.
  */
 export async function saveConnection(
   shopId: string,
   accountId: string,
 ): Promise<void> {
-  await db.shop.updateMany({
-    where: { id: shopId },
-    data: {
-      stripeAccountId: accountId,
-      stripeOnboardedAt: new Date(),
-      currency: paymentsCurrency(),
-    },
+  await db.$transaction(async (tx) => {
+    const shop = await tx.shop.findUnique({
+      where: { id: shopId },
+      select: { stripeAccountId: true, settings: true },
+    });
+    if (!shop) return;
+    const previous = shop.stripeAccountId ?? previousStripeAccount(shop.settings);
+    const sameAccount = previous === accountId;
+
+    await tx.shop.updateMany({
+      where: { id: shopId },
+      data: {
+        stripeAccountId: accountId,
+        stripeOnboardedAt: new Date(),
+        currency: paymentsCurrency(),
+      },
+    });
+    // Keys removed in place, so nothing else in the shared settings blob is lost.
+    const dropped = sameAccount ? [PREVIOUS_ACCOUNT_KEY] : [PREVIOUS_ACCOUNT_KEY, TERMINAL_LOCATION_KEY];
+    await tx.$executeRaw`UPDATE "Shop" SET "settings" = "settings" - ${dropped}::text[] WHERE "id" = ${shopId} AND jsonb_typeof("settings") = 'object'`;
+    if (sameAccount) return;
+    await tx.customer.updateMany({
+      where: { shopId, OR: [{ stripeCustomerId: { not: null } }, { stripePaymentMethodId: { not: null } }] },
+      data: {
+        stripeCustomerId: null,
+        stripePaymentMethodId: null,
+        cardBrand: null,
+        cardLast4: null,
+        cardExpMonth: null,
+        cardExpYear: null,
+      },
+    });
   });
+}
+
+/**
+ * Forgets the account and remembers which it was, in one statement, so saved
+ * cards are set aside the moment the account goes (see ./account.ts).
+ */
+async function leaveAccount(where: Prisma.Sql): Promise<number> {
+  return db.$executeRaw(Prisma.sql`
+    UPDATE "Shop" SET
+      "settings" = CASE WHEN jsonb_typeof("settings") = 'object' THEN "settings" ELSE '{}'::jsonb END
+        || jsonb_build_object(${PREVIOUS_ACCOUNT_KEY}::text, "stripeAccountId"),
+      "stripeAccountId" = NULL, "stripeOnboardedAt" = NULL, "updatedAt" = now(),
+      "stripeWebhookId" = NULL, "stripeWebhookSecret" = NULL, "stripeWebhookUrl" = NULL,
+      "stripeWebhookAt" = NULL, "stripeWebhookError" = NULL
+    WHERE "stripeAccountId" IS NOT NULL AND ${where}`);
 }
 
 /**
@@ -260,12 +309,9 @@ export async function disconnectShop(
 }
 
 export async function clearConnection(shopId: string): Promise<void> {
-  await db.shop.updateMany({
-    where: { id: shopId },
-    data: { stripeAccountId: null, stripeOnboardedAt: null },
-  });
-  // The stored signing secret belongs to an account this shop no longer uses.
-  await clearShopWebhook(shopId);
+  // The webhook signing secret goes with it: it belongs to an account this
+  // shop no longer uses.
+  await leaveAccount(Prisma.sql`"id" = ${shopId}`);
 }
 
 /**
@@ -279,21 +325,7 @@ export async function clearConnection(shopId: string): Promise<void> {
 export async function clearConnectionByAccount(
   accountId: string,
 ): Promise<number> {
-  const result = await db.shop.updateMany({
-    where: { stripeAccountId: accountId },
-    data: {
-      stripeAccountId: null,
-      stripeOnboardedAt: null,
-      // Same reasoning as clearConnection: a signing secret for an account we
-      // no longer serve is a credential with nothing left to authenticate.
-      stripeWebhookId: null,
-      stripeWebhookSecret: null,
-      stripeWebhookUrl: null,
-      stripeWebhookAt: null,
-      stripeWebhookError: null,
-    },
-  });
-  return result.count;
+  return leaveAccount(Prisma.sql`"stripeAccountId" = ${accountId}`);
 }
 
 // ---------------------------------------------------------------------------

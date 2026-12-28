@@ -17,6 +17,7 @@
  */
 
 import { emailDriverName, smsDriverName } from "./config";
+import { NO_ANSWER } from "./status";
 
 /** Requests are abandoned rather than allowed to hang a Server Action. */
 const TIMEOUT_MS = 10_000;
@@ -30,6 +31,13 @@ function failure(reason: unknown): string {
         : "unknown error";
   // The status column is for humans skimming a list — keep it to one line.
   return `failed: ${message.replace(/\s+/g, " ").trim().slice(0, 180)}`;
+}
+
+/** A connection that was never made certainly sent nothing. Any other lost answer might have. */
+const NEVER_CONNECTED = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "EHOSTUNREACH", "ENETUNREACH"]);
+export function lostAnswer(error: unknown): string {
+  const code = (error as { code?: string; cause?: { code?: string } } | null)?.cause?.code ?? (error as { code?: string } | null)?.code;
+  return code && NEVER_CONNECTED.has(code) ? failure(error) : NO_ANSWER;
 }
 
 function logBlock(kind: "EMAIL" | "SMS", lines: string[], body: string): void {
@@ -131,7 +139,7 @@ export async function deliverEmail(message: {
     }
     return "sent";
   } catch (error) {
-    return failure(error);
+    return lostAnswer(error);
   }
 }
 
@@ -181,7 +189,7 @@ export async function deliverSms(message: {
     }
     return "sent";
   } catch (error) {
-    return failure(error);
+    return lostAnswer(error);
   }
 }
 
@@ -225,6 +233,6 @@ async function deliverViaAndroidGateway(message: { to: string; body: string }): 
     }
     return "sent";
   } catch (error) {
-    return failure(error);
+    return lostAnswer(error);
   }
 }

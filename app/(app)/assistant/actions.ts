@@ -30,6 +30,7 @@ import { quickCommand } from "@/lib/ai/quick-commands";
 import { possibleProductMatch, productCandidateTokens } from "@/lib/ai/product-matching";
 import { AI_OFF_REASON } from "@/lib/ai/types";
 import { rateLimit } from "@/lib/rate-limit";
+import { canOpen } from "@/lib/page-access";
 import { db } from "@/lib/db";
 import { loadShopZone } from "@/lib/dashboard/shop-zone";
 import { addDaysToKey, dayKeyIn, dayWindow, mondayOfKey, parseDayKey, startOfZonedDay, timeLabelIn } from "@/lib/dashboard/zone";
@@ -1026,6 +1027,9 @@ async function openPage(
   const target = PAGES[page];
   if (target.ownerOnly && role !== "OWNER") {
     return { kind: "refused", message: `${target.label} is for the shop owner.` };
+  }
+  if (!canOpen(role, target.href)) {
+    return { kind: "refused", message: `${target.label} is for the owner and front desk.` };
   }
 
   if (customerName && CUSTOMER_PAGES.has(page)) {

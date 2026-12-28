@@ -388,7 +388,7 @@ function EasyVendor({
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 sm:p-5">
+      <section className="flex flex-col gap-4 sm:rounded-xl sm:border sm:border-border sm:bg-surface sm:p-5">
         <div className="flex min-w-0 items-center gap-4">
           <InitialsVisual name={vendor.name} />
           <div className="flex min-w-0 flex-col gap-1">
@@ -402,13 +402,14 @@ function EasyVendor({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {vendor.active ? (
-            <Button asChild className={big}>
+            <Button asChild className={cn(big, "max-sm:w-full")}>
               <Link href={`/inventory/purchase-orders/new?vendorId=${vendor.id}`}>
                 <ACTIONS.add />
                 New order
               </Link>
             </Button>
           ) : null}
+          <div data-action-row="" className="w-full sm:contents">
           {vendor.phone ? (
             <Button variant="outline" asChild className={big}>
               <a href={`tel:${vendor.phone.replace(/[^0-9+]/g, "")}`}>
@@ -426,6 +427,7 @@ function EasyVendor({
             </Button>
           ) : null}
           <VendorActions vendor={vendor} easy />
+          </div>
         </div>
       </section>
 

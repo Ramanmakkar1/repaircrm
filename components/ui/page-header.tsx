@@ -101,28 +101,42 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 pb-1 sm:flex-row sm:items-center sm:justify-between",
+        // A phone: the title and its button share one row (a button too wide for it drops under),
+        // and the line of words runs the full width below. From `sm`: words left, actions right.
+        "flex flex-wrap items-center gap-x-3 gap-y-2 pb-1 sm:grid sm:grid-cols-[minmax(0,1fr)_fit-content(65%)] sm:gap-x-4 sm:gap-y-0",
         className,
       )}
     >
-      <div className="flex min-w-0 items-center">
-        <div className="flex min-w-0 flex-col gap-1">
-          {breadcrumbs && breadcrumbs.length > 0 ? (
-            <Breadcrumbs items={breadcrumbs} className="mb-0.5" />
-          ) : null}
-          <h1 className={PAGE_TITLE_CLASS}>{title}</h1>
-          {description ? (
-            <p className="max-w-[65ch] text-[14px] leading-relaxed text-muted-foreground">
-              {description}
-            </p>
-          ) : null}
-        </div>
+      <div className="flex min-w-0 grow basis-24 flex-col gap-1 sm:col-start-1 sm:row-start-1">
+        {breadcrumbs && breadcrumbs.length > 0 ? (
+          <Breadcrumbs items={breadcrumbs} className="mb-0.5" />
+        ) : null}
+        <h1 className={PAGE_TITLE_CLASS}>{title}</h1>
       </div>
       {actions ? (
         // Wraps instead of pushing the page sideways: on a tablet a header with
         // four buttons ran 40px past the screen edge.
-        <div className="flex min-w-0 flex-wrap items-center gap-2 sm:max-w-[65%] sm:flex-none sm:justify-end">{actions}</div>
+        <div className={cn("flex min-w-0 flex-wrap items-center gap-2 sm:col-start-2 sm:row-start-1 sm:justify-end", description && "sm:row-span-2")}>{actions}</div>
+      ) : null}
+      {description ? (
+        <p className="max-w-[65ch] basis-full text-[14px] leading-relaxed text-muted-foreground sm:col-start-1 sm:row-start-2 sm:mt-1">
+          {description}
+        </p>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * A button's words where room is short: a phone shows `short` ("Add"), wider
+ * screens the whole label, and a screen reader always hears the whole label.
+ * `short` must be a word of it, so what is seen and what is said agree.
+ */
+export function ShortLabel({ short, children }: { short: string; children: React.ReactNode }) {
+  return (
+    <>
+      <span aria-hidden className="sm:hidden">{short}</span>
+      <span className="max-sm:sr-only">{children}</span>
+    </>
   );
 }

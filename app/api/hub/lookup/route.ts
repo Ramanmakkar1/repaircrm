@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { z } from "zod";
 
-import { invoiceTokenPath, portalUrl, sendEmail, sendSms } from "@/lib/comms";
+import { emailDriverName, invoiceTokenPath, portalUrl, sendEmail, sendSms, smsDriverName } from "@/lib/comms";
 import { db } from "@/lib/db";
 import { issuePortalToken } from "@/lib/portal-session";
 import { rateLimit } from "@/lib/rate-limit";
@@ -215,6 +215,11 @@ export async function POST(request: Request): Promise<NextResponse> {
   const live = hub.enabled || checkin.enabled;
   const cardOn = input.intent === "status" ? hub.cards.status : hub.cards.pay;
   if (!live || !hub.enabled || !cardOn) return fail(404, "Unknown shop.");
+
+  // Said to everyone alike, so it gives nothing away about a customer.
+  if (process.env.NODE_ENV === "production" && emailDriverName() === "log" && smsDriverName() === "log") {
+    return fail(503, "We can't send links right now. Please call the shop.");
+  }
 
   const number = readNumber(input.reference);
   // A reference that is not a number cannot match anything — but it must still

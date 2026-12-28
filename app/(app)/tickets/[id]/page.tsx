@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { formatDistanceStrict } from "date-fns/formatDistanceStrict";
 
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
@@ -93,7 +94,6 @@ import {
   isReadyForPickup,
   isResolved,
   problemTypes,
-  relativeShort,
   STALENESS_CLASS,
   STALENESS_LABEL,
   stalenessLevel,
@@ -636,7 +636,8 @@ export default async function TicketDetailPage({
             ),
       )}
     >
-      {relativeShort(ticket.updatedAt, now)}
+      {/* "3 months ago", not "3mo": a customer can be reading over the counter. */}
+      {now - ticket.updatedAt.getTime() < 60_000 ? "Just now" : formatDistanceStrict(ticket.updatedAt, now, { addSuffix: true })}
     </span>
   );
 
@@ -759,8 +760,8 @@ export default async function TicketDetailPage({
   );
 
   /** Print, summarize, invoice, edit, delete: everything that is not the next step. */
-  const moreActions = (showInvoice: boolean) => (
-    <MoreActions>
+  const moreItems = (showInvoice: boolean) => (
+    <>
       <Button asChild variant="outline">
         <Link href={`/print/tickets/${ticket.id}`}>
           <ICONS.print />
@@ -811,8 +812,9 @@ export default async function TicketDetailPage({
           labelled
         />
       ) : null}
-    </MoreActions>
+    </>
   );
+  const moreActions = (showInvoice: boolean) => <MoreActions>{moreItems(showInvoice)}</MoreActions>;
 
   // ===========================================================================
   // EASY MODE — a repair job screen, like a POS: who and what, where it stands,
@@ -850,6 +852,7 @@ export default async function TicketDetailPage({
                     ) : null}
                   </>
                 }
+                statusOnPhone={handedOver}
                 due={dueWords(ticket.dueDate, isResolved(ticket.status), now, timeZone)}
                 priority={ticket.priority}
                 customer={{
@@ -891,6 +894,7 @@ export default async function TicketDetailPage({
                   offerInvoice={!showsInvoiceButton}
                   invoiceWhenPosOff={actionPair.primary === "till"}
                   linkInvoice={doorway === "tile"}
+                  more={moreItems(false)}
                 />
               </>
             }
@@ -912,7 +916,7 @@ export default async function TicketDetailPage({
                   <>
                     {showMoney ? (
                       <JobBillLink
-                        href={jobTabHref(ticket.id, "money")}
+                        href={`${jobTabHref(ticket.id, "money")}${ticket.charges.length === 0 ? "&charge=1#charges" : ""}`}
                         lines={ticket.charges.length}
                         total={ticket.charges.length > 0 ? formatCents(chargeTotals.totalCents) : null}
                         unbilledTime={unbilledTimeWords}

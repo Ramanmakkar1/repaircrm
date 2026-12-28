@@ -6,7 +6,9 @@ import { IconChip } from "@/components/ui/chip";
 import { ICONS } from "@/components/ui/icons";
 import { cn } from "@/components/ui/cn";
 import { TBody, THead, Table, Td, Th } from "@/components/ui/table";
+import { messageOutcome } from "@/components/billing/bill-display";
 import { refundAwareTotals, type RefundLike } from "@/components/billing/refund-math";
+import { wasSent } from "@/lib/comms/status";
 import { calcTotals, formatCents } from "@/lib/money";
 import { EM_DASH, formatDate, formatDateTime, humanizeEnum, preview } from "./format";
 import { RowLink } from "@/components/list/row-link";
@@ -420,6 +422,8 @@ export type CommunicationRow = {
   to: string;
   subject: string | null;
   body: string;
+  /** lib/comms' own status. Anything that did not leave the shop says so. */
+  status?: string;
   createdAt: Date;
 };
 
@@ -483,6 +487,7 @@ export function CommunicationsCard({
                   </p>
                   <span className="text-label text-faint-foreground">
                     {formatDateTime(entry.createdAt, timeZone)}
+                    {outbound && entry.status && !wasSent(entry.status) ? ` · ${messageOutcome(entry.status).text}` : ""}
                   </span>
                 </div>
               </li>

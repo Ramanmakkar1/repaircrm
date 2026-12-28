@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { TOUCH_WORKSPACES, workspaceActions, workspaceBack } from "@/lib/touch-workspace";
+import { TOUCH_WORKSPACES, workspaceActions, workspaceBack, workspaceGroups } from "@/lib/touch-workspace";
+import { phoneTabs } from "@/components/shell/mobile-navigation";
 
 const jar = vi.hoisted(() => ({ raw: undefined as string | undefined, set: vi.fn() }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => jar.raw ? { value: jar.raw } : undefined, set: jar.set }) }));
@@ -19,6 +20,29 @@ describe("touch workspace navigation", () => {
     expect(workspaceActions(TOUCH_WORKSPACES.sales, "STAFF").map(action => action.href)).not.toContain("/pos/drawers");
     expect(workspaceActions(TOUCH_WORKSPACES.customers, "TECH").map(action => action.href)).not.toContain("/customers/import");
     expect(workspaceActions(TOUCH_WORKSPACES.products, "OWNER").length).toBe(5);
+  });
+});
+
+describe("the phone's More page", () => {
+  // The main places of the app. Four are tabs; every other one must be a row on More.
+  const PLACES = {
+    OWNER: ["/pos", "/tickets", "/customers", "/inbox", "/inventory", "/invoices", "/estimates", "/appointments", "/leads", "/reports", "/settings", "/dashboard", "/time-clock", "/marketing", "/display", "/staff-switch", "/invoices/recurring", "/pos/drawers", "/inventory/purchase-orders", "/inventory/vendors", "/inventory/find-part"],
+    FRONT_DESK: ["/pos", "/tickets", "/customers", "/inbox", "/inventory", "/invoices", "/estimates", "/appointments", "/leads", "/reports", "/settings", "/time-clock", "/invoices/recurring"],
+    TECH: ["/tickets", "/customers", "/inbox", "/inventory", "/appointments", "/leads", "/reports", "/settings", "/time-clock", "/inventory/find-part"],
+  };
+  it.each(Object.entries(PLACES))("holds every place that has no tab for %s", (role, places) => {
+    const tabs = phoneTabs(role).map((tab) => tab.href);
+    const rows = workspaceActions(TOUCH_WORKSPACES.tools, role).map((action) => action.href);
+    for (const place of places) expect([...tabs, ...rows], place).toContain(place);
+  });
+  it("starts with the everyday places and calls Settings Settings", () => {
+    const [everyday] = workspaceGroups(workspaceActions(TOUCH_WORKSPACES.tools, "OWNER"));
+    expect(everyday.actions.map((action) => action.label)).toEqual(["Customers", "Inbox", "Stock", "Invoices", "Quotes", "Appointments", "Enquiries"]);
+    expect(TOUCH_WORKSPACES.tools.actions.find((action) => action.href === "/settings")?.label).toBe("Settings");
+  });
+  it("shows a technician no money and no owner places", () => {
+    const rows = workspaceActions(TOUCH_WORKSPACES.tools, "TECH").map((action) => action.href);
+    for (const hidden of ["/invoices", "/estimates", "/estimates/new", "/invoices/recurring", "/pos/drawers", "/inventory/purchase-orders", "/inventory/vendors", "/inventory/import", "/customers/import"]) expect(rows).not.toContain(hidden);
   });
 });
 

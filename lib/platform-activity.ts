@@ -6,7 +6,7 @@
  * one per shop) and these functions classify, word, merge and page the rows.
  */
 
-import { FEEDBACK_KINDS } from "@/lib/product-feedback";
+import { isUnplaced } from "@/lib/product-feedback";
 
 export const ACTIVITY_PAGE_SIZE = 50;
 
@@ -139,12 +139,11 @@ export type FeedbackActivityRow = { id: string; kind: string; title: string; cre
 const FEEDBACK_WORDS: Record<string, string> = { BUG: "Bug report", FEATURE: "Feature request", OTHER: "Feedback" };
 
 export function feedbackToActivity(row: FeedbackActivityRow): ActivityItem {
-  const known = FEEDBACK_KINDS.some((kind) => kind.value === row.kind);
   return {
     id: `feedback-${row.id}`,
     kind: "feedback",
     at: row.createdAt,
-    title: `${known ? FEEDBACK_WORDS[row.kind] : "Feedback"}: ${row.title}`,
+    title: `${isUnplaced(row) ? "Customer message" : FEEDBACK_WORDS[row.kind] ?? "Feedback"}: ${row.title}`,
     actor: null,
     shop: null,
     href: "/platform/feedback",

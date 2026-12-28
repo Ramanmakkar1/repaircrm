@@ -7,6 +7,7 @@ import { AlertCircle } from "lucide-react";
 
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { ICONS } from "@/components/ui/icons";
+import { ShortLabel } from "@/components/ui/page-header";
 import {
   Dialog,
   DialogContent,
@@ -35,6 +36,7 @@ export function SignatureDialog({
   title,
   description,
   triggerLabel,
+  triggerShort,
   triggerVariant = "outline",
   triggerSize,
   triggerClassName,
@@ -45,6 +47,8 @@ export function SignatureDialog({
   title: string;
   description: string;
   triggerLabel: string;
+  /** The word on a phone's action row ("Sign"). */
+  triggerShort?: string;
   triggerVariant?: ButtonProps["variant"];
   /** Detail-page action rows run at `sm`; everywhere else keeps the default. */
   triggerSize?: ButtonProps["size"];
@@ -96,7 +100,7 @@ export function SignatureDialog({
           {triggerClassName ? (
             <button type="button" data-touch-control className={triggerClassName}>
               <ICONS.signature aria-hidden />
-              {triggerLabel}
+              {triggerShort ? <ShortLabel short={triggerShort}>{triggerLabel}</ShortLabel> : triggerLabel}
             </button>
           ) : (
             <Button variant={triggerVariant} size={triggerSize}>

@@ -86,6 +86,7 @@ describe("sendPurchaseOrder: the email fallback", () => {
   function order(overrides: Record<string, unknown> = {}) {
     return {
       id: "po_1",
+      status: "DRAFT",
       number: 42,
       notes: null,
       shippingCents: 0,
@@ -154,6 +155,30 @@ describe("sendPurchaseOrder: the email fallback", () => {
     deliverEmail.mockResolvedValueOnce("failed: SMTP down");
     expect(await sendPurchaseOrder("shop_1", "po_1")).toEqual({ ok: false, error: "Could not send: SMTP down" });
     expect(callsTo("purchaseOrder.updateMany")).toHaveLength(0);
+  });
+
+  it("makes a sent draft Ordered, as Place order does, and only a draft of this shop", async () => {
+    handlers["purchaseOrder.findFirst"] = () => order();
+    await sendPurchaseOrder("shop_1", "po_1");
+    const placed = callsTo("purchaseOrder.updateMany")[1].args;
+    expect(placed).toEqual({
+      where: { id: "po_1", shopId: "shop_1", status: "DRAFT" },
+      data: { status: "ORDERED", orderedAt: expect.any(Date) },
+    });
+  });
+
+  it("claims nothing when email is switched off", async () => {
+    handlers["purchaseOrder.findFirst"] = () => order();
+    deliverEmail.mockResolvedValueOnce("logged");
+    const outcome = await sendPurchaseOrder("shop_1", "po_1");
+    expect(outcome).toMatchObject({ ok: false, error: expect.stringContaining("was not sent") });
+    expect(callsTo("purchaseOrder.updateMany")).toHaveLength(0);
+  });
+
+  it("never sends a canceled order", async () => {
+    handlers["purchaseOrder.findFirst"] = () => order({ status: "CANCELED" });
+    expect(await sendPurchaseOrder("shop_1", "po_1")).toMatchObject({ ok: false });
+    expect(deliverEmail).not.toHaveBeenCalled();
   });
 
   it("answers 'not found' for another shop's order", async () => {

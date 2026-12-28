@@ -4,13 +4,14 @@ import { notFound } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 
 import { requireMoneyUser } from "@/lib/money-guard";
-import { invoiceTokenPath, portalUrl } from "@/lib/comms";
+import { emailDriverName, invoiceTokenPath, portalUrl, smsDriverName } from "@/lib/comms";
 import {
   defaultInvoiceMessage,
   defaultInvoiceSubject,
 } from "@/lib/comms/documents";
 import { db } from "@/lib/db";
 import { formatCents } from "@/lib/money";
+import { loadReturnable } from "@/lib/inventory/returns";
 import { requestNow } from "@/lib/now";
 import { readUiPrefs } from "@/lib/prefs";
 import { formatHm, labourAmountCents, readLabourSettings, roundSecondsUp } from "@/lib/labour";
@@ -59,7 +60,7 @@ import { UnbilledTimeBanner } from "@/components/billing/unbilled-time-banner";
 import { ShareRow } from "@/components/billing/send-links";
 import {
   channelBlockedReason,
-  relativeTime,
+  lastSentWords,
   type SendDocument,
 } from "@/components/billing/send-types";
 import { Button } from "@/components/ui/button";
@@ -74,6 +75,7 @@ import { CopyableId } from "@/components/ui/copyable-id";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
+import { ShortLabel } from "@/components/ui/page-header";
 import { ObjectHeader } from "@/components/ui/object-header";
 import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/table";
 import { cn } from "@/components/ui/cn";
@@ -92,6 +94,7 @@ import {
   chargeCardOnFileAction,
   emailInvoiceReceiptAction,
   invoicePaymentLinkAction,
+  markInvoiceHandedOverAction,
   previewInvoiceSendAction,
   recordTerminalPaymentAction,
   refundInvoiceAction,
@@ -248,6 +251,10 @@ export default async function InvoiceDetailPage({
     hasPayments &&
     totals.refundableCents > 0;
 
+  const returnable = canRefund
+    ? { ...(await loadReturnable(db, { shopId, invoiceId: invoice.id })), taxRateBps: invoice.taxRateBps }
+    : undefined;
+
   const refundablePayments: RefundablePayment[] = invoice.payments.map(
     (payment) => ({
       id: payment.id,
@@ -324,18 +331,7 @@ export default async function InvoiceDetailPage({
     select: { createdAt: true, type: true, status: true },
   });
 
-  const lastSentChannel = lastSent?.type === "SMS" ? "SMS" : "email";
-  const lastSentHint = lastSent
-    ? lastSent.status === "sent" || lastSent.status === "logged"
-      ? `Last sent ${relativeTime(
-          lastSent.createdAt.toISOString(),
-        )} by ${lastSentChannel}`
-      : // A skip or a failure is reported as what it was. "Last sent" over an
-        // opted-out row would be a quiet lie staff act on.
-        `Last ${lastSentChannel} attempt ${relativeTime(
-          lastSent.createdAt.toISOString(),
-        )} — ${lastSent.status}`
-    : null;
+  const lastSentHint = lastSentWords(lastSent);
 
   const sendDoc: SendDocument = {
     id: invoice.id,
@@ -350,6 +346,14 @@ export default async function InvoiceDetailPage({
     smsOptIn: invoice.customer.smsOptIn,
     alreadySent: invoice.status !== "DRAFT",
     lastSentHint,
+    emailOn: emailDriverName() !== "log",
+    smsOn: smsDriverName() !== "log",
+    instead: {
+      viewUrl: portalUrl(invoiceTokenPath(invoice.publicToken)),
+      printHref: `/print/invoices/${invoice.id}`,
+      phone: primaryPhone(invoice.customer).value || null,
+      owner: role === "OWNER",
+    },
   };
 
   // The frictionless link — the same URL the emails and texts carry.
@@ -395,7 +399,7 @@ export default async function InvoiceDetailPage({
         : "Balance due";
 
   // The same three controls feed both layouts; only their size and look differ.
-  const actionMenu = (large: boolean, tile = false) => (
+  const actionMenu = (large: boolean, tile = false, copyInMore = false) => (
     <InvoiceActionMenu
       invoiceId={invoice.id}
       invoiceNumber={invoice.number}
@@ -436,6 +440,7 @@ export default async function InvoiceDetailPage({
               payments: refundablePayments,
               defaultMethod: refundMethod,
               owingNowCents: totals.balanceCents,
+              returnable,
             }
           : null
       }
@@ -451,6 +456,7 @@ export default async function InvoiceDetailPage({
       }
       large={large}
       tile={tile}
+      copyUrl={copyInMore ? viewUrl : null}
     />
   );
 
@@ -501,6 +507,7 @@ export default async function InvoiceDetailPage({
         doc={sendDoc}
         previewAction={previewInvoiceSendAction}
         sendAction={sendInvoiceAction}
+        handedOverAction={markInvoiceHandedOverAction}
         size="sm"
         appearance={appearance}
       />
@@ -645,6 +652,7 @@ export default async function InvoiceDetailPage({
             doc={quietDoc}
             previewAction={previewInvoiceSendAction}
             sendAction={sendInvoiceAction}
+            handedOverAction={markInvoiceHandedOverAction}
             size="lg"
             appearance="big"
           />
@@ -668,6 +676,8 @@ export default async function InvoiceDetailPage({
     // The summary's big button prints the counter receipt, so the Payments
     // list does not offer the same button a second time.
     const receiptOnBigButton = !handOverNow && primary === "print" && receiptable;
+    // A phone's row is four actions and More; the fifth (Copy link) moves into More there.
+    const copyInMore = tileKeys.includes("copy") && tileKeys.length > 5;
     const tiles = tileKeys.map((tile) => {
       switch (tile) {
         case "pay":
@@ -681,6 +691,7 @@ export default async function InvoiceDetailPage({
               doc={quietDoc}
               previewAction={previewInvoiceSendAction}
               sendAction={sendInvoiceAction}
+              handedOverAction={markInvoiceHandedOverAction}
               size="lg"
               appearance="tiles"
             />
@@ -699,11 +710,11 @@ export default async function InvoiceDetailPage({
             <Link key="print" href={printHref} target="_blank" data-touch-control className={TILE_CLASS}>
               <ACTIONS.print aria-hidden />
               {/* Beside a "Print receipt" big button, say which paper this is. */}
-              {primary === "print" && receiptable ? "Print invoice" : "Print"}
+              {primary === "print" && receiptable ? <ShortLabel short="Print">Print invoice</ShortLabel> : "Print"}
             </Link>
           );
         case "copy":
-          return <CopyLinkTile key="copy" url={viewUrl} />;
+          return <CopyLinkTile key="copy" draft={invoice.status === "DRAFT"} url={viewUrl} inMore={copyInMore} />;
         case "edit":
           return canEdit ? (
             <Link key="edit" href={`${basePath}/edit`} data-touch-control className={TILE_CLASS}>
@@ -712,7 +723,7 @@ export default async function InvoiceDetailPage({
             </Link>
           ) : null;
         case "more":
-          return <Fragment key="more">{actionMenu(false, true)}</Fragment>;
+          return <Fragment key="more">{actionMenu(false, true, copyInMore)}</Fragment>;
         default:
           return null;
       }
@@ -885,6 +896,7 @@ export default async function InvoiceDetailPage({
                     customerName={customerName}
                     defaultMethod={refundMethod}
                     owingNowCents={totals.balanceCents}
+                    returnable={returnable}
                     size="lg"
                   />
                   ) : null}

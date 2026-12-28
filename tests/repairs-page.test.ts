@@ -91,10 +91,10 @@ const render = async (params: Record<string, string> = {}) =>
 const ticketQueries = () => calls.filter((call) => call.path.startsWith("ticket."));
 
 describe("Repairs list, Easy mode", () => {
-  it("keeps the Board/List switch but no New repair of its own (it is in the top bar), the day-to-day tabs with counts, one big search, and a card per repair", async () => {
+  it("keeps the Board/List switch with New repair in its title row on a phone only (wider, it is in the top bar), the day-to-day tabs with counts, one big search, and a card per repair", async () => {
     const html = await render({ view: "list" });
-    expect(html).not.toContain("New repair");
-    expect(html).not.toContain('href="/tickets/new"');
+    expect(html.match(/<a[^>]*href="\/tickets\/new"[^>]*>/g)).toHaveLength(1);
+    expect(html.match(/<a[^>]*href="\/tickets\/new"[^>]*>/)?.[0]).toContain("sm:hidden");
     expect(html).toContain('aria-label="Show repairs as"');
     expect(html).toMatch(/aria-current="page"[^>]*>(?:<svg.*?<\/svg>)?List</);
     for (const label of ["Open jobs", "Ready for pickup", "Needs reply", "Overdue", "All", "In Progress", "Waiting for Parts", "Resolved"]) {
@@ -259,7 +259,7 @@ describe("Repairs board (the default view)", () => {
     handlers["cannedResponse.findMany"] = () => [];
   });
 
-  it("opens on four fixed columns, each counted once in its header, with no list tabs and no New repair of its own", async () => {
+  it("opens on four fixed columns, each counted once in its header, with no list tabs, and New repair in the title row on a phone only", async () => {
     const html = await render();
     const columns = [...html.matchAll(/<h2 id="board-[a-z-]+"[^>]*><span[^>]*>([^<]+)<\/span><span[^>]*>(\d+)<\/span><\/h2>/g)].map((match) => [match[1], match[2]]);
     expect(columns).toEqual([
@@ -270,9 +270,9 @@ describe("Repairs board (the default view)", () => {
     ]);
     expect(html).not.toContain("Open jobs");
     expect(html).not.toContain("#1006");
-    // New repair lives in the top bar on every screen; the header keeps the Board/List switch.
-    expect(html).not.toContain("New repair");
-    expect(html).not.toContain('href="/tickets/new"');
+    // From a tablet up New repair lives in the top bar; a phone has it beside the Board/List switch.
+    expect(html.match(/<a[^>]*href="\/tickets\/new"[^>]*>/g)).toHaveLength(1);
+    expect(html.match(/<a[^>]*href="\/tickets\/new"[^>]*>/)?.[0]).toContain("sm:hidden");
     expect(html).toContain('aria-label="Show repairs as"');
     expect(html).toMatch(/aria-current="page"[^>]*>(?:<svg.*?<\/svg>)?Board</);
     expect(html).toContain('aria-label="Search repairs"');

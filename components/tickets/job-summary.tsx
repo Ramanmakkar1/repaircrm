@@ -21,7 +21,7 @@ export type JobFact = {
  */
 export function JobSummary({ facts }: { facts: JobFact[] }) {
   return (
-    <section aria-label="At a glance" className="overflow-hidden rounded-xl border border-border bg-surface lg:order-3">
+    <section aria-label="At a glance" className="overflow-hidden rounded-xl border border-border bg-surface max-sm:order-3 lg:order-3">
       {/* The 1px gaps over the border colour are the dividers, so a row or a column can start anywhere. */}
       <dl className="grid grid-cols-2 gap-px bg-border sm:grid-cols-4 lg:flex lg:flex-col">
         {facts.map((fact) => (

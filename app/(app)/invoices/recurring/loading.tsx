@@ -1,10 +1,6 @@
-import { BillingListSkeleton } from "@/components/billing/skeletons";
+import { ListPageSkeleton } from "@/components/ui/skeleton";
 
-/** No status filters on this list — a back-link, the header, then the cards. */
+/** Recurring invoices in grey: title and New, search, the views, rows. */
 export default function RecurringLoading() {
-  return (
-    <div className="flex flex-col gap-6">
-      <BillingListSkeleton cards={3} />
-    </div>
-  );
+  return <ListPageSkeleton views={4} rows={3} />;
 }

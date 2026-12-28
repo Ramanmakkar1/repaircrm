@@ -14,6 +14,7 @@ import type { SwitcherLocation } from "./location-switcher";
 import { WorkspaceControls } from "./workspace-controls";
 import type { CurrentUser } from "./user-menu";
 import { InstallProvider } from "@/components/pwa/install-provider";
+import { OfflineBar } from "@/components/shell/offline-bar";
 import { MobileNavigation } from "./mobile-navigation";
 import { AppSidebar } from "./app-sidebar";
 import { AttentionProvider } from "./attention-provider";
@@ -132,6 +133,7 @@ export function AppShell({
               >
                 <WorkspaceControls user={user} locations={locations} currentLocationId={currentLocationId} prefs={prefs} onSearch={() => setSearchOpen(true)} />
               </div>
+              <OfflineBar />
               {/* Bottom padding (--rf-dock-space, globals.css) leaves room under the last row and a page's Save button. */}
               <main
                 data-till={till ? "true" : undefined}
@@ -168,7 +170,7 @@ export function AppShell({
           showMoney={user.role !== "TECH"}
           simple={prefs.simple}
         />
-        <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} showMoney={user.role !== "TECH"} />
+        <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} role={user.role} />
         {/* j/k down a list, Enter to open. Renders nothing; finds its rows by
             the attribute RowLink emits, so no list has to opt in. */}
         <ListKeyboardNav />

@@ -231,8 +231,10 @@ describe("marketing in plain words", () => {
 describe("other dates in the scope", () => {
   it("dates an old enquiry on the shop's calendar", () => {
     // Created 8:30 PM Sep 1 in Edmonton (02:30 UTC Sep 2).
-    expect(leadAge(at("2026-09-02T02:30:00Z"), at("2026-10-04T17:00:00Z"), EDMONTON)).toBe("Sep 1, 2026");
-    expect(leadAge(at("2026-10-04T16:00:00Z"), at("2026-10-04T17:00:00Z"), EDMONTON)).toBe("1h ago");
+    expect(leadAge(at("2026-09-02T02:30:00Z"), at("2026-10-04T17:00:00Z"), EDMONTON)).toBe("Sep 1");
+    // Another year is said.
+    expect(leadAge(at("2025-09-02T02:30:00Z"), at("2026-10-04T17:00:00Z"), EDMONTON)).toBe("Sep 1, 2025");
+    expect(leadAge(at("2026-10-04T16:00:00Z"), at("2026-10-04T17:00:00Z"), EDMONTON)).toBe("1 hour ago");
   });
 
   it("writes the reminder's 'when' on the shop's clock and calendar", () => {

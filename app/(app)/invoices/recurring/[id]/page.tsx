@@ -10,7 +10,7 @@ import { readUiPrefs } from "@/lib/prefs";
 import { safeTimeZone } from "@/lib/dashboard/logic";
 import { taxLabel } from "@/lib/tax";
 import { primaryPhone } from "@/components/customers/customer-facts";
-import { BillSummary } from "@/components/billing/bill-hero";
+import { BillSummary, PinnedAction } from "@/components/billing/bill-hero";
 import { EmptyLines, LineList, Section, TotalsBlock, type TotalRow as BillTotalRow } from "@/components/billing/bill-lines";
 import { DocumentGrid, InvoiceCard } from "@/components/billing/document-cards";
 import { shopNow, shopWall } from "@/components/billing/shop-clock";
@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
+import { ShortLabel } from "@/components/ui/page-header";
 import { ObjectHeader } from "@/components/ui/object-header";
 import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/table";
 import { cn } from "@/components/ui/cn";
@@ -146,7 +147,7 @@ export default async function ScheduleDetailPage({
       />,
       <Link key="list" href="/invoices/recurring" data-touch-control className={TILE_CLASS}>
         <ICONS.recurring aria-hidden />
-        All recurring invoices
+        <ShortLabel short="All">All recurring invoices</ShortLabel>
       </Link>,
     ];
 
@@ -248,6 +249,12 @@ export default async function ScheduleDetailPage({
                 </DocumentGrid>
               )}
             </Section>
+
+            {schedule.lines.length > 0 ? (
+              <PinnedAction>
+                <RunNowButton scheduleId={schedule.id} label="Bill now" confirm={whatHappens} className="h-12 w-full text-[15px]" />
+              </PinnedAction>
+            ) : null}
 
             {role === "OWNER" ? (
               <Section title="Remove it">

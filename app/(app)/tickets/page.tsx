@@ -14,7 +14,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { ACTIONS } from "@/components/ui/icons";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader, ShortLabel } from "@/components/ui/page-header";
 import { ICONS } from "@/components/ui/icons";
 import { RecordGrid } from "@/components/ui/record-card";
 import { TicketCard } from "@/components/tickets/ticket-card";
@@ -196,15 +196,26 @@ export default async function TicketsPage({
   // The Board/List switch, the same in every header so switching views never
   // moves it. New repair is not repeated here: it is in the till's top bar on
   // every screen (components/shell/workspace-controls.tsx).
-  const viewActions = (current: "board" | "list") => (
-    <RepairsViewSwitch
-      view={current}
-      // The board shows every open repair, so it drops a status lens; the
-      // list keeps everything the board was filtered by.
-      boardHref={ticketsHref({ ...filters, status: "open", view: "board" }, 1)}
-      listHref={ticketsHref({ ...filters, view: "list" }, 1)}
-      easy={simple}
-    />
+  const viewActions = (current: "board" | "list", welcome = false) => (
+    <>
+      <RepairsViewSwitch
+        view={current}
+        // The board shows every open repair, so it drops a status lens; the
+        // list keeps everything the board was filtered by.
+        boardHref={ticketsHref({ ...filters, status: "open", view: "board" }, 1)}
+        listHref={ticketsHref({ ...filters, view: "list" }, 1)}
+        easy={simple}
+      />
+      {/* From a tablet up the bar above already says "New repair" in words, and an empty shop's welcome is its own one button. */}
+      {welcome ? null : (
+        <Button asChild className="sm:hidden">
+          <Link href="/tickets/new">
+            <ACTIONS.add />
+            <ShortLabel short="New">New repair</ShortLabel>
+          </Link>
+        </Button>
+      )}
+    </>
   );
 
   // ------------------------------------------------------------- board ---
@@ -265,11 +276,11 @@ export default async function TicketsPage({
           : ticketsHref({ ...filters, q: "", tech: "all", problemType: "all", due: "all", customerId: "" }, 1);
 
     return (
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3 sm:gap-5">
         <PageHeader
           title={<AreaName href="/tickets" fallback="Repairs" />}
-          description={boardSummary({ open: counts.open, ready, late: lateCount })}
-          actions={viewActions("board")}
+          description={boardEmpty?.action === "new" ? undefined : boardSummary({ open: counts.open, ready, late: lateCount })}
+          actions={viewActions("board", boardEmpty?.action === "new")}
         />
 
         <div className="flex flex-col gap-3">
@@ -597,7 +608,7 @@ export default async function TicketsPage({
           total={total}
           q={q}
           tabs={easyTabs}
-          actions={viewActions("list")}
+          actions={viewActions("list", total === 0 && empty.action === "new")}
           searchFields={pickupSearchFields(filters)}
           clearHref={filterHref({ q: "" })}
           repairsHref={clearHref}
@@ -618,22 +629,21 @@ export default async function TicketsPage({
     }
 
     return (
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3 sm:gap-5">
         <PageHeader
           title={<AreaName href="/tickets" fallback="Repairs" />}
           description={boardSummary({ open: counts.open, ready: statusRows.reduce((sum, row) => sum + (isReadyForPickup(row.status) ? row._count._all : 0), 0), late: overdueCount })}
-          actions={viewActions("list")}
+          actions={viewActions("list", total === 0 && empty.action === "new")}
         />
 
         <div className="flex flex-col gap-3">
-          {easyTabs}
-
           <TicketToolbar
             simple
             values={filters}
             problemTypes={problems.map((p) => p.problemType)}
             techs={techs}
           />
+          {easyTabs}
           {searchAll}
         </div>
 
@@ -678,7 +688,7 @@ export default async function TicketsPage({
     <div className="flex flex-col gap-5">
       <PageHeader
         title={<AreaName href="/tickets" fallback="Repairs" />}
-        actions={viewActions("list")}
+        actions={viewActions("list", total === 0 && empty.action === "new")}
       />
 
       <div className="flex flex-col gap-3">

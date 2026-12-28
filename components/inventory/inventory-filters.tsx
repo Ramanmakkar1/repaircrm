@@ -165,7 +165,8 @@ export function InventoryFilters({
         <Button
           type="button"
           variant="ghost"
-          className={easy ? "h-11 px-3.5 text-[14px] pointer-coarse:h-12" : undefined}
+          // On a phone the box has its own x and the All chip is right below: a row of its own only for a chosen group or category.
+          className={cn(easy && "h-11 px-3.5 text-[14px] pointer-coarse:h-12", category === "" && (group === "" || group === "all") && "max-sm:hidden")}
           onClick={() => {
             setValue("");
             go({ reset: true });

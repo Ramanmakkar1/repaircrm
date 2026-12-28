@@ -18,13 +18,13 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-accent text-accent-foreground shadow-xs hover:bg-accent-hover",
+          "bg-accent text-accent-foreground shadow-xs hover:bg-accent-hover active:bg-accent-hover",
         outline:
-          "border border-border-strong bg-surface text-foreground shadow-xs hover:bg-surface-hover",
-        ghost: "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
-        soft: "bg-accent-soft text-accent-soft-foreground hover:brightness-[0.96]",
+          "border border-border-strong bg-surface text-foreground shadow-xs hover:bg-surface-hover active:bg-surface-hover",
+        ghost: "text-muted-foreground hover:bg-surface-hover hover:text-foreground active:bg-surface-hover",
+        soft: "bg-accent-soft text-accent-soft-foreground hover:brightness-[0.96] active:brightness-[0.92]",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive-hover",
+          "bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive-hover active:bg-destructive-hover",
       },
       // `pointer-coarse:min-h-*`: a finger gets a 44px target on phones and
       // counter tablets. A MINIMUM, because tailwind-merge does not see a

@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ChevronDown, Loader2 } from "lucide-react";
+import { AlertCircle, ChevronDown, Loader2, Phone } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button, type ButtonProps } from "@/components/ui/button";
@@ -28,6 +29,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/components/ui/cn";
+import { ShortLabel } from "@/components/ui/page-header";
+import type { BulkResult } from "@/lib/bulk";
+import { MESSAGING_SETTINGS } from "@/lib/comms/status";
+import { copyText } from "./send-links";
 import { TILE_CLASS } from "./tile-style";
 import {
   channelBlockedReason,
@@ -67,12 +72,15 @@ export function SendDocumentDialog({
   doc,
   previewAction,
   sendAction,
+  handedOverAction,
   size,
   appearance = "default",
 }: {
   doc: SendDocument;
   previewAction: (input: SendRequest) => Promise<SendPreviewState>;
   sendAction: (input: SendRequest) => Promise<SendResultState>;
+  /** Marks a draft as sent because staff are handing it over themselves. */
+  handedOverAction?: (id: string) => Promise<BulkResult>;
   /** Detail-page action rows run at `sm`; everywhere else keeps the default. */
   size?: ButtonProps["size"];
   /**
@@ -94,6 +102,7 @@ export function SendDocumentDialog({
   const emailBlocked = channelBlockedReason("EMAIL", doc);
   const smsBlocked = channelBlockedReason("SMS", doc);
   const nothingAvailable = Boolean(emailBlocked) && Boolean(smsBlocked);
+  const switchedOff = doc.emailOn === false && doc.smsOn === false;
 
   const [open, setOpen] = React.useState(false);
   const [subject, setSubject] = React.useState(doc.defaultSubject);
@@ -206,7 +215,7 @@ export function SendDocumentDialog({
             onClick={() => openWith({ email: !emailBlocked, sms: Boolean(emailBlocked) })}
           >
             <ACTIONS.send aria-hidden />
-            {doc.alreadySent ? "Send again" : "Send"}
+            {doc.alreadySent ? <ShortLabel short="Send">Send again</ShortLabel> : "Send"}
           </button>
           {/* Opens on the text channel. A customer who cannot be texted lands on
               the dialog's own row saying why, in words, rather than a dead tile. */}
@@ -321,12 +330,17 @@ export function SendDocumentDialog({
           <DialogHeader>
             <DialogTitle>Send {doc.label}</DialogTitle>
             <DialogDescription>
-              To {doc.customerName}. You are looking at exactly what they will
-              receive.
+              {nothingAvailable && doc.instead
+                ? `To ${doc.customerName}.`
+                : `To ${doc.customerName}. You are looking at exactly what they will receive.`}
             </DialogDescription>
           </DialogHeader>
 
-          {nothingAvailable ? (
+          {nothingAvailable && doc.instead ? (
+            <HandOver doc={doc} instead={doc.instead} switchedOff={switchedOff} reasons={[emailBlocked, smsBlocked]} handedOverAction={handedOverAction} onDone={() => { setOpen(false); router.refresh(); }} />
+          ) : null}
+
+          {nothingAvailable && !doc.instead ? (
             <div
               role="alert"
               className="flex items-start gap-2.5 rounded-md border border-destructive/40 bg-destructive-soft px-4 py-3 text-sm font-medium text-destructive"
@@ -340,7 +354,7 @@ export function SendDocumentDialog({
             </div>
           ) : null}
 
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className={cn("grid gap-5 lg:grid-cols-2", nothingAvailable && doc.instead && "hidden")}>
             {/* ------------------------------------------------- compose */}
             <div className="flex flex-col gap-4">
               <ChannelRow
@@ -466,7 +480,7 @@ export function SendDocumentDialog({
             </div>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className={cn(nothingAvailable && doc.instead && "hidden")}>
             <Button
               type="button"
               variant="outline"
@@ -504,6 +518,92 @@ export function SendDocumentDialog({
 // ---------------------------------------------------------------------------
 // Pieces
 // ---------------------------------------------------------------------------
+
+/**
+ * Nothing can be sent from here, so this is what to do instead. A draft's link
+ * does not open for the customer, so handing one over marks it as sent, and the
+ * button says so.
+ */
+function HandOver({
+  doc,
+  instead,
+  switchedOff,
+  reasons,
+  handedOverAction,
+  onDone,
+}: {
+  doc: SendDocument;
+  instead: NonNullable<SendDocument["instead"]>;
+  switchedOff: boolean;
+  reasons: (string | null)[];
+  handedOverAction?: (id: string) => Promise<BulkResult>;
+  onDone: () => void;
+}) {
+  const [busy, setBusy] = React.useState(false);
+  const draft = !doc.alreadySent;
+  const button = "h-11 w-full justify-start pointer-coarse:h-12";
+
+  async function copy() {
+    setBusy(true);
+    // Copied first: a phone only allows it straight after the tap.
+    const copied = await copyText(instead.viewUrl);
+    if (!copied) {
+      setBusy(false);
+      toast.error("Couldn't copy the link. Print it instead.");
+      return;
+    }
+    if (draft && handedOverAction) {
+      const marked = await handedOverAction(doc.id);
+      setBusy(false);
+      if (!marked.ok) {
+        toast.error(marked.error);
+        return;
+      }
+      toast.success("Link copied and marked as sent. Paste it to the customer.");
+    } else {
+      setBusy(false);
+      toast.success("Link copied. Paste it to the customer.");
+    }
+    onDone();
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <p role="status" className="text-body leading-relaxed">
+        {switchedOff
+          ? "Email and texts are switched off for now, so this cannot be sent from here. Give it to them another way:"
+          : `This cannot be sent from here. ${reasons.filter(Boolean).join(" ")} Give it to them another way:`}
+      </p>
+      <div className="flex flex-col gap-2">
+        <Button type="button" className={button} disabled={busy} onClick={() => void copy()}>
+          {busy ? <Loader2 className="animate-spin" /> : <ACTIONS.copyLink />}
+          {draft && handedOverAction ? "Copy link and mark as sent" : "Copy link"}
+        </Button>
+        <Button asChild variant="outline" className={button}>
+          <Link href={instead.printHref} target="_blank">
+            <ACTIONS.print /> Print it
+          </Link>
+        </Button>
+        {instead.phone ? (
+          <Button asChild variant="outline" className={button}>
+            <a href={`tel:${instead.phone.replace(/[^+\d]/g, "")}`}>
+              <Phone aria-hidden /> Call {instead.phone}
+            </a>
+          </Button>
+        ) : null}
+      </div>
+      {instead.owner && (doc.emailOn === false || doc.smsOn === false) ? (
+        <p className="text-[14px] text-muted-foreground">
+          To send from here, set up messages in{" "}
+          <Link href={MESSAGING_SETTINGS} className="font-semibold text-accent-soft-foreground underline underline-offset-4">
+            Settings, Messaging
+          </Link>
+          .
+        </p>
+      ) : null}
+    </div>
+  );
+}
 
 function ChannelRow({
   icon: Icon,

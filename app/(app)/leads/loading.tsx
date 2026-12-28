@@ -1,15 +1,6 @@
-import { RecordCardsSkeleton, PageHeaderSkeleton } from "@/components/ui/skeleton";
+import { ListPageSkeleton } from "@/components/ui/skeleton";
 
-/**
- * The inbox groups a status count over every lead in the shop before it can
- * light a single filter pill, so the pills and the card grid go up first.
- */
+/** Enquiries in grey: title and New, search, the views, rows. */
 export default function LeadsLoading() {
-  return (
-    <div className="flex flex-col gap-6">
-      <PageHeaderSkeleton filters={6} />
-
-      <RecordCardsSkeleton count={6} />
-    </div>
-  );
+  return <ListPageSkeleton views={5} rows={6} />;
 }

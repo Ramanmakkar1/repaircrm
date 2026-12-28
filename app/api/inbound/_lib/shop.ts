@@ -1,3 +1,5 @@
+import { Prisma } from "@prisma/client";
+
 import { db } from "@/lib/db";
 import { emailAddress, phoneDigits } from "./inbound";
 
@@ -11,8 +13,8 @@ import { emailAddress, phoneDigits } from "./inbound";
  *
  * EMAIL   `Shop.settings.inboundEmail`, set by the owner in Settings →
  *         Messaging → Inbound. Matched against every recipient on the message.
- * SMS     `TWILIO_FROM`, i.e. the number this deployment sends from and
- *         therefore the number customers reply to.
+ * SMS     every shop shares one number, so it is matched by who has been
+ *         texting this phone: see resolveShopBySms.
  *
  * SINGLE-SHOP FALLBACK. When the deployment holds exactly one shop, an
  * unmatched message goes to it. That is not laziness: a single-tenant install
@@ -31,7 +33,7 @@ export function readInboundEmail(settings: unknown): string {
 }
 
 export type ShopResolution =
-  | { ok: true; shopId: string; matched: "configured" | "single-shop" }
+  | { ok: true; shopId: string; matched: "configured" | "single-shop" | "last-texted" | "only-customer" }
   | { ok: false; reason: string };
 
 /**
@@ -75,34 +77,51 @@ export async function resolveShopByEmail(
   };
 }
 
-export async function resolveShopBySms(to: string): Promise<ShopResolution> {
-  const twilioFrom = process.env.TWILIO_FROM?.trim();
-
+/**
+ * Which shop a text is for.
+ *
+ * Every shop on this server texts from the same number, so the number it was
+ * sent TO says nothing. What does say something is who has been talking to
+ * this phone:
+ *
+ *   1. the shop that most recently texted it (a text that really went out);
+ *   2. if no shop has, the one shop with this phone on a customer;
+ *   3. otherwise nobody: the caller hands it to the platform operator rather
+ *      than guess, because a wrong guess shows one shop's customer to another.
+ */
+export async function resolveShopBySms(from: string): Promise<ShopResolution> {
   const shops = await db.shop.findMany({
     select: { id: true },
     orderBy: { createdAt: "asc" },
+    take: 2,
   });
-
   if (shops.length === 0) return { ok: false, reason: "no shops" };
+  if (shops.length === 1) return { ok: true, shopId: shops[0].id, matched: "single-shop" };
 
-  // One number per deployment today, so a match on TWILIO_FROM identifies the
-  // install rather than a particular shop — with several shops there is no way
-  // to tell them apart from a number they all share, and we say so instead of
-  // picking one.
-  if (twilioFrom && phoneDigits(to) === phoneDigits(twilioFrom)) {
-    if (shops.length === 1) {
-      return { ok: true, shopId: shops[0].id, matched: "configured" };
-    }
-    return {
-      ok: false,
-      reason:
-        "TWILIO_FROM is shared by several shops — give each shop its own number and deployment",
-    };
-  }
+  const digits = phoneDigits(from);
+  if (digits.length < 7) return { ok: false, reason: "The sender's number is hidden or too short to match." };
 
-  if (shops.length === 1) {
-    return { ok: true, shopId: shops[0].id, matched: "single-shop" };
-  }
+  const [last] = await db.$queryRaw<{ shopId: string }[]>(Prisma.sql`
+    SELECT "shopId" FROM "CommunicationLog"
+    WHERE "type" = 'SMS' AND "direction" = 'OUT' AND "status" = 'sent'
+      AND right(regexp_replace("to", '\\D', '', 'g'), 10) = ${digits}
+    ORDER BY "createdAt" DESC
+    LIMIT 1
+  `);
+  if (last) return { ok: true, shopId: last.shopId, matched: "last-texted" };
 
-  return { ok: false, reason: "no shop uses that number" };
+  const owners = await db.$queryRaw<{ shopId: string }[]>(Prisma.sql`
+    SELECT DISTINCT "shopId" FROM "Customer"
+    WHERE right(regexp_replace(COALESCE("mobile", ''), '\\D', '', 'g'), 10) = ${digits}
+       OR right(regexp_replace(COALESCE("phone", ''), '\\D', '', 'g'), 10) = ${digits}
+    LIMIT 2
+  `);
+  if (owners.length === 1) return { ok: true, shopId: owners[0].shopId, matched: "only-customer" };
+
+  return {
+    ok: false,
+    reason: owners.length === 0
+      ? "No shop has texted this number or has it on a customer."
+      : "More than one shop has this customer and none has texted them.",
+  };
 }

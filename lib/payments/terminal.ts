@@ -38,7 +38,7 @@ import { refundAwareTotals } from "@/components/billing/refund-math";
 import { db } from "@/lib/db";
 
 import { currencySupported, paymentsCurrency, paymentsLive } from "./config";
-import { accountFor } from "./account";
+import { accountFor, previousStripeAccount, STRIPE_LEFT, TERMINAL_LOCATION_KEY } from "./account";
 import { invoicePaymentKey } from "./invoice-key";
 import { settleStripePayment, type SettleOutcome } from "./settle";
 import {
@@ -62,7 +62,9 @@ export function readTerminalLocationId(
   if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
     return null;
   }
-  const value = (settings as Record<string, unknown>).stripeTerminalLocationId;
+  // Made on an account this shop has disconnected from: not usable until it is back.
+  if (previousStripeAccount(settings)) return null;
+  const value = (settings as Record<string, unknown>)[TERMINAL_LOCATION_KEY];
   return typeof value === "string" && value ? value : null;
 }
 
@@ -80,7 +82,7 @@ function withTerminalLocation(
     current && typeof current === "object" && !Array.isArray(current)
       ? { ...(current as Record<string, unknown>) }
       : {};
-  return { ...base, stripeTerminalLocationId: locationId } as Prisma.InputJsonValue;
+  return { ...base, [TERMINAL_LOCATION_KEY]: locationId } as Prisma.InputJsonValue;
 }
 
 // ---------------------------------------------------------------------------
@@ -116,6 +118,7 @@ export async function ensureTerminalLocation(
   });
   if (!shop) return { ok: false, reason: "That shop no longer exists." };
 
+  if (previousStripeAccount(shop.settings)) return { ok: false, reason: STRIPE_LEFT };
   const existing = readTerminalLocationId(shop.settings);
   if (existing) return { ok: true, locationId: existing };
 
@@ -434,10 +437,11 @@ export async function registerSimulatedReader(input: {
 /**
  * A short-lived token the browser's terminal.js exchanges for a reader session.
  *
- * Deliberately not scoped to a location: the JS SDK discovers readers on the
- * local network (or the simulated one in test mode), and pinning the token to
- * a location would break a shop that has a reader but has not been through
- * registration yet.
+ * SCOPED TO THIS SHOP'S LOCATION. Shops without their own Stripe account share
+ * the platform's, and an unscoped token there lists every shop's readers: one
+ * till was offered, and could charge on, another shop's machine. A reader can
+ * only be registered to a location, and the till offers the reader only once
+ * the shop has one, so nothing that works today needs an unscoped token.
  */
 export async function createConnectionToken(
   shopId: string,
@@ -446,10 +450,14 @@ export async function createConnectionToken(
     return { ok: false, reason: "Online payments are not configured." };
   }
 
+  const shop = await db.shop.findUnique({ where: { id: shopId }, select: { settings: true } });
+  const location = readTerminalLocationId(shop?.settings);
+  if (!location) return { ok: false, reason: "This shop has no card readers set up." };
+
   const account = await accountFor(shopId);
   const result = await stripeFetch<{ secret?: string }>(
     "/v1/terminal/connection_tokens",
-    { method: "POST", account, body: {} },
+    { method: "POST", account, body: { location } },
   );
   if (!result.ok) return { ok: false, reason: result.message };
   if (!result.data.secret) {

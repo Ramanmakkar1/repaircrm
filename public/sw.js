@@ -34,7 +34,7 @@
  * Without the bump a browser would keep serving whatever the old worker cached.
  */
 
-const VERSION = "v5";
+const VERSION = "v6";
 const CACHE = `repairpilot-${VERSION}`;
 
 /** Fetched during install, alongside whatever the offline page itself needs. */
@@ -132,6 +132,12 @@ self.addEventListener("fetch", (event) => {
   // given URL's bytes never change. A cache hit is always correct.
   if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith(cacheFirst(request));
+    return;
+  }
+
+  // The offline page's own pictures: from the network, or the copy kept for it.
+  if (PRECACHE.includes(url.pathname) && request.mode !== "navigate") {
+    event.respondWith(fetch(request).catch(async () => (await caches.match(url.pathname)) ?? Response.error()));
     return;
   }
 

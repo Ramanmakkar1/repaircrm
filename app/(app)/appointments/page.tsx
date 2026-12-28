@@ -36,6 +36,7 @@ import { StaffMenu } from "@/components/appointments/staff-menu";
 import { TodayStrip } from "@/components/appointments/today-strip";
 import { WeekGrid } from "@/components/appointments/week-grid";
 import { FilterChips, FilterTabs } from "@/components/ui/filter-tabs";
+import { PeriodNav } from "@/components/ui/period-nav";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -431,12 +432,13 @@ export default async function AppointmentsPage({
   const strip = stripDays({ days: week, appointments, now, zone, selectedKey: view === "day" ? toDateParam(anchor) : null });
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3 sm:gap-5">
       {header}
 
       <div className="flex flex-col gap-3">
         {/* One row on the counter tablet: the views, what is on screen, and the arrows. */}
         <div className="flex flex-wrap items-center gap-3">
+          <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
           <FilterTabs
             aria-label="Calendar views"
             className="pb-0"
@@ -446,14 +448,25 @@ export default async function AppointmentsPage({
               { label: "Calendar", href: calendarHref({ view: "calendar" }), active: view === "calendar" },
             ]}
           />
-          <h2 className="order-last w-full text-[16px] font-semibold tracking-tight lg:order-none lg:w-auto lg:flex-1 lg:text-center">
+          <StaffMenu chips={staffChips} compact className="sm:hidden" />
+          </div>
+          <PeriodNav
+            className="w-full sm:hidden"
+            title={view === "day" ? format(anchor, "EEE, MMM d") : title}
+            prevHref={prevHref}
+            nextHref={nextHref}
+            homeHref={calendarHref({ date: null })}
+            atHome={view === "day" ? anchorIsToday : weekHasToday}
+            unit={view === "day" ? "day" : "week"}
+          />
+          <h2 className="order-last w-full text-[16px] font-semibold tracking-tight max-sm:sr-only lg:order-none lg:w-auto lg:flex-1 lg:text-center">
             {title}
           </h2>
           {/* From a laptop up the staff filter is one button here, not a row of its own. */}
           <div className="hidden xl:block">
             <StaffMenu chips={staffChips} />
           </div>
-          <div className="w-full sm:ml-auto sm:w-auto xl:ml-0">
+          <div className="max-sm:hidden sm:ml-auto sm:w-auto xl:ml-0">
             <CalendarNav
               title={title}
               prevHref={prevHref}
@@ -467,7 +480,7 @@ export default async function AppointmentsPage({
 
         {/* The Calendar's own column heads already name the days, so the strip is for Day and Week. */}
         {view !== "calendar" ? <DayStrip days={strip} dayHref={dayHref} /> : null}
-        <StaffChips chips={staffChips} className="xl:hidden" />
+        <StaffChips chips={staffChips} className="max-sm:hidden xl:hidden" />
       </div>
 
       {/* Browsing another week: today's visits are still one line away. */}

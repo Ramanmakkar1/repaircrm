@@ -46,6 +46,8 @@ beforeEach(() => {
   resetDb();
   auth.role = "OWNER";
   handlers["invoice.update"] = () => ({});
+  handlers["$queryRaw"] = () => [{ id: "inv_1" }];
+  handlers["stockAdjustment.groupBy"] = () => [];
   handlers["timeEntry.updateMany"] = () => ({ count: 0 });
   handlers["ticketCharge.updateMany"] = () => ({ count: 2 });
 });
@@ -72,6 +74,22 @@ describe("voiding an invoice frees the repair's charges", () => {
     handlers["invoice.findFirst"] = () => invoiceRow({ status: "VOID" });
     await voidInvoiceAction(form("inv_1"));
     expect(callsTo("ticketCharge.updateMany")).toEqual([]);
+  });
+
+  it("puts back the counted stock a quote took out, once, in this shop", async () => {
+    handlers["invoice.findFirst"] = () => invoiceRow();
+    handlers["stockAdjustment.groupBy"] = () => [{ productId: "p1", _sum: { delta: -3 } }, { productId: "p2", _sum: { delta: 0 } }];
+    handlers["product.updateMany"] = () => ({ count: 1 });
+    handlers["stockAdjustment.create"] = () => ({});
+    await voidInvoiceAction(form("inv_1"));
+    expect(callsTo("stockAdjustment.groupBy")[0].args.where).toMatchObject({ shopId: "shop_1", reason: { endsWith: "→ invoice #1020" } });
+    expect(callsTo("product.updateMany").map((call) => call.args)).toEqual([{ where: { id: "p1", shopId: "shop_1" }, data: { stockQty: { increment: 3 } } }]);
+
+    // A second press finds it already void under the lock.
+    let reads = 0;
+    handlers["invoice.findFirst"] = () => invoiceRow({ status: reads++ === 0 ? "SENT" : "VOID" });
+    await voidInvoiceAction(form("inv_1"));
+    expect(callsTo("product.updateMany")).toHaveLength(1);
   });
 
   it("only the owner can void", async () => {

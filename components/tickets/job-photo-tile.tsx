@@ -21,6 +21,7 @@ export function JobPhotoTile({ ticketId }: { ticketId: string }) {
   const picker = React.useRef<HTMLInputElement>(null);
 
   const label = uploading ? "Uploading…" : "Add photo";
+  const short = uploading ? undefined : "Photo";
 
   return (
     <PhotoCaptureDialog
@@ -28,7 +29,7 @@ export function JobPhotoTile({ ticketId }: { ticketId: string }) {
       onCapture={(file) => void upload([file])}
       trigger={
         <button type="button" className={cn(TILE_CLASS, "disabled:opacity-50")} disabled={uploading}>
-          <TileFace icon={Camera} label={label} />
+          <TileFace icon={Camera} label={label} short={short} />
         </button>
       }
       fallback={
@@ -39,7 +40,7 @@ export function JobPhotoTile({ ticketId }: { ticketId: string }) {
             disabled={uploading}
             onClick={() => picker.current?.click()}
           >
-            <TileFace icon={Camera} label={label} />
+            <TileFace icon={Camera} label={label} short={short} />
           </button>
           <input
             ref={picker}

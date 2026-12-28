@@ -22,7 +22,7 @@ import type { StaffChip } from "./staff-chips";
  * still deep-linkable and the chosen one carries `aria-current`. Tinted once a
  * person is chosen, like every secondary filter.
  */
-export function StaffMenu({ chips, className }: { chips: StaffChip[]; className?: string }) {
+export function StaffMenu({ chips, className, compact = false }: { chips: StaffChip[]; className?: string; /** A phone: the icon, and the person's initials once one is chosen. */ compact?: boolean }) {
   if (chips.length <= 2) return null;
   const active = chips.find((chip) => chip.active) ?? chips[0];
   const filtered = active.key !== "all";
@@ -40,8 +40,9 @@ export function StaffMenu({ chips, className }: { chips: StaffChip[]; className?
           )}
         >
           <Users aria-hidden className={filtered ? undefined : "text-muted-foreground"} />
-          <span className={cn("font-medium", filtered ? undefined : "text-muted-foreground")}>Staff:</span>
-          <span className="min-w-0 truncate">{active.label}</span>
+          <span className={cn("font-medium", filtered ? undefined : "text-muted-foreground", compact && "sr-only")}>Staff:</span>
+          {compact && filtered && active.key !== "unassigned" ? <span aria-hidden>{initialsOf(active.label)}</span> : null}
+          <span className={cn("min-w-0 truncate", compact && "sr-only")}>{active.label}</span>
           <ChevronDown aria-hidden className="text-muted-foreground" />
         </Button>
       </DropdownMenuTrigger>

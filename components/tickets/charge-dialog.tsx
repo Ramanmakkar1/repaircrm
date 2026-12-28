@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useActionState } from "react";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -63,7 +64,11 @@ export function ChargeDialog({
   charge,
   trigger,
   warranty = false,
+  open: openProp,
+  onOpenChange,
 }: {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   ticketId: string;
   products: ProductOption[];
   charge?: ChargeDraft;
@@ -75,7 +80,9 @@ export function ChargeDialog({
   warranty?: boolean;
 }) {
   const isEdit = charge !== undefined;
-  const [open, setOpen] = React.useState(false);
+  const [ownOpen, setOwnOpen] = React.useState(false);
+  const open = openProp ?? ownOpen;
+  const setOpen = onOpenChange ?? setOwnOpen;
 
   const [productId, setProductId] = React.useState("none");
   const [description, setDescription] = React.useState(charge?.description ?? "");
@@ -126,7 +133,7 @@ export function ChargeDialog({
         <DialogHeader>
           <DialogTitle>{isEdit ? "Edit charge" : "Add charge"}</DialogTitle>
           <DialogDescription>
-            Parts and labour accrued on this repair, ready to pull onto an invoice.
+            A part or labour. It goes on the customer’s bill.
           </DialogDescription>
         </DialogHeader>
 
@@ -274,8 +281,26 @@ export function AddChargeButton({
   products: ProductOption[];
   warranty?: boolean;
 }) {
+  // The screen's big "Add a charge" lands here with ?charge=1 and the form already open: one tap, not two.
+  const params = useSearchParams();
+  const asked = params?.get("charge") === "1";
+  const [open, setOpen] = React.useState(asked);
+  const [seen, setSeen] = React.useState(asked);
+  if (seen !== asked) {
+    setSeen(asked);
+    if (asked) setOpen(true);
+  }
   return (
     <ChargeDialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next || !asked) return;
+        // Leave the address as the plain Money tab, so the next press (or a reload) starts clean.
+        const url = new URL(window.location.href);
+        url.searchParams.delete("charge");
+        window.history.replaceState(null, "", url);
+      }}
       ticketId={ticketId}
       products={products}
       warranty={warranty}

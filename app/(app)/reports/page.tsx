@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 
 import { ACTIONS, ICONS } from "@/components/ui/icons";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader, ShortLabel } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
@@ -199,10 +199,10 @@ export default async function ReportsPage({
     // Shown to every role: keeping a promise is not a money question.
     {
       label: "Repairs ready on time",
-      value: onTime.pct === null ? "—" : `${onTime.pct}%`,
+      value: onTime.pct === null ? "None yet" : `${onTime.pct}%`,
       hint:
         onTime.withDue === 0
-          ? "no finished repairs had a promised date yet"
+          ? "shows once a repair with a promised date is finished"
           : `${onTime.onTime} of ${onTime.withDue} were ready by the promised day`,
       icon: CalendarCheck,
       tone: "ready" as const,
@@ -230,7 +230,9 @@ export default async function ReportsPage({
             hint:
               throughput.created - throughput.resolved > 0
                 ? `${throughput.created - throughput.resolved} more came in than went back out`
-                : "the bench kept up with the counter",
+                : throughput.resolved > 0
+                  ? "the bench kept up with the counter"
+                  : "none in this period",
             icon: CircleCheckBig,
             tone: "success" as const,
             href: "/tickets?status=Resolved",
@@ -239,7 +241,7 @@ export default async function ReportsPage({
           {
             label: "Typical time to fix",
             value:
-              resolveTime.count === 0 ? "—" : formatDuration(resolveTime.medianMs),
+              resolveTime.count === 0 ? "None yet" : formatDuration(resolveTime.medianMs),
             hint:
               resolveTime.count === 0
                 ? "nothing finished in this period"
@@ -610,7 +612,7 @@ export default async function ReportsPage({
           <Button variant="outline" asChild>
             <a href={`/api/exports/payments.csv${range}`}>
               <ACTIONS.download />
-              Export payments
+              <ShortLabel short="Export">Export payments</ShortLabel>
             </a>
           </Button>
         ) : undefined
@@ -622,13 +624,28 @@ export default async function ReportsPage({
   if (simple) {
     const primaryKpis = kpis.filter((kpi) => kpi.primary);
     const otherKpis = kpis.filter((kpi) => !kpi.primary);
+    // Said in one line under "Show more", not as a stack of empty boxes.
+    const emptyReports = money
+      ? [
+          money.invoices.raised === 0 && money.invoices.paid === 0 ? "Invoices" : null,
+          resolveTime.count === 0 ? "Time to fix" : null,
+          throughput.created === 0 && throughput.resolved === 0 ? "Repairs in and out" : null,
+          money.topProducts.length === 0 ? "Best-selling products" : null,
+          leaderboard.length === 0 ? "Who fixed what" : null,
+          money.refunds.length === 0 ? "Refunds" : null,
+        ].filter((name): name is string => name !== null)
+      : [];
     return (
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 sm:gap-5">
         {header}
 
         {/* The period on one row: the quick ranges, then your own dates as a small panel. */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <PeriodPills active={period.key} location={location?.id} />
+          <PeriodPills
+            active={period.key}
+            location={location?.id}
+            customHref={`/reports?${new URLSearchParams({ period: "custom", from: period.fromValue, to: period.toValue, ...(location ? { location: location.id } : {}) })}`}
+          />
           <DateRangeForm period={period} location={location?.id} simple />
         </div>
 
@@ -636,7 +653,9 @@ export default async function ReportsPage({
           <FigurePanel>
           <div
             className={cn(
-              "grid grid-cols-1 gap-px sm:grid-cols-2",
+              // Two across on a phone, the first number the full width when the count is odd: the page's figures fit one screen.
+              "grid grid-cols-2 gap-px",
+              primaryKpis.length % 2 === 1 && "max-sm:[&>*:first-child]:col-span-2",
               // Three big numbers: the third fills the second row at tablet width, no hole.
               primaryKpis.length === 3 ? "lg:grid-cols-3 sm:max-lg:[&>*:last-child]:col-span-2" : "lg:grid-cols-4",
             )}
@@ -653,15 +672,37 @@ export default async function ReportsPage({
 
         <div className="grid items-start gap-5 lg:grid-cols-2">
           {money ? (
+            // A card with nothing in it is left out; with no payments at all, one line says so and what to do.
             <>
-              {revenueCard}
-              {methodsCard}
-              {refundsCard}
+              {money.paymentCount === 0 && money.refundCents === 0 ? (
+                <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-surface px-4 py-3.5 lg:col-span-2">
+                  <p className="min-w-0 text-[14px] leading-snug text-muted-foreground">
+                    <span className="block font-semibold text-foreground">No payments in this period</span>
+                    {money.ar.count > 0
+                      ? `${formatCents(money.ar.totalCents)} is still owed on ${money.ar.count} unpaid invoice${money.ar.count === 1 ? "" : "s"}.`
+                      : "Take a payment and it shows here."}
+                  </p>
+                  <Button variant="outline" className="shrink-0" asChild>
+                    {money.ar.count > 0 ? <Link href="/invoices?status=unpaid">See unpaid</Link> : <Link href="/reports?period=last-90">Last 90 days</Link>}
+                  </Button>
+                </div>
+              ) : (
+                revenueCard
+              )}
+              {money.byMethod.length > 0 ? methodsCard : null}
+              {money.refunds.length > 0 ? refundsCard : null}
             </>
           ) : (
             <>
-              {throughputCard}
-              {resolveCard}
+              {throughput.created > 0 || throughput.resolved > 0 ? (
+                throughputCard
+              ) : (
+                <p className="rounded-xl border border-border bg-surface px-4 py-3.5 text-[14px] text-muted-foreground lg:col-span-2">
+                  <span className="block font-semibold text-foreground">No repairs in this period</span>
+                  Check a device in, or pick a longer period above.
+                </p>
+              )}
+              {resolveTime.count > 0 ? resolveCard : null}
             </>
           )}
         </div>
@@ -688,11 +729,14 @@ export default async function ReportsPage({
           <div className="mt-5 grid items-start gap-5 lg:grid-cols-2">
             {money ? (
               <>
-                {invoicesCard}
-                {resolveCard}
-                {throughputCard}
-                {productsCard}
-                {leaderboardCard}
+                {money.invoices.raised > 0 || money.invoices.paid > 0 ? invoicesCard : null}
+                {resolveTime.count > 0 ? resolveCard : null}
+                {throughput.created > 0 || throughput.resolved > 0 ? throughputCard : null}
+                {money.topProducts.length > 0 ? productsCard : null}
+                {leaderboard.length > 0 ? leaderboardCard : null}
+                {emptyReports.length > 0 ? (
+                  <p className="text-[14px] text-muted-foreground lg:col-span-2">Nothing in this period yet for: {emptyReports.join(", ").toLowerCase()}.</p>
+                ) : null}
               </>
             ) : (
               leaderboardCard

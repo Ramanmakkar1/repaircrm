@@ -22,6 +22,8 @@ import { ChipButton, Field, IconTile } from "@/components/tickets/intake/tiles";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { Input } from "@/components/ui/input";
+import { StickyActionBar } from "@/components/ui/sticky-action-bar";
+import { StepWords, stepClass } from "@/components/ui/step-line";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -184,28 +186,23 @@ export function CampaignFlow({
       <input type="hidden" name="subject" value={isSms ? "" : subject} />
       <input type="hidden" name="body" value={body} />
 
-      {/* The steps, as 40px tabs (48px under a finger): tap one to go back to it. The same stepper as Import. */}
-      <ol className="grid gap-2" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
-        {steps.map((label, index) => (
-          <li key={label}>
-            <button
-              type="button"
-              onClick={() => setStep(index)}
-              aria-current={index === step ? "step" : undefined}
-              className={cn(
-                "flex min-h-10 pointer-coarse:min-h-12 w-full items-center justify-center gap-2 rounded-lg border px-3 text-[14px] font-semibold transition-colors",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                index === step ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-foreground hover:border-ring",
-              )}
-            >
-              <span className={cn("flex size-6 items-center justify-center rounded-full text-[12px]", index === step ? "bg-accent-foreground text-accent" : "bg-surface-hover")}>
-                {index + 1}
-              </span>
-              {label}
-            </button>
-          </li>
-        ))}
-      </ol>
+      {/* The step line every flow uses: tap one to go back to it. */}
+      <nav aria-label="Steps">
+        <ol className="grid gap-2" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+          {steps.map((label, index) => (
+            <li key={label}>
+              <button
+                type="button"
+                onClick={() => setStep(index)}
+                aria-current={index === step ? "step" : undefined}
+                className={stepClass(index === step ? "current" : index < step ? "done" : "todo")}
+              >
+                <StepWords label={label} current={index === step} done={index < step} />
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
 
       {/* What stopped the save: it goes away by itself once fixed. */}
       {state.error || (missing && blocker) ? (
@@ -221,11 +218,11 @@ export function CampaignFlow({
             <h2 id="cf-start" className="text-lg font-semibold">What would you like to send?</h2>
             <p className="text-[14px] text-muted-foreground">Start from a message that is already written, or write your own.</p>
           </div>
-          {/* Rows from a tablet up (icon chip left, name and timing right, ~68px); a phone keeps the boxes. */}
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {/* Rows: the icon on the left, the name and its timing beside it. */}
+          <div className="grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
             {CAMPAIGN_TEMPLATES.map((template) => (
               <IconTile
-                compact
+                row
                 key={template.id}
                 icon={TEMPLATE_ICON[template.icon]}
                 title={template.name}
@@ -233,7 +230,7 @@ export function CampaignFlow({
                 onClick={() => pickTemplate(template)}
               />
             ))}
-            <IconTile compact icon={PenLine} title="Write my own" detail="Your own timing and words" onClick={() => pickTemplate(null)} />
+            <IconTile row icon={PenLine} title="Write my own" detail="Your own timing and words" onClick={() => pickTemplate(null)} />
           </div>
         </section>
       ) : null}
@@ -241,9 +238,9 @@ export function CampaignFlow({
       {steps[step] === "When" ? (
         <section aria-labelledby="cf-when" className="flex flex-col gap-5">
           <h2 id="cf-when" className="text-lg font-semibold">When does it go out?</h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
             {CAMPAIGN_TRIGGERS.map((value) => (
-              <IconTile compact key={value} icon={TRIGGER_ICON[value]} title={TRIGGER_WORDS[value]} selected={trigger === value} onClick={() => setTrigger(value)} />
+              <IconTile row key={value} icon={TRIGGER_ICON[value]} title={TRIGGER_WORDS[value]} selected={trigger === value} onClick={() => setTrigger(value)} />
             ))}
           </div>
 
@@ -287,9 +284,9 @@ export function CampaignFlow({
 
           <div className="flex flex-col gap-3">
             <h3 className="text-[15px] font-semibold">Send it as</h3>
-            <div className="grid grid-cols-2 gap-3 sm:max-w-xl">
-              <IconTile compact icon={Mail} title="Email" detail="To customers who said yes to email" selected={!isSms} onClick={() => setChannel("EMAIL")} />
-              <IconTile compact icon={MessageSquare} title="Text message" detail="To customers who said yes to texts" selected={isSms} onClick={() => setChannel("SMS")} />
+            <div className="grid gap-2 sm:max-w-xl sm:grid-cols-2 sm:gap-3">
+              <IconTile row icon={Mail} title="Email" detail="To customers who said yes to email" selected={!isSms} onClick={() => setChannel("EMAIL")} />
+              <IconTile row icon={MessageSquare} title="Text message" detail="To customers who said yes to texts" selected={isSms} onClick={() => setChannel("SMS")} />
             </div>
           </div>
         </section>
@@ -353,9 +350,20 @@ export function CampaignFlow({
         </section>
       ) : null}
 
-      {/* The live summary and the one big button. On a phone they stay at the bottom of the screen. */}
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-4 flex flex-col gap-3 border-t border-border bg-background/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
-        <dl className="grid grid-cols-3 gap-2">
+      {/* On a phone the choices themselves say this on "When"; the message step repeats it as one line. */}
+      {step === messageStep ? (
+        <p className="text-[14px] text-muted-foreground sm:hidden">
+          Goes out <span className="font-semibold text-foreground">{summary.map((part) => part.value).join(" · ")}</span>
+        </p>
+      ) : null}
+      {step === messageStep && !editing ? (
+        <SubmitButton name="active" value="false" variant="outline" pendingLabel="Saving…" className="h-12 w-full sm:hidden">
+          Save, keep it off
+        </SubmitButton>
+      ) : null}
+
+      <div className="flex flex-col gap-3">
+        <dl className="grid grid-cols-3 gap-2 max-sm:hidden">
           {summary.map((part) => (
             <div key={part.label} className="min-w-0 rounded-lg bg-surface-hover px-3 py-2">
               <dt className="text-[12.5px] text-muted-foreground">{part.label}</dt>
@@ -364,7 +372,7 @@ export function CampaignFlow({
           ))}
         </dl>
         {/* Back on the left; the one finishing button on the right at its own width, not a full-width band. */}
-        <div className="flex flex-wrap items-center gap-3 sm:justify-end sm:[&>:first-child]:mr-auto">
+        <StickyActionBar inline className={cn("sm:flex-wrap sm:justify-end sm:[&>:first-child]:mr-auto", steps[step] === "Start" && "max-sm:hidden")}>
           {step === 0 ? (
             <Button variant="ghost" asChild className="h-10 pointer-coarse:h-12 px-4 text-[14px] pointer-coarse:text-base">
               <Link href={cancelHref}>Cancel</Link>
@@ -390,12 +398,12 @@ export function CampaignFlow({
               <SubmitButton name="active" value="true" pendingLabel="Turning on…" className="h-10 pointer-coarse:h-12 min-w-0 flex-1 px-5 text-[14px] pointer-coarse:text-base sm:min-w-40 sm:flex-none">
                 Turn on
               </SubmitButton>
-              <SubmitButton name="active" value="false" variant="outline" pendingLabel="Saving…" className="h-10 pointer-coarse:h-12 px-4 text-[14px] pointer-coarse:text-base">
+              <SubmitButton name="active" value="false" variant="outline" pendingLabel="Saving…" className="h-10 pointer-coarse:h-12 px-4 text-[14px] pointer-coarse:text-base max-sm:hidden">
                 Save, keep it off
               </SubmitButton>
             </>
           )}
-        </div>
+        </StickyActionBar>
       </div>
     </form>
   );

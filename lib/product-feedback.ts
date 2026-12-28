@@ -5,6 +5,12 @@ export const FEEDBACK_KINDS = [
   { value: "FEATURE", label: "Request a feature" },
   { value: "OTHER", label: "Other feedback" },
 ] as const;
+/**
+ * A customer's text or email that matched no one shop (app/api/inbound/_lib/unplaced.ts)
+ * is kept here too. Told apart by its id, which a visitor's report never sets.
+ */
+export const UNPLACED_ID = "in_";
+export const isUnplaced = (report: { id: string }) => report.id.startsWith(UNPLACED_ID);
 export const FEEDBACK_STATUSES = ["NEW", "IN_REVIEW", "CLOSED"] as const;
 export const FEEDBACK_STATUS_LABELS = { NEW: "New", IN_REVIEW: "In review", CLOSED: "Closed" } as const;
 export const feedbackSchema = z.object({

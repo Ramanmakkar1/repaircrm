@@ -27,8 +27,8 @@ export function StepWords({ label, current, done, text }: { label: React.ReactNo
   const ticked = done && !current;
   return (
     <span className="flex w-full min-w-0 flex-col">
-      <span className={cn("flex min-w-0 items-center gap-1 text-[13px] leading-5 lg:text-[14px]", current ? "font-bold" : "font-medium")}>
-        {ticked ? <Check aria-hidden className="size-3.5 shrink-0 text-brand-ink" /> : null}
+      <span className={cn("flex min-w-0 items-center gap-1 text-[13px] leading-5 max-sm:gap-0.5 max-sm:text-[12px] lg:text-[14px]", current ? "font-bold" : "font-medium")}>
+        {ticked ? <Check aria-hidden className="size-3.5 shrink-0 text-brand-ink max-sm:size-3" /> : null}
         <span className="truncate">
           {label}
           {ticked ? <span className="sr-only"> (done)</span> : null}

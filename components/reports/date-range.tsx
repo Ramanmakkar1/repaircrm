@@ -37,7 +37,7 @@ export function DateRangeForm({
     <form
       method="get"
       action="/reports"
-      className="flex flex-wrap items-end gap-3"
+      className="flex flex-wrap items-end gap-3 max-sm:grid max-sm:grid-cols-2 max-sm:[&>button]:col-span-2"
     >
       <input type="hidden" name="period" value="custom" />
       {location ? (
@@ -61,10 +61,12 @@ export function DateRangeForm({
   if (!simple) return form;
 
   return (
-    <details className="group relative w-full sm:w-fit">
+    // A phone opens this from the "Pick dates" chip, with the two dates already in view.
+    <details open={active || undefined} className={cn("group relative w-full sm:w-fit", !active && "max-sm:hidden")}>
       <summary
         className={cn(
-          "flex h-10 pointer-coarse:h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-lg border px-3.5 text-[14px] font-medium transition-colors",
+          // The chip above already says it on a phone.
+          "flex h-10 max-sm:hidden pointer-coarse:h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-lg border px-3.5 text-[14px] font-medium transition-colors",
           active ? "border-border-strong bg-selected text-foreground" : "border-border bg-surface text-foreground hover:border-border-strong",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden",
         )}
@@ -83,7 +85,7 @@ export function DateRangeForm({
         />
       </summary>
       {/* A small panel under the button, not a second row that pushes the page down. */}
-      <div className="z-20 mt-2 rounded-xl border border-border bg-surface p-4 shadow-lg sm:absolute sm:right-0 sm:top-full sm:w-max">{form}</div>
+      <div className="z-20 rounded-xl border border-border bg-surface p-4 sm:absolute sm:mt-2 sm:shadow-lg sm:right-0 sm:top-full sm:w-max">{form}</div>
     </details>
   );
 }
@@ -107,7 +109,7 @@ function Field({
         name={name}
         defaultValue={value}
         className={cn(
-          "h-10 rounded-lg border border-border-strong bg-surface px-3 text-[14px] font-medium text-foreground",
+          "h-10 w-full min-w-0 rounded-lg border border-border-strong bg-surface px-3 text-[14px] font-medium text-foreground",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
         )}
       />

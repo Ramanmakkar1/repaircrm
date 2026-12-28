@@ -56,7 +56,7 @@ export function homeTiles({ open, ready, unpaid, low, booked }: HomeCounts): Hom
       { href: "/time-clock", title: "Time clock", detail: "Clock in or out", picture: HOME_ART.timeClock },
       { href: "/display", title: "Shop display", detail: "The customer screen", picture: HOME_ART.display },
       { href: "/marketing", title: "Marketing", detail: "Messages to customers", picture: HOME_ART.marketing },
-      { href: "/counter/tools", title: "More tools", detail: "Everything else", picture: HOME_ART.tools },
+      { href: "/counter/tools", title: "More", detail: "Everything else", picture: HOME_ART.tools },
     ],
   };
 }

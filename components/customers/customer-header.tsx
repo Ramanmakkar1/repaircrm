@@ -4,6 +4,7 @@ import { Mail, MessageCircle, Phone } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ICONS } from "@/components/ui/icons";
+import { ShortLabel } from "@/components/ui/page-header";
 import { smsHref, telHref } from "./customer-facts";
 import { QuickTile } from "./quick-tile";
 
@@ -115,11 +116,9 @@ export function CustomerHeader({
         )}
       </div>
 
-      {/* One row of ordinary buttons from sm (New repair the filled one); four tiles on a phone. Each phone column is
-          a quarter of the row but never narrower than its longest word ("appointment"), and a very narrow phone
-          (under 360px) puts them two by two instead. */}
-      <div className="grid grid-cols-[repeat(4,minmax(min-content,1fr))] gap-2 max-[359px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center">
-        <Button className="rounded-lg max-sm:hidden" asChild>
+      {/* One row of ordinary buttons from sm (New repair the filled one); the shared action row on a phone, where New repair is pinned. */}
+      <div data-action-row="" className="flex flex-wrap items-center gap-2">
+        <Button className="rounded-lg" data-phone-hide="" asChild>
           <Link href={newRepairHref}>
             <ICONS.ticket aria-hidden />
             New repair
@@ -127,11 +126,11 @@ export function CustomerHeader({
         </Button>
         {newInvoiceHref ? (
           <QuickTile href={newInvoiceHref} icon={ICONS.invoice}>
-            New invoice
+            <ShortLabel short="Invoice">New invoice</ShortLabel>
           </QuickTile>
         ) : null}
         <QuickTile href={bookHref} icon={ICONS.appointment}>
-          Book appointment
+          <ShortLabel short="Book">Book appointment</ShortLabel>
         </QuickTile>
         {messageMenu}
         {moreMenu}

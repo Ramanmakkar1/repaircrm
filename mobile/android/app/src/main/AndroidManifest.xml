@@ -44,6 +44,7 @@
                 <data android:pathPrefix="/invoices" />
                 <data android:pathPrefix="/estimates" />
                 <data android:pathPrefix="/customers" />
+                <data android:pathPrefix="/inbox" />
                 <data android:pathPrefix="/inventory" />
                 <data android:pathPrefix="/pos" />
                 <data android:pathPrefix="/appointments" />

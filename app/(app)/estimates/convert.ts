@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { soldOnInvoice } from "@/lib/inventory/returns";
 import { quoteStockMoves, takenForRepair } from "@/lib/inventory/stock-moves";
 import {
   billedElsewhere,
@@ -161,7 +162,7 @@ export async function convertQuoteToInvoice(ctx: { shopId: string; userId: strin
         for (const [productId, quantity] of moves) {
           await tx.product.updateMany({ where: { id: productId, shopId }, data: { stockQty: { decrement: quantity } } });
           await tx.stockAdjustment.create({
-            data: { shopId, productId, delta: -quantity, reason: `Sold — quote #${estimate.number} → invoice #${invoice.number}`, userId },
+            data: { shopId, productId, delta: -quantity, reason: `Sold — quote #${estimate.number} ${soldOnInvoice(invoice.number)}`, userId },
           });
           stockMoved += quantity;
         }

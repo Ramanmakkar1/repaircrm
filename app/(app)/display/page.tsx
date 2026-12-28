@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EyeOff, Eye } from "lucide-react";
+import { EyeOff, Eye, Tv } from "lucide-react";
 
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -16,6 +16,8 @@ import { LiveClock } from "@/components/display/live-clock";
 import { AutoRefresh } from "@/components/display/auto-refresh";
 import { FullscreenToggle } from "@/components/display/fullscreen-toggle";
 import { ArtIcon } from "@/components/ui/art";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
 
 // The tab title is what a shop names the browser window it leaves running on
 // the wall TV, so it says what the screen is rather than inheriting the shell.
@@ -49,6 +51,8 @@ export default async function DisplayPage({
   const { shopId } = await requireUser();
   const params = await searchParams;
   const hideNames = params.private === "1";
+  // A phone is told first what this screen is for; "Open it anyway" carries this along.
+  const anyway = params.anyway === "1";
   const nowMs = requestNow();
 
   // The board hangs on ONE shop floor, so it shows that branch's work when a
@@ -106,10 +110,26 @@ export default async function DisplayPage({
   const statuses = pipelineStatuses(ticketStatuses(shop?.settings), [...statusCounts.keys()]);
 
   return (
+    <>
+    {anyway ? null : (
+      <section className="flex flex-col items-center gap-4 px-2 pt-10 text-center sm:hidden">
+        <Tv aria-hidden className="size-9 text-muted-foreground" />
+        <h1 className="text-[22px] font-bold leading-tight tracking-tight">Made for a TV or tablet</h1>
+        <p className="max-w-[34ch] text-[15px] leading-relaxed text-muted-foreground">
+          The shop display shows every open repair in big tiles for the wall. On that screen, sign in, open More, then Shop display.
+        </p>
+        <Button asChild variant="outline" className="w-full max-w-xs">
+          <Link href={hideNames ? "/display?anyway=1&private=1" : "/display?anyway=1"}>Open it here anyway</Link>
+        </Button>
+        <Link href="/tickets" className="inline-flex min-h-12 items-center text-[15px] font-semibold text-accent-soft-foreground">
+          Go to Repairs
+        </Link>
+      </section>
+    )}
     <div
       id={BOARD_ID}
       data-theme="dark"
-      className="flex min-h-[calc(100dvh-5.5rem)] flex-col gap-4 overflow-y-auto rounded-2xl bg-background p-4 text-foreground sm:p-6 [&:fullscreen]:min-h-dvh [&:fullscreen]:rounded-none"
+      className={cn("min-h-[calc(100dvh-5.5rem)] flex-col gap-4 overflow-y-auto rounded-2xl bg-background p-4 text-foreground sm:p-6 [&:fullscreen]:min-h-dvh [&:fullscreen]:rounded-none", anyway ? "flex" : "hidden sm:flex")}
     >
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <h1 className="flex items-baseline gap-3">
@@ -122,7 +142,7 @@ export default async function DisplayPage({
             <AutoRefresh timeZone={zone} className="text-sm text-muted-foreground" />
           </div>
           <Link
-            href={hideNames ? "/display" : "/display?private=1"}
+            href={`/display${[anyway && "anyway=1", !hideNames && "private=1"].filter(Boolean).join("&").replace(/^(?=.)/, "?")}`}
             data-touch-control
             className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-body font-semibold transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
@@ -163,5 +183,6 @@ export default async function DisplayPage({
         </div>
       )}
     </div>
+    </>
   );
 }

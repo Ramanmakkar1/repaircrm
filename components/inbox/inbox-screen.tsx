@@ -81,6 +81,7 @@ export async function InboxScreen({ searchParams, open }: { searchParams: InboxS
 
       <section aria-label="Conversations" className={cn("flex min-h-0 min-w-0 flex-col gap-3", conversation && "max-lg:hidden")}>
         <Title className={PAGE_TITLE_CLASS}>Inbox</Title>
+        <InboxSearch query={q} view={view} />
         <FilterTabs
           aria-label="Inbox views"
           tabs={[
@@ -88,7 +89,6 @@ export async function InboxScreen({ searchParams, open }: { searchParams: InboxS
             { label: "All", href: inboxHref({ view: "all", q }), active: view === "all" },
           ]}
         />
-        <InboxSearch query={q} view={view} />
 
         <div className="min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-surface lg:overflow-y-auto">
           {list.rows.length > 0 ? (

@@ -28,3 +28,31 @@ export async function accountFor(shopId: string): Promise<string | null> {
   });
   return shop?.stripeAccountId ?? null;
 }
+
+/**
+ * SAVED CARDS AND CARD READERS BELONG TO ONE ACCOUNT.
+ *
+ * A Stripe customer, a saved card and a Terminal location only exist on the
+ * account they were made on. When a shop disconnects, the account they belong
+ * to is remembered here (a key in `Shop.settings`) and they are set aside:
+ * nothing uses them. Reconnecting the same account brings them back; connecting
+ * a different one clears them (saveConnection in ./connect.ts).
+ */
+export const TERMINAL_LOCATION_KEY = "stripeTerminalLocationId";
+export const PREVIOUS_ACCOUNT_KEY = "stripePreviousAccountId";
+
+export const STRIPE_LEFT =
+  "Stripe was disconnected from this shop. Connect it again in Settings, then Payments, to use saved cards and card readers.";
+
+/** The account this shop disconnected from and has not replaced, or null. */
+export function previousStripeAccount(settings: unknown): string | null {
+  if (!settings || typeof settings !== "object" || Array.isArray(settings)) return null;
+  const value = (settings as Record<string, unknown>)[PREVIOUS_ACCOUNT_KEY];
+  return typeof value === "string" && value ? value : null;
+}
+
+/** True while this shop's saved cards belong to an account it has left. */
+export async function savedCardsSetAside(shopId: string): Promise<boolean> {
+  const shop = await db.shop.findUnique({ where: { id: shopId }, select: { settings: true } });
+  return previousStripeAccount(shop?.settings) !== null;
+}

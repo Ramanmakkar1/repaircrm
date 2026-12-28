@@ -90,6 +90,7 @@ export function TicketDueDate({
     <InlineEdit
       label="Due date"
       type="date"
+      placeholder="Not set"
       value={value}
       onSave={(next) => save(ticketId, "dueDate", next)}
       format={(raw) => {

@@ -10,6 +10,7 @@ import {
 import { db } from "@/lib/db";
 import { formatCents } from "@/lib/money";
 import { canSeeMoney } from "@/lib/money-access";
+import { canOpen } from "@/lib/page-access";
 import { deviceImageSource, PRODUCT_IMAGE_SELECT, productImageSource } from "@/lib/inventory/product-images";
 import type { SearchGroup, SearchItem } from "@/components/search/types";
 import { TYPE_LABEL } from "@/components/search/types";
@@ -402,7 +403,10 @@ export async function GET(request: Request) {
         initials: initialsOf(l.name),
       })),
     ),
-  ].filter((g) => g.items.length > 0);
+  ]
+    // The last word, whatever a lookup above returned: nothing this role cannot open is sent.
+    .map((g) => ({ ...g, items: g.items.filter((item) => canOpen(session.role, item.href)) }))
+    .filter((g) => g.items.length > 0);
 
   return NextResponse.json({ q, groups });
 }

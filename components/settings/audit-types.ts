@@ -70,6 +70,7 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = {
   "customer.merged": "Customers merged",
   "invoice.voided": "Invoice voided",
   "invoice.refunded": "Invoice refunded",
+  "invoice.items_returned": "Items back in stock",
   "product.price_changed": "Product price changed",
   "product.removed": "Product removed from sale",
 };

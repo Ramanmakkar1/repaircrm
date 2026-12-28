@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ConsoleShell } from "@/components/platform/console-shell";
 import { db } from "@/lib/db";
 import { requirePlatformAdmin } from "@/lib/platform-admin";
-import { FEEDBACK_KINDS, FEEDBACK_STATUSES, FEEDBACK_STATUS_LABELS } from "@/lib/product-feedback";
+import { FEEDBACK_KINDS, FEEDBACK_STATUSES, FEEDBACK_STATUS_LABELS, isUnplaced } from "@/lib/product-feedback";
 import { updateFeedbackStatusAction } from "./actions";
 
 export const metadata = { title: "Product feedback · Repairs helper" };
@@ -33,7 +33,7 @@ export default async function FeedbackInbox({ searchParams }: { searchParams: Pr
           {reports.map((report) => (
             <article key={report.id} className="rounded-lg border border-border bg-surface p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                <span>{FEEDBACK_KINDS.find((kind) => kind.value === report.kind)?.label || report.kind} · {FEEDBACK_STATUS_LABELS[report.status as keyof typeof FEEDBACK_STATUS_LABELS]}</span>
+                <span>{isUnplaced(report) ? "Customer message" : FEEDBACK_KINDS.find((kind) => kind.value === report.kind)?.label || report.kind} · {FEEDBACK_STATUS_LABELS[report.status as keyof typeof FEEDBACK_STATUS_LABELS]}</span>
                 <time dateTime={report.createdAt.toISOString()}>{new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(report.createdAt)} UTC</time>
               </div>
               <h2 className="mt-3 break-words text-xl font-semibold">{report.title}</h2>
@@ -41,7 +41,7 @@ export default async function FeedbackInbox({ searchParams }: { searchParams: Pr
               <dl className="mt-4 grid gap-2 text-sm text-muted-foreground">
                 {report.page && <div className="break-words"><dt className="inline font-semibold">Page: </dt><dd className="inline">{report.page}</dd></div>}
                 <div className="break-words"><dt className="inline font-semibold">Follow-up email: </dt><dd className="inline">{report.email || "Not provided"}</dd></div>
-                <div><dt className="inline font-semibold">Source: </dt><dd className="inline">{report.reporterUserId ? "Signed-in user" : "Website visitor"}</dd></div>
+                <div><dt className="inline font-semibold">Source: </dt><dd className="inline">{isUnplaced(report) ? "Message to a shop" : report.reporterUserId ? "Signed-in user" : "Website visitor"}</dd></div>
               </dl>
               <form action={updateFeedbackStatusAction} className="mt-5 flex flex-wrap items-end gap-3">
                 <input type="hidden" name="id" value={report.id} />

@@ -244,7 +244,7 @@ describe("stock", () => {
       shopId: SHOP,
       productId: WIDGET.id,
       delta: -3,
-      reason: "Sold — POS",
+      reason: expect.stringMatching(/^Sold — POS → invoice #\d+$/),
       userId: "user_1",
     });
   });

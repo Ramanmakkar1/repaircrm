@@ -59,14 +59,14 @@ export function MoreActions({
         type="button"
         variant="outline"
         size="lg"
-        className="px-3.5 max-sm:size-12 max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:shadow-none"
+        className="px-3.5"
         aria-label={label}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
       >
-        <MoreHorizontal aria-hidden className="max-sm:size-6!" />
-        <span className="max-sm:hidden">{label}</span>
+        <MoreHorizontal aria-hidden />
+        {label}
       </Button>
       <div
         id={panelId}
@@ -78,6 +78,9 @@ export function MoreActions({
         className={cn(
           "absolute right-0 top-full z-30 mt-1.5 flex w-[min(16rem,calc(100vw-2rem))] flex-col gap-1 rounded-xl border border-border bg-surface p-1.5 shadow-lg",
           "[&_a]:w-full [&_a]:justify-start [&_button]:w-full [&_button]:justify-start",
+          // On a phone it is a sheet resting on the tab bar: the pinned button is under it, not over it.
+          "max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[var(--rf-tabbar)] max-sm:top-auto max-sm:mt-0 max-sm:max-h-[65dvh] max-sm:w-full max-sm:overflow-y-auto max-sm:rounded-b-none max-sm:rounded-t-[20px] max-sm:border-x-0 max-sm:border-b-0 max-sm:p-3 max-sm:shadow-[0_-8px_32px_rgb(0_0_0/0.18)]",
+          "max-sm:[&_:is(a,button)]:h-12 max-sm:[&_:is(a,button)]:border-0 max-sm:[&_:is(a,button)]:bg-transparent max-sm:[&_:is(a,button)]:px-3 max-sm:[&_:is(a,button)]:text-[15px] max-sm:[&_:is(a,button)]:shadow-none",
           !open && "hidden",
         )}
       >

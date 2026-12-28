@@ -22,6 +22,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { cn } from "@/components/ui/cn";
+import { ShortLabel } from "@/components/ui/page-header";
 import { ACTIONS } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -104,7 +105,7 @@ export function PurchaseOrderActions({
       const result = await emailPurchaseOrderAction(purchaseOrderId);
       setConfirmingEmail(false);
       if (result.error) toast.error(result.error);
-      else toast.success(`Order sent to ${vendorEmail}.`);
+      else toast.success(current === "DRAFT" ? `Order sent to ${vendorEmail} and marked as ordered.` : `Order sent to ${vendorEmail}.`);
     });
 
   const cancel = () =>
@@ -139,7 +140,7 @@ export function PurchaseOrderActions({
       <DialogTrigger asChild>
         <Button variant="outline" size={buttonSize} className={big} disabled={busy}>
           {busy ? <Loader2 className="animate-spin" /> : <ACTIONS.email />}
-          {easy ? "Email to supplier" : "Email to Vendor"}
+          {easy ? <ShortLabel short="Email">Email to supplier</ShortLabel> : "Email to Vendor"}
         </Button>
       </DialogTrigger>
       <DialogContent>
@@ -195,7 +196,7 @@ export function PurchaseOrderActions({
           className={cn(easy ? "text-muted-foreground hover:text-destructive" : "text-faint-foreground hover:text-destructive", big)}
         >
           <ACTIONS.void />
-          Cancel order
+          <ShortLabel short="Cancel">Cancel order</ShortLabel>
         </Button>
       </DialogTrigger>
       <DialogContent>
@@ -230,7 +231,18 @@ export function PurchaseOrderActions({
   // Keyed arrays, not positional children: when the order moves on (draft -> ordered -> received)
   // the buttons change places, and keys keep each one (and the open booking-in sheet) the same
   // component instead of a fresh one.
-  if (next === "receive") return <>{[receiveButton, orderButton, emailButton, extra, cancelButton]}</>;
+  if (easy) {
+    // Phone: the next step across the full width, then the rest as the shared action row (globals.css).
+    // `contents` from `sm`, so there they are one wrapping line of buttons as before.
+    const step = next === "receive" ? receiveButton : next === "order" ? orderButton : null;
+    const rest = [orderButton, emailButton, receiveButton].filter((button) => button !== null && button !== step);
+    return (
+      <>
+        {step ? <div key="step" className="w-full sm:contents [&>*]:w-full sm:[&>*]:w-auto">{step}</div> : null}
+        <div key="rest" data-action-row="" className="w-full sm:contents">{[...rest, extra, cancelButton]}</div>
+      </>
+    );
+  }
   return <>{[orderButton, emailButton, receiveButton, extra, cancelButton]}</>;
 }
 

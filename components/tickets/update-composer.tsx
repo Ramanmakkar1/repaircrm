@@ -112,7 +112,8 @@ export function UpdateComposer({
         setBody("");
         setSubject("");
         setCannedValue("");
-        toast.success(result.done ?? (formData.get("isPublic") === "on" ? "Update posted." : "Note added."));
+        if (result.notice) toast.warning(result.notice, { duration: 12_000 });
+        else toast.success(result.done ?? (formData.get("isPublic") === "on" ? "Update posted." : "Note added."));
         onPosted?.();
       }
       return result;

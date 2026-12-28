@@ -31,7 +31,7 @@ import { refundAwareTotals } from "@/components/billing/refund-math";
 import { db } from "@/lib/db";
 
 import { currencySupported, paymentsCurrency, paymentsLive } from "./config";
-import { accountFor } from "./account";
+import { accountFor, savedCardsSetAside, STRIPE_LEFT } from "./account";
 import { invoicePaymentKey } from "./invoice-key";
 import { settleStripePayment, type SettleOutcome } from "./settle";
 import { chargeIdOf, stripeFetch, type StripePaymentIntent } from "./stripe";
@@ -99,6 +99,7 @@ export async function ensureStripeCustomer(
     },
   });
   if (!customer) return { ok: false, reason: "That customer no longer exists." };
+  if (await savedCardsSetAside(shopId)) return { ok: false, reason: STRIPE_LEFT };
   if (customer.stripeCustomerId) {
     return { ok: true, stripeCustomerId: customer.stripeCustomerId };
   }
@@ -282,7 +283,7 @@ export async function removeCardOnFile(
   if (!customer) return { ok: false, reason: "That customer no longer exists." };
 
   let reason: string | null = null;
-  if (customer.stripePaymentMethodId) {
+  if (customer.stripePaymentMethodId && !(await savedCardsSetAside(shopId))) {
     const account = await accountFor(shopId);
     const detached = await stripeFetch(
       `/v1/payment_methods/${encodeURIComponent(customer.stripePaymentMethodId)}/detach`,
@@ -370,6 +371,7 @@ export async function chargeCardOnFile(input: {
   if (!invoice.customer.stripeCustomerId || !invoice.customer.stripePaymentMethodId) {
     return { ok: false, reason: "This customer has no card on file." };
   }
+  if (await savedCardsSetAside(input.shopId)) return { ok: false, reason: STRIPE_LEFT };
 
   const totals = refundAwareTotals(
     invoice.lines,

@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ACTIONS } from "@/components/ui/icons";
 import { SignatureDialog } from "./signature-dialog";
+import { CopyLinkMenuItem } from "./quick-tiles";
 import { TILE_CLASS } from "./tile-style";
 
 /**
@@ -52,6 +53,7 @@ export function EstimateActionMenu({
   convert,
   large = false,
   tile = false,
+  copyUrl = null,
 }: {
   estimateId: string;
   estimateNumber: number;
@@ -73,6 +75,8 @@ export function EstimateActionMenu({
   large?: boolean;
   /** The POS-style bill screen: "More" is one of the quick tiles. Same menu, same items. */
   tile?: boolean;
+  /** Set when the phone's action row has no room for "Copy link", so it is a line here. */
+  copyUrl?: string | null;
 }) {
   const [signing, setSigning] = React.useState(false);
   const uid = React.useId();
@@ -119,6 +123,8 @@ export function EstimateActionMenu({
               Print
             </Link>
           </DropdownMenuItem>
+
+          {copyUrl ? <CopyLinkMenuItem url={copyUrl} /> : null}
 
           {editHref ? (
             <DropdownMenuItem asChild>

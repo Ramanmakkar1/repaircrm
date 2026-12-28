@@ -79,10 +79,10 @@ describe("result groups", () => {
   });
 
   it("matches places as you type, and hides money places from technicians", () => {
-    expect(localMatches("inv", true).places.map((p) => p.title)).toContain("Invoices");
-    expect(localMatches("inv", false).places.map((p) => p.title)).not.toContain("Invoices");
-    expect(localMatches("new rep", true).starts.map((s) => s.title)).toEqual(["New repair"]);
-    expect(localMatches("", true)).toEqual({ starts: [], places: [] });
+    expect(localMatches("inv", "OWNER").places.map((p) => p.title)).toContain("Invoices");
+    expect(localMatches("inv", "TECH").places.map((p) => p.title)).not.toContain("Invoices");
+    expect(localMatches("new rep", "OWNER").starts.map((s) => s.title)).toEqual(["New repair"]);
+    expect(localMatches("", "OWNER")).toEqual({ starts: [], places: [] });
   });
 });
 

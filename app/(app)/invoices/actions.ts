@@ -13,8 +13,9 @@ import {
   plural,
   type BulkResult,
 } from "@/lib/bulk";
-import { renderEmail, renderSms, sendEmail, sendSms } from "@/lib/comms";
+import { emailDriverName, renderEmail, renderSms, sendEmail, sendSms } from "@/lib/comms";
 import { invoiceMessage, receiptMessage } from "@/lib/comms/documents";
+import { switchedOffWords, wasSent, wasSwitchedOff } from "@/lib/comms/status";
 import { db } from "@/lib/db";
 import { emitInvoiceEvent } from "@/lib/events";
 import { newRecordLocationId } from "@/lib/location";
@@ -60,6 +61,8 @@ import {
   type FormState,
 } from "@/components/billing/types";
 import { plainErrorMessage } from "@/lib/form-errors";
+import { parseReturns, returnedWords, type ReturnableItem } from "@/components/billing/refund-returns";
+import { adjustForEdit, lockInvoice, planReturn, restockReturned, restockVoided } from "@/lib/inventory/returns";
 
 /**
  * Invoice mutations.
@@ -298,7 +301,7 @@ export async function updateInvoiceAction(
   const id = String(formData.get("id") ?? "");
   const invoice = await db.invoice.findFirst({
     where: { id, shopId },
-    select: { id: true, number: true, status: true },
+    select: { id: true, number: true, status: true, estimateId: true },
   });
   if (!invoice) return formError("That invoice no longer exists.");
 
@@ -334,7 +337,14 @@ export async function updateInvoiceAction(
   );
 
   try {
-    await db.$transaction(async (tx) => {
+    const saved = await db.$transaction(async (tx) => {
+      await lockInvoice(tx, shopId, invoice.id);
+      const current = await tx.invoice.findFirst({
+        where: { id: invoice.id, shopId, status: { in: [...EDITABLE_STATUSES] } },
+        select: { lines: { select: { productId: true, quantity: true } } },
+      });
+      // Paid or voided since the page was opened.
+      if (!current) return false;
       const released = await releaseInvoiceSerials(tx, {
         shopId,
         invoiceId: invoice.id,
@@ -359,7 +369,17 @@ export async function updateInvoiceAction(
         invoice.number,
         released.map((unit) => unit.productId)
       );
+      await adjustForEdit(tx, {
+        shopId,
+        userId,
+        number: invoice.number,
+        fromQuote: invoice.estimateId !== null,
+        before: current.lines,
+        after: parsed.lines,
+      });
+      return true;
     });
+    if (!saved) return formError("This invoice was paid or voided while you were editing. Refresh to see it.");
   } catch (error) {
     if (error instanceof SerialError) return formError(error.message);
     throw error;
@@ -460,6 +480,17 @@ export async function takePaymentAction(
  * A Stripe refund the API refuses is marked "failed" and STOPS COUNTING (see
  * sumRefunds in components/billing/refund-math.ts): the attempt stays on the
  * record, but an invoice must never report money as returned when it was not.
+ *
+ * ---------------------------------------------------------------------------
+ * ITEMS THAT CAME BACK
+ * ---------------------------------------------------------------------------
+ * `returns` names what goes back in stock (lib/inventory/returns.ts decides
+ * what still can). A manual refund restocks in the refund's own transaction. A
+ * Stripe refund checks the list there, and restocks once Stripe has accepted
+ * the money: a refused refund must not have moved the shelf.
+ *
+ * `attempt` is the dialog's own id for one press of the button and becomes the
+ * Refund row's id, so the same form arriving twice is one refund.
  */
 export async function refundInvoiceAction(
   _state: FormState,
@@ -494,6 +525,10 @@ export async function refundInvoiceAction(
   // The dialog's radio choice. Only ever a request: the server still has to
   // find a Stripe PaymentIntent on the linked payment before it will call out.
   const wantsStripe = String(formData.get("viaStripe") ?? "") === "true";
+  const returns = parseReturns(formData.get("returns"));
+  if (!returns) return formError("Check how many of each item came back.");
+  const attempt = String(formData.get("attempt") ?? "").trim();
+  if (attempt && !/^[0-9a-f-]{36}$/.test(attempt)) return formError("Close this window and try the refund again.");
 
   /**
    * Filled inside the transaction when this refund must go to Stripe.
@@ -505,9 +540,23 @@ export async function refundInvoiceAction(
   const pushToStripe: {
     value: { refundId: string; paymentIntentId: string } | null;
   } = { value: null };
+  /** What went back on the shelf, and whether this form had already been recorded. */
+  let restocked: ReturnableItem[] = [];
+  let repeat: { status: string; sent: boolean } | null = null;
 
   try {
-    await db.$transaction(async (tx) => {
+    repeat = await db.$transaction(async (tx) => {
+      // Refunds of one invoice queue here, so the ceiling and the stock still
+      // to come back are read after any other refund has finished.
+      if (!(await lockInvoice(tx, shopId, invoice.id))) throw new Error("That invoice no longer exists.");
+      if (attempt) {
+        const already = await tx.refund.findFirst({
+          where: { id: attempt, shopId, invoiceId: invoice.id },
+          select: { status: true, stripeRefundId: true },
+        });
+        if (already) return { status: already.status, sent: Boolean(already.stripeRefundId) };
+      }
+
       // Re-read inside the transaction: the ceiling has to be computed from
       // what is true right now, not from what the page was rendered with.
       const [lines, payments, refunds, current] = await Promise.all([
@@ -579,8 +628,15 @@ export async function refundInvoiceAction(
         );
       }
 
+      if (returns.length > 0) {
+        const input = { shopId, userId, invoiceId: invoice.id, choices: returns };
+        if (viaStripe) await planReturn(tx, input);
+        else restocked = await restockReturned(tx, input);
+      }
+
       const refund = await tx.refund.create({
         data: {
+          ...(attempt ? { id: attempt } : {}),
           shopId,
           invoiceId: invoice.id,
           paymentId,
@@ -641,11 +697,19 @@ export async function refundInvoiceAction(
           },
         });
       }
+      return null;
     });
   } catch (error) {
     return formError(
       plainErrorMessage(error, "Couldn’t record that refund just now. Nothing was refunded; try again.")
     );
+  }
+
+  // The same press arriving again: everything below already happened, or is happening.
+  if (repeat) {
+    if (repeat.status === "failed") return formError("Stripe refused that refund. Close this window and try again.");
+    if (repeat.status === "pending" && !repeat.sent) return formError("That refund is already being sent. Refresh to see where it stands.");
+    return formSuccess();
   }
 
   await audit({
@@ -693,6 +757,31 @@ export async function refundInvoiceAction(
     }
   }
 
+  let stockProblem = false;
+  if (push && !stripeProblem && returns.length > 0) {
+    try {
+      restocked = await db.$transaction(async (tx) => {
+        await lockInvoice(tx, shopId, invoice.id);
+        return restockReturned(tx, { shopId, userId, invoiceId: invoice.id, choices: returns });
+      });
+    } catch (error) {
+      console.error("[refund] restock after a card refund failed", error);
+      stockProblem = true;
+    }
+  }
+  if (restocked.length > 0) {
+    await audit({
+      shopId,
+      userId,
+      action: "invoice.items_returned",
+      entity: "invoice",
+      entityId: invoice.id,
+      summary: `Back in stock from a refund: ${returnedWords(restocked)}`,
+      meta: { items: restocked.map(({ key, name, serial, quantity }) => ({ key, name, serial, quantity })) },
+    });
+    revalidatePath("/inventory");
+  }
+
   revalidatePath("/invoices");
   revalidatePath(`/invoices/${invoice.id}`);
   revalidatePath(`/customers/${invoice.customerId}`);
@@ -701,6 +790,9 @@ export async function refundInvoiceAction(
     return formError(
       `Stripe refused the refund: ${stripeProblem} It has been recorded as a failed attempt and the invoice is unchanged.`,
     );
+  }
+  if (stockProblem) {
+    return formSuccess("The money went back, but the items could not be put back in stock. Correct the count in Stock.");
   }
   return formSuccess();
 }
@@ -849,7 +941,15 @@ export async function voidInvoiceAction(formData: FormData): Promise<void> {
 
   // Voiding un-sells everything on it, so any serialized units go straight
   // back on the shelf with the level corrected in the same transaction.
-  await db.$transaction(async (tx) => {
+  const voided = await db.$transaction(async (tx) => {
+    // Read again under the lock: a second press, or a payment taken since the
+    // page was drawn, must not put the same stock back twice.
+    await lockInvoice(tx, shopId, invoice.id);
+    const now = await tx.invoice.findFirst({
+      where: { id: invoice.id, shopId },
+      select: { status: true, _count: { select: { payments: true } } },
+    });
+    if (!now || now.status === "VOID" || now._count.payments > 0) return false;
     await tx.invoice.update({
       where: { id: invoice.id },
       data: { status: "VOID", paidAt: null },
@@ -879,7 +979,11 @@ export async function voidInvoiceAction(formData: FormData): Promise<void> {
         reason: `Returned to stock — invoice #${invoice.number} voided`,
       });
     }
+    // Counted stock a quote took out when it became this invoice.
+    await restockVoided(tx, { shopId, userId, number: invoice.number });
+    return true;
   });
+  if (!voided) return;
 
   await audit({
     shopId,
@@ -1083,7 +1187,8 @@ function composeInvoiceMessage(invoice: InvoiceForSend, input: SendRequest, onli
 async function deliverInvoice(
   shopId: string,
   invoice: InvoiceForSend,
-  input: SendRequest
+  input: SendRequest,
+  owner = false
 ): Promise<{ outcomes: SendChannelOutcome[]; statusChanged: boolean; status: string }> {
   const { message, payOnline, totals } = composeInvoiceMessage(invoice, input, await takesOnlinePayments(shopId));
 
@@ -1109,7 +1214,7 @@ async function deliverInvoice(
       channel: "EMAIL",
       to,
       status: result.status,
-      ...describeOutcome("EMAIL", to, result.status),
+      ...describeOutcome("EMAIL", to, result.status, owner),
     });
   }
 
@@ -1127,7 +1232,7 @@ async function deliverInvoice(
       channel: "SMS",
       to,
       status: result.status,
-      ...describeOutcome("SMS", to, result.status),
+      ...describeOutcome("SMS", to, result.status, owner),
     });
   }
 
@@ -1135,7 +1240,7 @@ async function deliverInvoice(
   // channel was skipped or failed leaves a DRAFT honestly a DRAFT — and a
   // resend of a SENT/PARTIAL/PAID invoice never walks its status backwards.
   const anyDelivered = outcomes.some(
-    (o) => o.status === "sent" || o.status === "logged",
+    (o) => wasSent(o.status),
   );
   let status = invoice.status;
   let statusChanged = false;
@@ -1201,7 +1306,7 @@ export async function previewInvoiceSendAction(
 export async function sendInvoiceAction(
   input: SendRequest
 ): Promise<SendResultState> {
-  const { shopId } = await requireMoneyUser();
+  const { shopId, role } = await requireMoneyUser();
 
   if (!input.email && !input.sms) {
     return { ok: false, error: "Pick at least one way to send this." };
@@ -1224,13 +1329,28 @@ export async function sendInvoiceAction(
   const unreachable = unreachableReason(invoice.customer, input);
   if (unreachable) return { ok: false, error: unreachable };
 
-  const result = await deliverInvoice(shopId, invoice, input);
+  const result = await deliverInvoice(shopId, invoice, input, role === "OWNER");
 
   revalidatePath("/invoices");
   revalidatePath(`/invoices/${invoice.id}`);
   revalidatePath(`/customers/${invoice.customerId}`);
 
   return { ok: true, ...result };
+}
+
+/**
+ * The same claim as bulkMarkInvoicesSentAction, for the one invoice on screen:
+ * the person is handing it over themselves (a copied link, a printout). The
+ * customer's link only opens once an invoice is out of draft.
+ */
+export async function markInvoiceHandedOverAction(invoiceId: string): Promise<BulkResult> {
+  const { shopId } = await requireMoneyUser();
+  const id = String(invoiceId ?? "");
+  const hasLines = id ? await db.invoiceLine.count({ where: { invoiceId: id, invoice: { shopId } } }) : 0;
+  if (!hasLines) return { ok: false, error: "Add at least one item before handing this over." };
+  const result = await bulkMarkInvoicesSentAction([id]);
+  revalidatePath(`/invoices/${id}`);
+  return result;
 }
 
 // ---------------------------------------------------------------------------
@@ -1268,7 +1388,7 @@ export async function invoicePaymentLinkAction(
 export async function emailInvoiceReceiptAction(
   invoiceId: string
 ): Promise<{ ok: boolean; message: string }> {
-  const { shopId } = await requireMoneyUser();
+  const { shopId, role } = await requireMoneyUser();
 
   const invoice = await loadInvoiceForSend(shopId, String(invoiceId ?? ""));
   if (!invoice) return { ok: false, message: "That invoice no longer exists." };
@@ -1320,6 +1440,9 @@ export async function emailInvoiceReceiptAction(
   revalidatePath(`/customers/${invoice.customerId}`);
 
   const to = invoice.customer.email ?? "";
+  if (wasSwitchedOff(result.status)) {
+    return { ok: false, message: switchedOffWords("EMAIL", { owner: role === "OWNER", instead: "Print the receipt instead." }) };
+  }
   const described = describeOutcome("EMAIL", to, result.status);
   return { ok: described.ok, message: described.message };
 }
@@ -1376,7 +1499,7 @@ function revalidateInvoiceList(): void {
 export async function bulkSendInvoicesAction(
   invoiceIds: string[],
 ): Promise<BulkResult> {
-  const { shopId } = await requireMoneyUser();
+  const { shopId, role } = await requireMoneyUser();
 
   const parsed = bulkIds(invoiceIds, BULK_SEND_LIMIT);
   if (!parsed.ok) return parsed;
@@ -1388,6 +1511,14 @@ export async function bulkSendInvoicesAction(
     email: true,
     sms: false,
   };
+
+  // Nothing can leave: say so once instead of trying every one.
+  if (emailDriverName() === "log") {
+    return {
+      ok: false,
+      error: switchedOffWords("EMAIL", { owner: role === "OWNER", instead: "Print them, or open each one to copy its link." }),
+    };
+  }
 
   let sent = 0;
   let skipped = 0;
@@ -1406,9 +1537,7 @@ export async function bulkSendInvoicesAction(
     }
 
     const result = await deliverInvoice(shopId, invoice, { ...request, id });
-    const delivered = result.outcomes.some(
-      (outcome) => outcome.status === "sent" || outcome.status === "logged",
-    );
+    const delivered = result.outcomes.some((outcome) => wasSent(outcome.status));
     if (delivered) sent += 1;
     else skipped += 1;
   }

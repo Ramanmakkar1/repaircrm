@@ -70,7 +70,9 @@ export default async function DrawerZReportPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { shopId } = await requireMoneyUser();
+  // Short or over is on this page, so it is the owner's, like the drawer history.
+  const { shopId, role } = await requireMoneyUser();
+  if (role !== "OWNER") notFound();
   const { id } = await params;
 
   const [session, shop] = await Promise.all([

@@ -122,6 +122,8 @@ export function parseLines(
 export type FormState = {
   error: string | null;
   done?: number;
+  /** It worked, but something else needs a look. Said as a warning, not an error. */
+  warning?: string;
   /**
    * Set by `takePaymentAction` when the payment it just recorded cleared the
    * balance. The take-payment dialog reads it to offer "Email receipt" as a
@@ -137,6 +139,6 @@ export function formError(message: string): FormState {
   return { error: message };
 }
 
-export function formSuccess(): FormState {
-  return { error: null, done: Date.now() };
+export function formSuccess(warning?: string): FormState {
+  return { error: null, done: Date.now(), ...(warning ? { warning } : {}) };
 }

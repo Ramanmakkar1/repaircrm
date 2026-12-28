@@ -24,7 +24,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterChips, FilterTabs } from "@/components/ui/filter-tabs";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
-import { PageHeader } from "@/components/ui/page-header";
+import { HeaderLinks } from "@/components/ui/header-links";
+import { PageHeader, ShortLabel } from "@/components/ui/page-header";
 import { RecordGrid } from "@/components/ui/record-card";
 import { TBody, Table, Td, Th, THead, Tr } from "@/components/ui/table";
 import { requireRole } from "@/lib/auth";
@@ -119,13 +120,13 @@ export default async function PurchaseOrdersPage({
     <Button asChild>
       <Link href="/inventory/purchase-orders/new">
         <ACTIONS.add />
-        {easy ? "New order" : "New purchase order"}
+        <ShortLabel short="New">{easy ? "New order" : "New purchase order"}</ShortLabel>
       </Link>
     </Button>
   );
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3 sm:gap-6">
       {easy ? null : (
         <Link
           href="/inventory"
@@ -140,18 +141,23 @@ export default async function PurchaseOrdersPage({
         title="Purchase orders"
         actions={
           <>
-            <Button variant="outline" asChild>
-              <Link href="/inventory/vendors">
-                <ICONS.vendor />
-                {easy ? "Suppliers" : "Vendors"}
-              </Link>
-            </Button>
+            <HeaderLinks links={[{ href: "/inventory/vendors", label: easy ? "Suppliers" : "Vendors", icon: <ICONS.vendor /> }]} />
             {newOrder}
           </>
         }
       />
 
       <div className="flex flex-col gap-3">
+        {easy ? (
+          <ListSearch
+            path="/inventory/purchase-orders"
+            query={query}
+            keep={{ status: filter === "open" ? "" : filter, vendorId }}
+            placeholder="Search order number or supplier"
+            label="Search purchase orders"
+          />
+        ) : null}
+
         {easy ? (
           <FilterTabs
             aria-label="Purchase order views"
@@ -204,21 +210,11 @@ export default async function PurchaseOrdersPage({
           </p>
         ) : null}
 
-        {/* A handful of orders needs no search box; one appears once there is something to search. */}
-        {easy && (query !== "" || counts.all > 8) ? (
-          <ListSearch
-            path="/inventory/purchase-orders"
-            query={query}
-            keep={{ status: filter === "open" ? "" : filter, vendorId }}
-            placeholder="Search order number or supplier"
-            label="Search purchase orders"
-          />
-        ) : null}
-
+        {/* On a phone the search box finds a supplier by name; this row shows once one is chosen. */}
         {/* One supplier is not a choice, so Easy mode only offers the row once there is something to pick between. */}
         {vendors.length > (easy ? 1 : 0) ? (
           easy ? (
-            <SupplierFilter current={vendors.find((vendor) => vendor.id === vendorId)?.name ?? "All"} options={vendorOptions} />
+            <SupplierFilter className={vendorId ? undefined : "max-sm:hidden"} current={vendors.find((vendor) => vendor.id === vendorId)?.name ?? "All"} options={vendorOptions} />
           ) : (
             <FilterChips label="Vendor" options={vendorOptions} />
           )

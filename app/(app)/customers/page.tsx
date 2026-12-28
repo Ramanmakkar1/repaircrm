@@ -12,7 +12,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/components/ui/cn";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader, ShortLabel } from "@/components/ui/page-header";
 import { TBody, Table, Td, Th, THead, Tr } from "@/components/ui/table";
 import { requireUser } from "@/lib/auth";
 import { customerIdsByPhone, phoneQueryDigits } from "@/lib/customers/phone-search";
@@ -165,14 +165,14 @@ export default async function CustomersPage({
 
   if (easy) {
     return (
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-5">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 sm:gap-5">
         <PageHeader
           title="Customers"
           actions={
-            <Button size="lg" variant={noCustomers ? "outline" : "default"} className={BIG_BUTTON} asChild>
+            <Button variant={noCustomers ? "outline" : "default"} asChild>
               <Link href="/customers/new">
                 <ACTIONS.add />
-                Add customer
+                <ShortLabel short="Add">Add customer</ShortLabel>
               </Link>
             </Button>
           }
@@ -260,7 +260,7 @@ export default async function CustomersPage({
             <Button asChild variant={noCustomers ? "outline" : "default"}>
               <Link href="/customers/new">
                 <ACTIONS.add />
-                New customer
+                <ShortLabel short="New">New customer</ShortLabel>
               </Link>
             </Button>
           </>

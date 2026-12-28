@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ShoppingCart, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/components/ui/cn";
+import { ShortLabel } from "@/components/ui/page-header";
 
 /**
  * The top of the overview: a warm greeting, where and when, and New sale as a
@@ -23,16 +24,16 @@ export function OverviewHeader({
 }) {
   const place = branchName ? `${shopName} · ${branchName}` : shopName;
   return (
-    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+    <header className="flex items-center justify-between gap-x-6 gap-y-3 sm:flex-wrap sm:items-end max-sm:gap-x-3">
       <div className="min-w-0">
-        <h1 className="text-title font-semibold">{firstName ? `${greeting}, ${firstName}` : greeting}</h1>
+        <h1 className="text-[22px] font-bold leading-tight tracking-tight sm:text-title sm:font-semibold">{firstName ? `${greeting}, ${firstName}` : greeting}</h1>
         <p className="mt-0.5 text-sm text-muted-foreground">
-          <span className="font-semibold text-foreground">Shop overview</span> · {place} · {dateLabel}
+          <span className="font-semibold text-foreground">Shop overview</span><span className="max-sm:hidden"> · {place}</span><span className="max-sm:hidden"> · {dateLabel}</span>
         </p>
       </div>
-      <div className="flex w-full sm:w-auto">
+      <div className="flex shrink-0">
         <BigLink href="/pos" icon={ShoppingCart}>
-          New sale
+          <ShortLabel short="Sale">New sale</ShortLabel>
         </BigLink>
       </div>
     </header>

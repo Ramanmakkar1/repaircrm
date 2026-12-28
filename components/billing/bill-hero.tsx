@@ -144,7 +144,8 @@ export function CallLink({ phone, who, className }: { phone: string; who: string
  * The summary card. On a wide tablet it is the right-hand rail (one column);
  * on a narrower one it is two columns inside a full-width card (who and how
  * much on the left, what to do on the right); on a phone it is one column and
- * the big button is left out because `PinnedAction` carries it.
+ * the big button is left out because `PinnedAction` carries it, there is no
+ * box round it, and the tiles are the shared action row.
  */
 export function BillSummary({
   title,
@@ -175,7 +176,7 @@ export function BillSummary({
   className?: string;
 }) {
   return (
-    <section aria-label="Summary" className={cn("rounded-xl border border-border bg-surface p-4", className)}>
+    <section aria-label="Summary" className={cn("sm:rounded-xl sm:border sm:border-border sm:bg-surface sm:p-4", className)}>
       <div className="flex flex-col gap-4 sm:grid sm:grid-cols-2 sm:gap-6 lg:flex lg:gap-4">
         <div className="flex min-w-0 flex-col gap-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -186,21 +187,21 @@ export function BillSummary({
           </div>
 
           {/* Who it is for: the name, then their number with a big Call beside it. */}
-          <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-col">
             <Link
               href={customer.href}
               data-touch-control
-              className="inline-flex min-h-9 w-fit max-w-full items-center gap-1 rounded-lg text-[15px] font-semibold text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-12"
+              className="inline-flex min-h-9 w-fit max-w-full items-center gap-1 rounded-lg py-1.5 text-[15px] font-semibold leading-snug text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-12"
             >
               <span className="min-w-0 break-words">{customer.name}</span>
               <ChevronRight aria-hidden className="size-4 shrink-0" />
             </Link>
             {customer.phone ? (
-              <div className="flex items-center justify-between gap-3">
-                <span className="rf-num min-w-0 truncate text-[14px] tabular-nums text-foreground">{customer.phone}</span>
-                <CallLink phone={customer.phone} who={customer.name} />
-              </div>
+              <span className="rf-num -mt-1 min-w-0 truncate text-[14px] tabular-nums text-muted-foreground">{customer.phone}</span>
             ) : null}
+            </div>
+            {customer.phone ? <CallLink phone={customer.phone} who={customer.name} /> : null}
           </div>
 
           {hero}
@@ -208,7 +209,7 @@ export function BillSummary({
 
         <div className="flex min-w-0 flex-col gap-3">
           {primary ? <div className="hidden sm:block">{primary}</div> : null}
-          <div className={tilesLayoutClass(tileCount)}>{tiles}</div>
+          <div data-action-row="" className={tilesLayoutClass(tileCount)}>{tiles}</div>
           {hint ? <p className="text-sm leading-snug text-muted-foreground">{hint}</p> : null}
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { ingestInbound } from "../_lib/inbound";
+import { inboundRecordId, ingestInbound, textAlreadyFiled } from "../_lib/inbound";
+import { recordUnplaced } from "../_lib/unplaced";
 import { publicUrlFor, verifyTwilioSignature } from "../_lib/signatures";
 import { resolveShopBySms } from "../_lib/shop";
 
@@ -21,8 +22,8 @@ import { resolveShopBySms } from "../_lib/shop";
  * all would be an error in Twilio's console on every message.
  *
  * ALWAYS 200 once the signature checks out. A message we cannot place is
- * acknowledged: Twilio retries non-2xx, and retrying will not make an unknown
- * number known.
+ * acknowledged and left for the platform operator (../_lib/unplaced.ts):
+ * Twilio retries non-2xx, and retrying will not make an unknown number known.
  */
 
 export const dynamic = "force-dynamic";
@@ -84,15 +85,21 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const from = (params.From ?? "").trim();
-  const to = (params.To ?? "").trim();
   const body = (params.Body ?? "").trim();
   const sid = (params.MessageSid ?? params.SmsMessageSid ?? "").trim();
 
   if (!from || !body) return twiml();
 
-  const shop = await resolveShopBySms(to);
+  // Before a shop is chosen: a repeat delivery must not be routed afresh, or a
+  // shop that texted in between would be handed another shop's message.
+  const recordId = sid ? inboundRecordId("SMS", sid) : null;
+  if (sid && recordId && (await textAlreadyFiled(sid, recordId))) return twiml();
+
+  const shop = await resolveShopBySms(from);
   if (!shop.ok) {
-    console.warn(`[inbound] SMS from ${from} not placed: ${shop.reason}`);
+    // The number and the words stay out of the server log.
+    console.warn(`[inbound] a text was not placed: ${shop.reason}`);
+    await recordUnplaced({ channel: "SMS", recordId, from, body, reason: shop.reason });
     return twiml();
   }
 

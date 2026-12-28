@@ -45,7 +45,8 @@ describe("side safe-area insets (landscape notch)", () => {
     const html = renderToStaticMarkup(createElement(MobileNavigation, { role: "OWNER" }));
     expect(html).toContain("env(safe-area-inset-left)");
     expect(html).toContain("env(safe-area-inset-right)");
-    expect(html).toContain("env(safe-area-inset-bottom)");
+    // The bottom inset, from env() or from the variable Android's WebView is given (globals.css).
+    expect(html).toContain("var(--rf-inset-bottom)");
   });
 
   it("gives the header and the page content a gutter that never goes under an inset", () => {

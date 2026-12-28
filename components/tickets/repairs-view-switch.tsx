@@ -26,7 +26,7 @@ export function RepairsViewSwitch({
     { id: "list" as const, label: "List", href: listHref, icon: List },
   ];
   return (
-    <nav aria-label="Show repairs as" className="inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-border bg-surface p-0.5 max-sm:w-full">
+    <nav aria-label="Show repairs as" className="inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-border bg-surface p-0.5">
       {options.map((option) => {
         const active = option.id === view;
         const Icon = option.icon;
@@ -37,14 +37,14 @@ export function RepairsViewSwitch({
             aria-current={active ? "page" : undefined}
             data-touch-control
             className={cn(
-              // A phone gives it the whole row, each half one thumb wide.
-              "inline-flex items-center justify-center gap-1.5 rounded-md font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:flex-1",
+              "inline-flex items-center justify-center gap-1.5 rounded-md font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:px-2.5",
               easy ? "h-8.5 px-3.5 text-[14px] [&_svg]:size-4" : "h-9 px-3 text-label pointer-coarse:min-h-11 [&_svg]:size-4",
               // Chosen = the app's one quiet "selected" tint (the tabs, the rail); black stays for the primary button.
               active ? "bg-selected text-foreground" : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
             )}
           >
-            <Icon aria-hidden />
+            {/* A phone shares the title's row: the two words are enough there. */}
+            <Icon aria-hidden className="max-sm:hidden" />
             {option.label}
           </Link>
         );

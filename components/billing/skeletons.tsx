@@ -2,15 +2,14 @@ import * as React from "react";
 
 import {
   ObjectHeaderSkeleton,
-  PageHeaderSkeleton, RecordCardsSkeleton,
+  PageHeaderSkeleton,
   Skeleton,
 } from "@/components/ui/skeleton";
 
 /**
  * The grey shapes the money screens open with.
  *
- * Every billing route has one of four silhouettes — a filtered card list, a
- * document detail, a document form, a drawer-history grid — so they live here
+ * Every billing route has one of three silhouettes: a document detail, a document form, a drawer-history grid — so they live here
  * once rather than being redrawn in fourteen `loading.tsx` files that would
  * drift apart the first time a header changed. Each one is measured against the
  * real page: same icon tile, same title and description heights, same column
@@ -33,44 +32,6 @@ function HeaderSkeleton({ actions = 1 }: { actions?: number }) {
           ))}
         </div>
       ) : null}
-    </div>
-  );
-}
-
-/**
- * A filtered card list: estimates, invoices, recurring schedules.
- *
- * `filters` is the number of status pills the real bar shows, so the row is the
- * width it is about to be rather than a generic strip.
- */
-export function BillingListSkeleton({
-  filters = 0,
-  actions = 1,
-  cards = 6,
-}: {
-  filters?: number;
-  actions?: number;
-  cards?: number;
-}) {
-  return (
-    <div className="flex flex-col gap-6">
-      <HeaderSkeleton actions={actions} />
-
-      {filters > 0 ? (
-        <div className="flex flex-col gap-3">
-          <div className="flex gap-2 overflow-hidden">
-            {Array.from({ length: filters }, (_, index) => (
-              <Skeleton key={index} className="h-9 w-20 shrink-0 rounded-lg" />
-            ))}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Skeleton className="h-11 min-w-0 flex-1 rounded-lg sm:max-w-xl" />
-            <Skeleton className="h-10 w-24 rounded-lg" />
-          </div>
-        </div>
-      ) : null}
-
-      <RecordCardsSkeleton count={cards} />
     </div>
   );
 }
@@ -121,7 +82,7 @@ export function DocumentDetailSkeleton({
 }
 
 /**
- * The POS-style bill screen in Easy mode: the way back, then the bill on the
+ * The POS-style bill screen in Easy mode: the bill on the
  * left (four tabs and a few line rows) and the tall summary card on the right.
  * On a phone the summary comes first, exactly as the real page orders them, so
  * the content lands where the grey was.
@@ -129,7 +90,6 @@ export function DocumentDetailSkeleton({
 export function BillDetailSkeleton() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
-      <Skeleton className="h-12 w-32 rounded-lg" />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <div className="order-2 flex min-w-0 flex-col gap-5 lg:order-1">
           <div className="flex gap-2 overflow-hidden">
@@ -145,7 +105,7 @@ export function BillDetailSkeleton() {
           </div>
           <Skeleton className="ml-auto h-52 w-full max-w-md rounded-2xl" />
         </div>
-        <Skeleton className="order-1 h-[34rem] rounded-2xl lg:order-2" />
+        <Skeleton className="order-1 h-[17rem] rounded-xl sm:h-[34rem] lg:order-2" />
       </div>
     </div>
   );

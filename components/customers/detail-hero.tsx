@@ -55,7 +55,7 @@ export function DetailHero({
   className?: string;
 }) {
   return (
-    <section className={cn("flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 sm:p-5", className)}>
+    <section className={cn("flex flex-col gap-4 sm:rounded-xl sm:border sm:border-border sm:bg-surface sm:p-5", className)}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
         <div className="flex min-w-0 items-center gap-4">
           {visual ? <span className="shrink-0">{visual}</span> : null}
@@ -89,7 +89,7 @@ export function DetailHero({
 
       {primary || menu ? (
         // One row of ordinary buttons under a thin rule, like the customer header's; on a phone the first fills the row.
-        <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4 max-sm:[&>*:first-child]:flex-1">
+        <div className="flex flex-wrap items-center gap-2 sm:border-t sm:border-border sm:pt-4 max-sm:[&>*:first-child]:flex-1">
           {primary}
           {menu}
         </div>

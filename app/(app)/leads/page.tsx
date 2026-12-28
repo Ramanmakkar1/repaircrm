@@ -35,7 +35,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
-import { PageHeader } from "@/components/ui/page-header";
+import { ListSearch } from "@/components/inventory/list-search";
+import { leadIdsByPhone, phoneQueryDigits } from "@/lib/customers/phone-search";
+import { PageHeader, ShortLabel } from "@/components/ui/page-header";
 import { TBody, Table, Td, Th, THead, Tr } from "@/components/ui/table";
 import { requireUser } from "@/lib/auth";
 import { appUrl } from "@/lib/comms";
@@ -53,6 +55,15 @@ const PAGE_SIZE = 100;
 function one(value: string | string[] | undefined, fallback: string): string {
   if (Array.isArray(value)) return value[0] ?? fallback;
   return value ?? fallback;
+}
+
+/** A view with the search it is showing: switching tabs keeps what was typed. */
+function leadsHref(status: string, q: string): string {
+  const params = new URLSearchParams();
+  if (status !== "open") params.set("status", status);
+  if (q) params.set("q", q);
+  const search = params.toString();
+  return search ? `/leads?${search}` : "/leads";
 }
 
 export default async function LeadsPage({
@@ -88,6 +99,15 @@ export default async function LeadsPage({
     where.status = { in: OPEN_LEAD_STATUSES };
   } else if (LEAD_STATUSES.includes(status as never)) {
     where.status = status as Prisma.LeadWhereInput["status"];
+  }
+
+  // The search box: a name, an email, words of the message, or a phone number typed any way.
+  const q = one(params.q, "").trim().slice(0, 80);
+  if (q) {
+    const like = { contains: q, mode: "insensitive" as const };
+    const digits = phoneQueryDigits(q);
+    const byPhone = digits ? await leadIdsByPhone(shopId, digits) : [];
+    where.OR = [{ name: like }, { email: like }, { message: like }, ...(byPhone.length ? [{ id: { in: byPhone } }] : [])];
   }
 
   const [shop, statusRows, leads] = await Promise.all([
@@ -170,32 +190,40 @@ export default async function LeadsPage({
   );
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3 sm:gap-5">
       <PageHeader
         title="Enquiries"
         description={
           easy
-            ? "People asking about a repair who aren't customers yet."
+            ? undefined
             : "Every enquiry that hasn't become a customer yet — web forms, phone calls and walk-ins."
         }
         actions={
           // Steps back to an outline while the welcome below carries the one primary.
           easy ? (
-            <Button size="lg" variant={nothingAtAll ? "outline" : "default"} className="pointer-coarse:h-12 pointer-coarse:px-6 pointer-coarse:text-base" asChild>
+            <Button variant={nothingAtAll ? "outline" : "default"} asChild>
               <Link href="/leads/new">
                 <ACTIONS.add />
-                New enquiry
+                <ShortLabel short="New">New enquiry</ShortLabel>
               </Link>
             </Button>
           ) : (
             <Button asChild variant={nothingAtAll ? "outline" : "default"}>
               <Link href="/leads/new">
                 <ACTIONS.add />
-                New lead
+                <ShortLabel short="New">New lead</ShortLabel>
               </Link>
             </Button>
           )
         }
+      />
+
+      <ListSearch
+        path="/leads"
+        query={q}
+        keep={{ status: status === "open" ? "" : status }}
+        placeholder="Name, phone or what they asked"
+        label="Search enquiries"
       />
 
       <FilterTabs
@@ -203,7 +231,7 @@ export default async function LeadsPage({
         tabs={[
           ...views.map((view) => ({
             label: view.label,
-            href: view.key === "open" ? "/leads" : `/leads?status=${view.key}`,
+            href: leadsHref(view.key, q),
             active: status === view.key,
             count: counts[view.key] ?? 0,
           })),
@@ -234,11 +262,11 @@ export default async function LeadsPage({
           <div className="rounded-2xl border border-border bg-surface">
             <EmptyState
               icon={ICONS.inbound}
-              title={nothingAtAll ? "No enquiries yet" : "Nothing in this view"}
+              title={nothingAtAll ? "No enquiries yet" : q ? `No enquiries match “${q}”` : "Nothing in this view"}
               hint={
                 nothingAtAll
                   ? "Log a phone call or a walk-in here, or connect your website form below so they arrive by themselves."
-                  : "Try another tab above. The enquiries are all still here."
+                  : q ? "Check the spelling, or look in All." : "Try another tab above. The enquiries are all still here."
               }
               action={
                 nothingAtAll ? (
@@ -250,7 +278,7 @@ export default async function LeadsPage({
                   </Button>
                 ) : (
                   <Button variant="outline" size="lg" className="pointer-coarse:h-12 pointer-coarse:px-6 pointer-coarse:text-base" asChild>
-                    <Link href="/leads">Show open enquiries</Link>
+                    <Link href={q ? leadsHref(status, "") : "/leads"}>{q ? "Clear search" : "Show open enquiries"}</Link>
                   </Button>
                 )
               }

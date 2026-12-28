@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { replyFromInboxAction } from "@/app/(app)/inbox/actions";
 import { EMPTY_STATE, type ActionState } from "@/components/tickets/action-state";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
 import { ACTIONS } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -68,7 +69,7 @@ export function ReplyForm({
       {state.error ? <p role="alert" className="rounded-md bg-destructive-soft px-3 py-2 text-sm text-destructive">{state.error}</p> : null}
 
       {repairs.length > 1 || savedReplies.length > 0 ? (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className={cn("grid gap-3", repairs.length > 1 && savedReplies.length > 0 && "grid-cols-2")}>
           {repairs.length > 1 ? (
             <div className="flex min-w-0 flex-col gap-1.5">
               <Label htmlFor="inbox-repair">About</Label>
@@ -88,7 +89,7 @@ export function ReplyForm({
             <div className="flex min-w-0 flex-col gap-1.5">
               <Label htmlFor="inbox-saved">Saved reply</Label>
               <Select value={picked} onValueChange={applySaved}>
-                <SelectTrigger id="inbox-saved"><SelectValue placeholder="Choose a saved reply" /></SelectTrigger>
+                <SelectTrigger id="inbox-saved" className="[&>span]:truncate"><SelectValue placeholder="Choose one" /></SelectTrigger>
                 <SelectContent className="max-h-64">
                   {savedReplies.map((entry) => <SelectItem key={entry.id} value={entry.id}>{entry.title}</SelectItem>)}
                 </SelectContent>

@@ -1077,7 +1077,8 @@ function ConnectionCard({
               the portal, saved cards can no longer be charged, and any paired
               card machine stops taking payments. Payments already taken are
               unaffected and stay in Stripe. You can reconnect the same account
-              later.
+              later. A different account starts with no saved cards or card
+              machines.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

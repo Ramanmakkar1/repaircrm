@@ -69,7 +69,7 @@ export const DEFAULT_WEB_SOURCE = "Website";
 export const FRESH_MS = 24 * 60 * 60 * 1000;
 
 /**
- * Compact relative age: "just now", "9m ago", "2h ago", "3d ago", then a date.
+ * Relative age in short words: "just now", "9 min ago", "2 hours ago", "3 days ago", then a date.
  *
  * Deliberately not date-fns `formatDistanceToNow` — that renders "about 2
  * hours ago", which is three words too long for a card corner.
@@ -79,16 +79,22 @@ export function leadAge(date: Date, now: Date = new Date(), zone?: string): stri
   if (ms < 60_000) return "just now";
 
   const minutes = Math.floor(ms / 60_000);
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 60) return `${minutes} min ago`;
 
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
 
   const days = Math.floor(hours / 24);
-  if (days < 14) return `${days}d ago`;
+  if (days < 14) return `${days} ${days === 1 ? "day" : "days"} ago`;
 
   // An old enquiry gets its date, on the shop's calendar when the zone is known.
-  return zone ? formatIn(date.getTime(), zone, { month: "short", day: "numeric", year: "numeric" }) : format(date, "MMM d, yyyy");
+  // The year is said only when it is not this one.
+  const sameYear = zone
+    ? formatIn(date.getTime(), zone, { year: "numeric" }) === formatIn(now.getTime(), zone, { year: "numeric" })
+    : date.getFullYear() === now.getFullYear();
+  return zone
+    ? formatIn(date.getTime(), zone, { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" as const }) })
+    : format(date, sameYear ? "MMM d" : "MMM d, yyyy");
 }
 
 /** A NEW lead less than a day old — the ones worth a coloured edge. */

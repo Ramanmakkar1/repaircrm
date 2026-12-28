@@ -27,7 +27,7 @@ export function leadFacts({
   /** The shop's time zone: an old enquiry's date is the shop's calendar day. */
   zone?: string;
 }): string[] {
-  const facts = [`Received ${leadAge(createdAt, now, zone)}`];
+  const facts = [leadAge(createdAt, now, zone)];
 
   const from = sourceLabel(source);
   if (from) facts.push(from);

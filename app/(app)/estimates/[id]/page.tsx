@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { requireMoneyUser } from "@/lib/money-guard";
-import { estimateTokenPath, portalUrl } from "@/lib/comms";
+import { emailDriverName, estimateTokenPath, portalUrl, smsDriverName } from "@/lib/comms";
 import {
   defaultEstimateMessage,
   defaultEstimateSubject,
@@ -59,7 +59,7 @@ import { safeTimeZone } from "@/lib/dashboard/logic";
 import { formatDate } from "@/components/billing/format";
 import { SendDocumentDialog } from "@/components/billing/send-dialog";
 import { ShareRow } from "@/components/billing/send-links";
-import { relativeTime, type SendDocument } from "@/components/billing/send-types";
+import { lastSentWords, relativeTime, type SendDocument } from "@/components/billing/send-types";
 import { SignatureDialog } from "@/components/billing/signature-dialog";
 import {
   EstimateStatusBadge,
@@ -71,6 +71,7 @@ import {
   convertEstimateAction,
   declineEstimateAction,
   previewEstimateSendAction,
+  markEstimateHandedOverAction,
   sendEstimateAction,
 } from "../actions";
 
@@ -99,7 +100,7 @@ export default async function EstimateDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ tab?: string | string[] }>;
 }) {
-  const { shopId } = await requireMoneyUser();
+  const { shopId, role } = await requireMoneyUser();
   const [{ id }, prefs, query] = await Promise.all([params, readUiPrefs(), searchParams]);
   // Easy mode (the default): one big action chosen by status, the rest under "More".
   const easy = prefs.simple;
@@ -185,16 +186,7 @@ export default async function EstimateDetailPage({
       numberPattern.test(row.subject ?? "") || numberPattern.test(row.body),
   );
 
-  const lastSentChannel = lastSent?.type === "SMS" ? "SMS" : "email";
-  const lastSentHint = lastSent
-    ? lastSent.status === "sent" || lastSent.status === "logged"
-      ? `Last sent ${relativeTime(
-          lastSent.createdAt.toISOString(),
-        )} by ${lastSentChannel}`
-      : `Last ${lastSentChannel} attempt ${relativeTime(
-          lastSent.createdAt.toISOString(),
-        )} — ${lastSent.status}`
-    : null;
+  const lastSentHint = lastSentWords(lastSent);
 
   const sendDoc: SendDocument = {
     id: estimate.id,
@@ -209,6 +201,14 @@ export default async function EstimateDetailPage({
     smsOptIn: estimate.customer.smsOptIn,
     alreadySent: estimate.status !== "DRAFT",
     lastSentHint,
+    emailOn: emailDriverName() !== "log",
+    smsOn: smsDriverName() !== "log",
+    instead: {
+      viewUrl: portalUrl(estimateTokenPath(estimate.publicToken)),
+      printHref: `/print/estimates/${estimate.id}`,
+      phone: primaryPhone(estimate.customer).value || null,
+      owner: role === "OWNER",
+    },
   };
 
   // Same frictionless link the email and the SMS carry — it lands the customer
@@ -357,6 +357,7 @@ export default async function EstimateDetailPage({
               doc={sendDoc}
               previewAction={previewEstimateSendAction}
               sendAction={sendEstimateAction}
+              handedOverAction={markEstimateHandedOverAction}
               size="sm"
             />
           ) : null}
@@ -415,6 +416,7 @@ export default async function EstimateDetailPage({
             doc={quietDoc}
             previewAction={previewEstimateSendAction}
             sendAction={sendEstimateAction}
+            handedOverAction={markEstimateHandedOverAction}
             size="lg"
             appearance="big"
           />
@@ -461,6 +463,8 @@ export default async function EstimateDetailPage({
     };
 
     const tileKeys = estimateTiles({ primary, status: estimate.status });
+    // A phone's row is four actions and More; the fifth (Copy link) moves into More there.
+    const copyInMore = tileKeys.includes("copy") && tileKeys.length > 5;
     const tiles = tileKeys.map((tile) => {
       switch (tile) {
         case "send":
@@ -471,6 +475,7 @@ export default async function EstimateDetailPage({
               doc={quietDoc}
               previewAction={previewEstimateSendAction}
               sendAction={sendEstimateAction}
+              handedOverAction={markEstimateHandedOverAction}
               size="lg"
               appearance="tiles"
             />
@@ -483,7 +488,7 @@ export default async function EstimateDetailPage({
             </Link>
           );
         case "copy":
-          return <CopyLinkTile key="copy" url={viewUrl} />;
+          return <CopyLinkTile key="copy" draft={estimate.status === "DRAFT"} url={viewUrl} inMore={copyInMore} />;
         case "sign":
           // Approve with the customer's signature, on this screen.
           return canApprove ? (
@@ -494,6 +499,7 @@ export default async function EstimateDetailPage({
               title="Approve with signature"
               description={`Have ${customerName} sign to agree to the work on quote #${estimate.number}.`}
               triggerLabel="Sign on screen"
+              triggerShort="Sign"
               triggerClassName={TILE_CLASS}
             />
           ) : null;
@@ -509,6 +515,7 @@ export default async function EstimateDetailPage({
             <Fragment key="more">
               <EstimateActionMenu
                 tile
+                copyUrl={copyInMore ? viewUrl : null}
                 estimateId={estimate.id}
                 estimateNumber={estimate.number}
                 customerName={customerName}

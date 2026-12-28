@@ -310,6 +310,7 @@ export default async function CustomerHubPage({
             id: true,
             type: true,
             direction: true,
+            status: true,
             to: true,
             subject: true,
             body: true,

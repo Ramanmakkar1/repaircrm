@@ -84,7 +84,7 @@ export function PaidWork({
         <span className="mb-3 flex size-16 items-center justify-center rounded-full bg-status-resolved-bg text-status-resolved-fg">
           <Check className="size-8" strokeWidth={2.5} aria-hidden />
         </span>
-        {cash ? (
+        {cash && sale.changeDueCents > 0 ? (
           <>
             <span className="text-[15px] font-semibold text-muted-foreground">Change due</span>
             <span className="text-[64px] font-bold leading-none tabular-nums tracking-tight text-status-resolved-fg xl:text-[88px]" data-testid="change-due">
@@ -93,7 +93,7 @@ export function PaidWork({
           </>
         ) : (
           <>
-            <span className="text-[15px] font-semibold text-muted-foreground">Paid by {METHOD_LABELS[sale.method].toLowerCase()}</span>
+            <span className="text-[15px] font-semibold text-muted-foreground">Paid by {METHOD_LABELS[sale.method].toLowerCase()}{cash ? ", no change due" : ""}</span>
             <span className="text-[56px] font-bold leading-none tabular-nums tracking-tight text-status-resolved-fg xl:text-[72px]">
               {formatCents(paidCents)}
             </span>
@@ -160,7 +160,8 @@ function ReceiptButton({
   onClick: () => void;
 }) {
   const className = cn(
-    "flex min-h-[88px] items-center gap-3.5 rounded-2xl border bg-surface px-4 text-left transition-colors",
+    // `!`: Easy mode gives every button 48px, which squashed these beside the Print link.
+    "flex !min-h-[72px] items-center gap-3.5 rounded-2xl border bg-surface px-4 py-2 text-left transition-colors",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
     on ? "border-2 border-accent bg-accent-soft px-[15px]" : "border-border hover:bg-surface-hover",
     disabled && !on ? "cursor-not-allowed opacity-60" : "",
@@ -189,6 +190,9 @@ function ReceiptButton({
     </button>
   );
 }
+
+/** On a phone the next step is pinned above the tab bar (the bill is a scroll away under the receipt choices); from `md` it is the foot of the bill. */
+const PINNED = "rf-sticky-bar md:static md:z-auto md:border-0 md:bg-transparent md:p-0 print:hidden";
 
 /**
  * The paid bill's foot: when a repair was on it, the device goes back over the
@@ -225,10 +229,12 @@ export function PaidFooter({ sale, onNewSale }: { sale: TillSale; onNewSale: () 
             <span className="text-label font-semibold">Hand over closes repair #{sale.ticketNumber}.</span>
           </span>
         </div>
-        <Button onClick={handOver} disabled={pending} className="h-14 w-full rounded-xl text-[17px] font-bold">
-          <HandHelping aria-hidden className="size-5" />
-          {pending ? "Handing over…" : "Hand over device"}
-        </Button>
+        <div className={PINNED}>
+          <Button onClick={handOver} disabled={pending} className="h-14 w-full rounded-xl text-[17px] font-bold">
+            <HandHelping aria-hidden className="size-5" />
+            {pending ? "Handing over…" : "Hand over device"}
+          </Button>
+        </div>
         <Button variant="outline" onClick={onNewSale} disabled={pending} className="h-12 w-full rounded-xl text-[14.5px] font-semibold">
           Not now, new sale
         </Button>
@@ -244,10 +250,12 @@ export function PaidFooter({ sale, onNewSale }: { sale: TillSale; onNewSale: () 
           <span className="text-[14.5px] font-bold">Handed over. Repair #{sale.ticketNumber} is closed.</span>
         </div>
       ) : null}
-      <Button onClick={onNewSale} className="h-14 w-full rounded-xl text-[17px] font-bold" autoFocus>
-        <Plus aria-hidden className="size-5" />
-        New sale
-      </Button>
+      <div className={PINNED}>
+        <Button onClick={onNewSale} className="h-14 w-full rounded-xl text-[17px] font-bold" autoFocus>
+          <Plus aria-hidden className="size-5" />
+          New sale
+        </Button>
+      </div>
     </>
   );
 }

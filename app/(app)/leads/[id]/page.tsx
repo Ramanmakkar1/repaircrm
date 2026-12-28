@@ -183,7 +183,7 @@ export default async function LeadDetailPage({
               <p className="mt-1.5 text-[12.5px] text-muted-foreground">
                 {received}
                 {source ? ` · ${source}` : ""}
-                {` · updated ${leadAge(lead.updatedAt, undefined, zone)}`}
+                {lead.updatedAt.getTime() - lead.createdAt.getTime() > 24 * 60 * 60 * 1000 ? ` · updated ${leadAge(lead.updatedAt, undefined, zone)}` : ""}
               </p>
             </div>
           </div>

@@ -164,7 +164,7 @@ describe("TeamWeek", () => {
     const html = renderToStaticMarkup(
       React.createElement(TooltipProvider, null, React.createElement(TeamWeek, { ...common, rows: [row] })),
     );
-    expect(html).toContain("The team · Sep 28 – Oct 4, 2026");
+    expect(html.replace(/<[^>]+>/g, "")).toContain("The team · Sep 28 – Oct 4, 2026");
     expect(html).toContain("8h 0m across 1 person");
     expect(html).toContain('href="/time-clock?week=2026-09-21"');
     expect(html).toContain("Previous week");

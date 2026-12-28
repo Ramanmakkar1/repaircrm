@@ -1,3 +1,6 @@
+import Link from "next/link";
+
+import { cn } from "@/components/ui/cn";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { REPORT_PERIODS, type ReportPeriodKey } from "./period";
 
@@ -17,18 +20,35 @@ import { REPORT_PERIODS, type ReportPeriodKey } from "./period";
 export function PeriodPills({
   active,
   location,
+  customHref,
 }: {
   active: ReportPeriodKey;
   /** Carried through so switching period does not reset the location filter. */
   location?: string | null;
+  /** Easy mode: where "Pick dates" goes (the same days, as a range you can change). */
+  customHref?: string;
 }) {
   return (
     <FilterTabs
       aria-label="Reporting period"
       tabs={periodTabs(active, location)}
-      // On a phone the four short periods sit two by two, all in view, instead
-      // of scrolling "This year" off the edge with nothing to hint at it.
-      className="max-sm:grid max-sm:grid-cols-2 max-sm:overflow-visible max-sm:[mask-image:none] max-sm:[&>a]:justify-center"
+      // A phone keeps everything in one scrolling row, your own dates included; wider screens have the dates button beside it.
+      trailing={
+        customHref ? (
+          <Link
+            href={customHref}
+            data-touch-control
+            aria-current={active === "custom" ? "page" : undefined}
+            className={cn(
+              "inline-flex h-10 items-center whitespace-nowrap rounded-lg px-3.5 text-[14px] font-medium sm:hidden",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              active === "custom" ? "bg-selected font-semibold text-foreground" : "text-muted-foreground",
+            )}
+          >
+            Pick dates
+          </Link>
+        ) : undefined
+      }
     />
   );
 }

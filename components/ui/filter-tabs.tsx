@@ -71,7 +71,7 @@ export function FilterTabs({
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             tab.active
               ? "bg-selected font-semibold text-foreground"
-              : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
+              : "text-muted-foreground hover:bg-surface-hover hover:text-foreground active:bg-surface-hover",
           )}
         >
           {tab.label}

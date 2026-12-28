@@ -50,14 +50,15 @@ export function phoneTabs(
     label: item.shortLabel ?? item.label,
     href: item.href,
     Icon: item.icon,
-    also: item.also,
+    // On a phone Appointments is opened from More, so More lights on it, not Repairs.
+    also: item.href === "/tickets" ? item.also?.filter((href) => href !== "/appointments") : item.also,
   });
   const more = items.find((item) => item.href === "/counter/tools");
   const places = items.filter((item) => item !== more).slice(0, 3);
   // More carries the rail places that have no tab of their own (Stock, Reports),
   // and Settings, so those screens light More rather than the first tab.
   const carried = items.filter((item) => item !== more && !places.includes(item)).flatMap((item) => [item.href, ...(item.also ?? [])]);
-  const moreTab = more ? { ...more, also: [...new Set([...(more.also ?? []), ...carried, "/settings"])] } : null;
+  const moreTab = more ? { ...more, also: [...new Set([...(more.also ?? []), ...carried, "/appointments", "/settings"])] } : null;
   return [...places, ...(moreTab ? [moreTab] : [])].map(tab);
 }
 
@@ -77,15 +78,15 @@ export function MobileNavigation({ role, simple = true }: { role: string; simple
   );
   const current = activeTab(tabs, path);
   // Side padding clears a landscape notch; in portrait the inset is 0, so it stays 0.5rem.
-  return <nav aria-label="App navigation" className={cn("grid shrink-0 grid-cols-5 border-t border-border bg-surface pl-[max(.5rem,env(safe-area-inset-left))] pr-[max(.5rem,env(safe-area-inset-right))] pb-[env(safe-area-inset-bottom)] print:hidden", "md:hidden")} data-simple={simple ? "true" : undefined}>
+  return <nav aria-label="App navigation" data-phone-tabs="" className={cn("grid shrink-0 grid-cols-5 border-t border-border bg-surface pl-[max(.5rem,env(safe-area-inset-left))] pr-[max(.5rem,env(safe-area-inset-right))] pb-[var(--rf-inset-bottom)] print:hidden", "md:hidden")} data-simple={simple ? "true" : undefined}>
     {tabs.map(({ key, label, href, Icon }) => {
       const active = key === current;
       // The current tab: brand-blue words and a filled, heavier icon, so it is shape as well as colour.
-      return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={cn("relative flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-lg text-caption font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", active ? "text-brand-ink" : "text-muted-foreground")}>
+      return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={cn("relative flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-lg text-caption font-medium transition-colors active:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", active ? "text-brand-ink" : "text-muted-foreground")}>
         <Icon className={cn("size-6", active && "[fill-opacity:0.2] [stroke-width:2.3]")} fill={active ? "currentColor" : "none"} aria-hidden />
         {label}
       </Link>;
     })}
-    <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SHOP_ASSISTANT))} aria-haspopup="dialog" className="flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-lg text-caption font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><AudioLines className="size-6" aria-hidden />Ask</button>
+    <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SHOP_ASSISTANT))} aria-haspopup="dialog" className="flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-lg text-caption font-medium text-muted-foreground transition-colors active:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><AudioLines className="size-6" aria-hidden />Ask</button>
   </nav>;
 }

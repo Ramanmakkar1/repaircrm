@@ -63,14 +63,16 @@ export function DrawerCloseDialog({
   const [innerOpen, setInnerOpen] = React.useState(false);
   const controlled = controlledOpen !== undefined;
   const open = controlled ? controlledOpen : innerOpen;
-  const [summary, setSummary] = React.useState<DrawerSummary | null>(null);
+  // undefined while loading; null when this person counts without being told the
+  // expected total (front desk: the server sends no figures).
+  const [summary, setSummary] = React.useState<DrawerSummary | null | undefined>(undefined);
   const [counts, setCounts] = React.useState<Record<number, string>>({});
   const [manual, setManual] = React.useState("");
   const [note, setNote] = React.useState("");
   const [busy, setBusy] = React.useState(false);
 
   function reset() {
-    setSummary(null);
+    setSummary(undefined);
     setCounts({});
     setManual("");
     setNote("");
@@ -163,19 +165,20 @@ export function DrawerCloseDialog({
         <DialogHeader>
           <DialogTitle>Close the drawer</DialogTitle>
           <DialogDescription>
-            Count what&rsquo;s in the till. The difference is recorded either
-            way — a short drawer nobody wrote down is a short drawer nobody can
-            explain tomorrow.
+            {summary === null
+              ? "Count what’s in the till and write down anything unusual. The owner sees the count."
+              : "Count what’s in the till. The difference is recorded either way — a short drawer nobody wrote down is a short drawer nobody can explain tomorrow."}
           </DialogDescription>
         </DialogHeader>
 
-        {summary === null ? (
+        {summary === undefined ? (
           <p className="py-8 text-center text-sm text-muted-foreground">
-            Adding up the day&rsquo;s cash…
+            Getting the drawer ready…
           </p>
         ) : (
           <div className="flex flex-col gap-5">
             {/* ------------------------------------------------- expected -- */}
+            {summary ? (
             <div className="rounded-lg border border-border bg-surface-hover px-4 py-3.5">
               <dl className="flex flex-col gap-1.5 text-label">
                 <Line label="Opening float" cents={summary.openingCents} />
@@ -199,6 +202,7 @@ export function DrawerCloseDialog({
                 </div>
               </dl>
             </div>
+            ) : null}
 
             {/* -------------------------------------------------- counter -- */}
             <div className="flex flex-col gap-2.5">
@@ -250,6 +254,7 @@ export function DrawerCloseDialog({
             {/* The verdict banner borrows the pill's own tint, so the strip
                 here and the pill on the drawer history are the same colour for
                 the same outcome. */}
+            {summary ? (
             <div
               className={cn(
                 "flex items-center justify-between rounded-lg px-4 py-3",
@@ -262,6 +267,7 @@ export function DrawerCloseDialog({
                 {formatCents(difference)}
               </span>
             </div>
+            ) : null}
 
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="drawer-note">Note</Label>
@@ -281,7 +287,7 @@ export function DrawerCloseDialog({
           <Button variant="ghost" onClick={() => setOpen(false)} disabled={busy}>
             Cancel
           </Button>
-          <Button onClick={submit} disabled={busy || summary === null}>
+          <Button onClick={submit} disabled={busy || summary === undefined || (!usingCounter && manual.trim() === "")}>
             {busy ? <Loader2 className="animate-spin" /> : null}
             {busy ? "Closing…" : "Close drawer"}
           </Button>

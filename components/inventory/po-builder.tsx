@@ -202,7 +202,7 @@ export function PoBuilder({
                 <h2 id="po-step-heading" ref={headingRef} tabIndex={-1} className="text-lg font-semibold tracking-tight outline-none">
                   {PO_STEPS[step].title}
                 </h2>
-                <p className="text-[14px] text-muted-foreground">{PO_STEPS[step].hint}</p>
+                <p className={cn("text-[14px] text-muted-foreground", step === 0 && "max-sm:hidden")}>{PO_STEPS[step].hint}</p>
               </div>
 
               {stepIssues.length > 0 ? (

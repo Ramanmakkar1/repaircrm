@@ -22,13 +22,13 @@ import type { ExternalToast } from "sonner";
 
 /** Clear of the Ask button bottom-right on tablets and desktops. */
 export const TOAST_OFFSET = {
-  bottom: "calc(var(--rf-dock-space, 5.25rem) + 4px)",
+  bottom: "calc(var(--rf-dock-space, 5.25rem) + var(--rf-pinned, 0px) + 4px)",
   right: "20px",
 } as const;
 
-/** Above the phone tab bar (4rem) and the home-indicator inset. */
+/** Above the phone tab bar and, when the screen has one, the pinned button bar (`--rf-pinned`, globals.css): a message never covers the next step. */
 export const TOAST_MOBILE_OFFSET = {
-  bottom: "calc(4rem + env(safe-area-inset-bottom) + 12px)",
+  bottom: "calc(var(--rf-tabbar, 0px) + var(--rf-pinned, 0px) + 12px)",
   left: "12px",
   right: "12px",
 } as const;

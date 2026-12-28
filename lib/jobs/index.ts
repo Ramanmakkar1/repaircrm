@@ -333,6 +333,7 @@ async function execute(source: JobSource): Promise<JobsSummary> {
           lastStartedAt: startedIso,
           lastFinishedAt: finishedIso,
           lastRunAt: finishedIso,
+          ...(source === "manual" ? {} : { lastAutoRunAt: finishedIso }),
           lastSource: source,
           lastSummary: { ...shopSummary, ms: Date.now() - shopStartedMs },
         });

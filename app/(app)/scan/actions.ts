@@ -24,8 +24,8 @@ import type { ScanResult } from "@/lib/scan/types";
 
 /** Resolves one scanned string against this shop's catalogue and paperwork. */
 export async function resolveScanAction(raw: string): Promise<ScanResult> {
-  const { shopId } = await requireUser();
-  return resolveScan(shopId, typeof raw === "string" ? raw : "");
+  const { shopId, role } = await requireUser();
+  return resolveScan(shopId, typeof raw === "string" ? raw : "", role);
 }
 
 /** What the till needs to draw the pairing card. */

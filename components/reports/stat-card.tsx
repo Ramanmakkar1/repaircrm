@@ -52,17 +52,17 @@ function FigureTile({
   const body = (
     <div
       className={cn(
-        "flex h-full flex-col gap-2 bg-surface px-5",
-        large ? "py-5" : "py-4",
-        href && "transition-colors group-hover:bg-surface-hover",
+        "flex h-full flex-col gap-1.5 bg-surface px-4 py-3 sm:gap-2 sm:px-5",
+        large ? "sm:py-5" : "sm:py-4",
+        href && "transition-colors group-hover:bg-surface-hover group-active:bg-surface-hover",
       )}
     >
       <span className="flex items-center gap-2">
-        <Icon aria-hidden className="size-4 shrink-0 text-faint-foreground" />
+        <Icon aria-hidden className="size-4 shrink-0 text-faint-foreground max-sm:hidden" />
         <span
           className={cn(
             "min-w-0 font-medium text-muted-foreground",
-            large ? "text-[14px]" : "text-[13.5px]",
+            large ? "text-[13px] sm:text-[14px]" : "text-[13px] sm:text-[13.5px]",
           )}
         >
           {label}
@@ -71,13 +71,14 @@ function FigureTile({
       <span
         className={cn(
           "rf-num break-words font-semibold leading-none tracking-tight text-foreground",
-          large ? "text-[28px]" : "text-[22px]",
+          // A state in words ("None yet") is not a figure: it reads at text size.
+          !/\d/.test(value) ? "py-0.5 text-[17px]" : large ? "text-[22px] sm:text-[28px]" : "text-[20px] sm:text-[22px]",
         )}
       >
         {value}
       </span>
       {hint ? (
-        <span className="text-[13px] leading-snug text-muted-foreground">{hint}</span>
+        <span className="text-[12.5px] leading-snug text-muted-foreground sm:text-[13px]">{hint}</span>
       ) : null}
     </div>
   );

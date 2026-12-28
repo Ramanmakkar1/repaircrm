@@ -7,6 +7,8 @@ import { requireMoneyUser } from "@/lib/money-guard";
 import { findOrCreateQuickCustomer, readQuickCustomer } from "@/lib/customers/quick-add";
 import { renderEmail, renderSms, sendEmail, sendSms } from "@/lib/comms";
 import { estimateMessage } from "@/lib/comms/documents";
+import { wasSent } from "@/lib/comms/status";
+import type { BulkResult } from "@/lib/bulk";
 import { db } from "@/lib/db";
 import { emitEstimateEvent } from "@/lib/events";
 import { calcTotals } from "@/lib/money";
@@ -320,7 +322,8 @@ function composeEstimateMessage(
 async function deliverEstimate(
   shopId: string,
   estimate: EstimateForSend,
-  input: SendRequest
+  input: SendRequest,
+  owner = false
 ): Promise<{
   outcomes: SendChannelOutcome[];
   statusChanged: boolean;
@@ -348,7 +351,7 @@ async function deliverEstimate(
       channel: "EMAIL",
       to,
       status: result.status,
-      ...describeOutcome("EMAIL", to, result.status),
+      ...describeOutcome("EMAIL", to, result.status, owner),
     });
   }
 
@@ -365,7 +368,7 @@ async function deliverEstimate(
       channel: "SMS",
       to,
       status: result.status,
-      ...describeOutcome("SMS", to, result.status),
+      ...describeOutcome("SMS", to, result.status, owner),
     });
   }
 
@@ -373,7 +376,7 @@ async function deliverEstimate(
   // channel was skipped or failed leaves a DRAFT honestly a DRAFT. Re-sending
   // an APPROVED estimate must not drag it back to SENT either.
   const anyDelivered = outcomes.some(
-    (o) => o.status === "sent" || o.status === "logged",
+    (o) => wasSent(o.status),
   );
   let status = estimate.status;
   let statusChanged = false;
@@ -429,7 +432,7 @@ export async function previewEstimateSendAction(
 export async function sendEstimateAction(
   input: SendRequest
 ): Promise<SendResultState> {
-  const { shopId } = await requireMoneyUser();
+  const { shopId, role } = await requireMoneyUser();
 
   if (!input.email && !input.sms) {
     return { ok: false, error: "Pick at least one way to send this." };
@@ -449,13 +452,29 @@ export async function sendEstimateAction(
   const unreachable = unreachableReason(estimate.customer, input);
   if (unreachable) return { ok: false, error: unreachable };
 
-  const result = await deliverEstimate(shopId, estimate, input);
+  const result = await deliverEstimate(shopId, estimate, input, role === "OWNER");
 
   revalidatePath("/estimates");
   revalidatePath(`/estimates/${estimate.id}`);
   revalidatePath(`/customers/${estimate.customerId}`);
 
   return { ok: true, ...result };
+}
+
+/**
+ * DRAFT → SENT because the person says they are handing it over themselves (a
+ * copied link, a printout). Their claim, never a message's. The customer's link
+ * only opens once a quote is out of draft.
+ */
+export async function markEstimateHandedOverAction(estimateId: string): Promise<BulkResult> {
+  const { shopId } = await requireMoneyUser();
+  const id = String(estimateId ?? "");
+  if (!id) return { ok: false, error: "That quote no longer exists." };
+  const { count } = await db.estimate.updateMany({ where: { id, shopId, status: "DRAFT", lines: { some: {} } }, data: { status: "SENT" } });
+  if (count === 0) return { ok: false, error: "Add at least one item first, or refresh: it may already be marked as sent." };
+  revalidatePath("/estimates");
+  revalidatePath(`/estimates/${id}`);
+  return { ok: true, count, message: "Marked as sent" };
 }
 
 export async function approveEstimateAction(formData: FormData): Promise<void> {
