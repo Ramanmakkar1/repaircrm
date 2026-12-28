@@ -31,10 +31,13 @@ export type StatusViewOption = {
 export function StatusViewMenu({
   options,
   label = "Status",
+  footer,
 }: {
   options: StatusViewOption[];
   /** The pill's word while no status view is open. */
   label?: string;
+  /** One quiet link under the statuses ("Import old repairs"). */
+  footer?: { label: string; href: string };
 }) {
   const [open, setOpen] = React.useState(false);
   const rootRef = React.useRef<HTMLDivElement>(null);
@@ -76,7 +79,7 @@ export function StatusViewMenu({
           "inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-[14px] font-medium transition-colors",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           active
-            ? "bg-foreground text-background"
+            ? "bg-selected font-semibold text-foreground"
             : "text-muted-foreground hover:bg-surface-hover hover:text-foreground aria-expanded:bg-surface-hover aria-expanded:text-foreground",
         )}
       >
@@ -121,6 +124,16 @@ export function StatusViewMenu({
             </li>
           ))}
         </ul>
+        {footer ? (
+          <Link
+            href={footer.href}
+            data-touch-control
+            onClick={() => setOpen(false)}
+            className="mt-1.5 flex h-9 items-center border-t border-border px-2.5 pl-9 text-[14px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none focus-visible:underline"
+          >
+            {footer.label}
+          </Link>
+        ) : null}
       </nav>
     </div>
   );

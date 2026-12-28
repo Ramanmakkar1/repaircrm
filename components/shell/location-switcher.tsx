@@ -42,13 +42,16 @@ export function LocationSwitcher({
   currentId,
   compact = false,
   tone = "bar",
+  title,
 }: {
   locations: SwitcherLocation[];
   /** "all", or the id of the branch currently in view. */
   currentId: string;
   compact?: boolean;
-  /** "rail": the full-width button at the foot of the dark sidebar. */
-  tone?: "bar" | "rail";
+  /** "rail": the top row of the block at the foot of the sidebar. */
+  tone?: "bar" | "rail" | "title";
+  /** The shop's name, over the branch: the phone's top bar, where the name itself opens the choice. */
+  title?: string;
 }) {
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
@@ -78,8 +81,10 @@ export function LocationSwitcher({
           type="button"
           disabled={pending}
           className={cn(
-            tone === "rail"
-              ? "flex h-10 w-full min-w-0 items-center gap-2 rounded-lg bg-rail-hover px-3 text-left text-[13.5px] font-medium text-rail-foreground-strong transition-colors hover:bg-rail-hover/70"
+            tone === "title"
+              ? "-ml-2 flex min-h-12 min-w-0 items-center gap-1 rounded-lg pl-2 pr-1 text-left transition-colors"
+              : tone === "rail"
+              ? "flex h-10 w-full min-w-0 items-center gap-2.5 px-2.5 text-left text-label font-semibold text-rail-foreground-strong transition-colors hover:bg-rail-hover focus-visible:ring-inset"
               : compact
               ? "flex h-5 max-w-[11rem] items-center gap-1 rounded-sm text-xs text-muted-foreground transition-colors"
               : "flex min-h-10 min-w-10 max-w-[8.5rem] items-center justify-center gap-1.5 rounded-lg px-2.5 text-[14px] font-medium text-foreground transition-colors sm:max-w-[14rem]",
@@ -89,13 +94,19 @@ export function LocationSwitcher({
           )}
           aria-label={`Shop: ${label}. Change shop`}
         >
-          {compact ? null : <LocationIcon aria-hidden className={cn("size-[18px] shrink-0", tone === "rail" ? "text-rail-foreground" : "text-muted-foreground")} />}
-          <span className={cn("truncate", tone === "rail" ? "flex-1" : compact ? null : "hidden min-[400px]:inline")}>{label}</span>
+          {tone === "title" ? (
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate text-[15px] font-bold tracking-tight text-foreground">{title}</span>
+              <span className="truncate text-[12.5px] text-muted-foreground">{label}</span>
+            </span>
+          ) : null}
+          {compact || tone === "title" ? null : <LocationIcon aria-hidden className={cn("size-[18px] shrink-0", tone === "rail" ? "mx-[5px] text-rail-foreground" : "text-muted-foreground")} />}
+          {tone === "title" ? null : <span className={cn("truncate", tone === "rail" ? "flex-1" : compact ? null : "hidden min-[400px]:inline")}>{label}</span>}
           <ChevronDown aria-hidden className={cn("size-4 shrink-0", tone === "rail" ? "text-rail-foreground" : "text-muted-foreground")} />
         </button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="min-w-64">
+      <DropdownMenuContent align={tone === "title" ? "start" : "end"} className="min-w-64">
         <DropdownMenuLabel className="text-[14px]">Show work from</DropdownMenuLabel>
         <DropdownMenuSeparator />
 

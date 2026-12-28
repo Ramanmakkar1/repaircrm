@@ -10,8 +10,8 @@ import { CountLink } from "./panel";
 import { DeviceThumb } from "./thumbs";
 
 /**
- * "Repairs on the bench": one big tile per status of the shop's pipeline, in the
- * shop's own order. Each tile is the count, the status in words (with the same
+ * "Repairs on the bench": one panel with a cell per status of the shop's
+ * pipeline, in the shop's own order. Each tile is the count, the status in words (with the same
  * tone dot the Repairs list uses), up to three pictures of the oldest repairs
  * waiting there, and "N overdue" in words when some are late. Tapping a tile
  * opens the Repairs list on exactly that status.
@@ -37,7 +37,7 @@ export function BenchSection({ bench }: { bench: ShopOverview["bench"] }) {
         </div>
       </div>
 
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:[grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))]">
+      <ul className="grid grid-cols-2 sm:grid-cols-3 lg:[grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))] overflow-hidden rounded-xl border border-border bg-surface [&>li]:-ml-px [&>li]:-mt-px [&>li]:border-l [&>li]:border-t [&>li]:border-border">
         {bench.tiles.map((tile) => (
           <li key={tile.status}>
             <BenchTile tile={tile} />
@@ -55,10 +55,9 @@ export function BenchTile({ tile }: { tile: PipelineTile }) {
     <Link
       href={tile.href}
       className={cn(
-        "group flex h-full min-h-[5.5rem] flex-col justify-start gap-2 rounded-xl border border-border bg-surface px-3.5 py-3",
-        "transition-[border-color,transform] duration-150 hover:border-ring active:scale-[0.98]",
-        "motion-reduce:transition-none motion-reduce:active:scale-100",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "group flex h-full min-h-[5.5rem] flex-col justify-start gap-2 px-4 py-3.5",
+        "transition-colors duration-150 hover:bg-surface-hover motion-reduce:transition-none",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
       )}
     >
       {/* No aria-label: the tile's name is its own content ("4 In Progress 2 overdue"), so the printed words are the spoken words.

@@ -58,3 +58,9 @@ export function asDraftTone(value: unknown): DraftTone {
     ? (value as DraftTone)
     : "update";
 }
+
+/**
+ * What every AI button says when the server has no provider. Staff at the counter
+ * read this, so no variable names: AI_DRIVER and the keys are in .env.example.
+ */
+export const AI_OFF_REASON = "AI help isn’t switched on for this shop yet. You can still do this by hand.";

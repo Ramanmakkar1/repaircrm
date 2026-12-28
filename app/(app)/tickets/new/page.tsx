@@ -163,7 +163,6 @@ export default async function NewTicketPage({
       <PageHeader
         breadcrumbs={[{ label: "Repairs", href: "/tickets" }, { label: "New repair" }]}
         title="New repair"
-        description="Check a device in and start the repair clock."
       />
       <TicketForm simple={false} {...shared} />
     </div>

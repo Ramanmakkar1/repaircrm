@@ -63,8 +63,8 @@ export function PickupList({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 md:-m-1 md:overflow-y-auto md:p-1">
-      {/* Three across only on a wide screen: at a 1280px counter screen three cards were ~230px, too narrow for a name, a photo and the date. */}
-      <div className="grid shrink-0 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+      {/* Measured on the till's own column, not the screen: beside the bill on a tablet two across cut the names and laid the date over the number. */}
+      <div className="grid shrink-0 gap-3 @2xl/till:grid-cols-2 @5xl/till:grid-cols-3">
         {pickups.map((pickup) => (
           <PickupCard
             key={pickup.id}

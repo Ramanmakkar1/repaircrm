@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/components/landing/fonts", () => ({
-  manrope: { className: "font-manrope", variable: "var-manrope" },
+  siteFont: { className: "font-siteFont", variable: "var-siteFont" },
 }));
 
 const { SHOTS } = await import("@/components/landing/media");
@@ -47,7 +47,7 @@ describe("website images", () => {
         expect(existsSync(onDisk(src)), `${src} is missing from public/`).toBe(true);
       }
     }
-    expect(sources.some((s) => s.startsWith("/marketing/app/"))).toBe(true);
+    expect(sources.some((s) => s.startsWith("/marketing/screens/"))).toBe(true);
   });
 
   it("never shows a screenshot of the old app", () => {
@@ -73,8 +73,8 @@ describe("website images", () => {
   });
 });
 
-describe("app screenshots in public/marketing/app", () => {
-  const dir = join(publicDir, "marketing/app");
+describe("app screenshots in public/marketing/screens", () => {
+  const dir = join(publicDir, "marketing/screens");
   const files = readdirSync(dir).filter((f) => f.endsWith(".webp"));
 
   it("are WebP files of 220 KB or less", () => {

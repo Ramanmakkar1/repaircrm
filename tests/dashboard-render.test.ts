@@ -175,8 +175,10 @@ describe("Last 7 days", () => {
 
   it("handles a week with no takings at all", () => {
     const empty = html(React.createElement(WeekBars, { days: nothingToday.days, totalCents: 0 }));
-    expect(empty.match(/<li /g)).toHaveLength(7);
-    expect([...empty.matchAll(/style="height:([\d.]+)%"/g)].every((match) => Number(match[1]) === 0)).toBe(true);
+    // Said once in words, not seven "$0" bars; the way into Reports stays.
+    expect(empty).toContain("No payments in the last 7 days");
+    expect(empty).not.toContain("$0<");
+    expect(empty).toContain("See these 7 days in Reports");
   });
 });
 
@@ -317,9 +319,9 @@ describe("Needs you now", () => {
     expect(text(markup)).toContain("You are all caught up");
     expect(links(markup)).toEqual(["/tickets/new"]);
     expect(text(markup)).toContain("New repair");
-    // A picture, decorative: the 3D "all clear" badge with empty alt text.
-    expect(markup).toContain("/images/home3d/empty-clear.webp");
-    expect(markup).toContain('alt=""');
+    // One plain icon, no picture.
+    expect(markup).toContain("lucide-circle-check");
+    expect(markup).not.toContain("<img");
   });
 
   it("shows each thing as a picture, one sentence and one button", () => {

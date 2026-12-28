@@ -40,16 +40,16 @@ export function DayStrip({
               "flex min-h-14 min-w-[5.25rem] shrink-0 flex-col items-center justify-center gap-1 rounded-lg border px-2 py-1.5 text-center transition-colors sm:min-w-0",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               day.selected
-                ? "border-accent bg-accent text-accent-foreground"
+                ? "border-border-strong bg-selected text-foreground"
                 : day.isToday
-                  ? "border-accent bg-surface text-foreground ring-1 ring-accent hover:bg-surface-hover"
+                  ? "border-brand-ink bg-surface text-foreground hover:bg-surface-hover"
                   : "border-border bg-surface text-foreground hover:border-ring",
             )}
           >
             {/* The day and its date on one line where there is room (a laptop), stacked on a narrow screen. */}
             <span className="flex flex-col items-center leading-tight lg:flex-row lg:items-baseline lg:gap-1.5">
               <span className={cn("text-[14px]", day.isToday ? "font-bold" : "font-semibold")}>{day.label}</span>
-              <span className={cn("text-[12.5px]", day.selected ? "text-accent-foreground/80" : "text-muted-foreground")}>
+              <span className={cn("text-[12.5px]", "text-muted-foreground")}>
                 {day.date}
               </span>
             </span>
@@ -57,7 +57,7 @@ export function DayStrip({
               className={cn(
                 "rf-num rounded-full px-1.5 py-px text-[12px] font-medium leading-4",
                 day.selected
-                  ? "bg-accent-foreground/15 text-accent-foreground"
+                  ? "bg-surface text-foreground"
                   : day.visits > 0
                     ? "bg-accent-soft text-accent-soft-foreground"
                     : "text-muted-foreground",

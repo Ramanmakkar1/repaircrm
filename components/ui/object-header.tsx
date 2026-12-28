@@ -71,8 +71,8 @@ export function ObjectHeader({
         </Link>
       ) : null}
 
-      <div className="rounded-lg border border-border bg-surface">
-        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 px-4 py-3.5">
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
           <div className="flex min-w-0 flex-col gap-1.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               {value !== undefined ? (
@@ -136,14 +136,14 @@ export function ObjectHeader({
           count and any width, and the hairlines ride on the cells.
         */}
         {meta.length > 0 ? (
-          <div className="flex flex-wrap overflow-hidden rounded-b-lg border-t border-border">
+          <div className="flex flex-wrap overflow-hidden border-y border-border">
             {meta.map((item) => (
               <div
                 key={item.label}
                 // basis sets the wrap threshold; min-w-0 is what lets the value truncate
                 className={cn(
                   "flex flex-1 basis-[150px] flex-col gap-1 border-l border-border px-4 py-2.5",
-                  "min-w-0 first:border-l-0",
+                  "min-w-0 first:border-l-0 first:pl-0",
                 )}
               >
                 <p className="truncate text-[11.5px] font-medium uppercase tracking-[0.04em] text-faint-foreground">

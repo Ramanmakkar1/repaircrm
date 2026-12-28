@@ -427,7 +427,7 @@ function VerifyingSignatures() {
       <p className="text-[14px] leading-relaxed text-muted-foreground">
         Every request carries{" "}
         <code className="rounded-sm bg-surface-hover px-1.5 py-0.5 font-mono text-[14px] text-foreground">
-          X-Repairs helper-Signature: t=&lt;unix&gt;,v1=&lt;hex&gt;
+          X-RepairPilot-Signature: t=&lt;unix&gt;,v1=&lt;hex&gt;
         </code>
         . Recompute it over the <strong>raw</strong> request body — parsing and
         re-stringifying the JSON changes the bytes and the digest will not match.
@@ -456,7 +456,7 @@ function verify(rawBody, header, secret) {
         Answer <strong>2xx</strong> to acknowledge. Anything else is retried
         after 1m, 5m, 30m, 2h and 12h, then marked failed.{" "}
         <code className="rounded-sm bg-surface-hover px-1.5 py-0.5 font-mono text-[14px] text-foreground">
-          X-Repairs helper-Delivery
+          X-RepairPilot-Delivery
         </code>{" "}
         is stable across retries — use it to dedupe.
       </p>

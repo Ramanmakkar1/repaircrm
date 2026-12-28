@@ -1,7 +1,6 @@
 import * as React from "react";
 import Link from "next/link";
 import { cn } from "./cn";
-import { IconChip } from "./chip";
 import { artIcon } from "./art";
 
 /**
@@ -16,20 +15,18 @@ import { artIcon } from "./art";
  *     actionHref="/tickets"
  *   />
  *
- * `picture` takes a path to one of the glossy 3D pictures (Home's set,
- * components/counter/home-art.ts) and draws it at 72px, decorative.
- * `photo` takes a picture name from components/ui/art.tsx (old picture paths
- * still resolve) and draws it as a soft icon tile. `icon` takes any Lucide
- * icon directly. `action` still takes any
+ * One plain icon, no box round it and no photo: `icon` takes any Lucide icon,
+ * `photo` a picture name from components/ui/art.tsx, drawn as its icon. `action` still takes any
  * node, but one primary action is the rule.
  *
- * Sized for the inside of a card (docs/ui-sizing.md): a 40px icon chip, a 15px
+ * Sized for the inside of a card (docs/ui-sizing.md): a 28px icon, a 15px
  * title, a 14px hint and a 40px button (48px under a finger). An empty list
  * should be quiet, never the biggest thing on the screen.
  */
+const GLYPH = { "aria-hidden": true, className: "mb-0.5 size-7 text-faint-foreground" };
+
 export function EmptyState({
   icon: Icon,
-  picture,
   photo,
   title,
   hint,
@@ -39,9 +36,7 @@ export function EmptyState({
   className,
 }: {
   icon?: React.ComponentType<{ className?: string }>;
-  /** A 3D picture path under /public (decorative). Wins over `photo` and `icon`. */
-  picture?: string;
-  /** A picture name (components/ui/art.tsx), drawn as an icon tile. */
+  /** A picture name (components/ui/art.tsx), drawn as an icon. */
   photo?: string;
   title: string;
   hint?: string;
@@ -58,12 +53,7 @@ export function EmptyState({
         className,
       )}
     >
-      {picture ? (
-        // eslint-disable-next-line @next/next/no-img-element -- a tiny pre-sized WebP; no optimizer round trip
-        <img src={picture} alt="" width={72} height={72} loading="lazy" decoding="async" className="mb-0.5 size-18 object-contain" />
-      ) : photo || Icon ? (
-        <IconChip icon={Icon ?? artIcon(photo)} size="lg" tone="accent" className="mb-0.5" />
-      ) : null}
+      {Icon || photo ? React.createElement(Icon ?? artIcon(photo), GLYPH) : null}
       <div className="flex max-w-md flex-col gap-1">
         <p className="text-body font-semibold leading-snug text-foreground">
           {title}

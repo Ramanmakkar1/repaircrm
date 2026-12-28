@@ -21,7 +21,6 @@ import { refundAwareTotals } from "@/components/billing/refund-math";
 import { formatCents } from "@/lib/money";
 import { canSeeMoney } from "@/lib/money-access";
 import { readUiPrefs } from "@/lib/prefs";
-import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata: Metadata = { title: "Customers · Repairs helper" };
 
@@ -169,7 +168,6 @@ export default async function CustomersPage({
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-5">
         <PageHeader
           title="Customers"
-          description="Find someone by name or phone, or add a new customer."
           actions={
             <Button size="lg" variant={noCustomers ? "outline" : "default"} className={BIG_BUTTON} asChild>
               <Link href="/customers/new">
@@ -186,7 +184,6 @@ export default async function CustomersPage({
           <div className="rounded-2xl border border-border bg-surface">
             {query ? (
               <EmptyState
-                picture={HOME_ART.findCustomer}
                 icon={ICONS.customer}
                 title={`No customers match “${query}”`}
                 hint="Check the spelling, or try just the last digits of their phone. New here? Add them with Add customer."
@@ -198,7 +195,6 @@ export default async function CustomersPage({
               />
             ) : (
               <EmptyState
-                picture={HOME_ART.addCustomer}
                 icon={ICONS.customer}
                 title="No customers yet"
                 hint="Add the people you fix things for. Their phone, repairs and invoices then live in one place."
@@ -251,7 +247,6 @@ export default async function CustomersPage({
     <div className="flex flex-col gap-5">
       <PageHeader
         title="Customers"
-        description="Every account the shop has on file, with what they owe and what's open."
         actions={
           <>
             {canImport ? (
@@ -279,7 +274,6 @@ export default async function CustomersPage({
           {customers.length === 0 ? (
             query ? (
               <EmptyState
-                picture={HOME_ART.findCustomer}
                 icon={ICONS.customer}
                 title={`No customers match “${query}”`}
                 hint="Check the spelling, or try a shorter search such as the last digits of their phone."
@@ -291,7 +285,6 @@ export default async function CustomersPage({
               />
             ) : (
               <EmptyState
-                picture={HOME_ART.addCustomer}
                 icon={ICONS.customer}
                 title="No customers yet"
                 hint="Add the people you fix things for. Their phone, repairs and invoices then live in one place."

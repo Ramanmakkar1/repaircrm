@@ -868,7 +868,7 @@ export default async function EstimateDetailPage({
             </CardContent>
 
             {estimate.lines.length > 0 ? (
-              <CardFooter className="justify-end bg-surface-hover py-4">
+              <CardFooter className="justify-end py-4">
                 <div className="flex w-full max-w-[280px] flex-col gap-2 text-label">
                   <TotalsRow
                     label="Subtotal"

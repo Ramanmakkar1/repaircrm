@@ -65,7 +65,7 @@ export function DateRangeForm({
       <summary
         className={cn(
           "flex h-10 pointer-coarse:h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-lg border px-3.5 text-[14px] font-medium transition-colors",
-          active ? "border-foreground bg-foreground text-background" : "border-border bg-surface text-foreground hover:border-border-strong",
+          active ? "border-border-strong bg-selected text-foreground" : "border-border bg-surface text-foreground hover:border-border-strong",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden",
         )}
       >

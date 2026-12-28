@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "./button";
 import { cn } from "./cn";
+import { stepClass, StepWords } from "./step-line";
 
 export type GuidedIssue = { step: number; field: string; label: string; message: string };
 type Validator = (data: FormData, step: number) => GuidedIssue[];
@@ -99,11 +100,8 @@ export function GuidedSteps({ labels, step, onStep, disabled = false }: { labels
   return <nav aria-label="Form progress" className="grid grid-cols-3 gap-2">
     {labels.map((label, index) => <button key={label} type="button" disabled={disabled} onClick={() => onStep(index)}
       aria-current={index === step ? "step" : undefined}
-      className={cn("flex min-h-16 min-w-0 flex-col items-start gap-2 rounded-lg border bg-surface px-3 py-3 text-left text-sm font-semibold sm:flex-row sm:items-center sm:gap-3 sm:px-4",
-        index === step ? "border-status-new text-status-new-fg" : "border-border text-muted-foreground")}>
-      <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-sm", index <= step ? "bg-status-new text-accent-foreground" : "bg-surface-hover text-muted-foreground")}>
-        {index < step ? <Check className="size-4" aria-hidden /> : index + 1}
-      </span><span className="min-w-0 break-words">{label}</span>
+      className={stepClass(index === step ? "current" : index < step ? "done" : "todo")}>
+      <StepWords label={label} current={index === step} done={index < step} />
     </button>)}
   </nav>;
 }

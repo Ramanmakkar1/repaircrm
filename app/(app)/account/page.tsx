@@ -48,7 +48,7 @@ export default async function AccountPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
-      <PageHeader title="Account" description="Your login, and how to delete it or the whole shop." />
+      <PageHeader title="Account" />
 
       <Card>
         <CardHeader title="Signed in as" />

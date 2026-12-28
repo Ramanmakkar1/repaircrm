@@ -26,13 +26,13 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 const html = (node: ReturnType<typeof createElement>) => renderToStaticMarkup(node);
 
 describe("EmptyState: a picture, plain words, one action", () => {
-  it("draws the picture as a 40px icon chip, a body-size title and the one primary button", () => {
+  it("draws one plain icon, a body-size title and the one primary button", () => {
     const out = html(createElement(EmptyState, { photo: "pickup-bag", title: "Nothing ready for pickup", hint: "Repairs marked Ready show up here.", actionLabel: "See all repairs", actionHref: "/tickets" }));
     expect(out).toContain("lucide-shopping-bag");
     expect(out).not.toContain("<img");
-    // IconChip "lg", not the old 64px square, and a card-title size line.
-    expect(out).toContain("size-10 rounded-lg");
-    expect(out).not.toContain("size-16");
+    // A 28px icon with no box round it, and a card-title size line.
+    expect(out).toContain("size-7");
+    expect(out).not.toMatch(/size-(?:10|16)|bg-accent-soft/);
     expect(out).toContain("text-body font-semibold");
     // An old picture path still resolves to the same icon.
     expect(html(createElement(EmptyState, { photo: "/images/home/pickup-bag.webp", title: "x" }))).toContain("lucide-shopping-bag");
@@ -62,7 +62,7 @@ describe("loading skeletons match the real page", () => {
   });
 
   it("has card and tile skeletons in the grids the finished screens use", () => {
-    expect(html(createElement(RecordCardsSkeleton, { count: 2 }))).toContain("lg:grid-cols-2 2xl:grid-cols-3");
+    expect(html(createElement(RecordCardsSkeleton, { count: 2 }))).toContain("divide-y divide-border overflow-hidden rounded-xl border");
     expect(html(createElement(PictureTileGridSkeleton, { count: 2 }))).toContain("grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4");
   });
 

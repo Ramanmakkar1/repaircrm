@@ -195,10 +195,10 @@ function ShopLinkCard({ config }: { config: ConnectConfig }) {
           />
 
           {/* --------------------------------------------------- what is on it */}
-          <div className="flex flex-col gap-3">
-            <span className="text-body font-semibold">What&rsquo;s on the page</span>
+          <div className="flex flex-col divide-y divide-border border-y border-border">
+            <span className="py-3 text-body font-semibold">What&rsquo;s on the page</span>
 
-            <div className="flex items-center justify-between gap-6 rounded-xl border border-border px-4 py-3">
+            <div className="flex items-center justify-between gap-6 py-3">
               <span className="flex flex-col gap-0.5">
                 <span className="text-body font-semibold text-foreground">
                   Check in a device
@@ -217,7 +217,7 @@ function ShopLinkCard({ config }: { config: ConnectConfig }) {
             {HUB_CARDS.map((key) => (
               <label
                 key={key}
-                className="flex items-center justify-between gap-6 rounded-xl border border-border px-4 py-3"
+                className="flex items-center justify-between gap-6 py-3"
               >
                 <span className="flex flex-col gap-0.5">
                   <span className="text-body font-semibold text-foreground">
@@ -376,14 +376,14 @@ function WebsiteSnippet({
 
       <div
         aria-disabled={enabled ? undefined : true}
-        className={cn("flex flex-col gap-2 rounded-lg border border-border bg-surface-hover px-4 py-3", !enabled && "select-none opacity-50")}
+        className={cn("flex flex-col gap-2", !enabled && "select-none opacity-50")}
       >
         <span className="text-label font-semibold text-muted-foreground">
           For your web person: paste this line just before the closing{" "}
-          <code className="rounded-sm bg-surface px-1 py-0.5 font-mono text-label text-foreground">&lt;/body&gt;</code>{" "}
+          <code className="rounded-sm bg-surface-hover px-1 py-0.5 font-mono text-label text-foreground">&lt;/body&gt;</code>{" "}
           tag of the site.
         </span>
-        <code className="block overflow-x-auto whitespace-pre rounded-md bg-surface px-3 py-2.5 font-mono text-[14px] text-foreground">
+        <code className="block overflow-x-auto whitespace-pre rounded-md bg-surface-hover px-3 py-2.5 font-mono text-[14px] text-foreground">
           {snippet}
         </code>
       </div>

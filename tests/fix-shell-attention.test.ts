@@ -14,6 +14,7 @@ import { attentionItems, attentionTotal, countLabel, needsYouLabel, waitingItems
 import { loadAttentionCounts } from "@/components/counter/attention-data";
 import { hubCountKeys, hubCountWords, loadHubCounts } from "@/app/(app)/counter/[area]/hub-counts";
 import { TOUCH_WORKSPACES, workspaceActions, hubTilePhoto, workspacePhoto } from "@/lib/touch-workspace";
+import { isArtKey } from "@/components/ui/art";
 
 const { GET } = await import("@/app/api/app-search/attention/route");
 
@@ -29,10 +30,12 @@ describe("the Needs you list", () => {
   it("lists the six kinds, most urgent first, each opening its filtered list", () => {
     const items = attentionItems(counts, "OWNER");
     expect(items.map((item) => item.key)).toEqual(["ready", "replies", "overdue", "enquiries", "unpaid", "low"]);
-    expect(items.find((item) => item.key === "replies")?.href).toBe("/tickets?status=needs-reply");
+    expect(items.find((item) => item.key === "replies")?.href).toBe("/inbox");
     expect(items.find((item) => item.key === "enquiries")?.href).toBe("/leads?status=NEW");
     expect(items.find((item) => item.key === "ready")?.href).toBe("/tickets?status=Ready%20for%20Pickup");
-    expect(items.every((item) => item.photo.startsWith("/images/home3d/"))).toBe(true);
+    // Each has its own icon.
+    expect(items.every((item) => isArtKey(item.photo))).toBe(true);
+    expect(new Set(items.map((item) => item.photo)).size).toBe(items.length);
   });
 
   it("never shows a technician the money count", () => {

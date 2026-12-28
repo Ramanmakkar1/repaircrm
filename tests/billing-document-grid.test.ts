@@ -7,28 +7,28 @@ vi.mock("next/link", () => ({
     createElement("a", { href, ...rest }, children),
 }));
 
-const { DOCUMENT_GRID_CLASS, DocumentGrid } = await import("@/components/billing/document-cards");
+const { DocumentGrid } = await import("@/components/billing/document-cards");
+const { RecordCard } = await import("@/components/ui/record-card");
 
-const render = () =>
-  renderToStaticMarkup(createElement(DocumentGrid, null, createElement("li", { key: "a" }, "card")) as never);
+const render = (...rows: React.ReactNode[]) => renderToStaticMarkup(createElement(DocumentGrid, null, rows) as never);
+const row = (key: string, props: object) =>
+  createElement("li", { key }, createElement(RecordCard, { href: `/x/${key}`, title: key, ...props } as never));
 
 describe("DocumentGrid", () => {
-  it("keeps one column on a portrait tablet and goes to two only from 1024px", () => {
-    const out = render();
-    // Two columns at 768px made each card ~345px wide and cut the customer name off.
-    expect(out).toContain("md:grid-cols-1");
-    expect(out).toContain("lg:grid-cols-2");
-    expect(out).toContain("2xl:grid-cols-3");
+  it("is one list panel of full-width rows, never columns of cards", () => {
+    const out = render(row("a", {}));
+    expect(out).toMatch(/^<ul[^>]*data-record-list/);
+    expect(out).not.toMatch(/grid-cols-/);
+    // The list, not the screen, decides when the columns fit.
+    expect(out).toContain("@container");
   });
 
-  it("replaces the kit's two-column tablet rule rather than stacking on top of it", () => {
-    const out = render();
-    expect(out).not.toContain("md:grid-cols-2");
-    // The phone default stays: one column below 768px.
-    expect(out).toContain("grid-cols-1");
-  });
-
-  it("exports the same classes it applies, so a page can reuse them", () => {
-    expect(DOCUMENT_GRID_CLASS).toBe("md:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3");
+  it("keeps an empty cell for a null slot so the next columns still line up, and no cell for an unused one", () => {
+    const filled = render(row("a", { status: "Sent", meta: "Oct 2", trailing: "$1" }));
+    const gap = render(row("a", { status: null, meta: "Oct 2", trailing: "$1" }));
+    const none = render(row("a", { meta: "Oct 2", trailing: "$1" }));
+    expect(filled).toContain("@3xl:w-40");
+    expect(gap).toContain("@3xl:w-40");
+    expect(none).not.toContain("@3xl:w-40");
   });
 });

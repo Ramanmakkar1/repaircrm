@@ -65,19 +65,19 @@ export interface BillLine {
 }
 
 /**
- * One card row per line: the description large, the serial under it when there
+ * One panel, a row per line: the description large, the serial under it when there
  * is one, "2 × $60.00" and the tax flag in words under that, and the amount on
  * the right. `struck` is for a voided bill.
  */
 export function LineList({ lines, struck = false }: { lines: ReadonlyArray<BillLine>; struck?: boolean }) {
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
       {lines.map((line) => {
         const row = lineRow(line);
         return (
           <li
             key={line.id}
-            className="flex items-start justify-between gap-4 rounded-xl border border-border bg-surface px-4 py-3.5"
+            className="flex items-start justify-between gap-4 px-4 py-3"
           >
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <p className={cn("break-words text-[15px] font-semibold leading-snug text-foreground", struck && "text-faint-foreground")}>
@@ -88,7 +88,7 @@ export function LineList({ lines, struck = false }: { lines: ReadonlyArray<BillL
                   Serial <span className="rf-id break-all font-medium text-foreground">{row.serial}</span>
                 </p>
               ) : null}
-              <p className="rf-num flex flex-wrap items-center gap-x-2 gap-y-1 text-body text-muted-foreground">
+              <p className="rf-num flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
                 <span className="tabular-nums">{row.qtyLine}</span>
                 <span aria-hidden>·</span>
                 <span>{row.tax}</span>
@@ -123,13 +123,13 @@ export interface TotalRow {
 }
 
 /**
- * The receipt block: label left, amount right, large. Subtotal and Tax with
+ * The receipt block under the lines, its amounts on the same right edge: label left, amount right. Subtotal and Tax with
  * its rate, then the Total; what has been paid and refunded and the balance go
  * under a rule when the page passes them.
  */
 export function TotalsBlock({ rows, className }: { rows: ReadonlyArray<TotalRow>; className?: string }) {
   return (
-    <dl className={cn("ml-auto flex w-full max-w-md flex-col gap-2.5 rounded-xl border border-border bg-surface p-4", className)}>
+    <dl className={cn("ml-auto flex w-full max-w-sm flex-col gap-2.5 px-4", className)}>
       {rows.map((row) => (
         <div
           key={`${row.label}|${row.value}`}
@@ -199,16 +199,16 @@ export function MoneyRows({
 }) {
   if (rows.length === 0) {
     return empty ? (
-      <p className="rounded-xl border border-dashed border-border-strong px-4 py-3.5 text-[14px] leading-snug text-muted-foreground [text-wrap:pretty]">
+      <p className="text-[14px] leading-snug text-muted-foreground [text-wrap:pretty]">
         {empty}
       </p>
     ) : null;
   }
   return (
-    <div className="flex flex-col gap-2">
-      <ul className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
+      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
         {rows.map((row) => (
-          <li key={row.id} className="flex items-start gap-3 rounded-xl border border-border bg-surface px-4 py-3.5">
+          <li key={row.id} className="flex items-start gap-3 px-4 py-3">
             <span
               aria-hidden
               className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-hover text-foreground"
@@ -283,12 +283,12 @@ export function ActivityList({
     return empty ? <p className="text-[14px] text-muted-foreground">{empty}</p> : null;
   }
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
       {items.map((item) => {
         const Icon = ACTIVITY_ICON[item.kind];
         return (
-          <li key={item.key} className="flex items-start gap-3 rounded-xl border border-border bg-surface px-4 py-3.5">
-            <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-hover text-foreground">
+          <li key={item.key} className="flex items-start gap-3 px-4 py-3">
+            <span aria-hidden className="flex size-6 shrink-0 items-center justify-center text-foreground">
               <Icon className="size-[18px]" />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">

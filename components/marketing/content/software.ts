@@ -114,7 +114,7 @@ export const SOFTWARE_PAGES: SoftwarePage[] = [
       },
       {
         q: "Can I bring my existing customer list?",
-        a: "Yes. Import customers and products from a spreadsheet or CSV. Repair history from another system cannot be migrated in one step yet.",
+        a: "Yes. Import customers, products and past repairs from a spreadsheet or CSV. Past invoices, payments and photos don't move across.",
       },
       {
         q: "Can I check a phone's battery health before the repair?",

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { requireUser } from "@/lib/auth";
+import { requireMoneyUser } from "@/lib/money-guard";
 import { createTerminalIntent } from "@/lib/payments";
 
 /**
@@ -24,7 +24,7 @@ export const runtime = "nodejs";
 const NO_STORE = { "Cache-Control": "no-store" } as const;
 
 export async function POST(request: Request): Promise<NextResponse> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   let invoiceId = "";
   try {

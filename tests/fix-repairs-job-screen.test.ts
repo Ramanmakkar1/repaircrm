@@ -70,14 +70,14 @@ describe("status steps: real history, not a tick on every earlier step", () => {
     expect(jobSteps(STATUSES, "Ready for Pickup").slice(0, 4).every((step) => step.state === "done")).toBe(true);
   });
 
-  it("draws Skipped in words, dashed and without the tick, and Done with it", () => {
+  it("says skipped in words with no tick, and done with it", () => {
     const out = html(inProvider("Ready for Pickup", h(StatusSteps, { statuses: STATUSES, visited: ["Ready for Pickup", "In Progress"] })));
     const pill = (name: string) => out.match(new RegExp(`<button[^>]*>(?:(?!</button>)[\\s\\S])*?${name}(?:(?!</button>)[\\s\\S])*?</button>`))?.[0] ?? "";
     expect(pill("In Progress")).toContain("lucide-check");
     expect(pill("In Progress")).toContain(">, done<");
     expect(pill("Waiting for Parts")).not.toContain("lucide-check");
-    expect(pill("Waiting for Parts")).toContain("Skipped");
-    expect(pill("Waiting for Parts")).toContain("border-dashed");
+    expect(pill("Waiting for Parts")).toContain(">, skipped<");
+    expect(pill("Waiting for Parts")).toContain("(skipped)");
     expect(out).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
   });
 });

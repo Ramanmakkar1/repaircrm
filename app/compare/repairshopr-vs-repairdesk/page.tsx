@@ -1,7 +1,6 @@
 import { COMPARE_LINKS } from "@/components/marketing/content/compare";
 import { VERSUS } from "@/components/marketing/content/versus";
 import { Band, ClosingCta, FaqSection, HeroActions, Note, PageHero, Related } from "@/components/marketing/parts";
-import { COMPARE_VISUAL } from "@/components/marketing/visuals";
 import { PRICING_LINK } from "@/components/marketing/related";
 import { ContentSections } from "@/components/marketing/sections";
 import { MarketingShell } from "@/components/marketing/shell";
@@ -50,7 +49,7 @@ export default function RepairShoprVsRepairDeskPage() {
   return (
     <MarketingShell>
       <JsonLd data={[breadcrumbSchema(trail), faqSchema(VERSUS.faqs)]} />
-      <PageHero visual={COMPARE_VISUAL} trail={trail} eyebrow="Compare" title={VERSUS.h1} lede={<p>{VERSUS.lede}</p>}>
+      <PageHero trail={trail} title={VERSUS.h1} lede={<p>{VERSUS.lede}</p>}>
         <HeroActions secondary={{ href: "/compare", label: "All comparisons" }} />
       </PageHero>
 

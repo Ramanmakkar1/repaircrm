@@ -58,6 +58,7 @@ const session = vi.hoisted(() => ({
   reads: 0,
 }));
 
+vi.mock("@/lib/payments/invoice-link", () => ({ createInvoicePaymentLink: vi.fn(), takesOnlinePayments: async () => false }));
 vi.mock("@/lib/db", async () => {
   const { fakeClient } = await import("./helpers/db-mock");
   return { db: fakeClient, prisma: fakeClient, default: fakeClient };

@@ -29,7 +29,6 @@ import {
 import { readUiPrefs } from "@/lib/prefs";
 import { loadShopZone } from "@/lib/dashboard/shop-zone";
 import { countDueSends } from "./engine";
-import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata = { title: "Marketing · Repairs helper" };
 
@@ -217,7 +216,6 @@ export default async function MarketingPage({
             <CardContent className="px-0 py-0">
               {rows.length === 0 ? (
                 <EmptyState
-                  picture={HOME_ART.marketing}
                   icon={ICONS.marketing}
                   title="Nothing in this view"
                   hint="Every campaign is on one of the other tabs."

@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 
 import { revalidatePath } from "next/cache";
 
-import { requireUser } from "@/lib/auth";
+import { requireMoneyUser } from "@/lib/money-guard";
 import { newRecordLocationId } from "@/lib/location";
 import { createPosTerminalIntent } from "@/lib/payments";
 import { createSquarePosTerminalCheckout } from "@/lib/payments/square";
@@ -22,7 +22,7 @@ import { performCheckout, priceCart } from "./checkout";
  * from the wire with a `shopId` of the caller's choosing.
  */
 export async function checkoutAction(input: CheckoutInput): Promise<CheckoutResult> {
-  const { shopId, userId } = await requireUser();
+  const { shopId, userId } = await requireMoneyUser();
 
   // The branch stamped on the sale comes from the session too — the register
   // is standing somewhere, and the payload does not get a say in where.
@@ -69,7 +69,7 @@ export async function posTerminalIntentAction(
   | { ok: true; paymentIntentId: string; clientSecret: string | null; amountCents: number }
   | { ok: false; error: string }
 > {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   const priced = await priceCart(shopId, input);
   if (!priced.ok) return { ok: false, error: priced.error };
@@ -113,7 +113,7 @@ export async function posSquareTerminalCheckoutAction(
   | { ok: true; checkoutId: string; amountCents: number }
   | { ok: false; error: string }
 > {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
   const priced = await priceCart(shopId, input);
   if (!priced.ok) return { ok: false, error: priced.error };
   const key = createHash("sha1")

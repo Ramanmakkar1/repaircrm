@@ -50,16 +50,16 @@ export function SummaryPanel({
           <h2 className="text-[17px] font-bold tracking-tight">This repair</h2>
           <span className="rounded-md bg-surface-hover px-2 py-0.5 text-[12px] font-semibold text-muted-foreground">Not saved yet</span>
         </div>
-        <dl className="min-h-0 flex-1 divide-y divide-border overflow-y-auto px-5">
+        <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto px-5">
           {rows.map((row) => {
             const current = row.step === step;
             return (
-              <div key={row.label} className="flex min-h-14 items-center gap-3 py-2.5">
+              <li key={row.label} className="flex min-h-14 items-center gap-3 py-2.5">
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <dt className={cn("text-[12.5px] font-medium leading-4", current ? "text-accent-soft-foreground" : "text-muted-foreground")}>{row.label}</dt>
-                  <dd className="min-w-0 break-words text-[14.5px] font-semibold leading-snug">
+                  <span className={cn("text-[12.5px] font-medium leading-4", current ? "text-accent-soft-foreground" : "text-muted-foreground")}>{row.label}</span>
+                  <span className="min-w-0 break-words text-[14.5px] font-semibold leading-snug">
                     {row.value || <span className="font-normal text-faint-foreground">{row.empty}</span>}
-                  </dd>
+                  </span>
                 </div>
                 <Button
                   type="button"
@@ -70,10 +70,10 @@ export function SummaryPanel({
                 >
                   Change
                 </Button>
-              </div>
+              </li>
             );
           })}
-        </dl>
+        </ul>
         <div className="flex shrink-0 flex-col gap-2 border-t border-border px-5 pb-4 pt-3.5">
           {last && reason ? (
             <p id="ci-reason" role="status" className="text-[13.5px] font-medium text-muted-foreground">{reason}</p>
@@ -107,13 +107,13 @@ export function SummaryPanel({
   return (
     <div className={cn("flex flex-col gap-3 rounded-xl border border-border bg-surface p-4", className)}>
       <h2 className="text-[16px] font-semibold">This repair</h2>
-      <dl className="divide-y divide-border">
+      <ul className="divide-y divide-border">
         {rows.map((row) => (
-          <div key={row.label} className="flex min-h-11 items-center gap-3 py-1">
-            <dt className="w-20 shrink-0 text-[13px] text-muted-foreground">{row.label}</dt>
-            <dd className="min-w-0 flex-1 break-words text-[14px] font-semibold leading-snug">
+          <li key={row.label} className="flex min-h-11 items-center gap-3 py-1">
+            <span className="w-20 shrink-0 text-[13px] text-muted-foreground">{row.label}</span>
+            <span className="min-w-0 flex-1 break-words text-[14px] font-semibold leading-snug">
               {row.value || <span className="font-normal text-muted-foreground">{row.empty}</span>}
-            </dd>
+            </span>
             <Button
               type="button"
               variant="ghost"
@@ -123,9 +123,9 @@ export function SummaryPanel({
             >
               Change
             </Button>
-          </div>
+          </li>
         ))}
-      </dl>
+      </ul>
       {showActions ? <div className="flex flex-col gap-2">
         {reason ? (
           <p id="ci-reason" role="status" className="text-[14px] font-medium text-muted-foreground">{reason}</p>
@@ -177,7 +177,7 @@ export function MobileBar({
       // Fixed just above the phone's tab bar (4rem tall; there is none from sm up, where the
       // assistant button sits at the right, hence the extra padding there). <main> keeps 7rem
       // of bottom padding, so the last of the page is never hidden behind it.
-      className="rf-sticky-bar flex items-center gap-3 sm:pr-24 md:hidden print:hidden"
+      className="rf-sticky-bar flex items-center gap-3 md:hidden print:hidden"
     >
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="text-xs font-semibold text-muted-foreground">Step {step + 1} of {LAST_STEP + 1}</span>

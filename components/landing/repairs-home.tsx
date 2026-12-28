@@ -1,6 +1,6 @@
 import "./site.css";
 
-import { manrope } from "./fonts";
+import { siteFont } from "./fonts";
 import { DeviceExperience } from "./device-experience";
 import { Features } from "./features";
 import { SplitformsPartner } from "./splitforms-partner";
@@ -24,7 +24,7 @@ export function RepairsHome() {
   return (
     <div
       id="top"
-      className={`${manrope.className} ${manrope.variable} site min-h-screen w-full bg-(--site-page) p-0`}
+      className={`${siteFont.className} ${siteFont.variable} site min-h-screen w-full bg-(--site-page) p-0`}
     >
       <a href="#main" className="site-skip">
         Skip to content

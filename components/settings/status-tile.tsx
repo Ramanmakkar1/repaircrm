@@ -42,7 +42,7 @@ export function StatusTile({
       {photo ? (
         <ArtIcon art={photo} size="lg" />
       ) : Icon ? (
-        <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-hover text-foreground">
+        <span aria-hidden className="flex size-6 shrink-0 items-center justify-center text-foreground">
           <Icon className="size-5" strokeWidth={2} />
         </span>
       ) : null}

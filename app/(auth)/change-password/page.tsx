@@ -28,7 +28,7 @@ export default async function ChangePasswordPage() {
   return (
     <>
       <div className="mb-7 space-y-1.5">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        <h1 className="auth-title">
           {user?.mustChangePassword ? "Set your password" : "Change your password"}
         </h1>
         <p className="text-body leading-relaxed text-muted-foreground">

@@ -25,8 +25,11 @@ export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivEl
 export function PageHeaderSkeleton({
   filters = 0,
   icon = false,
+  description = true,
 }: {
   filters?: number;
+  /** False on a screen whose header is only a title. */
+  description?: boolean;
   /**
    * A 44px tile left of the title. `PageHeader` no longer draws one, so it is
    * off by default (it used to be on, and every title landed 58px left of its
@@ -42,7 +45,7 @@ export function PageHeaderSkeleton({
         ) : null}
         <div className="flex min-w-0 flex-col gap-1">
           <Skeleton className="h-[25px] w-44 sm:h-[27px] sm:w-56" />
-          <Skeleton className="h-[22px] w-72 max-w-full" />
+          {description ? <Skeleton className="h-[22px] w-72 max-w-full" /> : null}
         </div>
       </div>
       {filters > 0 ? (
@@ -104,21 +107,18 @@ export function RowsSkeleton({ count = 8 }: { count?: number }) {
   );
 }
 
-/**
- * A page of `RecordCard`s in grey: the round picture, a title, a line, and
- * the same 1 / 2 / 3 column grid as `RecordGrid`. For list screens in Easy mode.
- */
+/** A `RecordGrid` in grey: one panel of hairline-divided rows, each a picture, a title and a line. */
 export function RecordCardsSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+    <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
       {Array.from({ length: count }, (_, index) => (
-        <div key={index} className="flex min-h-28 items-center gap-4 rounded-2xl border border-border bg-surface p-4">
-          <Skeleton className="size-20 shrink-0 rounded-xl sm:size-24" />
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <Skeleton className="h-6 w-3/4" />
-            <Skeleton className="h-4 w-1/2" />
-            <Skeleton className="h-6 w-28 rounded-lg" />
+        <div key={index} className="flex min-h-[68px] items-center gap-3.5 px-4 py-3">
+          <Skeleton className="size-10 shrink-0 rounded-full" />
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <Skeleton className="h-4 w-48 max-w-[70%]" />
+            <Skeleton className="h-3.5 w-32 max-w-[45%]" />
           </div>
+          <Skeleton className="h-4 w-16 shrink-0" />
         </div>
       ))}
     </div>

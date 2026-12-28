@@ -2,7 +2,7 @@ import * as React from "react";
 
 import {
   ObjectHeaderSkeleton,
-  PageHeaderSkeleton,
+  PageHeaderSkeleton, RecordCardsSkeleton,
   Skeleton,
 } from "@/components/ui/skeleton";
 
@@ -70,12 +70,7 @@ export function BillingListSkeleton({
         </div>
       ) : null}
 
-      {/* The Easy-mode record cards (about 76px): one column until a laptop, then two, as DocumentGrid. */}
-      <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2 2xl:grid-cols-3">
-        {Array.from({ length: cards }, (_, index) => (
-          <Skeleton key={index} className="h-[76px] rounded-xl" />
-        ))}
-      </div>
+      <RecordCardsSkeleton count={cards} />
     </div>
   );
 }

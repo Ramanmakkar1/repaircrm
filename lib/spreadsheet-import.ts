@@ -40,6 +40,24 @@ export function declaredUnzippedBytes(bytes: Uint8Array): number {
   return total;
 }
 
+/**
+ * A repair sheet is full of dates and IMEI numbers, the two things a cell shows
+ * worse than it knows: a real date displays as "3/4/24" (March or April?) and a
+ * 15-digit IMEI as "3.56E+14". The cell's own value is exact, so write that out.
+ */
+function spellOutCells(sheet: XLSX.WorkSheet, date1904: boolean): void {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  for (const [address, cell] of Object.entries(sheet) as [string, XLSX.CellObject][]) {
+    if (address.startsWith("!") || cell?.t !== "n" || typeof cell.v !== "number") continue;
+    if (cell.z && XLSX.SSF.is_date(String(cell.z))) {
+      const date = XLSX.SSF.parse_date_code(cell.v, { date1904 });
+      if (date?.y) cell.w = `${date.y}-${pad(date.m)}-${pad(date.d)}${date.H || date.M ? ` ${pad(date.H)}:${pad(date.M)}` : ""}`;
+    } else if (/e\+/i.test(cell.w ?? "") && Number.isSafeInteger(cell.v)) {
+      cell.w = String(cell.v);
+    }
+  }
+}
+
 /** Never execute formulas or macros. Formatted text preserves SKU/barcode zeros. */
 export function readSpreadsheet(bytes: Uint8Array, fileName: string, kind: ImportKind, options: { sheetName?: string; headerRow?: number } = {}): SpreadsheetTable {
   const extension = fileName.toLowerCase().split(".").pop();
@@ -56,7 +74,7 @@ export function readSpreadsheet(bytes: Uint8Array, fileName: string, kind: Impor
     rows = parseCsvRows(text, delimiter);
   } else {
     if (declaredUnzippedBytes(bytes) > MAX_UNZIPPED_BYTES) throw new Error("That workbook holds far more data than a spreadsheet this size should. Copy just your inventory table into a new file and upload that.");
-    const workbook = XLSX.read(bytes, { type: "array", cellFormula: false, cellHTML: false, cellStyles: false, sheetRows: CSV_MAX_ROWS + MAX_HEADER_ROW + 1 });
+    const workbook = XLSX.read(bytes, { type: "array", cellFormula: false, cellHTML: false, cellStyles: false, cellNF: kind === "repairs", sheetRows: CSV_MAX_ROWS + MAX_HEADER_ROW + 1 });
     sheets = workbook.SheetNames.filter((name) => workbook.Sheets[name]?.["!ref"]);
     sheetName = options.sheetName || sheets[0] || "";
     if (!sheets.includes(sheetName)) throw new Error("Choose a worksheet that contains your inventory.");
@@ -64,6 +82,7 @@ export function readSpreadsheet(bytes: Uint8Array, fileName: string, kind: Impor
     const range = XLSX.utils.decode_range(sheet["!fullref"] || sheet["!ref"] || "A1");
     if (range.e.c >= MAX_COLUMNS) throw new Error("The sheet has more than 100 columns. Copy just your inventory table into a new sheet.");
     if (range.e.r >= CSV_MAX_ROWS + MAX_HEADER_ROW) throw new Error("The sheet has more than 5,000 data rows. Split it into smaller files.");
+    if (kind === "repairs") spellOutCells(sheet, workbook.Workbook?.WBProps?.date1904 === true);
     rows = XLSX.utils.sheet_to_json<string[]>(sheet, { header: 1, raw: false, defval: "", blankrows: true, range: 0 });
   }
   if (rows.some((row) => row.length > MAX_COLUMNS)) throw new Error("The sheet has more than 100 columns. Copy just your inventory table into a new sheet.");

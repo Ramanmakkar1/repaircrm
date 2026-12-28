@@ -44,7 +44,7 @@ describe("AppSidebar", () => {
     const links = hrefs(html);
     expect(links[0]).toBe("/counter");
     expect(html).toMatch(/<a href="\/counter" title="[^"]*" aria-label="[^"]*: home"/);
-    expect(links.slice(1)).toEqual(["/counter", "/pos", "/tickets", "/customers", "/inventory", "/reports", "/counter/tools", "/settings", "/staff-switch"]);
+    expect(links.slice(1)).toEqual(["/counter", "/pos", "/tickets", "/customers", "/inbox", "/inventory", "/reports", "/counter/tools", "/settings", "/staff-switch"]);
     for (const label of ["Home", "POS", "Repairs", "Customers", "Stock", "Reports", "More", "Settings", "Switch"]) expect(html, label).toContain(`>${label}<`);
     expect(html).not.toContain("All tools");
     // The front desk gets the same rail.
@@ -88,7 +88,7 @@ describe("AppSidebar", () => {
     expect(draw("OWNER", "/pos", true)).toBe(open);
     // Every place is a 60px block on the tablet rail, a 40px row in the sidebar, and marked as a touch control.
     const places = [...open.matchAll(/<a href="[^"]+"[^>]*>/g)].map((m) => m[0]).slice(1);
-    expect(places).toHaveLength(9);
+    expect(places).toHaveLength(10);
     for (const place of places) {
       expect(place).toContain("h-[60px]");
       expect(place).toContain(place.includes("/staff-switch") ? "xl:h-12" : "xl:h-10");

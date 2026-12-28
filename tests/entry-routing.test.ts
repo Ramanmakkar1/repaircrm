@@ -1,18 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({ signedIn: false, login: vi.fn(), redirect: vi.fn() }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: (name: string) => ({ value: name === "rf_home_tab" ? "stock" : JSON.stringify({ simple: false, taskHomeVersion: 1 }) }) }) }));
+const state = vi.hoisted(() => ({ signedIn: false, userAgent: "", login: vi.fn(), redirect: vi.fn() }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ "user-agent": state.userAgent }), cookies: async () => ({ get: (name: string) => ({ value: name === "rf_home_tab" ? "stock" : JSON.stringify({ simple: false, taskHomeVersion: 1 }) }) }) }));
 vi.mock("next/navigation", () => ({ redirect: (path: string) => { state.redirect(path); throw new Error(`redirect:${path}`); } }));
 vi.mock("@/lib/auth", () => ({ getSession: async () => state.signedIn ? { userId: "test-user" } : null, login: state.login, signup: vi.fn(), signOutCurrentUser: vi.fn() }));
-vi.mock("@/components/landing-home/landing-home-client", () => ({
-  LandingHomeClient: () => null,
-}));
+vi.mock("@/components/landing-home/home", () => ({ LandingHome: () => null }));
 
 import RootPage from "@/app/page";
 import LoginPage from "@/app/(auth)/login/page";
 import { loginAction } from "@/app/(auth)/actions";
 
-beforeEach(() => { state.signedIn = false; state.login.mockReset(); state.redirect.mockClear(); });
+beforeEach(() => { state.signedIn = false; state.userAgent = ""; state.login.mockReset(); state.redirect.mockClear(); });
 
 function form(redirectTo?: string) {
   const data = new FormData();
@@ -30,6 +28,10 @@ describe("Counter entry routes", () => {
   it("keeps the public homepage available to signed-out visitors", async () => {
     expect(await RootPage()).toBeTruthy();
     expect(state.redirect).not.toHaveBeenCalled();
+  });
+  it("opens Sign in, not the website, for a signed-out person inside our own apps", async () => {
+    state.userAgent = "Mozilla/5.0 (Linux; Android 15) RepairsHelperApp/1.0";
+    await expect(RootPage()).rejects.toThrow("redirect:/login");
   });
   it("sends an already signed-in person from Login directly to Counter", async () => {
     state.signedIn = true;

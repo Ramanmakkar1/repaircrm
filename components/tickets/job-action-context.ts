@@ -167,6 +167,7 @@ export function jobActionContext(input: {
   const unbilledTimeCents = showMoney
     ? unbilledTime.reduce((sum, entry) => sum + labourAmountCents(entry.seconds ?? 0, labour), 0)
     : 0;
+  const timeOnly = uninvoicedCount === 0 && unbilledTime.length > 0;
   const nothingToBill = uninvoicedCount === 0 && unbilledTime.length === 0;
 
   const invoiceProps: PrimaryProps["invoiceProps"] = {
@@ -186,7 +187,7 @@ export function jobActionContext(input: {
 
   // Where the repair stands on money, in the pickup counter's own words, so the
   // repair and the counter never disagree.
-  const money = showMoney ? pickupMoney(ticket.invoices, { unbilledCharges: uninvoicedCount }) : null;
+  const money = showMoney ? pickupMoney(ticket.invoices, { unbilledCharges: uninvoicedCount, unbilledTime: unbilledTime.length > 0 }) : null;
   const jobMoney = money ? { kind: money.kind, dueCents: money.dueCents } : null;
   // What the hand-over dialog warns about when the money is not sorted out.
   const handoverWarning = !money
@@ -216,6 +217,7 @@ export function jobActionContext(input: {
     status: ticket.status,
     pickedUp: handedOver,
     unbilled: !nothingToBill,
+    timeOnly,
     invoice,
     money: jobMoney,
     seesMoney: showMoney,
@@ -247,6 +249,7 @@ export function jobActionContext(input: {
     primary: {
       pickedUp: handedOver,
       unbilled: !nothingToBill,
+      timeOnly,
       customerName: firstName,
       invoice,
       invoiceProps,

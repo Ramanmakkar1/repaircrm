@@ -53,7 +53,7 @@ export function PickupCard({
   const device = deviceName(card.asset);
   const customer = customerLabel(card.customer);
   const since = readySince(card.readySince, now, timeZone);
-  const plan = pickupPlan(card.money, card.unbilledCharges > 0);
+  const plan = pickupPlan(card.money, card.unbilledCharges > 0 || Boolean(card.unbilledTime));
 
   return (
     <article
@@ -113,6 +113,7 @@ export function PickupCard({
           money={card.money}
           plan={plan}
           unbilledCharges={card.unbilledCharges}
+          unbilledTime={card.unbilledTime}
         />
       </div>
     </article>

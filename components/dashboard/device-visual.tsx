@@ -13,7 +13,7 @@ const MIN_PHOTO_SIDE = 64;
  * so a Repairs card and a Stock card line up.
  *
  * In order of preference: the real intake photo, the device-family picture
- * (the 3D laptop, phone, console... chosen from the words, never an exact model), then
+ * (a laptop, phone, console... chosen from the words, never an exact model), then
  * a plain icon. Intake photographs are session-gated and cannot use the image
  * optimizer, so they are a plain <img>; if one fails to load it quietly gives
  * way to the next choice.
@@ -35,11 +35,12 @@ export function DeviceVisual({ label, type, photoId, className }: { label: strin
   // device; the family picture says more. Checked on load, and on mount for an image that finished
   // loading before this component hydrated.
   const flagTiny = (img: HTMLImageElement | null) => {
-    if (img && img.complete && img.naturalWidth > 0 && Math.min(img.naturalWidth, img.naturalHeight) < MIN_PHOTO_SIDE) giveUp(img.getAttribute("src") ?? "");
+    // A photo that failed before hydration never fires onError here: complete with no size says so.
+    if (img && img.complete && Math.min(img.naturalWidth, img.naturalHeight) < MIN_PHOTO_SIDE) giveUp(img.getAttribute("src") ?? "");
   };
   const showPhoto = Boolean(source) && !failedSources.includes(source as string);
   return (
-    <span className={cn("relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg sm:size-16", showPhoto ? "rf-photo-frame border border-border" : "bg-accent-soft text-accent-soft-foreground", className)}>
+    <span className={cn("relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg sm:size-16", showPhoto ? "rf-photo-frame border border-border" : "bg-surface-hover text-muted-foreground", className)}>
       {showPhoto ? (
         // Uploads require the signed-in session and cannot use the image optimizer.
         // The title above the picture says what it is, so the picture itself is decorative.

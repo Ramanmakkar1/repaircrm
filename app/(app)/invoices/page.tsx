@@ -44,7 +44,6 @@ import {
   InvoiceStatusBadge,
   invoiceStatusLabel,
 } from "@/components/billing/status-badge";
-import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata = { title: "Invoices · Repairs helper" };
 
@@ -170,7 +169,6 @@ export default async function InvoicesPage({
   const emptyState =
     empty.action === "new" ? (
       <EmptyState
-        picture={HOME_ART.payment}
         icon={ICONS.invoice}
         title={empty.title}
         hint={empty.hint}
@@ -179,7 +177,6 @@ export default async function InvoicesPage({
       />
     ) : (
       <EmptyState
-        picture={HOME_ART.payment}
         icon={ICONS.invoice}
         title={empty.title}
         hint={empty.hint}
@@ -208,9 +205,7 @@ export default async function InvoicesPage({
         description={
           receipts
             ? "Every sale and payment, newest first. Tap Print receipt to print the slip again."
-            : easy
-              ? "Bill customers and see who still owes you."
-              : "Bill customers and track payment status."
+            : undefined
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -317,12 +312,10 @@ export default async function InvoicesPage({
                   invoice.refunds,
                 );
                 return (
-                  <li key={invoice.id} className={receipts ? "flex flex-col gap-2" : undefined}>
+                  <li key={invoice.id} className={receipts ? "flex flex-col @3xl:flex-row @3xl:items-center" : undefined}>
                     <InvoiceCard
                       now={now}
-                      // With a Print button under it the card keeps its own height,
-                      // so the button is never squeezed.
-                      className={receipts ? "h-auto" : undefined}
+                      className={receipts ? "min-w-0 @3xl:flex-1" : undefined}
                       invoice={{
                         id: invoice.id,
                         number: invoice.number,
@@ -338,7 +331,7 @@ export default async function InvoicesPage({
                       }}
                     />
                     {receipts ? (
-                      <Button asChild variant="outline" className="w-full shrink-0 pointer-coarse:h-12">
+                      <Button asChild variant="outline" className="mx-4 mb-3 shrink-0 pointer-coarse:h-12 @3xl:mb-0 @3xl:ml-0">
                         <Link href={`/print/receipts/${invoice.id}`} target="_blank">
                           <ACTIONS.print /> Print receipt #{invoice.number}
                         </Link>

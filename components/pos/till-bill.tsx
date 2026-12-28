@@ -151,7 +151,7 @@ export function TillBill({
           />
         ) : (
           <div className="flex min-h-12 items-center gap-3 rounded-xl border border-border bg-surface-hover/50 px-3">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-hover">
+            <span className="flex size-6 shrink-0 items-center justify-center">
               <ICONS.customer className="size-4 text-foreground" aria-hidden />
             </span>
             <span className="flex min-w-0 flex-col">

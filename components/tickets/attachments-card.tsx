@@ -94,6 +94,8 @@ export function AttachmentsCard({
       ref={inputRef}
       type="file"
       multiple
+      aria-label="Add files"
+      tabIndex={-1}
       accept={UPLOAD_ACCEPT}
       className="sr-only"
       onChange={(event) => {

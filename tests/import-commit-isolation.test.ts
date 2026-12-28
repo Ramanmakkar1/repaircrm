@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { GENERATE_SKU } from "@/components/import/fields";
+import { autoMap, CUSTOMER_FIELDS, GENERATE_SKU, missingFields } from "@/components/import/fields";
 
 /**
  * components/import/commit.ts — one bad row must not sink its neighbours, the
@@ -88,11 +88,13 @@ function installFakeDb(options: {
       customer: {
         findMany: async () => visible("customer"),
         create: create("customer"),
+        findFirst: async (args: { where: { id: string } }) => visible("customer").find((row) => row.id === args.where.id) ?? null,
         updateMany: updateMany("customer"),
       },
       product: {
         findMany: async () => visible("product").filter((row) => row.sku),
         create: create("product"),
+        findFirst: async (args: { where: { id: string } }) => visible("product").find((row) => row.id === args.where.id) ?? null,
         updateMany: updateMany("product"),
       },
       vendor: {
@@ -328,6 +330,32 @@ describe("commitImport updates are scoped to the shop", () => {
     expect(call.args.data).not.toHaveProperty("stockQty");
   });
 
+  it("fills only the blanks of a duplicate customer", async () => {
+    const fake = installFakeDb({
+      seed: { customer: [{ id: "cust_9", firstName: "Annabel", lastName: "Lee", email: "ann@x.com", phone: null, mobile: null, city: null }] },
+    });
+    const batch = {
+      ...productBatch([["Ann", "ann@x.com", "Smith", "Calgary"]]),
+      kind: "customers" as const,
+      headers: ["First", "Email", "Last", "City"],
+    };
+
+    await commitImport("shop_1", batch, { firstName: 0, email: 1, lastName: 2, city: 3 }, "update");
+
+    const [call] = fake.calls.filter((entry) => entry.path === "customer.updateMany");
+    expect(call.args.data).toEqual({ city: "Calgary" });
+  });
+
+  it("never replaces a product's own name or price", async () => {
+    const fake = installFakeDb({ seed: { product: [{ id: "prod_9", sku: "SKU-1", name: "Mine", priceCents: 4500, category: null }] } });
+
+    await commitImport("shop_1", productBatch([part("Theirs", "SKU-1")]), productMapping, "update");
+
+    const [call] = fake.calls.filter((entry) => entry.path === "product.updateMany");
+    expect(call.args.data).not.toHaveProperty("name");
+    expect(call.args.data).not.toHaveProperty("priceCents");
+  });
+
   it("reports a row whose record is not in this shop (nothing matched) instead of counting it as updated", async () => {
     installFakeDb({ seed: { product: [{ id: "prod_other", sku: "SKU-1" }] }, updateCount: 0 });
 
@@ -355,5 +383,28 @@ describe("commitImport updates are scoped to the shop", () => {
     );
     expect(summary.created).toBe(1);
     expect(String(fake.committed.product[0].sku)).toMatch(/^IMP-/);
+  });
+});
+
+describe("a customer list with one full-name column", () => {
+  const load = async (headers: string[], rows: string[][]) => {
+    const fake = installFakeDb();
+    const mapping = autoMap(headers, CUSTOMER_FIELDS);
+    expect(missingFields("customers", (key) => mapping[key] >= 0)).toEqual([]);
+    await commitImport("shop_1", { ...productBatch(rows), kind: "customers" as const, headers }, mapping, "skip");
+    return fake.committed.customer.map(({ firstName, lastName }) => [firstName, lastName]);
+  };
+
+  // "fullname" contains "lname", so this column used to be matched to Last name and the import could not go on.
+  it.each(["Full name", "Name", "Customer Name"])("matches %s and splits it", async (header) => {
+    expect(await load([header, "Mobile"], [["Ida Import", "5125550901"], ["Cher", "5125550902"], ["Ana de la Cruz", "5125550903"]])).toEqual([
+      ["Ida", "Import"],
+      ["Cher", ""],
+      ["Ana", "de la Cruz"],
+    ]);
+  });
+
+  it("leaves a two-word first name alone when there is a last-name column", async () => {
+    expect(await load(["First Name", "Last Name"], [["Mary Ann", "Lee"]])).toEqual([["Mary Ann", "Lee"]]);
   });
 });

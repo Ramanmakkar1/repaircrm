@@ -13,8 +13,8 @@ const VALUE_TONE: Record<SummaryTone, string> = {
 /**
  * The strip under the customer header: open repairs, what they owe, store
  * credit and the last visit, each as a plain label and a short phrase
- * ("$27.05 owed", "Nothing owed"). One panel with four label/value pairs and no
- * cards inside it.
+ * ("$27.05 owed", "Nothing owed"). Four label/value pairs between two
+ * hairlines, no box.
  *
  * Four across from a landscape tablet (lg) up, two by two on a portrait tablet
  * (four 170px columns at 768px broke "$746.14 owed" and "Customer since Jun 18,
@@ -32,7 +32,7 @@ export function SummaryStrip({ items, creditAction }: { items: SummaryItem[]; cr
     <dl
       aria-label="Summary"
       className={cn(
-        "grid grid-cols-3 gap-x-2 gap-y-3 rounded-xl border border-border bg-surface p-3 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-4 sm:px-5 sm:py-4 lg:gap-x-4",
+        "grid grid-cols-3 gap-x-2 gap-y-3 border-y border-border py-3 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-4 sm:py-4 lg:gap-x-4",
         // The store-credit pair is a little wider when it carries the "Add credit" button, so the button sits beside the
         // amount, while the four columns still start at a near-even rhythm.
         creditAction ? "lg:grid-cols-[1fr_1fr_1.2fr_1fr]" : "lg:grid-cols-4",

@@ -22,6 +22,8 @@ export type WorkspaceAction = {
   hideForTech?: boolean;
   /** Picture name (components/ui/art.tsx), drawn as an icon. Each tile on one hub gets its own, so no two look alike. */
   photo?: string;
+  /** The heading it sits under on a long hub (More tools). Without one it goes in the last group. */
+  group?: string;
   mark?: HubMark;
   /** A live number for the tile (see HubCountKey). */
   count?: HubCountKey;
@@ -111,26 +113,38 @@ export const TOUCH_WORKSPACES: Record<string, Workspace> = {
     actions: [
       // The till rail holds the counter's everyday places; these two, which the old sidebar
       // listed under "More", now head the More screen so nothing is further away than before.
-      { label: "Appointments", description: "The calendar and today's bookings.", href: "/appointments", photo: "diary", count: "appointments-today" },
-      { label: "Invoices", description: "Bills sent, part-paid and paid.", href: "/invoices", photo: "card-terminal", money: true },
-      { label: "Shop settings", description: "Staff, printing and shop preferences.", href: "/settings", photo: "gears" },
-      { label: "Reports", description: "Review your shop’s performance.", href: "/reports", photo: "report-chart" },
-      { label: "Marketing", description: "Manage customer campaigns.", href: "/marketing", photo: "megaphone" },
-      { label: "Time clock", description: "Clock in or out and view time entries.", href: "/time-clock", photo: "time-clock" },
-      { label: "Shop display", description: "Open the customer-facing display.", href: "/display", photo: "display-screen" },
-      { label: "Assistant settings", description: "Set up the shop assistant.", href: "/settings/assistant", ownerOnly: true, photo: "microphone" },
-      { label: "New quote", description: "Prepare a quote for a customer.", href: "/estimates/new", photo: "price-tag", mark: "add", money: true },
-      { label: "Shop overview", description: "Priorities, queues and money at a glance.", href: "/dashboard", photo: "tablet" },
-      { label: "Enquiries", description: "Questions and booking requests.", href: "/leads", photo: "gaming-headset", mark: "ask", count: "enquiries-new", alert: true },
-      { label: "Purchase orders", description: "Order parts and receive deliveries.", href: "/inventory/purchase-orders", ownerOnly: true, photo: "delivery-boxes", count: "orders-open" },
-      { label: "Suppliers", description: "Where you buy parts.", href: "/inventory/vendors", ownerOnly: true, photo: "delivery-van" },
-      { label: "Import stock", description: "Excel, CSV or Google Sheets.", href: "/inventory/import", ownerOnly: true, photo: "import-folder", mark: "import" },
-      { label: "Import customers", description: "Bring in your contact list.", href: "/customers/import", hideForTech: true, photo: "usb-flash-drive", mark: "import" },
-      { label: "Cash drawers", description: "Open, count and close the till.", href: "/pos/drawers", ownerOnly: true, photo: "cash-register", count: "drawers-open" },
-      { label: "Recurring invoices", description: "Invoices that repeat.", href: "/invoices/recurring", hideForTech: true, photo: "invoice-pad", count: "recurring-active" },
+      { label: "Inbox", description: "Customers' texts and emails.", href: "/inbox", group: "Customers", photo: "phone" },
+      { label: "Appointments", description: "The calendar and today's bookings.", href: "/appointments", group: "Customers", photo: "diary", count: "appointments-today" },
+      { label: "Invoices", description: "Bills sent, part-paid and paid.", href: "/invoices", group: "Money", photo: "card-terminal", money: true },
+      { label: "Shop settings", description: "Staff, printing and shop preferences.", href: "/settings", group: "Shop", photo: "gears" },
+      { label: "Reports", description: "Review your shop’s performance.", href: "/reports", group: "Shop", photo: "report-chart" },
+      { label: "Marketing", description: "Manage customer campaigns.", href: "/marketing", group: "Customers", photo: "megaphone" },
+      { label: "Time clock", description: "Clock in or out and view time entries.", href: "/time-clock", group: "Shop", photo: "time-clock" },
+      { label: "Shop display", description: "Open the customer-facing display.", href: "/display", group: "Shop", photo: "display-screen" },
+      { label: "Assistant settings", description: "Set up the shop assistant.", href: "/settings/assistant", group: "Shop", ownerOnly: true, photo: "microphone" },
+      { label: "New quote", description: "Prepare a quote for a customer.", href: "/estimates/new", group: "Money", photo: "price-tag", mark: "add", money: true },
+      { label: "Shop overview", description: "Priorities, queues and money at a glance.", href: "/dashboard", group: "Shop", photo: "tablet" },
+      { label: "Enquiries", description: "Questions and booking requests.", href: "/leads", group: "Customers", photo: "gaming-headset", mark: "ask", count: "enquiries-new", alert: true },
+      { label: "Purchase orders", description: "Order parts and receive deliveries.", href: "/inventory/purchase-orders", group: "Stock", ownerOnly: true, photo: "delivery-boxes", count: "orders-open" },
+      { label: "Suppliers", description: "Where you buy parts.", href: "/inventory/vendors", group: "Stock", ownerOnly: true, photo: "delivery-van" },
+      { label: "Import stock", description: "Excel, CSV or Google Sheets.", href: "/inventory/import", group: "Stock", ownerOnly: true, photo: "import-folder", mark: "import" },
+      { label: "Import customers", description: "Bring in your contact list.", href: "/customers/import", group: "Customers", hideForTech: true, photo: "usb-flash-drive", mark: "import" },
+      { label: "Cash drawers", description: "Open, count and close the till.", href: "/pos/drawers", group: "Money", ownerOnly: true, photo: "cash-register", count: "drawers-open" },
+      { label: "Recurring invoices", description: "Invoices that repeat.", href: "/invoices/recurring", group: "Money", hideForTech: true, photo: "invoice-pad", count: "recurring-active" },
     ],
   },
 };
+
+/** The hub's actions under their headings, in the order the headings first appear; one unnamed group when none is named. */
+export function workspaceGroups(actions: WorkspaceAction[]): { label: string; actions: WorkspaceAction[] }[] {
+  const groups = new Map<string, WorkspaceAction[]>();
+  const fallback = actions.findLast((action) => action.group)?.group ?? "";
+  for (const action of actions) {
+    const label = action.group ?? fallback;
+    groups.set(label, [...(groups.get(label) ?? []), action]);
+  }
+  return [...groups].map(([label, items]) => ({ label, actions: items }));
+}
 
 export function workspaceActions(workspace: Workspace, role: string) {
   const tech = !canSeeMoney(role);
@@ -162,11 +176,12 @@ const SCREENS = [
   "/inventory/vendors", "/inventory/vendors/[id]",
   "/invoices", "/invoices/new", "/invoices/[id]", "/invoices/[id]/edit",
   "/invoices/recurring", "/invoices/recurring/new", "/invoices/recurring/[id]", "/invoices/recurring/[id]/edit",
+  "/inbox", "/inbox/[id]",
   "/leads", "/leads/new", "/leads/[id]",
   "/marketing", "/marketing/new", "/marketing/[id]", "/marketing/[id]/edit",
   "/pos", "/pos/drawers",
   "/settings", "/settings/assistant", "/settings/integrations/xero-tenant",
-  "/tickets", "/tickets/new", "/tickets/[id]",
+  "/tickets", "/tickets/new", "/tickets/import", "/tickets/[id]",
 ].map((pattern) => pattern.split("/").filter(Boolean));
 
 /** The fixed words of every screen: "new" is never an id, "vendors" never a product. */
@@ -219,7 +234,11 @@ const LIST_NAMES: Record<string, string> = {
   "/inventory/vendors": "Suppliers",
   "/inventory/purchase-orders": "Purchase orders",
   "/inventory/import": "Import stock",
+  "/inventory/find-part": "Find a part",
+  "/inventory/reorder": "Reorder",
   "/customers/import": "Import customers",
+  "/tickets/import": "Import repairs",
+  "/inbox": "Inbox",
   "/leads": "Enquiries",
   "/appointments": "Appointments",
   "/pos": "POS",
@@ -239,6 +258,7 @@ const RECORD_NAMES: Record<string, string> = {
   invoices: "Invoice",
   estimates: "Quote",
   inventory: "Product",
+  inbox: "Conversation",
   leads: "Enquiry",
   marketing: "Campaign",
 };

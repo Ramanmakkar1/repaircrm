@@ -18,7 +18,6 @@ import {
   PointGrid,
   Related,
 } from "@/components/marketing/parts";
-import { COMPARE_VISUAL } from "@/components/marketing/visuals";
 import { CONTACT_LINK, PRICING_LINK } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
 import { ContentSections } from "@/components/marketing/sections";
@@ -75,7 +74,7 @@ export default async function ComparePageRoute({ params }: Props) {
   return (
     <MarketingShell>
       <JsonLd data={[breadcrumbSchema(trail), faqSchema(page.faqs)]} />
-      <PageHero visual={COMPARE_VISUAL} trail={trail} eyebrow="Compare" title={page.h1} lede={<p>{page.lede}</p>}>
+      <PageHero trail={trail} title={page.h1} lede={<p>{page.lede}</p>}>
         <HeroActions secondary={{ href: "/pricing", label: "Repairs helper pricing" }} />
       </PageHero>
 

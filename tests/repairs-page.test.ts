@@ -350,7 +350,7 @@ describe("Repairs board (the default view)", () => {
     expect(board).toContain('href="/tickets?q=owen&amp;view=list"');
     const list = await render({ status: "In Progress", q: "owen" });
     expect(list).toContain('href="/tickets?q=owen"');
-    expect(list).toContain("Every job, from check-in to pickup.");
+    expect(list).toContain("data-record-list");
   });
 
   it("links each card to its panel on the same URL, and closing the panel comes back to it, filters and all", async () => {

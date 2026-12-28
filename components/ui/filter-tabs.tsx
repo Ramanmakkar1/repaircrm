@@ -8,7 +8,7 @@ import { RevealActiveTab } from "./reveal-active-tab";
  *
  * Every list screen shares it, so Repairs, Invoices, Stock and the rest all
  * read as one app. Each tab is a 44px+ touch target (48px in Easy mode), the
- * current one is filled solid and carries its count inside the pill, so an
+ * current one is tinted and carries its count inside the pill, so an
  * empty view announces itself before you tap it and the current view is
  * never signalled by colour alone (fill AND `aria-current`).
  *
@@ -70,7 +70,7 @@ export function FilterTabs({
             "inline-flex h-10 min-w-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-[14px] font-medium transition-colors",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             tab.active
-              ? "bg-foreground text-background"
+              ? "bg-selected font-semibold text-foreground"
               : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
           )}
         >
@@ -79,7 +79,7 @@ export function FilterTabs({
             <span
               className={cn(
                 "rf-num min-w-5 rounded-full px-1.5 py-px text-center text-[12px] font-semibold tabular-nums",
-                tab.active ? "bg-background/20 text-background" : "bg-surface-hover text-muted-foreground",
+                tab.active ? "bg-surface text-foreground" : "bg-surface-hover text-muted-foreground",
               )}
             >
               {tab.count}

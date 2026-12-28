@@ -1,264 +1,78 @@
-export type PreviewTheme = "light" | "dark";
+import { COMPARE_LINKS } from "@/components/marketing/content/compare";
+import { SHOTS } from "@/components/landing/media";
 
-export const HERO_TRUST_POINTS = [
-  "$0 during the beta",
-  "No setup fees",
-  "No lock-in",
-  "Works on tablet & phone",
-] as const;
-
-export const DEVICE_CATEGORIES = [
-  { id: "phones", label: "Phones" },
-  { id: "laptops", label: "Laptops & PCs" },
-  { id: "tablets", label: "Tablets" },
-  { id: "consoles", label: "Game Consoles" },
-  { id: "tvs", label: "TVs & Audio" },
-  { id: "micro", label: "Micro-soldering" },
-] as const;
-
-export type StickyFeatureId =
-  | "counter"
-  | "repairs"
-  | "sales"
-  | "stock"
-  | "portal"
-  | "overview";
-
-export interface StickyFeatureItem {
-  id: StickyFeatureId;
-  pillLabel: string;
-  title: string;
-  description: string;
-  highlights: readonly string[];
-  imageSrc: string;
-  imageAlt: string;
-}
-
-export const STICKY_FEATURES: StickyFeatureItem[] = [
+/**
+ * One repair, start to finish. The home page tells the whole product through
+ * it, in the order a shop actually works, on real app screens.
+ */
+export const REPAIR_STEPS = [
   {
-    id: "counter",
-    pillLabel: "Counter",
-    title: "Counter & Easy Mode",
-    description:
-      "Open straight into New Repair, New Sale, and a live Needs Attention queue sized for busy front-desk tablets.",
-    highlights: [
-      "Big 48px+ picture tiles for one-tap intake and checkout",
-      "Needs Attention queue surfaces overdue or ready pickups",
-    ],
-    imageSrc: "/marketing/app/home-tablet.webp",
-    imageAlt:
-      "Repairs helper Counter Home screen on a tablet with New repair and New sale actions, Needs attention list, and quick action tiles.",
+    id: "check-in",
+    stamp: "Checked in",
+    title: "Check it in",
+    body: "Name or phone number, tap the device, tap the fault. Walk-ins can do it themselves on a tablet or by scanning the code on your counter.",
+    shot: SHOTS.newRepair,
+    phone: SHOTS.newRepairPhone,
   },
   {
-    id: "repairs",
-    pillLabel: "Repair ticket",
-    title: "Repairs & job tickets",
-    description:
-      "Keep device specs, passcode notes, bench photos, parts used, and customer updates inside one clean repair record.",
-    highlights: [
-      "Guided status progression from check-in to ready pickup",
-      "Call, text, print label, or attach parts right from the job",
-    ],
-    imageSrc: "/marketing/app/job-tablet.webp",
-    imageAlt:
-      "Repairs helper repair job ticket screen showing device details, status steps, customer contact buttons, and bench action tiles.",
+    id: "quote",
+    stamp: "Quote approved",
+    title: "Get a yes on the price",
+    body: "Send the quote as a link. Your customer approves and signs it on their own phone, with nothing to install and no password.",
+    shot: SHOTS.quote,
+    phone: SHOTS.quotePhone,
   },
   {
-    id: "sales",
-    pillLabel: "Sales & payments",
-    title: "POS, quotes & invoices",
-    description:
-      "Sell cases, cables, and tempered glass alongside repair balances in one fast checkout with cash, card, or split tenders.",
-    highlights: [
-      "Tap visual accessory tiles to build a counter basket fast",
-      "Settle deposits, partial payments, and repair invoices together",
-    ],
-    imageSrc: "/marketing/app/pos-tablet.webp",
-    imageAlt:
-      "Repairs helper POS Sell screen on a tablet with picture-first product tiles on the left and active cart totals and payment buttons on the right.",
+    id: "bench",
+    stamp: "On the bench",
+    title: "Fix it",
+    body: "Photos, checklist, parts on order and notes stay on the repair. Technicians see the job. They don't see your takings or what parts cost you.",
+    shot: SHOTS.job,
+    phone: SHOTS.jobPhone,
   },
   {
-    id: "stock",
-    pillLabel: "Stock & purchasing",
-    title: "Live parts stock & purchasing",
-    description:
-      "Track screens, batteries, and charging ports with bin quantities, supplier reorder alerts, and CSV imports.",
-    highlights: [
-      "Picture-grouped parts catalog built for fast bench lookup",
-      "Low-stock alerts and purchase orders linked to real repairs",
-    ],
-    imageSrc: "/marketing/app/inventory-tablet.webp",
-    imageAlt:
-      "Repairs helper Stock screen on a tablet displaying visual groups for screen guards, screens, and batteries with live on-hand counts.",
+    id: "pay",
+    stamp: "Paid",
+    title: "Take the money",
+    body: "The repair and the case they picked up at the counter go on one bill. Cash, card or a bit of both, with any deposit already taken off.",
+    shot: SHOTS.sell,
+    phone: SHOTS.posPhone,
   },
   {
-    id: "portal",
-    pillLabel: "Customer portal",
-    title: "Customer portal & walk-in check-in",
-    description:
-      "Let walk-ins enter device details on a lobby tablet or QR link, then watch live status and approve quotes on their phone.",
-    highlights: [
-      "Guided 4-step device intake feeds straight into the counter queue",
-      "Private status & quote approval links with zero app install",
-    ],
-    imageSrc: "/marketing/app/new-repair-tablet.webp",
-    imageAlt:
-      "Repairs helper guided device check-in screen on a tablet showing device type tiles and live repair summary.",
-  },
-  {
-    id: "overview",
-    pillLabel: "Shop overview",
-    title: "Shop overview & tech privacy",
-    description:
-      "Give owners a clear pulse on daily takings, money owed, and bench load while server-enforced TECH rules hide financials from technicians.",
-    highlights: [
-      "Today and 7-day takings, unpaid balances, and bench status breakdown",
-      "2-second PIN staff switching keeps shared tablets locked down",
-    ],
-    imageSrc: "/marketing/app/dashboard.webp",
-    imageAlt:
-      "Repairs helper Shop overview dashboard showing daily and 7-day takings, money owed, and repairs on the bench by status.",
-  },
-];
-
-export interface AiPromptDemo {
-  id: string;
-  prompt: string;
-  summary: string;
-  items: {
-    ref: string;
-    title: string;
-    detail: string;
-    pill: string;
-    tone: "red" | "green" | "amber";
-  }[];
-  footerNote: string;
-}
-
-export const AI_PROMPT_DEMOS: AiPromptDemo[] = [
-  {
-    id: "overdue",
-    prompt: "Show overdue repairs waiting on parts",
-    summary: "Found 3 tickets waiting on parts past their promised date:",
-    items: [
-      {
-        ref: "RH-1039",
-        title: "PlayStation 5 · HDMI Retimer",
-        detail: "Waiting 2 days · PO #204 arrives tomorrow morning",
-        pill: "2d overdue",
-        tone: "red",
-      },
-      {
-        ref: "RH-1041",
-        title: "Galaxy S24 Ultra · Display Pack",
-        detail: "Waiting 1 day · Supplier backorder, 1 unit reserved",
-        pill: "1d overdue",
-        tone: "red",
-      },
-      {
-        ref: "RH-1044",
-        title: "MacBook Pro 16\" · Trackpad Flex",
-        detail: "Waiting 18 hrs · Customer notified via portal link",
-        pill: "Due today",
-        tone: "amber",
-      },
-    ],
-    footerNote: "Ask me to draft a status update message — nothing sends until you confirm.",
-  },
-  {
-    id: "ready",
-    prompt: "Today's ready-for-pickup tickets",
-    summary: "5 repairs are tested and waiting at the pickup shelf ($742.00 balance due):",
-    items: [
-      {
-        ref: "RH-1048",
-        title: "iPhone 15 Pro · OLED Screen",
-        detail: "Maya Patel · Paid in full · Shelf A-2",
-        pill: "Paid",
-        tone: "green",
-      },
-      {
-        ref: "RH-1051",
-        title: "MacBook Pro 14\" · Battery Swap",
-        detail: "Noah Vance · $189.00 due on pickup · Shelf B-1",
-        pill: "Ready",
-        tone: "green",
-      },
-      {
-        ref: "RH-1053",
-        title: "iPad 10th Gen · Charging Port",
-        detail: "Sofia Alvarez · $115.00 due · Portal reminder sent",
-        pill: "Ready",
-        tone: "green",
-      },
-    ],
-    footerNote: "Role-aware: TECH staff see shelf locations and statuses without revenue totals.",
-  },
-  {
-    id: "low-stock",
-    prompt: "Low stock parts needed this week",
-    summary: "3 fast-moving parts dropped below your reorder point:",
-    items: [
-      {
-        ref: "IC-PS5-HDMI",
-        title: "PS5 HDMI Port + Retimer IC",
-        detail: "2 in Bin C-11 · Avg usage 6/week · Suggested order: 10",
-        pill: "2 left",
-        tone: "red",
-      },
-      {
-        ref: "SCR-S24U-SVC",
-        title: "Galaxy S24 Ultra Service Pack",
-        detail: "1 in Bin A-09 · 2 open quotes need this screen",
-        pill: "1 left",
-        tone: "red",
-      },
-      {
-        ref: "BAT-IP13-HI",
-        title: "iPhone 13 High-Capacity Battery",
-        detail: "3 in Bin B-03 · Reorder threshold is 5",
-        pill: "3 left",
-        tone: "amber",
-      },
-    ],
-    footerNote: "Say \"Draft a supplier PO\" and I'll prepare the cart for your review.",
-  },
-];
-
-export const SECURITY_CARDS = [
-  {
-    id: "hide-money",
-    title: "Hide money from techs",
-    description:
-      "Server-enforced TECH role privacy strips daily sales, part costs, and profit margins before data ever reaches the bench tablet.",
-  },
-  {
-    id: "pin-switch",
-    title: "Quick PIN staff switching",
-    description:
-      "Share one counter iPad cleanly. Technicians swap sessions in two seconds with a 4-digit PIN and full activity attribution.",
-  },
-  {
-    id: "two-factor",
-    title: "2FA & live session protection",
-    description:
-      "Protect owner accounts with two-factor authentication and revoke lost or old counter browser sessions with one tap.",
-  },
-  {
-    id: "data-yours",
-    title: "Your data stays yours",
-    description:
-      "Export customers, invoices, payments, and shop reports to CSV whenever you need. No lock-in and no selling shop records.",
+    id: "pickup",
+    stamp: "Collected",
+    title: "Hand it back",
+    body: "Everything ready to go is on one list. Print or send the receipt with the warranty on it, and the parts you used are already taken off your stock.",
+    shot: SHOTS.pickup,
+    phone: SHOTS.pickupPhone,
   },
 ] as const;
 
-export const PRICING_CHECKLIST = [
-  "Easy Mode touch counter & Full View desk tables",
-  "Unlimited repair tickets, POS invoices, and quotes",
-  "Whole team included with Owner, Front Desk, and TECH privacy roles",
-  "Customer Portal, walk-in check-in, and waiting-room pickup board",
-  "Live parts inventory, low-stock alerts, and supplier purchase orders",
-  "Spreadsheet & CSV import plus anytime CSV data export",
+/** What each role can see, as enforced on the server (lib/money-access.ts). */
+export const ROLE_ROWS = [
+  { what: "Repairs, notes, photos and checklists", tech: true, desk: true, owner: true },
+  { what: "Customers and messages", tech: true, desk: true, owner: true },
+  { what: "Invoices, payments and the till", tech: false, desk: true, owner: true },
+  { what: "Takings and reports", tech: false, desk: true, owner: true },
+  { what: "What parts cost you, and your margin", tech: false, desk: false, owner: true },
+  { what: "Shop settings and ordering stock", tech: false, desk: false, owner: true },
+] as const;
+
+/**
+ * Lowest published monthly price for each product, billed monthly, from the
+ * comparison pages (components/marketing/content/compare.ts holds the sources).
+ */
+export const PRICE_CHECKED = "December 14, 2026";
+export const PRICE_ROWS = [
+  { name: "RepairDesk", price: "$99", per: "One store", catch: "5 staff per store", href: COMPARE_LINKS["repairdesk-alternative"].href },
+  { name: "RepairShopr", price: "US$89.99", per: "One location", catch: "1 staff account, 75 tickets and invoices a month", href: COMPARE_LINKS["repairshopr-alternative"].href },
+  { name: "Orderry", price: "US$39", per: "One location", catch: "2 staff, 100 work orders every 30 days", href: COMPARE_LINKS["orderry-alternative"].href },
+] as const;
+
+export const ASSISTANT_EXAMPLES = [
+  "Which repairs are late?",
+  "How many iPhone 13 batteries do we have?",
+  "How did we do today?",
 ] as const;
 
 export const FAQ_ITEMS = [
@@ -269,27 +83,27 @@ export const FAQ_ITEMS = [
   },
   {
     id: "tech-privacy",
-    q: "How does hiding revenue and costs from technicians work?",
-    a: "Staff assigned the TECH role have financial data restricted on the server, not just hidden with CSS. Techs can check in repairs, update bench statuses, log notes, and reserve parts, while daily sales totals, supplier costs, and margins stay strictly visible to owners.",
+    q: "Can I hide money from technicians?",
+    a: "Yes. Give them the technician role. They check in repairs, move them along, add notes and order parts, but prices, invoices, takings and what parts cost you are never sent to their screen.",
   },
   {
     id: "two-modes",
-    q: "Can we use Easy Mode at the counter and Full View in the back office?",
-    a: "Yes. Both modes run on the exact same live shop records. Counter staff can stay in Easy Mode with big 48px+ touch tiles, while managers switch to Full View for dense inventory tables, supplier purchase orders, and daily reports.",
+    q: "Can the counter have big buttons and the office have tables?",
+    a: "Yes. Easy mode has large picture buttons for the front desk. Full view has tables for the office. Both show the same live records, and each device remembers which one it uses.",
   },
   {
     id: "import",
-    q: "Can I bring my existing customers and parts stock with me?",
-    a: "Yes. Upload a CSV or spreadsheet for your customers and parts inventory, preview how every column maps, and save directly into your workspace. You can also export customers, invoices, payments, and reports back to CSV at any time.",
+    q: "Can I bring my customers, stock and past repairs with me?",
+    a: "Yes. Import your customers, parts and past repairs from a spreadsheet, and check every row before it's saved. Past invoices, payments and photos don't move across. You can export your own records to CSV at any time.",
   },
   {
     id: "portal",
     q: "Do customers need to download an app to approve quotes?",
-    a: "Never. Every repair ticket generates a clean Customer Portal link they open straight in Safari or Chrome. They can check live repair progress, review line items, and tap Approve on a revised quote without calling your front desk.",
+    a: "No. They open a private link in their phone's browser. It shows how the repair is going, what's on the quote, and a button to approve it.",
   },
   {
     id: "early-access",
     q: "Is the beta really $0 with no credit card?",
-    a: "Yes. There is no billing prompt during the beta—just create your shop and start booking repairs. When paid plans arrive later, we will give plenty of notice well in advance, and you always keep full access to export your records.",
+    a: "Yes. There is no billing prompt during the beta: create your shop and start booking repairs. When paid plans arrive later, we will give plenty of notice well in advance, and you always keep full access to export your records.",
   },
 ] as const;

@@ -141,6 +141,8 @@ export function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLD
 export function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
+      // On a phone it stays at the foot of the sheet while a long form scrolls (globals.css).
+      data-slot="dialog-footer"
       className={cn("flex items-center justify-end gap-2.5 pt-1", className)}
       {...props}
     />

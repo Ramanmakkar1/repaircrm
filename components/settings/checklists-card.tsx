@@ -175,7 +175,7 @@ function TemplateRow({
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface-hover/50 px-4 py-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 first:border-t-0 first:pt-0">
       <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
         <span className="truncate text-[14.5px] font-bold text-foreground">
           {template.name}

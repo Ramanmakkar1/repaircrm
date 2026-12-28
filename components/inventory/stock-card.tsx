@@ -29,17 +29,18 @@ export type StockCardProduct = {
   catalogImage?: string | null;
 };
 
+/** Room for minus, plus and "Order more" on one line, the same on every row. */
+const ACTIONS_COLUMN = "@3xl:w-60";
+
 /**
  * One product in the Easy-mode stock list, in the same card the other lists use.
  *
- *   [ photo ]  Product name                       36
- *              SKU · $price                      left
- *                                               [Low]
- *   [   -   ]  |  [   +   ]
+ *   [ photo ]  Product name                 36 left   [-] [+]  Order more
+ *              SKU · $price                    (Low)
  *
- * The card opens the product. How many are on the shelf is the big number on the
+ * The row opens the product. How many are on the shelf is the number on the
  * right, with the word Low or Out under it for anything that needs ordering. The
- * strip underneath is the shop's most-used action: one tap to take one out or put
+ * buttons beside it (a strip under it on a phone) are the shop's most-used action: one tap to take one out or put
  * one in (it opens the usual adjust dialog with the change filled in). Those
  * buttons sit BESIDE the card link, not inside it. A serialized product has no
  * +/-, because a count cannot say which handset left, so it gets "Manage units"
@@ -74,15 +75,16 @@ export function StockCard({ product, orderHref }: { product: StockCardProduct; o
       product.priceCents === null
         ? product.sku?.trim() || "No SKU"
         : stockSubtitle({ sku: product.sku, priceLabel: formatCents(product.priceCents) }),
-    status: product.active ? null : <StatusPill tone="neutral" label="Inactive" />,
+    meta: product.active ? undefined : <StatusPill tone="neutral" label="Inactive" />,
+    // The count sits next to its own +/- buttons, one line, digits aligned.
     trailing: (
-        <span className="flex h-full min-w-12 flex-col items-end justify-center gap-1">
-          <span className="flex flex-col items-end leading-none">
-            <span className="rf-num text-[22px] font-semibold tabular-nums">{count.value}</span>
-            <span className="mt-0.5 max-w-[4.5rem] text-right text-[12.5px] leading-tight text-muted-foreground">{count.unit}</span>
-          </span>
-          {product.active ? <StockFlag product={product} /> : null}
+      <span className="flex flex-col items-end gap-1">
+        <span className="flex items-baseline gap-1.5 whitespace-nowrap">
+          <span className="rf-num text-[17px] font-semibold leading-none tabular-nums">{count.value}</span>
+          <span className="text-[13px] leading-none text-muted-foreground">{count.unit}</span>
         </span>
+        {product.active ? <StockFlag product={product} /> : null}
+      </span>
     ),
   };
 
@@ -90,10 +92,11 @@ export function StockCard({ product, orderHref }: { product: StockCardProduct; o
     return (
       <RecordWithActions
         {...card}
+        actionsClassName={ACTIONS_COLUMN}
         // The strip below says "not counted", so the right-hand count steps aside.
         trailing={null}
         actions={
-          <span className={`${FOOTER_ACTION} flex items-center justify-center text-muted-foreground`}>
+          <span className={`${FOOTER_ACTION} flex items-center justify-center whitespace-nowrap text-muted-foreground @3xl:justify-end`}>
             Service · not counted
           </span>
         }
@@ -113,6 +116,7 @@ export function StockCard({ product, orderHref }: { product: StockCardProduct; o
   return (
     <RecordWithActions
       {...card}
+      actionsClassName={ACTIONS_COLUMN}
       actions={
         product.serialized ? (
           <>

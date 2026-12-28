@@ -13,7 +13,7 @@ import { formatCents } from "@/lib/money";
 import { requestNow } from "@/lib/now";
 import { isStripeReference, paymentsLive } from "@/lib/payments";
 import { squareConnectionStatus } from "@/lib/payments/square";
-import { dayWords, dueWords, invoiceWords, itemCount, telHref } from "@/lib/portal-display";
+import { dayWords, dueWords, invoiceWords, settledCents, itemCount, telHref } from "@/lib/portal-display";
 import { getPortalSession, requirePortalCustomer } from "@/lib/portal-session";
 import { taxLabel } from "@/lib/tax";
 import { warrantyLabel } from "@/lib/warranty";
@@ -129,7 +129,7 @@ export default async function PortalInvoicePage({
   const words = invoiceWords({
     status: invoice.status,
     totalCents: totals.totalCents,
-    paidCents: totals.netPaidCents,
+    paidCents: settledCents(totals),
     dueDate: invoice.dueDate,
     nowMs: now,
     zone,

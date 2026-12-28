@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import Link from "next/link";
+
 import { ImportWizard } from "@/components/import/import-wizard";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireRole } from "@/lib/auth";
@@ -12,7 +14,7 @@ export const metadata: Metadata = { title: "Import customers · Repairs helper" 
 
 export default async function ImportCustomersPage() {
   // Front desk keeps the customer book, so they can bring one in too.
-  await requireRole("OWNER", "FRONT_DESK");
+  const { role } = await requireRole("OWNER", "FRONT_DESK");
 
   return (
     // Same header as the product import: the top bar carries Back, so no breadcrumb trail here.
@@ -31,6 +33,15 @@ export default async function ImportCustomersPage() {
         onPreview={previewCustomerImportAction}
         onCommit={commitCustomerImportAction}
       />
+
+      {role === "OWNER" ? (
+        <p className="text-[14px] pointer-coarse:text-base text-muted-foreground">
+          Moving from another system?{" "}
+          <Link href="/tickets/import" data-touch-control className="inline-flex min-h-10 items-center font-semibold text-foreground underline underline-offset-4">
+            Import your old repairs too
+          </Link>
+        </p>
+      ) : null}
     </div>
   );
 }

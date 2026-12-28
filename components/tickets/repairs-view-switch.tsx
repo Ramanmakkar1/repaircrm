@@ -40,8 +40,8 @@ export function RepairsViewSwitch({
               // A phone gives it the whole row, each half one thumb wide.
               "inline-flex items-center justify-center gap-1.5 rounded-md font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:flex-1",
               easy ? "h-8.5 px-3.5 text-[14px] [&_svg]:size-4" : "h-9 px-3 text-label pointer-coarse:min-h-11 [&_svg]:size-4",
-              // Chosen = filled dark, the app's one segmented "selected" look (the tabs, the till's tabs).
-              active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
+              // Chosen = the app's one quiet "selected" tint (the tabs, the rail); black stays for the primary button.
+              active ? "bg-selected text-foreground" : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
             )}
           >
             <Icon aria-hidden />

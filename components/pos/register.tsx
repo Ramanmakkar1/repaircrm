@@ -698,7 +698,7 @@ export function Register({
 
   /* One quiet row: what to sell on the left, the two extras (a custom line, a phone as the scanner) on the right. */
   const tabs = (
-    <div className="flex shrink-0 items-center justify-between gap-2">
+    <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
       <div role="tablist" aria-label="What to sell" className="flex min-w-0 items-center gap-1">
         {(
           [
@@ -717,7 +717,7 @@ export function Register({
               className={cn(
                 "flex h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-[14px] font-medium transition-colors pointer-coarse:h-11 @lg/till:px-3.5",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                on ? "bg-foreground text-background" : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
+                on ? "bg-selected text-foreground" : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
               )}
             >
               <Icon className="size-[18px]" aria-hidden />
@@ -943,6 +943,8 @@ export function Register({
       )}
     >
       <section ref={tillRef} aria-label={sale ? "Paid" : paying ? "Take payment" : "POS"} className="@container/till flex min-w-0 flex-col gap-3.5 p-3 sm:p-4 md:min-h-0 md:p-5">
+        {/* The till has no visible title (the rail says where you are); a screen reader still gets one. Take payment has its own. */}
+        {paying && !sale ? null : <h1 className="sr-only">POS</h1>}
         {work}
       </section>
 

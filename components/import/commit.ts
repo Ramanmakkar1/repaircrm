@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 
 import { db } from "@/lib/db";
 import type { ImportBatch } from "@/lib/import-store";
+import { splitCustomerName } from "@/lib/intake";
 import {
   fieldsFor,
   GENERATE_SKU,
@@ -14,6 +15,7 @@ import {
   type ImportKind,
   type Mapping,
 } from "./fields";
+import type { RepairPreview } from "./repairs-commit";
 
 /**
  * Validating and writing an uploaded CSV.
@@ -56,6 +58,8 @@ export type PreviewRow = {
   errors: string[];
   /** What this row would collide with, in words ("email elena@…"). */
   duplicate: string | null;
+  /** Something else worth saying about the row, in words. */
+  note?: string | null;
 };
 
 export type ImportPreview = {
@@ -64,6 +68,8 @@ export type ImportPreview = {
   valid: number;
   invalid: number;
   duplicates: number;
+  /** Only for repair history: the statuses and dates to settle before saving. */
+  repairs?: RepairPreview;
 };
 
 export type ImportSummary = {
@@ -71,6 +77,8 @@ export type ImportSummary = {
   updated: number;
   skipped: number;
   errors: { row: number; message: string }[];
+  /** Only for repair history: customers added along with the repairs. */
+  newCustomers?: number;
 };
 
 // ---------------------------------------------------------------------------
@@ -126,6 +134,9 @@ function readRow(
       else if (parsed !== null && (parsed < 0 || parsed > 2_147_483_647)) errors.push(`${field.label} must be a whole number from 0 to 2,147,483,647`);
     }
   }
+
+  // One full-name column and no last-name one: "Ida Import" is a first and a last name.
+  if (values.firstName && (mapping.lastName ?? -1) === -1) Object.assign(values, splitCustomerName(values.firstName));
 
   return { values, errors };
 }
@@ -474,6 +485,14 @@ function filled(values: Record<string, string>, keys: string[]): Record<string, 
   return out;
 }
 
+/** True for a detail the shop has not filled in. A price still at 0 counts: that is what a new product starts with. */
+const blank = (value: unknown) => value === null || value === undefined || value === "" || value === 0;
+
+/** "Fill in their blanks": only the values whose place on the existing record is empty. */
+function onlyBlanks<T extends Record<string, unknown>>(record: Record<string, unknown>, incoming: T): Partial<T> {
+  return Object.fromEntries(Object.entries(incoming).filter(([key]) => blank(record[key]))) as Partial<T>;
+}
+
 async function writeCustomer(
   tx: Prisma.TransactionClient,
   shopId: string,
@@ -497,17 +516,11 @@ async function writeCustomer(
   if (text.email) text.email = emailKey(text.email);
 
   if (duplicateId) {
+    const record = await tx.customer.findFirst({ where: { id: duplicateId, shopId } });
+    if (!record) throw new RowProblem("That customer was removed while the import was running.");
+    const data = onlyBlanks(record, { ...text, firstName: values.firstName, lastName: values.lastName || "" });
     // updateMany with the shop in the filter, as lib/db.ts asks of every write by id.
-    const { count } = await tx.customer.updateMany({
-      where: { id: duplicateId, shopId },
-      data: {
-        ...text,
-        // A name is always present on an update path too; the row passed
-        // validation, so firstName is real.
-        firstName: values.firstName,
-        ...(values.lastName ? { lastName: values.lastName } : {}),
-      },
-    });
+    const { count } = await tx.customer.updateMany({ where: { id: duplicateId, shopId }, data });
     if (count === 0) throw new RowProblem("That customer was removed while the import was running.");
     summary.updated += 1;
     return;
@@ -565,7 +578,9 @@ async function writeProduct(
     // Stock is deliberately NOT updated on an existing product: the level is an
     // audited quantity, and a spreadsheet column would move it with no
     // StockAdjustment behind it. Counts belong in the Adjust Stock dialog.
-    const { count } = await tx.product.updateMany({ where: { id: duplicateId, shopId }, data });
+    const record = await tx.product.findFirst({ where: { id: duplicateId, shopId } });
+    if (!record) throw new RowProblem("That product was removed while the import was running.");
+    const { count } = await tx.product.updateMany({ where: { id: duplicateId, shopId }, data: onlyBlanks(record, data) });
     if (count === 0) throw new RowProblem("That product was removed while the import was running.");
     summary.updated += 1;
     return;

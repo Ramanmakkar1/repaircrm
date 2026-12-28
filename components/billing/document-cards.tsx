@@ -1,10 +1,10 @@
 import * as React from "react";
-import { AlertCircle, FileText, Receipt, Repeat } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 
 import { formatCents } from "@/lib/money";
 import { StatusPill, type StatusTone } from "@/components/ui/badge";
 import { cn } from "@/components/ui/cn";
-import { IconVisual, MetaChip, RecordCard, RecordGrid } from "@/components/ui/record-card";
+import { MetaChip, RecordCard, RecordGrid } from "@/components/ui/record-card";
 import { EstimateStatusBadge, InvoiceStatusBadge } from "./status-badge";
 import {
   autoLabel,
@@ -21,38 +21,21 @@ import {
 } from "./record-format";
 
 /**
- * The Easy-mode cards for the Invoices, Estimates and Recurring lists. They are
- * built from the shared `RecordCard`, so a bill reads like a repair or a
- * customer two screens over:
+ * The rows of the Invoices, Quotes and Recurring lists, built from the shared
+ * `RecordCard`, so a bill reads like a repair or a customer two screens over:
  *
- *   [ icon ]  #1014 - Okonkwo Dental Group                      $450.00
- *             Raised Sep 18 - due Oct 2 (Sent) (1 day overdue)  $450.00 due
+ *   #1014 · Okonkwo Dental Group   ● Sent   Raised Sep 18 · due Oct 2   $450.00
+ *                                           (1 day overdue)             $450.00 due
  *
- * Two small departures from the kit's default slots, both for the same reason.
- * The status badge sits after the date line instead of beside the title: the
- * money column on the right is already the widest thing on the card, and on a
- * phone a badge next to the title left it about four letters. Sharing the date
- * line keeps the card two lines (about 72px) on a laptop; on a phone the badges
- * wrap under the date. The title also wraps to two lines rather than
- * truncating, so a long business name is never cut off at the one moment you
- * are checking whose bill this is.
+ * No picture: every row would carry the same receipt icon, and it cost the
+ * customer's name its room. Late is said in words (the red date, the chip and
+ * the balance), never by a red box round the row.
  *
  * Plain data in, no database, no hooks: the page decides what to load and the
  * sentences come from `record-format.ts`, which is unit-tested.
  */
-
-/**
- * The grid for these three lists. The kit's `RecordGrid` goes to two columns at
- * 768px, which on a portrait tablet makes each of these cards about 345px wide:
- * after the picture and the money column that leaves ~140px for the name, and
- * "Okonkwo Dental Group" was cut off. These cards carry more than a Repairs
- * card does (money column, two-line title), so they stay one column until `lg`
- * (1024px, where each is ~475px) and use three only on a very wide screen.
- */
-export const DOCUMENT_GRID_CLASS = "md:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3";
-
 export function DocumentGrid({ children }: { children: React.ReactNode }) {
-  return <RecordGrid className={DOCUMENT_GRID_CLASS}>{children}</RecordGrid>;
+  return <RecordGrid>{children}</RecordGrid>;
 }
 
 const MONEY_TONE: Record<MoneyTone, string> = {
@@ -62,38 +45,21 @@ const MONEY_TONE: Record<MoneyTone, string> = {
   muted: "text-muted-foreground",
 };
 
-/**
- * On a phone the money moves into the chip row (see `MoneyRow`), so the
- * right-hand slot the kit renders is hidden outright. Hiding only its content
- * would leave an empty flex item behind, and its gap would still cost 16px.
- */
-const PHONE_NO_TRAILING = "max-sm:[&>span:last-child]:hidden";
+/** The right-hand column of a bill: wide enough for "$27.05 refunded", the same on every row. */
+const MONEY_COLUMN = "max-w-[45%] @3xl:w-32 @3xl:max-w-none";
 
-/** A title that wraps to two lines instead of truncating (RecordCard truncates one line). */
-function Title({ children }: { children: React.ReactNode }) {
-  return <span className="line-clamp-2 whitespace-normal break-words">{children}</span>;
-}
-
-/**
- * The date line with the status badges after it, wrapping as one row: the badges
- * share the line on a laptop and drop under the date on a phone.
- */
-function LineWithBadges({ line, children }: { line: CardLine; children: React.ReactNode }) {
+function Dates({ line }: { line: CardLine }) {
   return (
-    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-      <span>
-        <Line line={line} />
-      </span>
-      {children}
+    <span className="text-[13px] leading-snug text-muted-foreground">
+      <Line line={line} />
     </span>
   );
 }
 
 /** "Raised Sep 18 - due Oct 2", the due part emphasised in the alert colour once it is late. */
-function Line({ line, prefix }: { line: CardLine; prefix?: React.ReactNode }) {
+function Line({ line }: { line: CardLine }) {
   return (
     <>
-      {prefix}
       {line.lead}
       {line.tail ? (
         <>
@@ -106,27 +72,10 @@ function Line({ line, prefix }: { line: CardLine; prefix?: React.ReactNode }) {
   );
 }
 
-/**
- * The money: the total in 16px tabular figures, then one plain-words line.
- *
- * It is drawn twice and CSS shows one. From a tablet up it is the right-hand
- * column, as on every other list. On a phone there is no room for a column
- * (it left the title four letters) so the same figures sit in a row under the
- * chips instead. `display: none` removes the hidden copy from the page for
- * screen readers too, so nobody hears the amount twice.
- */
-function MoneyColumn({ cents, line, struck }: { cents: number; line: MoneyLine; struck?: boolean }) {
+/** The money: the total in tabular figures, then one plain-words line, right-aligned on every screen. */
+function Money({ cents, line, struck }: { cents: number; line: MoneyLine; struck?: boolean }) {
   return (
-    <span className="hidden h-full min-w-20 flex-col items-end justify-center gap-0.5 text-right sm:flex">
-      <Total cents={cents} struck={struck} />
-      <MoneyWords line={line} />
-    </span>
-  );
-}
-
-function MoneyRow({ cents, line, struck }: { cents: number; line: MoneyLine; struck?: boolean }) {
-  return (
-    <span className="flex w-full flex-wrap items-baseline justify-between gap-x-3 pt-1 sm:hidden">
+    <span className="flex flex-col items-end gap-0.5 text-right">
       <Total cents={cents} struck={struck} />
       <MoneyWords line={line} />
     </span>
@@ -137,7 +86,7 @@ function Total({ cents, struck }: { cents: number; struck?: boolean }) {
   return (
     <span
       className={cn(
-        "rf-num text-[16px] font-semibold leading-tight tabular-nums",
+        "rf-num text-[15px] font-semibold leading-tight tabular-nums",
         struck ? "text-faint-foreground line-through" : "text-foreground",
       )}
     >
@@ -148,7 +97,7 @@ function Total({ cents, struck }: { cents: number; struck?: boolean }) {
 
 function MoneyWords({ line }: { line: MoneyLine }) {
   if (!line.text) return null;
-  return <span className={cn("rf-num text-[13px] font-medium leading-tight", MONEY_TONE[line.tone])}>{line.text}</span>;
+  return <span className={cn("rf-num max-w-28 text-[12.5px] leading-tight", MONEY_TONE[line.tone])}>{line.text}</span>;
 }
 
 export interface InvoiceCardData {
@@ -176,7 +125,6 @@ export function InvoiceCard({
 }: {
   invoice: InvoiceCardData;
   now: number;
-  /** Layout overrides from the list, e.g. `h-auto` when a button sits under the card. */
   className?: string;
 }) {
   const late = overdueLabel(invoice.dueDate, invoice.balanceCents, now);
@@ -190,27 +138,25 @@ export function InvoiceCard({
   return (
     <RecordCard
       href={`/invoices/${invoice.id}`}
-      className={cn("h-full py-3", PHONE_NO_TRAILING, overdue && "border-status-overdue/50", className)}
-      visual={<IconVisual icon={Receipt} className="size-10" />}
+      className={className}
+      trailingClassName={MONEY_COLUMN}
       title={
-        <Title>
-          <span className={cn(invoice.status === "VOID" && "text-faint-foreground line-through")}>
-            #{invoice.number} · {invoice.customerName}
-          </span>
-        </Title>
+        <span className={cn(invoice.status === "VOID" && "text-faint-foreground line-through")}>
+          #{invoice.number} · {invoice.customerName}
+        </span>
       }
-      subtitle={
-        <LineWithBadges line={line}>
-          <InvoiceStatusBadge status={invoice.status} size="md" />
+      status={<InvoiceStatusBadge status={invoice.status} size="md" />}
+      meta={
+        <>
+          <Dates line={line} />
           {overdue ? (
             <MetaChip tone="alert" icon={AlertCircle}>
               {late}
             </MetaChip>
           ) : null}
-        </LineWithBadges>
+        </>
       }
-      meta={<MoneyRow cents={invoice.totalCents} line={money} struck={invoice.status === "VOID"} />}
-      trailing={<MoneyColumn cents={invoice.totalCents} line={money} struck={invoice.status === "VOID"} />}
+      trailing={<Money cents={invoice.totalCents} line={money} struck={invoice.status === "VOID"} />}
     />
   );
 }
@@ -233,25 +179,24 @@ export function EstimateCard({ estimate, now }: { estimate: EstimateCardData; no
   return (
     <RecordCard
       href={`/estimates/${estimate.id}`}
-      className={cn("h-full py-3", PHONE_NO_TRAILING, line.late && "border-status-overdue/50")}
-      visual={<IconVisual icon={FileText} className="size-10" />}
+      trailingClassName={MONEY_COLUMN}
       title={
-        <Title>
+        <>
           #{estimate.number} · {estimate.customerName}
-        </Title>
+        </>
       }
-      subtitle={
-        <LineWithBadges line={line}>
-          <EstimateStatusBadge status={estimate.status} size="md" />
+      status={<EstimateStatusBadge status={estimate.status} size="md" />}
+      meta={
+        <>
+          <Dates line={line} />
           {line.late ? (
             <MetaChip tone="alert" icon={AlertCircle}>
               Quote expired
             </MetaChip>
           ) : null}
-        </LineWithBadges>
+        </>
       }
-      meta={<MoneyRow cents={estimate.totalCents} line={money} />}
-      trailing={<MoneyColumn cents={estimate.totalCents} line={money} />}
+      trailing={<Money cents={estimate.totalCents} line={money} />}
     />
   );
 }
@@ -281,22 +226,23 @@ export function ScheduleCard({ schedule, now }: { schedule: ScheduleCardData; no
   return (
     <RecordCard
       href={`/invoices/recurring/${schedule.id}`}
-      className={cn("h-full py-3", PHONE_NO_TRAILING, schedule.lastChargeError && "border-status-overdue/50")}
-      visual={<IconVisual icon={Repeat} className="size-10" />}
-      title={<Title>{schedule.name}</Title>}
-      subtitle={<Line line={line} prefix={`${schedule.customerName}\u00A0· `} />}
+      trailingClassName={MONEY_COLUMN}
+      title={schedule.name}
+      subtitle={schedule.customerName}
+      status={
+        <span className="flex flex-wrap gap-1">
+          <StatusPill tone={schedule.state.tone} label={schedule.state.label} />
+          {schedule.lastChargeError ? <StatusPill tone="danger" label="Charge failed" title={schedule.lastChargeError} /> : null}
+        </span>
+      }
       meta={
         <>
-          <StatusPill tone={schedule.state.tone} label={schedule.state.label} />
-          {schedule.lastChargeError ? (
-            <StatusPill tone="danger" label="Charge failed" title={schedule.lastChargeError} />
-          ) : null}
+          <Dates line={line} />
           {auto ? <MetaChip>{auto}</MetaChip> : null}
           <MetaChip>{invoicesSoFar(schedule.invoiceCount)}</MetaChip>
-          <MoneyRow cents={schedule.totalCents} line={EACH_TIME} />
         </>
       }
-      trailing={<MoneyColumn cents={schedule.totalCents} line={EACH_TIME} />}
+      trailing={<Money cents={schedule.totalCents} line={EACH_TIME} />}
     />
   );
 }

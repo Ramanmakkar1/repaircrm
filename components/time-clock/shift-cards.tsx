@@ -34,7 +34,7 @@ function inputValue(at: Date, zone?: string): string {
 function QuietRow({ title, hint }: { title: string; hint: string }) {
   return (
     <div className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3.5">
-      <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-foreground">
+      <span aria-hidden className="flex size-6 shrink-0 items-center justify-center text-muted-foreground">
         <ICONS.timeClock className="size-5" />
       </span>
       <div className="flex min-w-0 flex-col gap-0.5">

@@ -1,9 +1,11 @@
 "use client";
 
 import * as React from "react";
+import { usePathname } from "next/navigation";
 
 import { opensInSystemBrowser } from "@/lib/native-app";
 import { isNativeApp, nativePlatform, nativePlugin } from "@/lib/native/capacitor";
+import { isLightColour, topBarColour } from "./top-bar";
 
 /**
  * Glue between the site and the iOS / Android app shell (mobile/).
@@ -13,7 +15,7 @@ import { isNativeApp, nativePlatform, nativePlugin } from "@/lib/native/capacito
  *
  * Inside the app it:
  *   · hides the native splash screen once the page has actually rendered;
- *   · keeps the status bar text legible against the current theme;
+ *   · keeps the status bar in step with the top of the page, on every screen;
  *   · opens deep links (https://repairshelper.com/tickets/…) in the WebView;
  *   · runs "Continue with Google" in the system browser tab, because Google
  *     refuses sign-in inside an embedded WebView (lib/google/native-handoff.ts);
@@ -139,18 +141,37 @@ async function openInSystemBrowser(path: string): Promise<void> {
   await browser.open({ url: new URL(data.url, window.location.origin).toString(), presentationStyle: "popover" });
 }
 
+/**
+ * The status bar follows the top of the page: light clock text on Home's blue
+ * and in Dark, dark text on white.
+ *
+ * Order matters on Android. Setting the style makes Capacitor repaint the
+ * window behind the bar in the system theme's colour, so the shell is asked to
+ * paint the page's own colour back (window.__rhBars, MainActivity.java) once
+ * the style has landed.
+ */
 function syncStatusBar() {
+  const repaint = () => (window as Window & { __rhBars?: () => void }).__rhBars?.();
   const statusBar = nativePlugin("StatusBar");
-  if (!statusBar) return;
-  const theme = document.documentElement.dataset.theme;
-  const dark =
-    theme === "dark" ||
-    (theme !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  if (!statusBar) return repaint();
   // DARK = light text for a dark background, and vice versa.
-  statusBar.setStyle({ style: dark ? "DARK" : "LIGHT" }).catch(() => {});
+  statusBar.setStyle({ style: isLightColour(topBarColour()) ? "LIGHT" : "DARK" }).then(repaint, repaint);
 }
 
 export function NativeBridge() {
+  const path = usePathname();
+  // The top of the page changes colour from screen to screen: look again once the new one is drawn,
+  // and once more when it has settled (a slow screen, the page fade).
+  React.useEffect(() => {
+    if (!isNativeApp()) return;
+    const frame = requestAnimationFrame(syncStatusBar);
+    const settled = window.setTimeout(syncStatusBar, 600);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(settled);
+    };
+  }, [path]);
+
   React.useEffect(() => {
     if (!isNativeApp()) return;
 

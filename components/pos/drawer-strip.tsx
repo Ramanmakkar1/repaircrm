@@ -55,7 +55,7 @@ export function DrawerStrip({
         className="flex flex-wrap items-center justify-between gap-3 px-4 py-2"
       >
         <span className="flex min-w-0 items-center gap-2.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-hover">
+          <span className="flex size-6 shrink-0 items-center justify-center">
             <ICONS.cash className="size-4 text-muted-foreground" />
           </span>
           {/* Stacked on a phone: side by side these two wrapped mid-phrase. */}

@@ -89,7 +89,7 @@ export default async function PortalEstimatePage({ params }: { params: Promise<{
         <PortalCard className="flex flex-col gap-3 p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill size="md" tone={words.tone} label={words.label} />
-            <span className="text-[14px] text-muted-foreground">Estimate #{estimate.number}</span>
+            <span className="text-[14px] text-muted-foreground">Quote #{estimate.number}</span>
           </div>
           <h1 className="text-[40px] font-bold leading-none tracking-tight tabular-nums">{total}</h1>
           <p className="text-body leading-relaxed text-muted-foreground">

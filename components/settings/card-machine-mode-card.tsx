@@ -87,7 +87,7 @@ export function CardMachineModeCard({
         </div>
 
         {current.mode === "auto" && !anyMachine ? (
-          <p className="rounded-md bg-surface-hover px-4 py-3 text-[14px] leading-relaxed text-muted-foreground">
+          <p className="text-[14px] leading-relaxed text-muted-foreground">
             No card machine is connected yet, so Card works the manual way for
             now. Connect a Stripe or Square machine below and it switches to
             automatic by itself.

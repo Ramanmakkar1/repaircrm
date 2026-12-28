@@ -33,12 +33,11 @@ export function MyQueueSection({ queue, now }: { queue: MyQueue; now: number }) 
           </Button>
         </div>
       ) : (
-        <RecordGrid className="2xl:grid-cols-2">
+        <RecordGrid>
           {queue.repairs.map((repair) => (
             <li key={repair.id}>
               <RepairCard
                 now={now}
-                className="h-full"
                 repair={{
                   id: repair.id,
                   number: repair.number,

@@ -18,6 +18,7 @@ import {
   dueWords,
   estimateWords,
   invoiceWords,
+  settledCents,
   repairWords,
   telHref,
   whenWords,
@@ -130,7 +131,7 @@ export default async function PortalHomePage() {
       words: invoiceWords({
         status: invoice.status,
         totalCents: totals.totalCents,
-        paidCents: totals.netPaidCents,
+        paidCents: settledCents(totals),
         dueDate: invoice.dueDate,
         nowMs: now,
         zone,
@@ -360,7 +361,7 @@ function NowCard({
   }
   if (quote) {
     return (
-      <Hero picture="/images/home/price-tag.webp" kicker="Waiting for your answer" title={`Estimate: ${formatCents(quote.totalCents)}`} body="Read what the shop would do and say yes or no. Nothing starts until you approve.">
+      <Hero picture="/images/home/price-tag.webp" kicker="Waiting for your answer" title={`Quote: ${formatCents(quote.totalCents)}`} body="Read what the shop would do and say yes or no. Nothing starts until you approve.">
         <Button asChild size="lg" className={HUGE_BUTTON}>
           <Link href={`/portal/estimates/${quote.id}`}>Review quote #{quote.number}</Link>
         </Button>
@@ -428,7 +429,7 @@ function Hero({
   return (
     <section aria-label={kicker} className="overflow-hidden rounded-2xl border border-border bg-surface sm:flex">
       {/* 128px tall on a phone (it was a 16:9 slab), so the Call button is on the first screen. */}
-      <div className="relative h-32 w-full shrink-0 bg-white sm:h-auto sm:w-56">
+      <div className="relative h-32 w-full shrink-0 rf-photo-frame sm:h-auto sm:w-56">
         <Image src={picture} alt="" fill sizes="(max-width: 640px) 100vw, 224px" className="object-contain p-3 sm:p-4" priority />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-4 p-5 sm:p-6">

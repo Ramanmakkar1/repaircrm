@@ -4,7 +4,7 @@ import { ArrowRight, type LucideIcon } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle, StatTile } from "@/components/ui/card";
 import { cn } from "@/components/ui/cn";
-import { TONE_CLASS, type StatusTone } from "@/components/ui/badge";
+import type { StatusTone } from "@/components/ui/badge";
 
 /**
  * The two boxes this page is built from.
@@ -46,29 +46,19 @@ function FigureTile({
   value,
   hint,
   icon: Icon,
-  tone = "neutral",
   href,
 }: KpiTileProps & { size: "large" | "small" }) {
   const large = size === "large";
   const body = (
     <div
       className={cn(
-        "flex h-full flex-col rounded-xl border border-border bg-surface",
-        large ? "gap-2.5 p-5" : "gap-2 p-4",
-        href && "transition-colors group-hover:border-ring",
+        "flex h-full flex-col gap-2 bg-surface px-5",
+        large ? "py-5" : "py-4",
+        href && "transition-colors group-hover:bg-surface-hover",
       )}
     >
-      <span className="flex items-center gap-2.5">
-        <span
-          aria-hidden
-          className={cn(
-            "flex shrink-0 items-center justify-center rounded-lg",
-            large ? "size-8" : "size-7",
-            TONE_CLASS[tone].chip,
-          )}
-        >
-          <Icon className={large ? "size-4" : "size-[15px]"} />
-        </span>
+      <span className="flex items-center gap-2">
+        <Icon aria-hidden className="size-4 shrink-0 text-faint-foreground" />
         <span
           className={cn(
             "min-w-0 font-medium text-muted-foreground",
@@ -97,11 +87,16 @@ function FigureTile({
   return (
     <Link
       href={href}
-      className="group block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
     >
       {body}
     </Link>
   );
+}
+
+/** The figures as one panel: rows of cells split by hairlines, not a scatter of boxes. */
+export function FigurePanel({ children }: { children: React.ReactNode }) {
+  return <div className="flex flex-col gap-px overflow-hidden rounded-xl border border-border bg-border">{children}</div>;
 }
 
 function StatKpiTile({

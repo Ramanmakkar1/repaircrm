@@ -18,19 +18,20 @@ describe("bottom bar: the current tab is not shown by colour alone", () => {
   beforeEach(() => { nav.path = "/tickets/job-1"; });
   const tabs = () => renderToStaticMarkup(createElement(MobileNavigation, { role: "OWNER" })).match(/<a [^>]*>.*?<\/a>/g) ?? [];
 
-  it("marks the current tab with a bar and a heavier icon, and keeps aria-current", () => {
+  it("marks the current tab with a filled, heavier icon and brand-blue words, and keeps aria-current", () => {
     // Home, POS, Repairs, More: on a repair, Repairs is lit and Home is not.
     const [home, , repairs] = tabs();
     expect(repairs).toContain('aria-current="page"');
-    expect(repairs).toMatch(/<span aria-hidden="true" class="[^"]*bg-current/);
-    expect(repairs).toContain('stroke-width="2.75"');
+    expect(repairs).toContain("text-brand-ink");
+    expect(repairs).toContain('fill="currentColor"');
+    expect(repairs).toContain("[stroke-width:2.3]");
     expect(home).not.toContain("aria-current");
-    expect(home).not.toContain("bg-current");
-    expect(home).toContain('stroke-width="2"');
+    expect(home).not.toContain("text-brand-ink");
+    expect(home).toContain('fill="none"');
   });
 
   it("marks exactly one tab", () => {
-    expect(tabs().filter((tab) => tab.includes("bg-current"))).toHaveLength(1);
+    expect(tabs().filter((tab) => tab.includes("text-brand-ink"))).toHaveLength(1);
   });
 
   it("uses theme colours only, so Dark has the same cue", () => {

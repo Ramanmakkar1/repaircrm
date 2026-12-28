@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 
 import { requireUser } from "@/lib/auth";
 import { locationWhere } from "@/lib/location";
@@ -25,6 +25,46 @@ export async function TodayStrip({ className }: { className?: string }) {
   const data = await loadTodayStrip(user, branch, now);
   if (!data) return null;
   return <TodayStripView data={data} className={className} />;
+}
+
+/**
+ * The same numbers on the phone Home's blue band: what came in today, large,
+ * with what is still owed beside it, and the way into the full overview. The
+ * ready count is not repeated here: Needs you, right under it, has it.
+ */
+export async function TodayBand() {
+  const [user, branch] = await Promise.all([requireUser(), locationWhere()]);
+  const data = await loadTodayStrip(user, branch, requestNow());
+  return data ? <TodayBandView data={data} /> : null;
+}
+
+export function TodayBandView({ data }: { data: TodayStripData }) {
+  const link = "flex min-h-12 min-w-0 flex-col justify-end rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  return (
+    <nav aria-label="Today at a glance" className="flex flex-col gap-3">
+      <div className="flex items-end justify-between gap-4">
+        <Link href={reportsDayHref(data.todayKey)} data-touch-control className={link}>
+          <span className="text-[13px] text-muted-foreground">Takings today</span>
+          <span className="rf-num text-[34px] font-bold leading-none tracking-tight">{formatCents(data.takingsCents)}</span>
+        </Link>
+        <Link href="/invoices?status=unpaid" data-touch-control className={cn(link, "items-end text-right")}>
+          <span className="text-[13px] text-muted-foreground">Owed to you</span>
+          <span className="rf-num text-lg font-semibold leading-tight">
+            {formatCents(data.owedCents)}
+            {data.owedTruncated ? "+" : ""}
+          </span>
+        </Link>
+      </div>
+      <Link
+        href="/dashboard"
+        data-touch-control
+        className="flex min-h-12 items-center justify-between border-t border-border pt-1 text-[15px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        Shop overview
+        <ChevronRight className="size-5" aria-hidden />
+      </Link>
+    </nav>
+  );
 }
 
 /** The strip itself, separate from its data so it can be drawn (and tested) without a database. */

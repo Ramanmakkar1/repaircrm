@@ -25,7 +25,7 @@ import path from "node:path";
 const DIR = path.join(tmpdir(), "repairpilot-imports");
 const TTL_MS = 60 * 60 * 1000;
 
-export type ImportKind = "customers" | "products";
+export type ImportKind = "customers" | "products" | "repairs";
 
 export type ImportBatch = {
   id: string;

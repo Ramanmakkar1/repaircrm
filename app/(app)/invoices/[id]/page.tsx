@@ -590,7 +590,8 @@ export default async function InvoiceDetailPage({
           {/* The primary action, last so it sits at the end of the row —
               and the only one that both delivers the document and moves it
               out of DRAFT. */}
-          {sendDialog("default")}
+          {/* Black only when there is no payment to take: one black button per screen. */}
+          {sendDialog(canTakePayment ? "secondary" : "default")}
         </>
       }
     />
@@ -1277,7 +1278,7 @@ export default async function InvoiceDetailPage({
             </CardContent>
 
             {invoice.lines.length > 0 ? (
-              <CardFooter className="justify-end bg-surface-hover py-4">
+              <CardFooter className="justify-end py-4">
                 <div className="flex w-full max-w-[280px] flex-col gap-2 text-label">
                   <TotalsRow
                     label="Subtotal"
@@ -1518,7 +1519,7 @@ export default async function InvoiceDetailPage({
               ) : null}
             </CardContent>
 
-            <CardFooter className="flex-col items-stretch gap-1 bg-surface-hover py-4">
+            <CardFooter className="flex-col items-stretch gap-1 py-4">
               <span className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">
                 {settled ? "Status" : "Balance due"}
               </span>

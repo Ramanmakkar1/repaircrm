@@ -74,9 +74,8 @@ export function JobHeader({
         </Link>
       ) : null}
 
-      {/* More sits in the card's top-right corner from `sm` (one control, not a row of its own over the card);
-          on a phone it is the card's last, full-width row. */}
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-y-2.5 sm:px-5">
+      {/* More sits in the top-right corner, three dots alone on a phone. */}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3 gap-y-3 sm:gap-x-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-y-2">
         <DeviceVisual
           label={title}
           type={deviceType ?? ""}
@@ -84,14 +83,14 @@ export function JobHeader({
           className="size-16 self-start rounded-xl sm:row-span-3 sm:size-18"
         />
         <div className="flex min-w-0 flex-col gap-0.5 sm:col-start-2 sm:row-start-1">
-          <h1 className="text-balance break-words text-xl font-semibold leading-tight tracking-tight sm:text-2xl">
+          <h1 className="break-words text-xl font-semibold leading-tight tracking-tight sm:text-2xl">
             <span className="rf-num">#{number}</span> {title}
           </h1>
           {subject ? <p className="text-[14px] leading-snug text-muted-foreground">{subject}</p> : null}
         </div>
 
         {/* The state of it, all in words. Under the picture on a phone so the three fit one line. */}
-        <div className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-1 sm:col-start-2 sm:row-start-2">
+        <div className="col-span-3 flex flex-wrap items-center gap-x-3 gap-y-2 sm:col-span-1 sm:col-start-2 sm:row-start-2">
           {status}
           {due ? (
             <MetaChip icon={Clock} tone={due.alert ? "alert" : "neutral"}>
@@ -103,7 +102,7 @@ export function JobHeader({
         </div>
 
         {/* Who it is for, with the phone one tap away. */}
-        <div className="col-span-2 flex flex-col gap-2 sm:col-span-2 sm:col-start-2 sm:row-start-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1">
+        <div className="col-span-3 flex flex-col gap-2 sm:col-span-2 sm:col-start-2 sm:row-start-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1">
           <Link
             href={`/customers/${customer.id}`}
             data-touch-control
@@ -135,7 +134,7 @@ export function JobHeader({
           )}
         </div>
 
-        {more ? <div className="col-span-2 sm:col-span-1 sm:col-start-3 sm:row-start-1 sm:self-start">{more}</div> : null}
+        {more ? <div className="col-start-3 row-start-1 self-start">{more}</div> : null}
       </div>
     </header>
   );

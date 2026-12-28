@@ -9,7 +9,6 @@ import { PageHeader } from "@/components/ui/page-header";
 import { PairCodePanel, PairedPcList, type PairedPc } from "@/components/diagnostics/desktop-pairing";
 import { UnlinkedReports, type UnlinkedReport } from "@/components/diagnostics/unlinked-reports";
 import { EmptyState } from "@/components/ui/empty-state";
-import { HOME_ART } from "@/components/counter/home-art";
 import { customerLabel } from "@/components/customers/format";
 import { listUnlinkedDiagnostics, recentTicketsForAttach } from "@/lib/diagnostics/store";
 
@@ -105,7 +104,7 @@ export default async function DesktopAppSettingsPage() {
           description="Saved when Diagnose was pressed before a repair was picked. Put each on its repair, or delete it."
         />
         {reports.length === 0 ? (
-          <EmptyState picture={HOME_ART.allClear} icon={FileQuestion} title="Every report is on a repair" hint="Reports saved without a repair show up here." />
+          <EmptyState icon={FileQuestion} title="Every report is on a repair" hint="Reports saved without a repair show up here." />
         ) : (
           <UnlinkedReports reports={reports} repairs={repairs} />
         )}

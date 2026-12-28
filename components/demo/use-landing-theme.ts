@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-import type { PreviewTheme } from "@/components/landing-home/data";
+export type PreviewTheme = "light" | "dark";
 
 /**
  * The landing page's light/dark preference, shared with the homepage through

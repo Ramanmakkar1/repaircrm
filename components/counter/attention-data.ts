@@ -7,8 +7,8 @@
  * one), and the money count is never run for a role that may not see money.
  *
  * Each count matches the list it opens, query for query: "Ready for pickup"
- * is /tickets?status=Ready for Pickup, "Customer replies" is the Repairs
- * Needs reply view, "Low stock" is the Stock low view, and so on.
+ * is /tickets?status=Ready for Pickup, "Customer replies" is the Inbox's
+ * Needs reply view (one row per customer, counted in repairs), "Low stock" is the Stock low view, and so on.
  */
 
 import { db } from "@/lib/db";

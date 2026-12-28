@@ -37,16 +37,16 @@ export function HomeTabs({ tabs, initial }: { tabs: HomeTab[]; initial: string }
 
   return (
     <TabsPrimitive.Root value={value} onValueChange={change} className="flex min-w-0 flex-col gap-4">
-      <TabsPrimitive.List aria-label="Areas of the shop" className="@container/tabs grid grid-cols-3 gap-1.5 rounded-2xl border border-border bg-surface-hover p-1.5">
+      <TabsPrimitive.List aria-label="Areas of the shop" className="@container/tabs grid grid-cols-3 gap-1.5 rounded-xl bg-surface-hover p-1">
         {tabs.map((tab) => (
           <TabsPrimitive.Trigger
             key={tab.key}
             value={tab.key}
             aria-label={tab.badge ? `${tab.label}, ${tab.badge} waiting` : tab.label}
             className={cn(
-              "relative flex min-h-14 items-center justify-center gap-2 rounded-xl px-2 text-base font-semibold leading-tight text-muted-foreground transition-colors sm:px-4",
-              "hover:bg-surface hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              "data-[state=active]:bg-accent data-[state=active]:text-accent-foreground data-[state=active]:shadow-sm",
+              "relative flex min-h-14 items-center justify-center gap-2 rounded-lg px-2 text-base font-semibold leading-tight text-muted-foreground transition-colors sm:px-4",
+              "hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "data-[state=active]:bg-surface data-[state=active]:text-foreground data-[state=active]:shadow-sm",
             )}
           >
             {/* The tab row's own width decides (not the screen's): full names only when all three fit whole. */}

@@ -5,11 +5,12 @@ import { rateLimit, retryAfterLabel } from "@/lib/rate-limit";
 import { readSpreadsheet } from "@/lib/spreadsheet-import";
 import { saveImportBatch } from "@/lib/import-store";
 import { autoMap, fieldsFor, SAMPLE_CSV, type ImportKind } from "./fields";
+import { dropPasscodeColumns } from "./repairs";
 import type { UploadResult } from "./import-wizard";
 import { plainErrorMessage } from "@/lib/form-errors";
 
 /**
- * The body of both import upload endpoints.
+ * The body of every import upload endpoint.
  *
  * A route handler rather than a server action, because actions cap request
  * bodies at 1MB (`serverActions.bodySizeLimit`) and this feature promises 5MB.
@@ -91,6 +92,9 @@ export async function handleImportUpload(
   } catch (error) {
     return json({ ok: false, error: plainErrorMessage(error, "Couldn’t read this spreadsheet. Save it as Excel (.xlsx) or CSV and try again.") }, 400);
   }
+  // Before anything is stored or shown: a customer's unlock code is never brought in.
+  let ignored: string[] = [];
+  if (kind === "repairs") ({ table, ignored } = dropPasscodeColumns(table));
   if (table.headers.length === 0) {
     return json({ ok: false, error: "That file has no header row." }, 400);
   }
@@ -118,6 +122,7 @@ export async function handleImportUpload(
     sheetName: table.sheetName,
     headerRow: table.headerRow,
     sample: table.rows.slice(0, 3),
+    ...(ignored.length > 0 ? { ignored } : {}),
   });
 }
 

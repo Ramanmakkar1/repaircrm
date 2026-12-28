@@ -59,7 +59,7 @@ export function PurchaseOrderHeader({
         </Link>
       ) : null}
 
-      <section className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 sm:p-5">
+      <section className="flex flex-col gap-4">
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
           <div className="flex min-w-0 items-start gap-4">
             <IconVisual icon={Package} className="hidden sm:flex" />

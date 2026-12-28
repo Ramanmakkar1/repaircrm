@@ -43,7 +43,7 @@ export default async function ResetPasswordPage({
     return (
       <>
         <div className="mb-6 space-y-1.5">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          <h1 className="auth-title">
             This link has expired
           </h1>
           <p className="text-body leading-relaxed text-muted-foreground">
@@ -62,7 +62,7 @@ export default async function ResetPasswordPage({
   return (
     <>
       <div className="mb-7 space-y-1.5">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        <h1 className="auth-title">
           {resolved.firstPassword ? "Set your password" : "Choose a new password"}
         </h1>
         <p className="text-body text-muted-foreground">
@@ -78,7 +78,7 @@ export default async function ResetPasswordPage({
           invite was sent to — see lib/google/account.ts. */}
       {(await googleOffered()) ? (
         <>
-          <GoogleButton intent={`invite:${token}`} className="rounded-full" />
+          <GoogleButton intent={`invite:${token}`} />
           <AuthDivider label="or set a password" />
         </>
       ) : null}

@@ -19,7 +19,7 @@ export type HomeTileDef = {
   picture: string;
   /** Count to flag, with its word ("2 ready"), so it never relies on colour alone. */
   alert?: string;
-  /** Small round mark to tell look-alike tiles apart (the 3D set draws add and find into the picture itself). */
+  /** Small round mark to tell look-alike tiles apart (add vs find). */
   mark?: LucideIcon;
   /** Money: hidden from a technician. */
   money?: boolean;

@@ -45,7 +45,6 @@ import { readUiPrefs } from "@/lib/prefs";
 import { inventoryGroups } from "@/lib/inventory/groups";
 import { isServiceName } from "@/lib/catalog/match";
 import { AreaName } from "@/components/shop-profile/area-name";
-import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata: Metadata = { title: "Stock · Repairs helper" };
 
@@ -178,7 +177,6 @@ export default async function InventoryPage({
     <div className="flex flex-col gap-6">
       <PageHeader
         title={<AreaName href="/inventory" fallback="Stock" />}
-        description="Choose a group, check quantities, or add stock."
         actions={
           <>
             {/* Purchasing lives one level in, reachable from here rather than
@@ -404,7 +402,6 @@ export default async function InventoryPage({
             <CardContent className="px-0 py-0">
             {/* An empty Low or Out view is good news, said as such; only a search that finds nothing is "nothing matches". */}
             <EmptyState
-              picture={HOME_ART.stock}
               icon={ICONS.inventory}
               title={empty.title}
               hint={

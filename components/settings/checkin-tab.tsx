@@ -188,7 +188,7 @@ export function CheckinTab({ config }: { config: CheckinTabConfig }) {
             />
           </label>
 
-          <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface-hover p-4">
+          <div className="flex flex-col gap-4 border-y border-border py-4">
             <div className="flex flex-col gap-2">
               <span className="text-body font-semibold">The check-in page</span>
               <ShareLinkActions

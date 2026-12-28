@@ -15,7 +15,7 @@ import {
   openAiTarget,
   type OpenAiTarget,
 } from "./config";
-import type { AiResult } from "./types";
+import { AI_OFF_REASON, type AiResult } from "./types";
 
 export type VisionInput = {
   system: string;
@@ -47,7 +47,7 @@ export async function describeImage(input: VisionInput): Promise<AiResult> {
   const driver = aiDriverName();
   switch (driver) {
     case "off":
-      return { ok: false, reason: "AI is not configured — set AI_DRIVER and a key" };
+      return { ok: false, reason: AI_OFF_REASON };
     case "anthropic":
       return anthropicVision(input);
     case "ollama":

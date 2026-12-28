@@ -28,6 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { StepWords, stepClass } from "@/components/ui/step-line";
 import { cn } from "@/components/ui/cn";
 import { ROLE_BLURB, ROLE_OPTIONS } from "@/components/settings/types";
 import { ShareLinkActions } from "@/components/settings/share-link";
@@ -158,10 +159,9 @@ export function OnboardingWizard({ data }: { data: WizardData }) {
           aria-valuemax={100}
           aria-valuenow={progress}
           aria-valuetext={stepWords(step)}
-          className="h-2.5 w-full overflow-hidden rounded-full bg-surface-hover"
-        >
-          <div className="h-full rounded-full bg-accent transition-[width] motion-reduce:transition-none" style={{ width: `${progress}%` }} />
-        </div>
+          // The step line below shows it; this says it to a screen reader.
+          className="sr-only"
+        />
       </div>
 
       <StepRow current={step} completed={completed} skipped={skipped} onSelect={show} />
@@ -217,8 +217,9 @@ function StepRow({
 }) {
   return (
     <nav aria-label="Setup steps">
-      <ol className="grid grid-cols-5 gap-2">
-        {STEPS.map((item, index) => {
+      {/* Names wrap here: five steps on a phone cut "Your shop" to "Your s…". */}
+      <ol className="grid grid-cols-5 gap-2 max-sm:gap-1.5 [&_.truncate]:overflow-visible [&_.truncate]:whitespace-normal max-sm:[&_svg]:hidden max-sm:[&_.truncate]:text-[12px] max-sm:[&_.truncate]:leading-4">
+        {STEPS.map((item) => {
           const state = stepState(item.key, current, completed, skipped);
           const active = item.key === current;
           return (
@@ -227,35 +228,10 @@ function StepRow({
                 type="button"
                 onClick={() => onSelect(item.key)}
                 aria-current={active ? "step" : undefined}
-                className={cn(
-                  "flex h-full min-h-12 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-1.5 text-center transition-colors sm:flex-row sm:justify-start sm:gap-2 sm:px-3 sm:text-left",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  active ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-foreground hover:border-ring",
-                )}
+                className={cn(stepClass(active ? "current" : state === "Done" ? "done" : "todo"), "w-full")}
               >
-                <span
-                  aria-hidden
-                  className={cn(
-                    "flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
-                    active
-                      ? "bg-accent-foreground text-accent"
-                      : state === "Done"
-                        ? "bg-accent-soft text-accent-soft-foreground"
-                        : "bg-surface-hover text-muted-foreground",
-                  )}
-                >
-                  {state === "Done" && !active ? <Check className="size-4" strokeWidth={3} /> : index + 1}
-                </span>
-                <span className="flex min-w-0 max-w-full flex-col">
-                  {/* Wraps instead of truncating: "Your s..." told nobody which step it was. */}
-                  <span className="text-balance text-label font-semibold leading-tight sm:text-body">{item.title}</span>
-                  {state ? (
-                    <span className={cn("hidden text-label leading-tight sm:block", active ? "text-accent-foreground" : "text-muted-foreground")}>
-                      {state}
-                    </span>
-                  ) : null}
-                  {state ? <span className="sr-only sm:hidden"> ({state})</span> : null}
-                </span>
+                <StepWords label={item.title} current={active} done={state === "Done" && !active} text={state} />
+                {state && state !== "Done" ? <span className="sr-only"> ({state})</span> : null}
               </button>
             </li>
           );

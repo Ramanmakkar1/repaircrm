@@ -5,7 +5,7 @@ import { requireMoneyUser } from "@/lib/money-guard";
 import { db } from "@/lib/db";
 import { formatCents } from "@/lib/money";
 import { safeTimeZone } from "@/lib/dashboard/logic";
-import { drawerTakings, shopDayLabel } from "@/components/pos/drawer-history";
+import { drawerBranchWhere, drawerTakings, shopDayLabel } from "@/components/pos/drawer-history";
 import { PAYMENT_METHOD_LABELS } from "@/components/statements/query";
 import { formatDate, formatDateTime } from "@/components/billing/format";
 import { shopTime } from "@/components/billing/shop-clock";
@@ -78,6 +78,7 @@ export default async function DrawerZReportPage({
       where: { id, shopId },
       select: {
         id: true,
+        locationId: true,
         openedAt: true,
         closedAt: true,
         openingCents: true,
@@ -111,16 +112,17 @@ export default async function DrawerZReportPage({
   // people paid. Payments and refunds are append-only, so a reprint next
   // month shows the same figures. Scoped by shop like everything here.
   const window = { gte: session.openedAt, ...(session.closedAt ? { lte: session.closedAt } : {}) };
+  const invoice = drawerBranchWhere(session.locationId);
   const [methodGroups, refundGroups] = await Promise.all([
     db.payment.groupBy({
       by: ["method"],
-      where: { shopId, createdAt: window },
+      where: { shopId, createdAt: window, invoice },
       _sum: { amountCents: true },
       _count: { _all: true },
     }),
     db.refund.groupBy({
       by: ["method"],
-      where: { shopId, createdAt: window, status: { not: "failed" } },
+      where: { shopId, createdAt: window, status: { not: "failed" }, invoice },
       _sum: { amountCents: true },
       _count: { _all: true },
     }),

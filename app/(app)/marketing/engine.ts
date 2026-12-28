@@ -25,6 +25,7 @@
 
 import { db } from "@/lib/db";
 import { sendEmail, sendSms } from "@/lib/comms";
+import { IMPORTED_FINISHED, IMPORTED_SOURCES } from "@/lib/imported-repairs";
 import {
   addDays,
   asChannel,
@@ -209,8 +210,9 @@ async function loadEvents(
   if (triggers.has("TICKET_RESOLVED")) {
     const tickets = await db.ticket.findMany({
       // `gte` on a nullable column also excludes the nulls — an unresolved
-      // ticket has no event date and cannot qualify.
-      where: { shopId, resolvedAt: { gte: windowStart } },
+      // ticket has no event date and cannot qualify. Repairs finished in another
+      // system and imported here are history, not an event to follow up.
+      where: { shopId, resolvedAt: { gte: windowStart }, source: { not: IMPORTED_FINISHED } },
       select: { id: true, customerId: true, resolvedAt: true },
     });
     result.TICKET_RESOLVED = tickets.map((t) => ({
@@ -236,7 +238,8 @@ async function loadEvents(
 
   if (triggers.has("CUSTOMER_CREATED")) {
     const customers = await db.customer.findMany({
-      where: { shopId, createdAt: { gte: windowStart } },
+      // Somebody with imported repair history is not a new customer to welcome.
+      where: { shopId, createdAt: { gte: windowStart }, tickets: { none: { source: { in: IMPORTED_SOURCES } } } },
       select: { id: true, createdAt: true },
     });
     result.CUSTOMER_CREATED = customers.map((c) => ({

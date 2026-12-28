@@ -66,6 +66,7 @@ export function PickupCardActions({
   money,
   plan,
   unbilledCharges,
+  unbilledTime = false,
 }: {
   ticketId: string;
   number: number;
@@ -75,6 +76,7 @@ export function PickupCardActions({
   money: PickupMoney;
   plan: PickupPlan;
   unbilledCharges: number;
+  unbilledTime?: boolean;
 }) {
   const router = useRouter();
   const [handedOver, setHandedOver] = React.useState(false);
@@ -100,7 +102,7 @@ export function PickupCardActions({
       number={number}
       customerName={customerName}
       money={money}
-      unbilledCharges={unbilledCharges}
+      unbilledCharges={unbilledCharges} unbilledTime={unbilledTime}
       variant={variant}
       forWhom={forWhom}
       onDone={() => {
@@ -172,6 +174,7 @@ function HandOverButton({
   customerName,
   money,
   unbilledCharges,
+  unbilledTime = false,
   variant,
   forWhom,
   onDone,
@@ -181,6 +184,7 @@ function HandOverButton({
   customerName: string;
   money: PickupMoney;
   unbilledCharges: number;
+  unbilledTime?: boolean;
   variant: "primary" | "quiet";
   /** Screen-reader words naming the repair, so each card's button has its own name. */
   forWhom: React.ReactNode;
@@ -233,7 +237,7 @@ function HandOverButton({
       >
         <DialogHeader>
           <DialogTitle className="text-lg">{handOverQuestion(number, customerName)}</DialogTitle>
-          <DialogDescription className="text-[14px]">{handOverNote(money, unbilledCharges)}</DialogDescription>
+          <DialogDescription className="text-[14px]">{handOverNote(money, unbilledCharges, unbilledTime)}</DialogDescription>
         </DialogHeader>
         <DialogFooter className="flex-col-reverse gap-2.5 sm:flex-row">
           <DialogClose asChild>

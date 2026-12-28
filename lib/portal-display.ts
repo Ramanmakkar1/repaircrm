@@ -241,6 +241,16 @@ export function dayWords(at: Date, nowMs: number, zone: string): string {
 // Invoices and estimates
 // ---------------------------------------------------------------------------
 
+/**
+ * What of a bill is dealt with, for `invoiceWords`: the total less what is still
+ * owed. NOT the money kept: a refund lowers that without re-opening the debt
+ * (components/billing/refund-math.ts), so a refunded bill would read "To pay"
+ * or "Overdue" to the customer who was just paid back.
+ */
+export function settledCents(totals: { totalCents: number; balanceCents: number }): number {
+  return totals.totalCents - totals.balanceCents;
+}
+
 export type DocWords = { label: string; tone: StatusTone };
 
 /**

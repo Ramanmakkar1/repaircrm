@@ -3,9 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ArrowLeft, Home } from "lucide-react";
+import { ArrowLeft, ChevronLeft, Home } from "lucide-react";
 import { screenName, workspaceBack } from "@/lib/touch-workspace";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
 import { backTarget, readTrail, recordVisit, subscribeTrail } from "./back-trail";
 
 /** Records each screen (with its filters) as the person moves around. Renders nothing. */
@@ -43,10 +44,16 @@ export function BackHomeControls({ path }: { path: string }) {
       <Button
         variant="outline"
         asChild
-        className={backIsHome ? "min-h-10 min-w-10 px-3 pointer-coarse:min-w-11 sm:hidden" : "min-h-10 min-w-10 px-3 pointer-coarse:min-w-11 sm:px-4"}
+        // A phone: a plain chevron and the name of where it goes. From sm: the outline button.
+        className={cn(
+          "min-h-10 min-w-10 max-sm:-ml-3 max-sm:min-h-12 max-sm:min-w-12 max-sm:gap-0.5 max-sm:border-0 max-sm:bg-transparent max-sm:px-2 max-sm:text-[16px] max-sm:shadow-none sm:px-4",
+          backIsHome && "sm:hidden",
+        )}
       >
         <Link href={href} aria-label={`Back to ${name}`} data-touch-control>
-          <ArrowLeft aria-hidden className="size-5" />
+          <ChevronLeft aria-hidden className="size-6 sm:hidden" />
+          <ArrowLeft aria-hidden className="size-5 max-sm:hidden" />
+          <span aria-hidden className="min-w-0 truncate sm:hidden">{name}</span>
           <span aria-hidden className="hidden sm:inline md:hidden">Back</span>
           <span aria-hidden className="hidden max-w-[14rem] truncate md:inline">Back to {name}</span>
         </Link>

@@ -1,6 +1,7 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { groupPhoto, inventoryGroup, inventoryGroups, type GroupProduct } from "@/lib/inventory/groups";
+import { distinctPhotos, groupPhoto, inventoryGroup, inventoryGroups, type GroupProduct } from "@/lib/inventory/groups";
 
 /**
  * The Easy-mode Stock overview: every product lands in one shelf group, and the
@@ -117,7 +118,7 @@ describe("groupPhoto", () => {
 
   it("uses the fixed picture for each common shelf and for the 'all' tile", () => {
     for (const key of ["all", "screen-guards", "batteries", "screens", "ports", "charging"]) {
-      expect(groupPhoto(key, "Anything", never)).toMatch(/^\/images\/products\/.+\.webp$/);
+      expect(groupPhoto(key, "Anything", never)).toMatch(/^\/images\/(?:products|home)\/.+\.webp$/);
     }
   });
 
@@ -134,5 +135,22 @@ describe("groupPhoto", () => {
 
   it("falls back to the parts organiser when there is no better picture, so no shelf shows a bare icon", () => {
     expect(groupPhoto("category:Odds", "Odds", () => null)).toBe("/images/home/parts-bin.webp");
+  });
+});
+
+describe("distinctPhotos", () => {
+  const organiser = "/images/home/parts-bin.webp";
+
+  it("keeps a shelf's own picture, and gives look-alikes one that fits their name, then a spare", () => {
+    const photos = distinctPhotos([
+      { label: "All products", photo: organiser },
+      { label: "Batteries", photo: "/images/products/phone-battery.webp" },
+      { label: "Parts / Storage", photo: organiser },
+      { label: "Odds", photo: organiser },
+      { label: "Ends", photo: organiser },
+    ]);
+    expect(photos.slice(0, 3)).toEqual([organiser, "/images/products/phone-battery.webp", "/images/catalog/ssd-drive.webp"]);
+    expect(new Set(photos).size).toBe(5);
+    for (const photo of photos) expect(existsSync(`public${photo}`), photo).toBe(true);
   });
 });

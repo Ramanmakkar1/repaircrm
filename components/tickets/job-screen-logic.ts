@@ -229,6 +229,11 @@ export type JobActionInput = {
   pickedUp: boolean;
   /** Charges or billable time are still waiting to go on an invoice. */
   unbilled: boolean;
+  /**
+   * All that is left to bill is logged time. The till bills charges, not time, so it would open with an
+   * empty bill: the repair goes to Make invoice instead, which bills the time.
+   */
+  timeOnly?: boolean;
   invoice: { status: string } | null;
   /**
    * The repair's balance, from `pickupMoney()`. Without it the invoice's status
@@ -284,7 +289,7 @@ export function jobActions(input: JobActionInput): JobActionPair {
     // Collected at the counter: the till bills it, takes the money and hands it over in one place.
     // Shops whose counter POS module is off keep the "Make invoice" path instead.
     if (unbilled || money.kind === "unbilled") {
-      return { primary: input.counterPos === false ? "invoice" : "till", secondary: "handover-anyway" };
+      return { primary: input.counterPos === false || input.timeOnly ? "invoice" : "till", secondary: "handover-anyway" };
     }
     if (money.kind === "paid") return { primary: "handover", secondary: invoice ? "view-invoice" : null };
     // Nothing billed at all.

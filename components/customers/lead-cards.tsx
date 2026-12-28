@@ -20,10 +20,9 @@ export type LeadCardRow = {
 };
 
 /**
- * The Easy mode enquiries list: one big card per enquiry, built like the
- * customer cards. Name, the status in words (New, Contacted, Converted,
- * Closed), the phone (or email) with a line of what they asked, and up to
- * three facts. The phone's tap-to-call button is a sibling of the card link,
+ * The Easy mode enquiries list: one row per enquiry, built like the customer
+ * rows. Name with the phone (or email) under it, what they asked, the status in
+ * words (New, Contacted, Converted, Closed) and up to three facts. The phone's tap-to-call button is a sibling of the card link,
  * never inside it.
  */
 export function LeadCards({ rows, now, zone }: { rows: LeadCardRow[]; now?: Date; /** The shop's time zone, for dates. */ zone?: string }) {
@@ -34,38 +33,21 @@ export function LeadCards({ rows, now, zone }: { rows: LeadCardRow[]; now?: Date
         const reach = lead.phone?.trim() || lead.email?.trim() || null;
         const ask = lead.message ? messagePreview(lead.message, 90) : null;
         const phone = lead.phone?.trim() || null;
-        const pill = <StatusPill tone={meta.tone} label={meta.label} />;
 
         return (
           <li key={lead.id} className="relative">
             <RecordCard
-              // h-full: fill the grid-stretched <li>, so a row of cards is one height
-              // and the call button (centred on the <li>) is centred on its card.
-              className="h-full"
               href={`/leads/${lead.id}`}
               visual={<InitialsVisual name={lead.name} />}
               title={lead.name}
-              // Beside the name on a tablet; on a phone it moves down to the facts,
-              // because next to the name it left room for only "Ibrahi…".
-              status={<span className="hidden sm:block">{pill}</span>}
-              subtitle={
-                reach || ask ? (
-                  // At most two lines, so the card's own two-line clamp never cuts anything.
-                  <span className="block">
-                    {reach ? <span className="block truncate">{reach}</span> : null}
-                    {ask ? <span className="block truncate text-foreground">{ask}</span> : null}
-                  </span>
-                ) : undefined
-              }
-              meta={
-                <>
-                  <span className="sm:hidden">{pill}</span>
-                  {leadFacts({ ...lead, now, zone }).map((fact) => (
-                    <MetaChip key={fact}>{fact}</MetaChip>
-                  ))}
-                </>
-              }
-              trailing={phone ? <CallButtonSpace /> : undefined}
+              subtitle={reach ?? undefined}
+              detail={ask ? <span className="line-clamp-2">{ask}</span> : null}
+              status={<StatusPill tone={meta.tone} label={meta.label} />}
+              meta={leadFacts({ ...lead, now, zone }).map((fact) => (
+                <MetaChip key={fact}>{fact}</MetaChip>
+              ))}
+              trailing={phone ? <CallButtonSpace /> : null}
+              trailingClassName="@3xl:w-12"
             />
             {phone ? <CallButton phone={phone} who={lead.name} /> : null}
           </li>

@@ -45,14 +45,13 @@ function RepairRow({
   return (
     <RecordCard
       href={`/tickets/${repair.id}`}
-      className="h-full"
       visual={<DeviceVisual label={device ?? repair.subject} type={repair.asset?.type ?? ""} />}
       // Two lines, not one: the job is what staff read first, and "cracked scre..." says nothing.
       title={<span className="line-clamp-2 whitespace-normal break-words">{lines.title}</span>}
       subtitle={lines.subtitle ?? undefined}
+      status={<StatusPill tone={STATUS_TONE[normalizeStatus(repair.status)]} label={repair.status} />}
       meta={
         <>
-          <StatusPill tone={STATUS_TONE[normalizeStatus(repair.status)]} label={repair.status} className="py-0.5 text-[12px]" />
           {chips.due ? (
             <MetaChip icon={Clock} tone={chips.due.alert ? "alert" : "neutral"}>
               {chips.due.label}
@@ -137,7 +136,7 @@ export function CustomerRepairs({
     <div className="flex flex-col gap-6">
       {open.length > 0 ? (
         <Group title="Open now" count={open.length}>
-          <RecordGrid className="2xl:grid-cols-2">
+          <RecordGrid>
             {open.map((repair) => (
               <li key={repair.id}>
                 <RepairRow repair={repair} now={now} closed={false} timeZone={timeZone} />
@@ -151,7 +150,7 @@ export function CustomerRepairs({
 
       {earlier.length > 0 ? (
         <Group title="Earlier">
-          <RecordGrid className="2xl:grid-cols-2">
+          <RecordGrid>
             {earlier.map((repair) => (
               <li key={repair.id}>
                 <RepairRow repair={repair} now={now} closed timeZone={timeZone} />

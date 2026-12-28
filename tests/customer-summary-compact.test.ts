@@ -67,7 +67,7 @@ describe("SummaryStrip on a phone", () => {
     const html = strip(addCredit);
     expect(html).toMatch(/text-body font-semibold[^"]*sm:text-\[17px\]/);
     expect(html).toMatch(/text-xs text-muted-foreground sm:text-\[13px\]/);
-    expect(html).toMatch(/<dl[^>]*\bp-3\b[^>]*\bsm:px-5\b[^>]*\bsm:py-4\b/);
+    expect(html).toMatch(/<dl[^>]*\bborder-y\b[^>]*\bpy-3\b[^>]*\bsm:py-4\b/);
   });
 
   it("is still just words and tokens: no hex colours, no side stripes", () => {
@@ -110,8 +110,8 @@ describe("CustomerHeader on a phone", () => {
     }),
   );
 
-  it("is a compact panel on a phone and a little roomier from a tablet up", () => {
-    expect(header).toMatch(/<section[^>]*\bp-4\b[^>]*\bsm:p-5\b/);
+  it("sits on the page with no box round it", () => {
+    expect(header).not.toMatch(/<section[^>]*\bborder\b/);
     expect(header).toMatch(/<section[^>]*\bgap-4\b/);
   });
 

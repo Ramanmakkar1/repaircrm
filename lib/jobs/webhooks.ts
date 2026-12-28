@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { refuseUnlessPublic } from "@/lib/public-address";
 import {
   MAX_DELIVERY_ATTEMPTS,
   RETRY_BACKOFF_MINUTES,
@@ -210,6 +211,9 @@ async function attempt(input: {
   const timestamp = Math.floor(Date.now() / 1000);
 
   try {
+    const refused = await refuseUnlessPublic(input.url);
+    if (refused) return { ok: false, reason: refused };
+
     const response = await fetch(input.url, {
       method: "POST",
       headers: {

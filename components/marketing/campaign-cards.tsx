@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/record-card";
 import { CampaignActiveStrip } from "./campaign-controls";
 import { campaignCardParts, type CampaignFact } from "./card-meta";
-import { HOME_ART } from "@/components/counter/home-art";
 
 export type CampaignCardRow = {
   id: string;
@@ -32,18 +31,14 @@ const FACT_ICON: Record<CampaignFact["key"], typeof Mail> = {
 };
 
 /**
- * The Easy-mode campaign list: one big card each, in place of the dense table.
+ * The Easy-mode campaign list: one row each.
  *
- *   [ megaphone ]  Campaign name .......................... [ Live ]
- *                  After ticket resolved · 14 days later
- *                  (Email) (12 sent) (3 queued)
- *   ---------------------------------------------------------------------
- *   Sending on its own ................................. ( on/off )
+ *   [ megaphone ]  Campaign name        ● Live   Email  12 sent   Sending on its own (on/off)
+ *                  After a repair is finished · 14 days later
  *
- * The whole card opens the campaign. The on/off switch sits in the card's
- * footer row rather than inside the link (a switch inside a link is a switch
- * you cannot press without also navigating): the link and the strip share one
- * border, so they read as one card. The whole strip is the tap target, and the
+ * The whole card opens the campaign. The on/off switch sits beside it (in
+ * a strip under it on a phone) rather than inside the link (a switch inside a link is a switch
+ * you cannot press without also navigating): The whole strip is the tap target, and the
  * Live / Paused word is on the card, so the state is never colour alone.
  */
 export function CampaignCards({
@@ -57,7 +52,6 @@ export function CampaignCards({
     return (
       <div className="rounded-xl border border-border bg-surface">
         <EmptyState
-            picture={HOME_ART.marketing}
             className="py-8"
           icon={ICONS.marketing}
           title="Nothing in this view"
@@ -81,27 +75,17 @@ export function CampaignCards({
         );
         const channelIcon = campaign.channel === "SMS" ? MessageSquare : Mail;
 
-        const statusPill = (
-          <StatusPill
-            tone={campaign.active ? "success" : "neutral"}
-            label={parts.statusLabel}
-          />
-        );
-
         return (
-          <li key={campaign.id} className="flex flex-col">
+          <li key={campaign.id} className="flex flex-col @3xl:flex-row @3xl:items-center">
             <RecordCard
               href={`/marketing/${campaign.id}`}
-              className={cn("flex-1 rounded-b-none", !campaign.active && "text-muted-foreground")}
+              className={cn("min-w-0 flex-1", !campaign.active && "text-muted-foreground")}
               visual={<IconVisual icon={Megaphone} />}
               title={campaign.name}
               subtitle={parts.subtitle}
-              // Top right from the tablet up; on a phone it moves into the row
-              // of facts so the campaign's name keeps the width.
-              status={<span className="hidden sm:block">{statusPill}</span>}
+              status={<StatusPill tone={campaign.active ? "success" : "neutral"} label={parts.statusLabel} />}
               meta={
                 <>
-                  <span className="sm:hidden">{statusPill}</span>
                   {parts.facts.map((fact) => (
                     <MetaChip
                       key={fact.key}

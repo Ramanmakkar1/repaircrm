@@ -547,7 +547,6 @@ export default async function SettingsPage({
         header={
           <PageHeader
             title="Settings"
-            description="Your shop, team, payments and connections. Tap an area to change it."
           />
         }
         role={session.role}

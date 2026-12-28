@@ -1,6 +1,9 @@
 import { db } from "@/lib/db";
 import { toPickupCard, type PickupCardData, type PickupDetails, type PickupTicket } from "./pickup-card-facts";
 
+/** Time an invoice would pick up now: stopped, billable and on no invoice. The same rule as job-action-context.ts. */
+export const UNBILLED_TIME = { billable: true, invoiceId: null, endedAt: { not: null } } as const;
+
 /**
  * Everything the pickup counter needs that the Repairs list does not already
  * load: the customer's number, when the repair became ready, and its money.
@@ -45,7 +48,7 @@ export async function loadPickupCards(input: {
           refunds: { select: { amountCents: true, status: true } },
         },
       },
-      _count: { select: { charges: { where: { invoiceId: null } } } },
+      _count: { select: { charges: { where: { invoiceId: null } }, timeEntries: { where: UNBILLED_TIME } } },
     },
   })) as PickupDetails[];
 

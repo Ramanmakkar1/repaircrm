@@ -98,8 +98,8 @@ export type PickupInvoice = {
 
 /**
  * "due": an invoice is open. "paid": every invoice is settled and nothing is
- * waiting. "unbilled": every invoice is settled, but charges added since sit on
- * no invoice, so the money is NOT sorted out. "none": no invoice at all.
+ * waiting. "unbilled": every invoice is settled, but charges or logged time
+ * added since sit on no invoice, so the money is NOT sorted out. "none": no invoice at all.
  */
 export type PickupMoneyKind = "due" | "paid" | "unbilled" | "none";
 
@@ -115,6 +115,14 @@ export type PickupMoney = {
   invoiceId: string | null;
 };
 
+/** "2 charges not billed yet", "logged time not billed yet", or both; null when nothing is waiting. */
+export function notBilledWords(charges: number, time: boolean): string | null {
+  const parts = [charges > 0 ? plural(charges, "charge") : null, time ? "logged time" : null].filter(Boolean);
+  return parts.length > 0 ? `${parts.join(" and ")} not billed yet` : null;
+}
+
+const capital = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
+
 const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 
 /**
@@ -127,17 +135,18 @@ const plural = (count: number, one: string, many = `${one}s`) => `${count} ${cou
  */
 export function pickupMoney(
   invoices: readonly PickupInvoice[],
-  extra: { unbilledCharges?: number; depositCents?: number | null } = {},
+  extra: { unbilledCharges?: number; unbilledTime?: boolean; depositCents?: number | null } = {},
 ): PickupMoney {
   const live = invoices.filter((invoice) => invoice.status !== "VOID");
-  // Charges on no invoice. `addChargeAction` never looks at invoices, so these
-  // can pile up behind a paid one: every branch below has to say so.
+  // Charges and logged time on no invoice. Neither is stopped by an invoice that
+  // is already there, so they can pile up behind a paid one: every branch below
+  // has to say so.
   const waiting = Math.max(0, Math.round(extra.unbilledCharges ?? 0)) || 0;
-  const notBilled = `${plural(waiting, "charge")} not billed yet`;
+  const notBilled = notBilledWords(waiting, extra.unbilledTime ?? false);
 
   if (live.length === 0) {
     const deposit = extra.depositCents && extra.depositCents > 0 ? `Deposit ${formatCents(extra.depositCents)} held` : null;
-    const first = waiting > 0 ? notBilled : "Nothing billed on this repair yet";
+    const first = notBilled ? capital(notBilled) : "Nothing billed on this repair yet";
     return {
       kind: "none",
       label: "No invoice yet",
@@ -166,7 +175,7 @@ export function pickupMoney(
     } else {
       detail = `${owing.length} invoices still open`;
     }
-    if (waiting > 0) detail = `${detail} · ${notBilled}`;
+    if (notBilled) detail = `${detail} · ${notBilled}`;
     return { kind: "due", label: "Balance due", dueCents, detail, invoiceId: lead.invoice.id };
   }
 
@@ -178,11 +187,11 @@ export function pickupMoney(
     billed > 0
       ? `${subject} · ${formatCents(paid)} paid${over > 0 ? ` · overpaid by ${formatCents(over)}` : ""}`
       : `${subject} · no charge`;
-  if (waiting > 0) {
+  if (notBilled) {
     // Settled, but not finished: never the green "Paid in full".
     return {
       kind: "unbilled",
-      label: billed > 0 ? `Paid, but ${notBilled}` : notBilled,
+      label: billed > 0 ? `Paid, but ${notBilled}` : capital(notBilled),
       dueCents: 0,
       detail,
       invoiceId: live[0].id,
@@ -240,10 +249,17 @@ export function handOverQuestion(number: number, customerName: string): string {
  * when there is one. `unbilledCharges` is the card's count of charges on no
  * invoice; they are named whatever the invoices say.
  */
-export function handOverNote(money: PickupMoney, unbilledCharges = 0): string {
+export function handOverNote(money: PickupMoney, unbilledCharges = 0, unbilledTime = false): string {
   const closes = "This closes the repair and marks the device as collected.";
   const waiting = Math.max(0, Math.round(unbilledCharges)) || 0;
-  const unbilled = waiting > 0 ? `${plural(waiting, "charge")} ${waiting === 1 ? "is" : "are"} not billed yet.` : "";
+  const unbilled =
+    waiting > 0 && unbilledTime
+      ? `${plural(waiting, "charge")} and logged time are not billed yet.`
+      : waiting > 0
+        ? `${plural(waiting, "charge")} ${waiting === 1 ? "is" : "are"} not billed yet.`
+        : unbilledTime
+          ? "Logged time is not billed yet."
+          : "";
   const owes =
     money.kind === "due"
       ? `They still owe ${formatCents(money.dueCents)}.`
@@ -276,6 +292,7 @@ export function invoiceQuestion(number: number): string {
 
 export function invoiceNote(unbilledCharges: number): string {
   const count = Math.max(0, Math.round(unbilledCharges));
+  if (count === 0) return "Logged time not billed yet goes onto a new invoice. You can take payment on it straight away.";
   return `${plural(count, "charge")} not billed yet go${count === 1 ? "es" : ""} onto a new invoice, with any unbilled time. You can take payment on it straight away.`;
 }
 
@@ -348,6 +365,8 @@ export type PickupCardData = {
   money: PickupMoney;
   /** Charges nobody has put on an invoice yet. */
   unbilledCharges: number;
+  /** Billable time logged and stopped, on no invoice yet. */
+  unbilledTime?: boolean;
 };
 
 export type PickupDetails = {
@@ -355,12 +374,13 @@ export type PickupDetails = {
   customer?: { phone: string | null; mobile: string | null } | null;
   comments?: { createdAt: Date }[];
   invoices?: PickupInvoice[];
-  _count?: { charges: number };
+  _count?: { charges: number; timeEntries?: number };
 };
 
 /** Pure: one list row plus its details becomes one card. Missing details read as "none". */
 export function toPickupCard(ticket: PickupTicket, details: PickupDetails | undefined): PickupCardData {
   const unbilledCharges = details?._count?.charges ?? 0;
+  const unbilledTime = (details?._count?.timeEntries ?? 0) > 0;
   const phone = details?.customer ? primaryPhone(details.customer).value.trim() || null : null;
   return {
     id: ticket.id,
@@ -371,7 +391,8 @@ export function toPickupCard(ticket: PickupTicket, details: PickupDetails | unde
     attachments: ticket.attachments,
     phone,
     readySince: details?.comments?.[0]?.createdAt ?? ticket.updatedAt ?? null,
-    money: pickupMoney(details?.invoices ?? [], { unbilledCharges, depositCents: ticket.depositCents }),
+    money: pickupMoney(details?.invoices ?? [], { unbilledCharges, unbilledTime, depositCents: ticket.depositCents }),
     unbilledCharges,
+    unbilledTime,
   };
 }

@@ -262,7 +262,7 @@ export function AutomationTab({ config }: { config: AutomationConfig }) {
               {config.recentRuns.map((run, index) => (
                 <div
                   key={`${run.startedAt}-${index}`}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-surface-hover px-3 py-2 text-[14px]"
+                  className="flex flex-wrap items-center justify-between gap-2 border-t border-border py-2 text-[14px]"
                 >
                   <span className="font-medium text-foreground">
                     <Stamp iso={run.startedAt} />
@@ -292,7 +292,7 @@ export function AutomationTab({ config }: { config: AutomationConfig }) {
 function SummaryBlock({ summary }: { summary: JobsSummary }) {
   if (summary.skipped) {
     return (
-      <p className="rounded-md bg-surface-hover px-4 py-3 text-[14px] leading-relaxed text-muted-foreground">
+      <p className="text-[14px] leading-relaxed text-muted-foreground">
         {summary.skipped === "in-process"
           ? "A run was already going, so this one stopped rather than doing the work twice."
           : "Another run had just started, so this one stood down."}
@@ -370,7 +370,7 @@ function Stat({
   alarming?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-md bg-surface-hover px-3 py-2.5">
+    <div className="flex flex-col gap-1">
       <span
         className={cn(
           "text-xl font-semibold tabular-nums",

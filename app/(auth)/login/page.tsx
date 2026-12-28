@@ -47,11 +47,14 @@ export default async function LoginPage({
   return (
     <>
       <div className="mb-7 space-y-1.5">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        <h1 className="auth-title">
           Sign in
         </h1>
         <p className="text-body text-muted-foreground">
-          Welcome back to your shop.
+          New here?{" "}
+          <Link href="/signup" className={AUTH_LINK}>
+            Create a shop
+          </Link>
         </p>
       </div>
 
@@ -77,7 +80,7 @@ export default async function LoginPage({
           unset: a button that can only fail is worse than no button. */}
       {googleOn ? (
         <>
-          <GoogleButton intent="signin" next={redirectTo} className="rounded-full" />
+          <GoogleButton intent="signin" next={redirectTo} />
           <AuthDivider label="or sign in with email" />
         </>
       ) : null}
@@ -90,19 +93,12 @@ export default async function LoginPage({
         </Link>
       </p>
 
-      <p className="mt-6 border-t border-border pt-5 text-center text-body text-muted-foreground">
-        New here?{" "}
-        <Link href="/signup" className={AUTH_LINK}>
-          Create a shop
-        </Link>
-      </p>
-
       {/*
         This page is for staff, but it is also where a customer hunting for
         their repair ends up — /portal already points people the other way, and
         without the return leg they have nowhere to go but the back button.
       */}
-      <p className="mt-3 text-center text-body text-muted-foreground">
+      <p className="mt-6 border-t border-border pt-5 text-center text-body text-muted-foreground">
         Had a device repaired?{" "}
         <Link href="/portal" className={AUTH_LINK}>
           Check your repair here

@@ -671,7 +671,7 @@ export const FEATURE_PAGES: FeaturePage[] = [
       },
       {
         q: "Can I move from another repair system?",
-        a: "Customers and products can be imported from a spreadsheet or CSV. A one-click migration of repair history from another system is not available yet.",
+        a: "Customers, products and past repairs can be imported from a spreadsheet or CSV. Past invoices, payments and photos don't move across.",
       },
       {
         q: "Which parts suppliers does it connect to?",

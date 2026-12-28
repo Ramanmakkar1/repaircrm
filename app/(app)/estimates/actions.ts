@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { requireUser } from "@/lib/auth";
+import { requireMoneyUser } from "@/lib/money-guard";
 import { findOrCreateQuickCustomer, readQuickCustomer } from "@/lib/customers/quick-add";
 import { renderEmail, renderSms, sendEmail, sendSms } from "@/lib/comms";
 import { estimateMessage } from "@/lib/comms/documents";
@@ -93,7 +93,7 @@ export async function createEstimateAction(
   _state: FormState,
   formData: FormData
 ): Promise<FormState> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   // Lines are checked BEFORE a new customer is saved, so a form that bounces
   // on a bad line never leaves a half-made customer behind.
@@ -143,7 +143,7 @@ export async function updateEstimateAction(
   _state: FormState,
   formData: FormData
 ): Promise<FormState> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   const id = String(formData.get("id") ?? "");
   const estimate = await db.estimate.findFirst({
@@ -203,7 +203,7 @@ export async function updateEstimateAction(
  * core so the two paths cannot drift apart.
  */
 export async function markEstimateSentAction(formData: FormData): Promise<void> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   const id = String(formData.get("id") ?? "");
   const estimate = await loadEstimateForSend(shopId, id);
@@ -392,7 +392,7 @@ async function deliverEstimate(
 export async function previewEstimateSendAction(
   input: SendRequest
 ): Promise<SendPreviewState> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   const estimate = await loadEstimateForSend(shopId, String(input.id ?? ""));
   if (!estimate) return { ok: false, error: "That quote no longer exists." };
@@ -429,7 +429,7 @@ export async function previewEstimateSendAction(
 export async function sendEstimateAction(
   input: SendRequest
 ): Promise<SendResultState> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   if (!input.email && !input.sms) {
     return { ok: false, error: "Pick at least one way to send this." };
@@ -459,7 +459,7 @@ export async function sendEstimateAction(
 }
 
 export async function approveEstimateAction(formData: FormData): Promise<void> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   const id = String(formData.get("id") ?? "");
   const estimate = await db.estimate.findFirst({
@@ -484,7 +484,7 @@ export async function approveWithSignatureAction(
   _state: FormState,
   formData: FormData
 ): Promise<FormState> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   const id = String(formData.get("id") ?? "");
   const signature = String(formData.get("signature") ?? "");
@@ -521,7 +521,7 @@ export async function approveWithSignatureAction(
 }
 
 export async function declineEstimateAction(formData: FormData): Promise<void> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   const id = String(formData.get("id") ?? "");
   const estimate = await db.estimate.findFirst({
@@ -546,7 +546,7 @@ export async function declineEstimateAction(formData: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function convertEstimateAction(formData: FormData): Promise<void> {
-  const { shopId, userId } = await requireUser();
+  const { shopId, userId } = await requireMoneyUser();
 
   // The invoice, the quote marked converted and the stock its parts take out
   // happen together or not at all (app/(app)/estimates/convert.ts).

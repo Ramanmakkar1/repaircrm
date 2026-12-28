@@ -5,7 +5,7 @@ import "./navbar.css";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 import { RepairPilotWordmark } from "@/components/brand/repairpilot";
 import { BrandMark } from "../brand";
@@ -26,14 +26,6 @@ export const NAV_ITEMS = [
 ] as const;
 export const SIGN_IN_HREF = "/login";
 export const SIGN_UP_HREF = "/signup";
-
-/**
- * `stage`: the page opens on a dark 3D stage (home, marketing heroes, 404), so
- * the bar starts transparent with light words and turns into dark glass once
- * the page scrolls. `light`: a white glass bar for light pages (sign in).
- * Same links, same buttons, same order either way.
- */
-export type NavTone = "stage" | "light";
 
 function NavLink({
   href,
@@ -61,7 +53,7 @@ function NavLink({
  * closes on a link click, on Escape (focus returns to the button) and on a
  * click outside. Sign in and Start free stay visible at every width.
  */
-export function Navbar({ tone = "light", actions }: { tone?: NavTone; actions?: ReactNode }) {
+export function Navbar({ actions }: { actions?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const panelId = useId();
@@ -105,11 +97,10 @@ export function Navbar({ tone = "light", actions }: { tone?: NavTone; actions?: 
   return (
     <div
       className="site-nav-bar sticky top-0 z-40 flex justify-center px-3 sm:px-5"
-      data-tone={tone}
       data-scrolled={scrolled || open ? "true" : "false"}
     >
       <nav ref={wrapRef} aria-label="Main" className="site-navbar relative flex w-full max-w-[1240px] items-center gap-2 py-2.5">
-        <Link href="/" aria-label="Repairs helper home" className="site-nav-brand flex h-11 shrink-0 items-center gap-2 rounded-xl">
+        <Link href="/" aria-label="Repairs helper home" className="site-nav-brand flex h-11 shrink-0 items-center gap-2 rounded-md">
           <BrandMark priority className="h-9 w-9 sm:h-10 sm:w-10" />
           <RepairPilotWordmark className="text-lg" accentClassName="site-nav-wordmark-accent" />
         </Link>
@@ -137,7 +128,6 @@ export function Navbar({ tone = "light", actions }: { tone?: NavTone; actions?: 
             {actions !== undefined || onSignup ? null : (
               <Link href={SIGN_UP_HREF} className="site-nav-cta">
                 Start free
-                <ArrowRight aria-hidden="true" className="site-nav-cta-icon h-4 w-4" />
               </Link>
             )}
             <button
@@ -147,14 +137,14 @@ export function Navbar({ tone = "light", actions }: { tone?: NavTone; actions?: 
               aria-expanded={open}
               aria-controls={panelId}
               onClick={() => setOpen((v) => !v)}
-              className="site-nav-menu flex h-11 w-11 items-center justify-center rounded-xl lg:hidden"
+              className="site-nav-menu flex h-11 w-11 items-center justify-center rounded-md lg:hidden"
             >
               {open ? <X aria-hidden="true" className="h-5 w-5" /> : <Menu aria-hidden="true" className="h-5 w-5" />}
             </button>
           </div>
         )}
 
-        <div id={panelId} hidden={!open} className="site-nav-panel absolute left-0 right-0 top-full z-20 mt-1 rounded-2xl p-2 lg:hidden">
+        <div id={panelId} hidden={!open} className="site-nav-panel absolute left-0 right-0 top-full z-20 mt-1 rounded-lg p-2 lg:hidden">
           <ul className="flex flex-col gap-0.5">
             {NAV_ITEMS.map((link) => (
               <li key={link.label}>

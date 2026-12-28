@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 
 import { GUIDES, guideBySlug, sectionId } from "@/components/marketing/content/guides";
 import { ClosingCta, FaqSection, Note, PageHero, Related, WRAP } from "@/components/marketing/parts";
-import { GUIDE_VISUALS } from "@/components/marketing/visuals";
 import { guideLinks, relatedFeatureLinks } from "@/components/marketing/related";
 import { DarkCta } from "@/components/landing/ui";
 import { PRINT_BASE_CSS } from "@/components/billing/print-styles";
@@ -70,7 +69,7 @@ export default async function GuidePage({ params }: Props) {
           faqSchema(guide.faqs),
         ]}
       />
-      <PageHero visual={GUIDE_VISUALS[guide.slug]} trail={trail} eyebrow="Guide" title={guide.h1} lede={<p>{guide.answer}</p>}>
+      <PageHero trail={trail} title={guide.h1} lede={<p>{guide.answer}</p>}>
         <p className="text-[13px] text-neutral-600">
           By {OPERATOR.name} · Published <time dateTime={guide.published}>{formatLongDate(guide.published)}</time>
           {guide.updated !== guide.published ? (

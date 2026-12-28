@@ -31,7 +31,6 @@ import {
   estimateStatusLabel,
 } from "@/components/billing/status-badge";
 import { AreaName } from "@/components/shop-profile/area-name";
-import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata = { title: "Quotes · Repairs helper" };
 
@@ -108,7 +107,6 @@ export default async function EstimatesPage({
   const welcome = !filtered;
   const emptyState = welcome ? (
     <EmptyState
-      picture={HOME_ART.emptyTray}
       icon={ICONS.estimate}
       title="No quotes yet"
       hint="Quote a job before the work starts. Once the customer says yes, it becomes an invoice in one tap."
@@ -117,7 +115,6 @@ export default async function EstimatesPage({
     />
   ) : (
     <EmptyState
-      picture={HOME_ART.emptyTray}
       icon={ICONS.estimate}
       title={
         q
@@ -143,11 +140,6 @@ export default async function EstimatesPage({
     <div className="flex flex-col gap-6">
       <PageHeader
         title={<AreaName href="/estimates" fallback="Quotes" />}
-        description={
-          easy
-            ? "Quote a job, then send it for a yes."
-            : "Draft and send repair quotes for approval."
-        }
         actions={
           // Steps back to an outline while the welcome below carries the one primary.
           <Button asChild variant={welcome && total === 0 ? "outline" : "default"}>

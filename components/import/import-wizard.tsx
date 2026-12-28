@@ -7,6 +7,7 @@ import { Check, CheckCircle2, ClipboardPaste, Download, FileSpreadsheet, Loader2
 
 import { StatusPill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { StepWords, stepClass } from "@/components/ui/step-line";
 import { cn } from "@/components/ui/cn";
 import { ACTIONS } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
@@ -19,8 +20,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { fieldsFor, GENERATE_SKU, type ImportKind, type Mapping } from "./fields";
+import { fieldsFor, GENERATE_SKU, missingFields, type ImportKind, type Mapping } from "./fields";
 import type { DuplicateMode, ImportPreview, ImportSummary } from "./commit";
+import type { RepairImportOptions } from "./repairs";
+import { RepairChoices } from "./repair-choices";
 
 /** What the upload route answers with. */
 export type UploadResult =
@@ -35,6 +38,8 @@ export type UploadResult =
       sheetName: string;
       headerRow: number;
       sample: string[][];
+      /** Columns that are never brought in (device passcodes), by name. */
+      ignored?: string[];
     }
   | { ok: false; error: string };
 
@@ -52,7 +57,7 @@ const AUTO_SKU = "__generate__";
 const STEPS = ["Your file", "Columns", "Check", "Done"] as const;
 
 /**
- * The importer, shared by customers and products, built like the other step
+ * The importer, shared by customers, products and repair history, built like the other step
  * flows: one decision per step, the file's summary always in view, plain words
  * and one big button.
  *
@@ -92,17 +97,18 @@ export function ImportWizard({
   sampleUrl: string;
   doneHref: string;
   doneLabel: string;
-  onPreview: (batchId: string, mapping: Mapping) => Promise<PreviewResult>;
+  onPreview: (batchId: string, mapping: Mapping, options?: RepairImportOptions) => Promise<PreviewResult>;
   onCommit: (
     batchId: string,
     mapping: Mapping,
     mode: DuplicateMode,
+    options?: RepairImportOptions,
   ) => Promise<CommitResult>;
   onSuggest?: (batchId: string) => Promise<{ ok: true; mapping: Mapping; notes: string[] } | { ok: false; error: string }>;
 }) {
   const router = useRouter();
   const fields = React.useMemo(() => fieldsFor(kind), [kind]);
-  const noun = kind === "products" ? "products" : "customers";
+  const noun = kind;
 
   const [step, setStep] = React.useState(0);
   const [busy, setBusy] = React.useState(false);
@@ -115,6 +121,7 @@ export function ImportWizard({
   const [preview, setPreview] = React.useState<ImportPreview | null>(null);
   const [mode, setMode] = React.useState<DuplicateMode>("skip");
   const [summary, setSummary] = React.useState<ImportSummary | null>(null);
+  const [options, setOptions] = React.useState<RepairImportOptions>(NO_OPTIONS);
 
   const fileRef = React.useRef<HTMLInputElement | null>(null);
   const sourceFile = React.useRef<File | null>(null);
@@ -144,6 +151,7 @@ export function ImportWizard({
       setHeaderRow(String(result.headerRow));
       setAiNotes([]);
       setMapping(result.mapping);
+      setOptions(NO_OPTIONS);
       setChanging(null);
       setStep(1);
     } catch {
@@ -168,16 +176,18 @@ export function ImportWizard({
   };
 
   // ------------------------------------------------------------------ step 2
-  const runPreview = async () => {
+  const runPreview = async (chosen: RepairImportOptions = options) => {
     if (!upload) return;
     setBusy(true);
     setError(null);
-    const result = await onPreview(upload.batchId, mapping);
+    const result = await (kind === "repairs" ? onPreview(upload.batchId, mapping, chosen) : onPreview(upload.batchId, mapping));
     setBusy(false);
     if (!result.ok) {
       setError(result.error);
       return;
     }
+    // Only once the check answered, so the choices on screen are the ones the counts were made with.
+    setOptions(chosen);
     setPreview(result.preview);
     setStep(2);
   };
@@ -187,7 +197,7 @@ export function ImportWizard({
     if (!upload) return;
     setBusy(true);
     setError(null);
-    const result = await onCommit(upload.batchId, mapping, mode);
+    const result = await (kind === "repairs" ? onCommit(upload.batchId, mapping, "skip", options) : onCommit(upload.batchId, mapping, mode));
     setBusy(false);
     if (!result.ok) {
       setError(result.error);
@@ -199,9 +209,9 @@ export function ImportWizard({
   };
 
   const isMatched = (key: string) => (mapping[key] ?? -1) >= 0 || (kind === "products" && key === "sku" && mapping.sku === GENERATE_SKU);
-  const missingRequired = fields.filter((field) => field.required && !isMatched(field.key));
+  const missingRequired = missingFields(kind, isMatched);
 
-  const coreKeys = kind === "products" ? ["name", "sku", "priceCents", "stockQty"] : ["firstName", "lastName", "email", "phone", "mobile"];
+  const coreKeys = CORE_KEYS[kind];
   const coreFields = fields.filter((field) => coreKeys.includes(field.key));
   const extraFields = fields.filter((field) => !coreKeys.includes(field.key));
   const matchedExtras = extraFields.filter((field) => isMatched(field.key)).length;
@@ -377,7 +387,7 @@ export function ImportWizard({
                 value={pasted}
                 autoFocus
                 onChange={(event) => setPasted(event.target.value)}
-                placeholder={kind === "products" ? "Item\tSKU\tPrice\tQty\nScreen assembly\tSCR-01\t99.00\t5" : "First name\tLast name\tPhone\nAna\tLopez\t555 0100"}
+                placeholder={PASTE_EXAMPLE[kind]}
                 className="text-[14px] pointer-coarse:text-base"
               />
               <p className="text-[14px] text-muted-foreground">Works with private Google Sheets: no sharing settings, no Google password.</p>
@@ -417,6 +427,12 @@ export function ImportWizard({
             </div>
           ) : null}
 
+          {upload.ignored?.length ? (
+            <p className="rounded-xl border border-border bg-surface px-4 py-3 text-body text-muted-foreground">
+              Left out on purpose: {upload.ignored.map((name) => `“${name}”`).join(", ")}. Device passcodes are never brought in, and no copy of them was kept.
+            </p>
+          ) : null}
+
           <ul className="grid gap-3 lg:grid-cols-2">{coreFields.map(columnRow)}</ul>
 
           <details className="group rounded-xl border border-border bg-surface">
@@ -453,7 +469,7 @@ export function ImportWizard({
 
           {missingRequired.length > 0 ? (
             <p role="alert" className="text-body font-medium text-destructive">
-              Still needed: {missingRequired.map((f) => f.label).join(", ")}.
+              Still needed: {missingRequired.join(", ")}.
             </p>
           ) : null}
           {kind === "products" ? <p className="text-[14px] text-muted-foreground">Details you don&rsquo;t bring in start empty or at zero. Prices use a decimal point; stock must be a whole number.</p> : null}
@@ -464,7 +480,10 @@ export function ImportWizard({
         <section aria-labelledby="import-step" className="flex flex-col gap-4">
           <div>
             <h2 id="import-step" className="text-lg font-semibold">Check before anything is saved</h2>
-            <p className="text-[14px] pointer-coarse:text-base text-muted-foreground">Rows with a problem are left out and listed afterwards. Everything else goes in.</p>
+            <p className="text-[14px] pointer-coarse:text-base text-muted-foreground">
+              Rows with a problem are left out and listed afterwards. Everything else goes in.
+              {kind === "repairs" ? " Nobody is messaged." : null}
+            </p>
           </div>
 
           <div className="grid grid-cols-3 gap-3">
@@ -473,7 +492,15 @@ export function ImportWizard({
             <BigNumber label="Already here" value={preview.duplicates} />
           </div>
 
-          {preview.duplicates > 0 ? (
+          {preview.repairs ? (
+            <RepairChoices preview={preview.repairs} options={options} busy={busy} listProblems={preview.total > preview.rows.length} onChange={(next) => void runPreview(next)} />
+          ) : null}
+
+          {preview.repairs && preview.duplicates > 0 ? (
+            <p className="text-body text-muted-foreground">Repairs already brought in are skipped, so nothing is added twice.</p>
+          ) : null}
+
+          {!preview.repairs && preview.duplicates > 0 ? (
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 text-[15px] font-semibold">
                 {preview.duplicates} {preview.duplicates === 1 ? "row matches" : "rows match"} {noun} you already have
@@ -489,7 +516,9 @@ export function ImportWizard({
             <h3 className="text-[15px] font-semibold">The first {preview.rows.length} rows</h3>
             <ul className="grid gap-2 lg:grid-cols-2">
               {preview.rows.map((row) => {
-                const shown = fields.filter((field) => isMatched(field.key)).slice(0, 4);
+                const shown = preview.repairs
+                  ? REPAIR_SUMMARY.flatMap((key) => fields.filter((field) => field.key === key && (key === "customerName" || isMatched(key))))
+                  : fields.filter((field) => isMatched(field.key)).slice(0, 4);
                 const [first, ...rest] = shown;
                 return (
                   <li key={row.row} className="flex flex-col gap-1 rounded-xl border border-border bg-surface p-3">
@@ -510,6 +539,7 @@ export function ImportWizard({
                       {rest.map((field) => ` · ${field.label}: ${row.values[field.key] || "—"}`).join("")}
                     </span>
                     {row.errors.length > 0 ? <span className="text-[14px] font-medium text-destructive">{row.errors.join(" · ")}</span> : null}
+                    {row.note && row.errors.length === 0 && !row.duplicate ? <span className="text-[14px] text-muted-foreground">{row.note}</span> : null}
                     {row.duplicate && row.errors.length === 0 ? <span className="text-[14px] text-muted-foreground">Matches {row.duplicate}</span> : null}
                   </li>
                 );
@@ -524,13 +554,13 @@ export function ImportWizard({
           <div className="flex flex-col items-center gap-3 text-center">
             <CheckCircle2 aria-hidden className="size-10" strokeWidth={1.75} />
             <h2 id="import-step" className="text-lg font-semibold">All done</h2>
-            <p className="text-[14px] pointer-coarse:text-base text-muted-foreground">Your list is in. The copy of the file has been deleted.</p>
+            <p className="text-[14px] pointer-coarse:text-base text-muted-foreground">{kind === "repairs" ? "Your repair history is in." : "Your list is in."} The copy of the file has been deleted.</p>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <BigNumber label="Added" value={summary.created} />
-            <BigNumber label="Filled in" value={summary.updated} />
-            {/* `skipped` also counts the left-out rows; shown once each, the four add up to the file. */}
+            {summary.newCustomers === undefined ? <BigNumber label="Filled in" value={summary.updated} /> : <BigNumber label="New customers" value={summary.newCustomers} />}
+            {/* `skipped` also counts the left-out rows, so they are shown once each. */}
             <BigNumber label="Skipped" value={Math.max(0, summary.skipped - summary.errors.length)} />
             <BigNumber label="Left out" value={summary.errors.length} />
           </div>
@@ -599,18 +629,37 @@ export function ImportWizard({
  * button says what it will do instead of guessing a number.
  */
 function commitLabel(kind: ImportKind, preview: ImportPreview | null, mode: DuplicateMode): string {
-  const noun = kind === "products" ? "product" : "customer";
+  const noun = kind.slice(0, -1);
   if (!preview) return "Add";
-  if (preview.duplicates > 0) return mode === "update" ? `Add and fill in ${preview.valid} rows` : `Add the new ${noun}s`;
+  if (preview.repairs && preview.valid === 0) return "Nothing new to add";
+  if (preview.duplicates > 0 && !preview.repairs) return mode === "update" ? `Add and fill in ${preview.valid} rows` : `Add the new ${noun}s`;
   return `Add ${preview.valid} ${preview.valid === 1 ? noun : `${noun}s`}`;
 }
+
+const NO_OPTIONS: RepairImportOptions = { statuses: {}, dateOrder: "" };
+
+/** The fields shown first when matching columns; the rest sit under "More details". */
+const CORE_KEYS: Record<ImportKind, string[]> = {
+  products: ["name", "sku", "priceCents", "stockQty"],
+  customers: ["firstName", "lastName", "email", "phone", "mobile"],
+  repairs: ["oldNumber", "customerName", "phone", "email", "problem", "deviceModel", "status", "createdDate", "completedDate"],
+};
+
+/** What a repair's card says on the check step, the customer first. */
+const REPAIR_SUMMARY = ["customerName", "problem", "status", "oldNumber"];
+
+const PASTE_EXAMPLE: Record<ImportKind, string> = {
+  products: "Item\tSKU\tPrice\tQty\nScreen assembly\tSCR-01\t99.00\t5",
+  customers: "First name\tLast name\tPhone\nAna\tLopez\t555 0100",
+  repairs: "Ticket number\tCustomer\tPhone\tDevice\tProblem\tStatus\n1042\tAna Lopez\t555 010 2201\tiPhone 13\tCracked screen\tCompleted",
+};
 
 /** One way in on the first step, as a compact row (~64px): icon chip, then the words. */
 const SOURCE_ROW = "flex min-h-16 flex-row items-center gap-3 rounded-xl border bg-surface p-3.5 text-left transition-colors";
 
 function SourceIcon({ children }: { children: React.ReactNode }) {
   return (
-    <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-foreground [&_svg]:size-5">
+    <span aria-hidden className="flex size-6 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-5">
       {children}
     </span>
   );
@@ -633,27 +682,8 @@ function Steps({ current }: { current: number }) {
         const done = index < current;
         const here = index === current;
         return (
-          <li
-            key={label}
-            aria-current={here ? "step" : undefined}
-            className={cn(
-              "flex min-h-10 pointer-coarse:min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 text-center sm:flex-row sm:justify-start sm:gap-2 sm:px-3 sm:py-1.5 sm:text-left",
-              here ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-foreground",
-            )}
-          >
-            <span
-              aria-hidden
-              className={cn(
-                "flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold",
-                here ? "bg-accent-foreground text-accent" : done ? "bg-accent-soft text-accent-soft-foreground" : "bg-surface-hover text-muted-foreground",
-              )}
-            >
-              {done ? <Check className="size-3.5" strokeWidth={3} /> : index + 1}
-            </span>
-            <span className="truncate text-label font-semibold sm:text-[14px]">
-              {label}
-              {done ? <span className="sr-only"> (done)</span> : null}
-            </span>
+          <li key={label} aria-current={here ? "step" : undefined} className={stepClass(here ? "current" : done ? "done" : "todo")}>
+            <StepWords label={label} current={here} done={done} />
           </li>
         );
       })}

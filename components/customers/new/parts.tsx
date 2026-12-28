@@ -129,7 +129,7 @@ export function SectionCard({
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3.5 rounded-xl border border-border bg-surface p-4 sm:p-5">
       <h3 id={id} className="flex items-center gap-2.5 text-[15px] font-semibold">
-        <span aria-hidden className="flex size-8 items-center justify-center rounded-lg bg-surface-hover">
+        <span aria-hidden className="flex size-6 items-center justify-center">
           <Icon className="size-4" strokeWidth={2} />
         </span>
         {heading}

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { readUiPrefs } from "@/lib/prefs";
 import { AppToaster } from "@/components/ui/toaster";
-import { manrope } from "@/components/landing/fonts";
+import { siteFont } from "@/components/landing/fonts";
 import { Clarity } from "@/components/analytics/clarity";
 import { NativeBridge } from "@/components/native/native-bridge";
 import "./globals.css";
@@ -64,7 +64,9 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${manrope.variable} h-full antialiased`}
+      // The Android app writes its safe-area sizes onto <html> before React starts.
+      suppressHydrationWarning
+      className={`${siteFont.variable} h-full antialiased`}
       data-theme={prefs.theme !== "system" ? prefs.theme : undefined}
     >
       <body className="flex min-h-full flex-col">

@@ -22,9 +22,9 @@
   text-rendering: optimizeLegibility;
 }
 
-/* Buttons: the homepage's soft 12px shape (landing.css --lp-radius-btn). */
+/* Buttons: the website's 6px shape. */
 .public-site [data-slot="button"] {
-  border-radius: 12px;
+  border-radius: 6px;
 }
 
 /* One visible focus ring for every control, as on the landing page. */
@@ -79,12 +79,12 @@
  * "Create shop" and "Sign in" match the home page's "Start free".
  */
 .rf-landing.public-site {
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
+  --accent: #1b46b4;
+  --accent-hover: #15378f;
   --accent-foreground: #ffffff;
-  --accent-soft: #eff6ff;
-  --accent-soft-foreground: #1d4ed8;
-  --ring: #2563eb;
+  --accent-soft: #edf2fd;
+  --accent-soft-foreground: #1b46b4;
+  --ring: #1b46b4;
 }
 :root[data-theme="dark"] .rf-landing.public-site {
   --accent-soft: rgb(59 130 246 / 0.16);
@@ -99,21 +99,36 @@
   }
 }
 
-/* A page that opens on the 3D stage (the 404) slides under the 64px header. */
-.public-site .public-stage {
-  margin-top: -64px;
-  padding: calc(64px + 40px) 0 64px;
-  min-height: min(78vh, 720px);
-}
-@media (max-height: 640px) {
-  .public-site .public-stage {
-    padding: calc(64px + 20px) 0 40px;
-    min-height: 0;
-  }
-}
+/* The website's headline cut, for a page title outside a form. */
+.public-site .public-title { font-size: clamp(2.1rem, 4.4vw, 3.4rem); line-height: 1.06; letter-spacing: -0.03em; font-weight: 750; font-stretch: 108%; text-wrap: balance; }
+.public-site .public-button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding-inline: 1.25rem; border-radius: 6px; background: var(--accent); color: var(--accent-foreground); font-weight: 700; }
+.public-site .public-button:hover { background: var(--accent-hover); }
 
-/* Create a shop: what the shop gets, on a small stage beside the form. */
-.public-site .auth-stage {
-  border-radius: 28px;
-  padding: 40px 36px 36px;
+/*
+ * The sign-in family (app/(auth)/layout.tsx): the form on the page itself, not
+ * in a floating card, with the app on bench-mat blue beside it from 1024px.
+ */
+.public-site.auth { display: grid; min-height: 100dvh; --accent: #10151f; --accent-hover: #2b3445; }
+.auth-side { display: flex; flex-direction: column; min-width: 0; padding: env(safe-area-inset-top) max(1.25rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(1.25rem, env(safe-area-inset-left)); }
+.auth-side > header { padding-block: 1.25rem; }
+.auth-brand { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 48px; border-radius: 6px; }
+.auth-side > main { width: 100%; max-width: 25rem; margin: 1rem auto auto; padding-bottom: 2rem; }
+.auth-title { font-size: 2rem; line-height: 1.1; letter-spacing: -0.025em; font-weight: 750; font-stretch: 108%; text-wrap: balance; }
+.auth-side > footer { display: flex; flex-wrap: wrap; gap: 0 1.5rem; padding-block: 0.75rem; }
+.auth-side > footer a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.875rem; color: var(--muted-foreground); }
+.auth-side > footer a:hover { color: var(--foreground); text-decoration: underline; }
+.auth-aside { display: none; }
+:root[data-theme="dark"] .public-site.auth { --accent: #f2f4f8; --accent-hover: #d9dde5; --accent-foreground: #10151f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .public-site.auth { --accent: #f2f4f8; --accent-hover: #d9dde5; --accent-foreground: #10151f; } }
+@media (min-width: 640px) { .auth-side { padding-inline: 2rem; } .auth-side > main { margin-top: auto; } }
+@media (min-width: 1024px) {
+  .public-site.auth { grid-template-columns: minmax(28rem, 0.85fr) minmax(0, 1.15fr); }
+  .auth-aside { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 2.5rem; height: 100dvh; overflow: hidden; padding: 3.5rem 0 0 3.5rem; background: #1b46b4; color: #fff; }
+  .auth-aside h2 { max-width: 16ch; font-size: 2.25rem; line-height: 1.08; letter-spacing: -0.028em; font-weight: 750; font-stretch: 108%; }
+  .auth-aside ul { max-width: 32rem; margin-top: 1.5rem; padding-right: 2rem; }
+  .auth-aside li { display: flex; gap: 0.75rem; padding-block: 0.4rem; line-height: 1.45; }
+  .auth-aside li svg { flex: none; margin-top: 2px; color: #f8cf3b; }
+  .auth-aside img { flex: none; width: 860px; max-width: none; height: auto; margin-bottom: -4rem; border: 12px solid #10151f; border-radius: 24px; }
+  .auth-aside:has(ul) img { margin-bottom: -16rem; }
 }
+@media (min-width: 1024px) and (max-height: 40rem) { .auth-side > header { padding-block: 0.5rem; } .auth-side form { row-gap: 0.75rem; } }

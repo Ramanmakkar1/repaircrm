@@ -1,3 +1,4 @@
+import { refundAwareTotals } from "@/components/billing/refund-math";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -12,6 +13,7 @@ import {
   fewProblems,
   hoursLines,
   invoiceWords,
+  settledCents,
   linkExpiredWords,
   problemHint,
   publicShop,
@@ -120,6 +122,19 @@ describe("dates in the shop's own zone", () => {
 
   it("falls back to UTC for a zone the database got wrong, instead of throwing", () => {
     expect(() => whenWords(new Date(now), now, "Not/AZone")).not.toThrow();
+  });
+});
+
+describe("a refunded bill on the customer's page", () => {
+  const lines = [{ quantity: 1, unitPriceCents: 3788, taxable: false }];
+  const badge = (refund: number, dueDate: Date | null) => {
+    const totals = refundAwareTotals(lines, 0, [{ amountCents: 3788 }], [{ amountCents: refund }]);
+    return invoiceWords({ status: "PAID", totalCents: totals.totalCents, paidCents: settledCents(totals), dueDate, nowMs: Date.parse("2026-10-03T15:00:00Z"), zone: "America/Chicago" }).label;
+  };
+  it("never reads To pay, Part paid or Overdue after money went back", () => {
+    expect(badge(3788, null)).toBe("Paid");
+    expect(badge(1000, null)).toBe("Paid");
+    expect(badge(3788, new Date("2020-01-01T00:00:00.000Z"))).toBe("Paid");
   });
 });
 

@@ -36,8 +36,8 @@ describe("PeriodPills", () => {
     expect(html.match(/aria-current="page"/g)?.length).toBe(1);
     expect(html).toMatch(/aria-current="page"[^>]*>This year/);
     expect(html).toContain("data-touch-control");
-    // The chosen one is the dark filled pill, like the till's tabs.
-    expect(html).toMatch(/aria-current="page"[^>]*bg-foreground/);
+    // The chosen one is the tinted pill, like the till's tabs.
+    expect(html).toMatch(/aria-current="page"[^>]*bg-selected/);
   });
 });
 
@@ -57,7 +57,7 @@ describe("DateRangeForm", () => {
     expect(closed).toContain('name="period" value="custom"');
 
     const open = renderToStaticMarkup(React.createElement(DateRangeForm, { period, simple: true }));
-    expect(open).toMatch(/<summary[^>]*bg-foreground/);
+    expect(open).toMatch(/<summary[^>]*bg-selected/);
     expect(open).toContain(period.rangeLabel);
     expect(open).toContain('value="2026-09-01"');
     expect(open).toContain('value="2026-09-30"');

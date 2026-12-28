@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { AI_OFF_REASON } from "@/lib/ai/types";
+
 /**
  * Multi-provider AI configuration and routing.
  *
@@ -156,8 +158,9 @@ describe("generate routing", () => {
   });
   it("is off by default", async () => {
     const result = await generate({ system: "S", prompt: "P", maxTokens: 10 });
-    expect(result).toMatchObject({ ok: false });
-    expect(result.ok ? "" : result.reason).toContain("not configured");
+    expect(result).toEqual({ ok: false, reason: AI_OFF_REASON });
+    // Counter staff read this: words, not environment variables.
+    expect(AI_OFF_REASON).not.toMatch(/[A-Z]+_[A-Z]+|API key/);
   });
 
   it("posts to the OpenAI endpoint and returns the message", async () => {

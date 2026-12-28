@@ -7,8 +7,6 @@
  * ./attention-data.ts) so client components can import it.
  */
 
-import { HOME_ART } from "./home-art";
-
 export type AttentionKey = "ready" | "overdue" | "replies" | "enquiries" | "unpaid" | "low";
 
 export type AttentionCounts = Record<AttentionKey, number>;
@@ -23,18 +21,18 @@ export type AttentionItem = {
   /** One plain line: what to do about it. */
   hint: string;
   count: number;
-  /** The 3D picture (/images/home3d), the same one the matching Home tile uses. */
+  /** Its icon, by picture name (components/ui/art.tsx). */
   photo: string;
 };
 
 /** Most urgent first: a customer standing at the counter beats a shelf running low. */
 const ITEMS: Omit<AttentionItem, "count">[] = [
-  { key: "ready", href: "/tickets?status=Ready%20for%20Pickup", label: "Ready for pickup", short: "To pick up", hint: "Let them know, or hand it over", photo: HOME_ART.pickup },
-  { key: "replies", href: "/tickets?status=needs-reply", label: "Customer replies", short: "Replies", hint: "A customer wrote back", photo: HOME_ART.findCustomer },
-  { key: "overdue", href: "/tickets?due=overdue", label: "Overdue repairs", short: "Overdue", hint: "Past the promised date", photo: HOME_ART.timeClock },
-  { key: "enquiries", href: "/leads?status=NEW", label: "New enquiries", short: "Enquiries", hint: "Someone asked for help", photo: HOME_ART.addCustomer },
-  { key: "unpaid", href: "/invoices?status=unpaid", label: "Unpaid invoices", short: "Unpaid", hint: "Waiting for payment", photo: HOME_ART.payment },
-  { key: "low", href: "/inventory?filter=low", label: "Low stock", short: "Low stock", hint: "Running low or out", photo: HOME_ART.lowStock },
+  { key: "ready", href: "/tickets?status=Ready%20for%20Pickup", label: "Ready for pickup", short: "To pick up", hint: "Let them know, or hand it over", photo: "pickup-bag" },
+  { key: "replies", href: "/inbox", label: "Customer replies", short: "Replies", hint: "A customer wrote back", photo: "gaming-headset" },
+  { key: "overdue", href: "/tickets?due=overdue", label: "Overdue repairs", short: "Overdue", hint: "Past the promised date", photo: "time-clock" },
+  { key: "enquiries", href: "/leads?status=NEW", label: "New enquiries", short: "Enquiries", hint: "Someone asked for help", photo: "customers-cards" },
+  { key: "unpaid", href: "/invoices?status=unpaid", label: "Unpaid invoices", short: "Unpaid", hint: "Waiting for payment", photo: "invoice-pad" },
+  { key: "low", href: "/inventory?filter=low", label: "Low stock", short: "Low stock", hint: "Running low or out", photo: "parts-bin" },
 ];
 
 /** May this role see money? Technicians see no invoices or amounts anywhere else either. */

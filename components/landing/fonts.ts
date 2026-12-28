@@ -1,8 +1,13 @@
-import { Manrope } from "next/font/google";
+import { Archivo } from "next/font/google";
 
-/** Clear, rounded product-label typography, self-hosted for the public site. */
-export const manrope = Manrope({
+/**
+ * The public site's one typeface. Archivo was drawn for signs and labels, and
+ * its width axis gives headlines a sturdier cut (landing.css, site.css) without
+ * loading a second family. Self-hosted by next/font.
+ */
+export const siteFont = Archivo({
   subsets: ["latin"],
-    display: "swap",
+  axes: ["wdth"],
+  display: "swap",
   variable: "--site-font-sans",
 });

@@ -130,7 +130,7 @@ const TILE =
 function TileBody({ icon: Icon, title, hint }: { icon: React.ComponentType<{ className?: string }>; title: string; hint: string }) {
   return (
     <>
-      <span className="flex size-9 shrink-0 items-center justify-center self-center rounded-lg bg-surface-hover text-foreground">
+      <span className="flex size-6 shrink-0 items-center justify-center self-center text-foreground">
         <Icon className="size-[18px]" aria-hidden />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">

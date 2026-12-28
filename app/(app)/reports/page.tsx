@@ -34,6 +34,7 @@ import {
   KpiTile,
   ReportCard,
   type KpiTileProps,
+  FigurePanel,
 } from "@/components/reports/stat-card";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -271,6 +272,24 @@ export default async function ReportsPage({
         ) : undefined
       }
     >
+      {money.paymentCount === 0 && money.refundCents === 0 ? (
+        // A row of "$0" columns says nothing: say it once, and where the money is.
+        <EmptyState
+          icon={CircleDollarSign}
+          title="No payments in this period"
+          hint={
+            money.ar.count > 0
+              ? `${formatCents(money.ar.totalCents)} is still owed on ${money.ar.count} unpaid invoice${money.ar.count === 1 ? "" : "s"}. Collect one and it shows here, or pick a longer period above.`
+              : "Take a payment and it shows here, or pick a longer period above."
+          }
+          action={
+            <Button variant="outline" asChild>
+              {money.ar.count > 0 ? <Link href="/invoices?status=unpaid">See unpaid invoices</Link> : <Link href="/reports?period=last-90">Look at the last 90 days</Link>}
+            </Button>
+          }
+        />
+      ) : (
+        <>
       {/* The net figure is the "Money in after refunds" tile above; here only
           how it was made, so the same number is not read twice. */}
       <p className="rf-num text-[13px] leading-snug text-muted-foreground">
@@ -289,6 +308,8 @@ export default async function ReportsPage({
         format={(value) => (showValues ? compactCents(value) : formatCents(value))}
         showValues={showValues}
       />
+        </>
+      )}
     </ReportCard>
   ) : null;
 
@@ -327,6 +348,10 @@ export default async function ReportsPage({
         ) : undefined
       }
     >
+      {money.invoices.raised === 0 && money.invoices.paid === 0 ? (
+        <EmptyState icon={ICONS.invoice} title="No invoices in this period" hint="Write one, or pick a longer period above." />
+      ) : (
+        <>
       <CompareBars
         items={[
           {
@@ -348,6 +373,8 @@ export default async function ReportsPage({
         {formatCents(money.invoices.paidCents)} paid in full. Voided invoices
         are left out of both.
       </p>
+        </>
+      )}
     </ReportCard>
   ) : null;
 
@@ -367,6 +394,10 @@ export default async function ReportsPage({
         )
       }
     >
+      {throughput.created === 0 && throughput.resolved === 0 ? (
+        <EmptyState icon={ICONS.ticket} title="No repairs in this period" hint="Check a device in, or pick a longer period above." />
+      ) : (
+        <>
       <div className="flex flex-wrap gap-x-10 gap-y-3">
         <Figure label="Taken in" value={String(throughput.created)} tint="text-status-new-fg" />
         <Figure label="Finished" value={String(throughput.resolved)} tint="text-status-resolved-fg" />
@@ -392,6 +423,8 @@ export default async function ReportsPage({
         }))}
         format={(value) => String(value)}
       />
+        </>
+      )}
     </ReportCard>
   );
 
@@ -521,9 +554,7 @@ export default async function ReportsPage({
               <span
                 className={cn(
                   "rf-num flex size-8 shrink-0 items-center justify-center rounded-md text-label font-semibold",
-                  index === 0
-                    ? "bg-accent text-accent-foreground"
-                    : "bg-surface-hover text-muted-foreground",
+                  index === 0 ? "bg-selected text-foreground" : "bg-surface-hover text-muted-foreground",
                 )}
               >
                 {index + 1}
@@ -601,10 +632,11 @@ export default async function ReportsPage({
           <DateRangeForm period={period} location={location?.id} simple />
         </div>
 
-        <section aria-label="The main numbers" className="flex flex-col gap-3">
+        <section aria-label="The main numbers">
+          <FigurePanel>
           <div
             className={cn(
-              "grid grid-cols-1 gap-3 sm:grid-cols-2",
+              "grid grid-cols-1 gap-px sm:grid-cols-2",
               // Three big numbers: the third fills the second row at tablet width, no hole.
               primaryKpis.length === 3 ? "lg:grid-cols-3 sm:max-lg:[&>*:last-child]:col-span-2" : "lg:grid-cols-4",
             )}
@@ -612,10 +644,11 @@ export default async function ReportsPage({
             {primaryKpis.map((kpi) => tile(kpi, "large"))}
           </div>
           {otherKpis.length > 0 ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-px lg:grid-cols-4">
               {otherKpis.map((kpi) => tile(kpi, "small"))}
             </div>
           ) : null}
+          </FigurePanel>
         </section>
 
         <div className="grid items-start gap-5 lg:grid-cols-2">
@@ -685,16 +718,18 @@ export default async function ReportsPage({
 
       {/* Seven tiles for a money-viewer, four for a technician: the work
           figures carry the headline row when the money ones are withheld. */}
+      <FigurePanel>
       <div
         className={cn(
-          "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4",
+          "grid grid-cols-1 gap-px sm:grid-cols-2 lg:grid-cols-4",
           // Seven tiles: the last spans two columns, so neither the 2- nor the
           // 4-column grid ends on a hole.
           kpis.length % 2 === 1 && "sm:[&>*:last-child]:col-span-2",
         )}
       >
-        {kpis.map((kpi) => tile(kpi, "stat"))}
+        {kpis.map((kpi) => tile(kpi, "small"))}
       </div>
+      </FigurePanel>
 
       <div className="grid items-start gap-5 lg:grid-cols-2">
         {revenueCard}

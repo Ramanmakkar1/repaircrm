@@ -17,7 +17,6 @@ import {
   toCollectWords,
   type PickupCardData,
 } from "./pickup-card-facts";
-import { HOME_ART } from "@/components/counter/home-art";
 
 /**
  * The Ready for pickup view of the Repairs page in Easy mode: a pickup counter.
@@ -149,7 +148,6 @@ export function PickupCounter({
       {cards.length === 0 ? (
         <Card className="rounded-xl shadow-none">
           <EmptyState
-            picture={HOME_ART.pickup}
             icon={ICONS.ticket}
             title={empty.title}
             hint={empty.hint}

@@ -30,7 +30,7 @@ export function AppointmentsCard({ appointments, className }: { appointments: Sh
         </Link>
       </div>
       {appointments.length === 0 ? (
-        <div className="mt-2 flex items-center gap-3 rounded-lg bg-surface-hover p-3">
+        <div className="mt-3 flex items-start gap-3">
           <ArtIcon art="diary" size="lg" />
           <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
             <p className="text-[14px] font-medium text-muted-foreground">No appointments booked.</p>
@@ -43,13 +43,13 @@ export function AppointmentsCard({ appointments, className }: { appointments: Sh
           </div>
         </div>
       ) : (
-        <ul className="mt-2.5 flex flex-col gap-1.5">
+        <ul className="-mx-4 mt-2.5 divide-y divide-border border-t border-border">
           {appointments.map((appointment) => (
             <li key={appointment.id}>
               <Link
                 href={appointment.href}
                 data-touch-control
-                className="flex min-h-12 items-center gap-3 rounded-lg border border-border px-3 py-2 hover:border-ring hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex min-h-12 items-center gap-3 px-4 py-2.5 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
               >
                 <span className="flex w-[4.5rem] shrink-0 flex-col gap-0.5 leading-tight">
                   <span className="rf-num text-[14px] font-semibold">{appointment.time}</span>
@@ -82,16 +82,16 @@ export function StockWatchCard({ stock, canOrder, className }: { stock: ShopOver
         </Link>
       </div>
       {stock.items.length === 0 ? (
-        <p className="mt-2 flex items-center gap-2 rounded-lg bg-surface-hover px-3 py-3 text-[14px] font-medium text-muted-foreground">
+        <p className="mt-2 flex items-center gap-2 text-[14px] font-medium text-muted-foreground">
           <CircleCheck className="size-[18px] shrink-0" aria-hidden />
           Nothing is running low.
         </p>
       ) : (
-        <ul className="mt-2.5 flex flex-col gap-1.5">
+        <ul className="-mx-4 mt-2.5 divide-y divide-border border-t border-border">
           {stock.items.map((item) => {
             const out = item.stockQty <= 0;
             return (
-              <li key={item.id} className="flex items-center gap-3 rounded-lg border border-border p-2">
+              <li key={item.id} className="flex items-center gap-3 px-4 py-2.5">
                 <ProductThumb name={item.name} category={item.category} catalogImage={item.catalogImage} imageUrl={item.imageUrl} className="size-11 rounded-lg" />
                 <div className="flex min-w-0 flex-1 flex-col items-start gap-1 leading-tight">
                   <span className="line-clamp-2 text-[14px] font-semibold">{item.name}</span>

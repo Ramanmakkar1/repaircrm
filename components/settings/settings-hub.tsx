@@ -2,23 +2,23 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 import { StatusPill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { InitialsVisual } from "@/components/ui/record-card";
-import { cn } from "@/components/ui/cn";
+import { NavGroup, NavRow } from "@/components/ui/nav-rows";
 import type { HubLine } from "./hub-status";
 import type { SettingsGroup, SettingsPage, SettingsPanel } from "./settings-panels";
 import { IconChip } from "@/components/ui/chip";
 
 /**
- * Settings in Easy mode opens like Home: every area at once, as picture tiles
- * under five plain headings (Shop, People, Money, Connections, System). One tap
- * opens an area; "All settings" comes back. Nothing is hidden behind a second
- * row that only appears after a first choice.
+ * Settings in Easy mode: every area at once, as rows under five plain headings
+ * (Shop, People, Money, Connections, System), each with how it is set now at
+ * the end of its row. One tap opens an area; "All settings" comes back. Nothing
+ * is hidden behind a second row that only appears after a first choice.
  *
- * Tiles are links to `/settings?tab=…`, so a long-press opens one in a new tab
+ * Rows are links to `/settings?tab=…`, so a long-press opens one in a new tab
  * and every old `?tab=` bookmark still lands on its panel. The settings shell
  * takes a plain click and swaps the panel on the client (no server round trip).
  */
@@ -44,68 +44,31 @@ export function SettingsHub({
         : page.group === group.label || (index === last && !groups.some((g) => g.label === page.group)),
     );
   return (
-    <nav aria-label="Settings areas" className="flex flex-col gap-5">
+    <nav aria-label="Settings areas" className="flex flex-col gap-6">
       {groups.map((group, index) => (
-        <section key={group.label || "all"} aria-labelledby={group.label ? `hub-${group.label}` : undefined} className="flex flex-col gap-2.5">
-          {group.label ? (
-            <h2 id={`hub-${group.label}`} className="text-[15px] font-semibold leading-tight text-foreground">
-              {group.label}
-            </h2>
-          ) : null}
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {group.items.map((panel) => (
-              <li key={panel.value} className="min-w-0">
-                <HubTile panel={panel} line={lines[panel.value]} me={panel.value === "profile" ? me : undefined} />
-              </li>
-            ))}
-            {pagesFor(group, index).map((page) => (
-              <li key={page.href} className="min-w-0">
-                <HubTile page={page} />
-              </li>
-            ))}
-          </ul>
-        </section>
+        <NavGroup key={group.label || "all"} id={`hub-${group.label}`} label={group.label || undefined}>
+          {group.items.map((panel) => {
+            const line = lines[panel.value];
+            return (
+              <NavRow
+                key={panel.value}
+                href={`/settings?tab=${panel.value}`}
+                scroll={false}
+                data-hub-tile={panel.value}
+                icon={panel.icon}
+                visual={panel.value === "profile" && me ? <InitialsVisual name={me} className="size-7 text-[11px]" /> : undefined}
+                title={panel.label}
+                detail={line?.detail ?? panel.blurb}
+                trailing={line?.state ? <StatusPill tone={line.state.tone} label={line.state.label} /> : undefined}
+              />
+            );
+          })}
+          {pagesFor(group, index).map((page) => (
+            <NavRow key={page.href} href={page.href} data-hub-tile={page.href} icon={page.icon} title={page.label} detail={page.blurb} />
+          ))}
+        </NavGroup>
       ))}
     </nav>
-  );
-}
-
-function HubTile({
-  panel,
-  page,
-  line,
-  me,
-}: {
-  line?: HubLine;
-  me?: string;
-} & ({ panel: SettingsPanel; page?: undefined } | { page: SettingsPage; panel?: undefined })) {
-  const item = panel ?? page;
-  const blurb = line?.detail ?? item.blurb;
-  return (
-    <Link
-      href={panel ? `/settings?tab=${panel.value}` : page.href}
-      scroll={panel ? false : undefined}
-      data-hub-tile={panel ? panel.value : page.href}
-      className={cn(
-        "group flex h-full min-h-16 items-start gap-3 rounded-xl border border-border bg-surface px-4 py-3",
-        "transition-[border-color,transform] duration-150 hover:border-ring active:scale-[0.99]",
-        "motion-reduce:transition-none motion-reduce:active:scale-100",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-      )}
-    >
-      {me ? (
-        <InitialsVisual name={me} className="size-10 shrink-0 text-[13px]" />
-      ) : (
-        // The panel's own icon (Store, MapPin, Users…), so no two tiles share a picture.
-        <IconChip icon={item.icon} size="lg" tone="accent" />
-      )}
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[15px] font-semibold leading-snug text-foreground">{item.label}</span>
-        <span className="line-clamp-2 text-[13px] leading-snug text-muted-foreground xl:line-clamp-1" title={blurb}>{blurb}</span>
-        {line?.state ? <StatusPill tone={line.state.tone} label={line.state.label} className="mt-1" /> : null}
-      </span>
-      <ChevronRight aria-hidden className="size-4 shrink-0 self-center text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
-    </Link>
   );
 }
 

@@ -55,12 +55,11 @@ function DeviceIcon({ text, className }: { text: string; className?: string }) {
   return <Wrench {...props} />;
 }
 
-/** The row shape the Devices section shares with the Repairs and Invoices cards (RecordCard): ~76px, picture on the left. */
+/** The row shape the Devices section shares with the Repairs and Invoices cards (RecordCard): one row of the panel, picture on the left. */
 const DEVICE_ROW = cn(
-  "group flex h-full min-h-[76px] w-full items-center gap-3.5 rounded-xl border bg-surface px-4 py-3.5 text-left",
-  "transition-[border-color,transform] duration-150 hover:border-ring active:scale-[0.99]",
-  "motion-reduce:transition-none motion-reduce:active:scale-100",
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+  "group flex min-h-[68px] w-full items-center gap-3.5 px-4 py-3 text-left",
+  "transition-colors duration-150 hover:bg-surface-hover/60 motion-reduce:transition-none",
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
 );
 
 /**
@@ -74,7 +73,7 @@ function DeviceTile({ asset, onOpen }: { asset: AssetRow; onOpen: () => void }) 
   const detail = [asset.type !== label ? asset.type : null, asset.serial].filter(Boolean).join(" · ");
 
   return (
-    <button type="button" onClick={onOpen} aria-label={`Edit ${label}`} className={cn(DEVICE_ROW, "border-border")}>
+    <button type="button" onClick={onOpen} aria-label={`Edit ${label}`} className={DEVICE_ROW}>
       {photo ? (
         // The device family's photo on the light frame (the same in Light and Dark).
         <span aria-hidden className="rf-photo-frame relative block size-14 shrink-0 overflow-hidden rounded-lg border border-border">
@@ -350,17 +349,17 @@ export function AssetsCard({
             </Button>
           </div>
         ) : (
-          <RecordGrid className="2xl:grid-cols-2">
+          <RecordGrid>
             {assets.map((asset) => (
               <li key={asset.id}>
                 <DeviceTile asset={asset} onOpen={() => setEditing(asset)} />
               </li>
             ))}
             <li>
-              {/* The same row, dashed: a plus chip where the picture goes, so its words line up with the names above. */}
-              <button type="button" onClick={() => setAdding(true)} className={cn(DEVICE_ROW, "border-dashed border-border-strong")}>
+              {/* The same row: a plus chip where the picture goes, so its words line up with the names above. */}
+              <button type="button" onClick={() => setAdding(true)} className={DEVICE_ROW}>
                 <span aria-hidden className="flex size-14 shrink-0 items-center justify-center">
-                  <span className="flex size-9 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-foreground">
+                  <span className="flex size-6 items-center justify-center text-muted-foreground">
                     <ACTIONS.add className="size-[18px]" />
                   </span>
                 </span>

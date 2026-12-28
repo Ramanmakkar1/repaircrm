@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { getSession } from "@/lib/auth";
 import { isDemoSession } from "@/lib/demo-session";
+import { isOwnAppUserAgent } from "@/lib/native-app";
 import { homePath } from "@/lib/prefs";
-import { LandingHomeClient } from "@/components/landing-home/landing-home-client";
+import { LandingHome } from "@/components/landing-home/home";
 import { HomeJsonLd } from "@/components/seo/home-json-ld";
 
 const TITLE = "Repair Shop Software: Tickets, POS, Stock | Repairs helper";
@@ -23,7 +25,7 @@ export const metadata: Metadata = {
     url: "/",
     images: [
       {
-        url: "/marketing/repair-shop-software-husky-og.png",
+        url: "/marketing/repair-shop-software-share.png",
         width: 1200,
         height: 630,
         alt: "Repairs helper: repair shop software for check-in, the bench and pickup",
@@ -34,7 +36,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: ["/marketing/repair-shop-software-husky-og.png"],
+    images: ["/marketing/repair-shop-software-share.png"],
   },
   alternates: { canonical: "/" },
 };
@@ -50,12 +52,14 @@ export const metadata: Metadata = {
 export default async function RootPage() {
   const session = await getSession();
   if (session && !(await isDemoSession(session))) redirect(await homePath());
+  // Inside the phone and desktop apps a signed-out person gets Sign in, not the website.
+  if (isOwnAppUserAgent((await headers()).get("user-agent"))) redirect("/login");
 
   return (
     <>
       {/* WebSite, the operator (Organization) and the product with its real $0 offer. */}
       <HomeJsonLd />
-      <LandingHomeClient year={new Date().getFullYear()} />
+      <LandingHome year={new Date().getFullYear()} />
     </>
   );
 }

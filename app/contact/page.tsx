@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Mail } from "lucide-react";
 
 import { Band, ClosingCta, FaqSection, PageHero, Related } from "@/components/marketing/parts";
-import { PAGE_VISUALS } from "@/components/marketing/visuals";
 import { COMPARE_LINK, PRICING_LINK } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -62,9 +61,7 @@ export default function ContactPage() {
     <MarketingShell>
       <JsonLd data={[breadcrumbSchema(TRAIL), organizationSchema(), faqSchema(FAQS)]} />
       <PageHero
-        visual={PAGE_VISUALS.contact}
         trail={TRAIL}
-        eyebrow="Contact"
         title="Contact Repairs helper"
         lede={
           <p>
@@ -78,9 +75,9 @@ export default function ContactPage() {
       />
 
       <Band id="routes" tone="tray" title="What can we help with?">
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-x-12 gap-y-9 md:grid-cols-2">
           {ROUTES.map((route) => (
-            <li key={route.title} className="flex flex-col rounded-2xl bg-white p-6">
+            <li key={route.title} className="flex flex-col border-t border-neutral-300 pt-5">
               <h3 className="text-[19px] font-semibold tracking-tight text-neutral-900">{route.title}</h3>
               <p className="mt-2 flex-1 text-[15px] leading-relaxed text-neutral-700">{route.body}</p>
               {route.action.href.startsWith("mailto:") ? (

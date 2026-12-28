@@ -409,7 +409,7 @@ function ProviderCatalogCard({
           <Chip>Charge currency: {config.currency.toUpperCase()}</Chip>
         </div>
 
-        <div className="grid gap-2.5 md:grid-cols-2">
+        <div className="grid gap-x-8 gap-y-5 md:grid-cols-2">
           {visibleProviders.map((provider) => (
             <ProviderOption
               key={provider.id}
@@ -421,7 +421,7 @@ function ProviderCatalogCard({
           ))}
         </div>
 
-        {availableOnly ? null : <details className="rounded-lg border border-border bg-surface-hover px-4">
+        {availableOnly ? null : <details className="border-t border-border">
           <summary className="cursor-pointer py-3.5 text-[14px] font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
             Manual and API-key gateways
           </summary>
@@ -568,7 +568,7 @@ function ProviderOption({
     connectionConfigured;
 
   return (
-    <div className="flex min-w-0 flex-col justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-3.5">
+    <div className="flex min-w-0 flex-col justify-between gap-3 border-t border-border pt-4">
       <div className="flex min-w-0 flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
@@ -674,7 +674,7 @@ function SquareTerminalRow({ device }: { device: SquareTerminalDevice }) {
           : "Status unavailable";
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-hover px-4 py-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
       <div className="flex min-w-0 flex-col gap-1">
         <span className="truncate text-[14.5px] font-bold text-foreground">{device.name}</span>
         <span className="text-[14px] text-muted-foreground">Square Terminal</span>
@@ -739,7 +739,7 @@ function SquareTerminalPairingDialog({
         </DialogHeader>
 
         {pairing ? (
-          <div className="flex flex-col items-center gap-2 rounded-lg border border-border bg-surface-hover px-4 py-6 text-center">
+          <div className="flex flex-col items-center gap-2 rounded-lg bg-surface-hover px-4 py-6 text-center">
             <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Pairing code
             </span>
@@ -1283,7 +1283,7 @@ function GettingPaidCard({
 
 function Amount({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col gap-1 rounded-lg border border-border bg-surface-hover px-4 py-3">
+    <div className="flex flex-col gap-1 border-t border-border pt-3">
       <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         {label}
       </span>
@@ -1348,7 +1348,7 @@ function SetupRow({
  */
 function ManualFallback({ config }: { config: PaymentsTabConfig }) {
   return (
-    <details className="rounded-lg border border-border bg-surface-hover px-4">
+    <details className="border-t border-border">
       <summary className="cursor-pointer py-3.5 text-[14px] font-semibold text-foreground">
         Set it up by hand (for whoever runs this server)
       </summary>
@@ -1357,7 +1357,7 @@ function ManualFallback({ config }: { config: PaymentsTabConfig }) {
           In the Stripe dashboard, under Developers → Webhooks, add an endpoint
           pointing at:
         </p>
-        <code className="w-fit break-all rounded-md bg-surface px-3 py-2 font-mono text-[14px] text-foreground">
+        <code className="w-fit break-all rounded-md bg-surface-hover px-3 py-2 font-mono text-[14px] text-foreground">
           {config.address.url}
         </code>
         <p className="text-[14px] leading-relaxed text-muted-foreground">
@@ -1567,7 +1567,7 @@ function ReaderRow({
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-hover px-4 py-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
       <div className="flex min-w-0 flex-col gap-1">
         <span className="flex flex-wrap items-center gap-2 text-[14.5px] font-bold text-foreground">
           {reader.label}

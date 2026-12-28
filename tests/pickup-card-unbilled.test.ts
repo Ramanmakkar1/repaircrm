@@ -74,6 +74,14 @@ describe("pickupMoney: an invoice plus charges nobody has billed", () => {
     expect(money.detail).toBe("2 invoices still open · 1 charge not billed yet");
   });
 
+  it("counts logged time nobody has billed, on its own and beside charges", () => {
+    const time = pickupMoney([paidInvoice()], { unbilledTime: true });
+    expect(time.kind).toBe("unbilled");
+    expect(time.label).toBe("Paid, but logged time not billed yet");
+    expect(pickupMoney([paidInvoice()], { unbilledCharges: 1, unbilledTime: true }).label).toBe("Paid, but 1 charge and logged time not billed yet");
+    expect(pickupMoney([], { unbilledTime: true }).detail).toBe("Logged time not billed yet");
+  });
+
   it("reads a no-charge invoice with charges waiting as what it is, not as Nothing owed", () => {
     const money = pickupMoney([invoice({ totalCents: 0, status: "PAID" })], { unbilledCharges: 3 });
     expect(money.kind).toBe("unbilled");
@@ -152,6 +160,12 @@ describe("toPickupCard: the list's details carry an invoice and unbilled charges
     asset: { type: "Phone", make: "Apple", model: "iPhone 13" },
     updatedAt: new Date(2026, 9, 1, 12),
   };
+
+  it("carries logged time from the list's query onto the card", () => {
+    const card = toPickupCard(ticket, { id: "t_1", invoices: [paidInvoice()], _count: { charges: 0, timeEntries: 1 } });
+    expect(card.money.kind).toBe("unbilled");
+    expect(card.unbilledTime).toBe(true);
+  });
 
   it("does not call it paid in full", () => {
     const card = toPickupCard(ticket, { id: "t_1", invoices: [paidInvoice()], _count: { charges: 2 } });

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import type { Prisma } from "@prisma/client";
 
 import { audit } from "@/lib/audit";
-import { requireUser } from "@/lib/auth";
+import { requireMoneyUser } from "@/lib/money-guard";
 import { findOrCreateQuickCustomer, readQuickCustomer } from "@/lib/customers/quick-add";
 import {
   BULK_SEND_LIMIT,
@@ -22,16 +22,11 @@ import { formatCents, parseCents } from "@/lib/money";
 import { warrantyDaysByProduct } from "@/lib/warranty";
 import {
   chargeCardOnFile,
-  createInvoiceCheckout,
   createStripeRefund,
   markRefundStatus,
-  paymentsLive,
   recordTerminalPayment,
 } from "@/lib/payments";
-import {
-  createSquareInvoicePaymentLink,
-  squareConnectionStatus,
-} from "@/lib/payments/square";
+import { createInvoicePaymentLink, takesOnlinePayments } from "@/lib/payments/invoice-link";
 import {
   PAYMENT_METHODS,
   recordPayment,
@@ -199,7 +194,7 @@ export async function createInvoiceAction(
   _state: FormState,
   formData: FormData
 ): Promise<FormState> {
-  const { shopId, userId } = await requireUser();
+  const { shopId, userId } = await requireMoneyUser();
 
   // Lines are checked BEFORE a new customer is saved, so a form that bounces
   // on a bad line never leaves a half-made customer behind.
@@ -298,7 +293,7 @@ export async function updateInvoiceAction(
   _state: FormState,
   formData: FormData
 ): Promise<FormState> {
-  const { shopId, userId } = await requireUser();
+  const { shopId, userId } = await requireMoneyUser();
 
   const id = String(formData.get("id") ?? "");
   const invoice = await db.invoice.findFirst({
@@ -384,7 +379,7 @@ export async function takePaymentAction(
   _state: FormState,
   formData: FormData
 ): Promise<FormState> {
-  const { shopId, userId } = await requireUser();
+  const { shopId, userId } = await requireMoneyUser();
 
   const method = String(formData.get("method") ?? "CARD").toUpperCase();
   if (method !== "SPLIT" && !PAYMENT_METHODS.includes(method as PaymentMethodName)) {
@@ -473,7 +468,7 @@ export async function refundInvoiceAction(
   // Refunds move money out of the shop. Front desk does it all day at the
   // counter; techs have no business doing it. OWNER included so the shop owner
   // is never locked out of their own till.
-  const { shopId, userId, role } = await requireUser();
+  const { shopId, userId, role } = await requireMoneyUser();
   if (role !== "OWNER" && role !== "FRONT_DESK") {
     return formError("Only an owner or front desk can issue a refund.");
   }
@@ -730,7 +725,7 @@ export async function refundInvoiceAction(
 export async function chargeCardOnFileAction(
   invoiceId: string,
 ): Promise<{ ok: true; message: string } | { ok: false; error: string }> {
-  const { shopId, userId, role } = await requireUser();
+  const { shopId, userId, role } = await requireMoneyUser();
   if (role !== "OWNER" && role !== "FRONT_DESK") {
     return { ok: false, error: "Only an owner or front desk can take a payment." };
   }
@@ -779,7 +774,7 @@ export async function recordTerminalPaymentAction(
   invoiceId: string,
   paymentIntentId: string,
 ): Promise<{ ok: true; message: string } | { ok: false; error: string }> {
-  const { shopId, userId } = await requireUser();
+  const { shopId, userId } = await requireMoneyUser();
 
   const result = await recordTerminalPayment({
     shopId,
@@ -814,7 +809,7 @@ export async function recordTerminalPaymentAction(
  * exactly the same delivery core, so the two paths cannot drift.
  */
 export async function markInvoiceSentAction(formData: FormData): Promise<void> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   const id = String(formData.get("id") ?? "");
   const invoice = await loadInvoiceForSend(shopId, id);
@@ -833,7 +828,7 @@ export async function markInvoiceSentAction(formData: FormData): Promise<void> {
 
 export async function voidInvoiceAction(formData: FormData): Promise<void> {
   // Voiding erases a receivable, so it is an owner-level act.
-  const { shopId, userId, role } = await requireUser();
+  const { shopId, userId, role } = await requireMoneyUser();
   if (role !== "OWNER") return;
 
   const id = String(formData.get("id") ?? "");
@@ -907,7 +902,7 @@ export async function saveInvoiceSignatureAction(
   _state: FormState,
   formData: FormData
 ): Promise<FormState> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   const id = String(formData.get("id") ?? "");
   const signature = String(formData.get("signature") ?? "");
@@ -1049,10 +1044,10 @@ function unreachableReason(
  * The preview and the send path both call this, so "pay online" appears in the
  * preview exactly when it will appear in the customer's inbox. `payOnline` is
  * handed to lib/comms as `linkTargetsInvoice`, which can only ever raise the
- * flag for a link that already carries an invoiceId, and `paymentsLive()` is
- * still checked on the way through.
+ * flag for a link that already carries an invoiceId, and the provider is still
+ * checked on the way through.
  */
-function composeInvoiceMessage(invoice: InvoiceForSend, input: SendRequest) {
+function composeInvoiceMessage(invoice: InvoiceForSend, input: SendRequest, online: boolean) {
   const totals = refundAwareTotals(
     invoice.lines,
     invoice.taxRateBps,
@@ -1079,7 +1074,7 @@ function composeInvoiceMessage(invoice: InvoiceForSend, input: SendRequest) {
   // "Pay this invoice online" button that lands on a settled invoice is a
   // support call waiting to happen.
   const payOnline =
-    paymentsLive() && invoice.status !== "VOID" && totals.balanceCents > 0;
+    online && invoice.status !== "VOID" && totals.balanceCents > 0;
 
   return { totals, message, payOnline };
 }
@@ -1090,7 +1085,7 @@ async function deliverInvoice(
   invoice: InvoiceForSend,
   input: SendRequest
 ): Promise<{ outcomes: SendChannelOutcome[]; statusChanged: boolean; status: string }> {
-  const { message, payOnline, totals } = composeInvoiceMessage(invoice, input);
+  const { message, payOnline, totals } = composeInvoiceMessage(invoice, input, await takesOnlinePayments(shopId));
 
   const outcomes: SendChannelOutcome[] = [];
   const emailTo = (input.emailTo ?? "").trim();
@@ -1169,12 +1164,12 @@ async function deliverInvoice(
 export async function previewInvoiceSendAction(
   input: SendRequest
 ): Promise<SendPreviewState> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   const invoice = await loadInvoiceForSend(shopId, String(input.id ?? ""));
   if (!invoice) return { ok: false, error: "That invoice no longer exists." };
 
-  const { message, payOnline } = composeInvoiceMessage(invoice, input);
+  const { message, payOnline } = composeInvoiceMessage(invoice, input, await takesOnlinePayments(shopId));
 
   const email = renderEmail({
     shopName: invoice.shop.name,
@@ -1206,7 +1201,7 @@ export async function previewInvoiceSendAction(
 export async function sendInvoiceAction(
   input: SendRequest
 ): Promise<SendResultState> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   if (!input.email && !input.sms) {
     return { ok: false, error: "Pick at least one way to send this." };
@@ -1253,19 +1248,9 @@ export async function sendInvoiceAction(
 export async function invoicePaymentLinkAction(
   invoiceId: string
 ): Promise<{ ok: true; url: string } | { ok: false; reason: string }> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
-  if (paymentsLive()) {
-    const result = await createInvoiceCheckout(String(invoiceId ?? ""), { shopId });
-    return result.ok
-      ? { ok: true, url: result.url }
-      : { ok: false, reason: result.reason };
-  }
-  const square = await squareConnectionStatus(shopId);
-  if (square.connected) {
-    return createSquareInvoicePaymentLink({ shopId, invoiceId: String(invoiceId ?? "") });
-  }
-  return { ok: false, reason: "Connect Stripe or Square before creating a payment link." };
+  return createInvoicePaymentLink({ shopId, invoiceId: String(invoiceId ?? "") });
 }
 
 // ---------------------------------------------------------------------------
@@ -1283,7 +1268,7 @@ export async function invoicePaymentLinkAction(
 export async function emailInvoiceReceiptAction(
   invoiceId: string
 ): Promise<{ ok: boolean; message: string }> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   const invoice = await loadInvoiceForSend(shopId, String(invoiceId ?? ""));
   if (!invoice) return { ok: false, message: "That invoice no longer exists." };
@@ -1391,7 +1376,7 @@ function revalidateInvoiceList(): void {
 export async function bulkSendInvoicesAction(
   invoiceIds: string[],
 ): Promise<BulkResult> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   const parsed = bulkIds(invoiceIds, BULK_SEND_LIMIT);
   if (!parsed.ok) return parsed;
@@ -1463,7 +1448,7 @@ export async function bulkSendInvoicesAction(
 export async function bulkMarkInvoicesSentAction(
   invoiceIds: string[],
 ): Promise<BulkResult> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   const parsed = bulkIds(invoiceIds);
   if (!parsed.ok) return parsed;

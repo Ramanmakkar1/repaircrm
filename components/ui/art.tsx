@@ -220,7 +220,7 @@ const HOME_PICTURES = new Set([
 export function pictureSrc(src: string | null | undefined): string | null {
   const value = src?.trim();
   if (!value) return null;
-  // Device families come from the 3D set; everything else keeps its picture.
+  // A device family has one photo; everything else keeps its picture.
   const device = deviceArt(value);
   if (device) return device;
   if (value.startsWith("/")) return value;

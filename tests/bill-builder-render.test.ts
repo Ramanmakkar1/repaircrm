@@ -200,7 +200,7 @@ describe("new estimate, Easy mode", () => {
 
 describe("the stepper", () => {
   const ctx = ctxFor("invoice");
-  it("never locks a step, shows a tick and the choice once done, and marks the current one by aria-current as well as fill", () => {
+  it("never locks a step, shows a tick and the choice once done, and marks the current one by aria-current as well as strong ink", () => {
     const state = lineState();
     const out = renderToStaticMarkup(createElement(BillStepper, { step: 2, statuses: flow.stepStatuses(state, ctx), onStep: noop, label: "Invoice steps" }));
     expect(out).not.toContain("disabled");
@@ -208,7 +208,7 @@ describe("the stepper", () => {
     expect(text(out)).toContain("Amara Nwosu");
     expect(text(out)).toContain("4 items");
     expect(text(out)).toContain("(done)");
-    expect(out).toContain("bg-accent");
+    expect(out).toMatch(/aria-current="step"[^>]*border-brand-ink text-foreground/);
   });
 });
 

@@ -154,7 +154,8 @@ describe("/pos is one till in Easy and Full mode", () => {
     expect(easy).toContain('aria-label="Current sale"');
     expect(easy).toMatch(/<span>Pay<\/span><span[^>]*>\$0\.00<\/span>/);
     // The clutter the till removed: the page title, the drawer strip, the tools row.
-    expect(easy).not.toContain("<h1");
+    // (a screen reader still gets one heading).
+    expect(easy.match(/<h1[^>]*>/g)).toEqual(['<h1 class="sr-only">']);
     expect(easy).not.toContain("Open it with the float in the till before taking cash.");
     expect(easy).not.toContain('aria-label="Everyday tools"');
     expect(easy).not.toContain("Ask your shop assistant");

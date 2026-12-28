@@ -80,13 +80,12 @@ export function MobileNavigation({ role, simple = true }: { role: string; simple
   return <nav aria-label="App navigation" className={cn("grid shrink-0 grid-cols-5 border-t border-border bg-surface pl-[max(.5rem,env(safe-area-inset-left))] pr-[max(.5rem,env(safe-area-inset-right))] pb-[env(safe-area-inset-bottom)] print:hidden", "md:hidden")} data-simple={simple ? "true" : undefined}>
     {tabs.map(({ key, label, href, Icon }) => {
       const active = key === current;
-      // The current tab is shown by shape as well as colour: a bar on top and a heavier icon, in both themes.
-      return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={cn("relative flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg text-caption font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", active ? "text-foreground" : "text-muted-foreground")}>
-        {active ? <span aria-hidden className="absolute inset-x-4 top-0 h-[3px] rounded-full bg-current" /> : null}
-        <Icon className="size-6" strokeWidth={active ? 2.75 : 2} aria-hidden />
+      // The current tab: brand-blue words and a filled, heavier icon, so it is shape as well as colour.
+      return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={cn("relative flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-lg text-caption font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", active ? "text-brand-ink" : "text-muted-foreground")}>
+        <Icon className={cn("size-6", active && "[fill-opacity:0.2] [stroke-width:2.3]")} fill={active ? "currentColor" : "none"} aria-hidden />
         {label}
       </Link>;
     })}
-    <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SHOP_ASSISTANT))} aria-haspopup="dialog" className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg text-caption font-semibold text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><AudioLines className="size-6" aria-hidden />Ask</button>
+    <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SHOP_ASSISTANT))} aria-haspopup="dialog" className="flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-lg text-caption font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><AudioLines className="size-6" aria-hidden />Ask</button>
   </nav>;
 }

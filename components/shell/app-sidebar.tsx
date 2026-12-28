@@ -3,23 +3,28 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ChevronsUpDown } from "lucide-react";
 import { RepairPilotMark } from "@/components/brand/repairpilot";
 import { useShopProfile } from "@/components/shop-profile/shop-profile-provider";
 import { cn } from "@/components/ui/cn";
 import type { LucideIcon } from "@/components/ui/icons";
+import { countLabel } from "@/components/counter/attention";
 import { railCurrent } from "./app-rail";
+import { useAttention } from "./attention-provider";
 import { LocationSwitcher, type SwitcherLocation } from "./location-switcher";
 import { activeCoreHref, tillRail, type RailItem } from "./rail-items";
 
 /**
  * The app's one menu from `md` (a phone has the bottom tab bar instead).
  *
- * A white strip down the left, divided from the page by its hairline. On a
+ * A cool grey strip down the left, one quiet step off the white page. On a
  * computer screen (from `xl`, 1280px) it is a 240px sidebar: the brand at the
  * top, Home and each place as an icon and its name on one 40px row, and the
  * branch, Settings and who is signed in at the foot. On a counter tablet
  * (`md` to `xl`) it folds to a 104px rail, each place an icon over its name.
- * The place you are on is the one black row.
+ * The place you are on is a darker tint with strong ink, so the one black
+ * thing on a screen stays its primary button. Branch and staff are one block at
+ * the foot: which shop, who is working.
  *
  * No count badges on places: counts live where the work is (the Ready for
  * pickup tab, the Repairs tabs) and the bell. TECH never gets a money place
@@ -63,7 +68,7 @@ export function AppSidebar({
         aria-label="Repairs helper: home"
         className="mb-3 flex shrink-0 items-center gap-3 self-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:mb-4 xl:self-stretch xl:px-1.5 xl:py-0.5"
       >
-        <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface xl:size-9 xl:rounded-lg">
+        <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl xl:size-9 xl:rounded-lg">
           <RepairPilotMark className="size-10 xl:size-8" />
         </span>
         {/* The product's own brand (the husky and the Repairs helper wordmark), the same in every shop. */}
@@ -82,12 +87,13 @@ export function AppSidebar({
       </ul>
 
       <div className="mt-auto flex w-full flex-col gap-1 pt-4 xl:gap-0.5">
+        <Place item={settings} active={current === settings.href} />
+        <div className="flex w-full flex-col xl:mt-2 xl:divide-y xl:divide-border xl:overflow-hidden xl:rounded-lg xl:border xl:border-border xl:bg-surface">
         {locations.length > 1 ? (
-          <div className="mb-2 hidden xl:block">
+          <div className="hidden xl:block">
             <LocationSwitcher locations={locations} currentId={currentLocationId} tone="rail" />
           </div>
         ) : null}
-        <Place item={settings} active={current === settings.href} />
         <Link
           href="/staff-switch"
           title="Switch staff"
@@ -95,10 +101,10 @@ export function AppSidebar({
           className={cn(
             "flex w-full items-center rounded-xl text-rail-foreground transition-colors hover:bg-rail-hover hover:text-rail-foreground-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             "h-[60px] flex-col justify-center gap-1 text-caption font-semibold",
-            "xl:mt-2 xl:h-12 xl:flex-row xl:justify-start xl:gap-3 xl:rounded-lg xl:px-2 xl:text-left",
+            "xl:h-12 xl:flex-row xl:justify-start xl:gap-2.5 xl:rounded-none xl:px-2.5 xl:text-left xl:focus-visible:ring-inset",
           )}
         >
-          <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-rail-hover text-caption font-bold text-rail-foreground-strong xl:size-8">
+          <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-avatar text-caption font-semibold text-rail-foreground-strong">
             {initials(userName)}
           </span>
           <span className="xl:hidden">Switch</span>
@@ -106,7 +112,9 @@ export function AppSidebar({
             <span className="truncate text-label font-semibold leading-tight text-rail-foreground-strong">{userName || "Signed in"}</span>
             <span className="truncate text-caption font-normal leading-tight">Switch staff</span>
           </span>
+          <ChevronsUpDown aria-hidden className="hidden size-4 shrink-0 xl:block" />
         </Link>
+        </div>
       </div>
     </nav>
   );
@@ -123,6 +131,7 @@ function initials(name?: string): string {
 function Place({ item, active }: { item: RailItem; active: boolean }) {
   const Icon: LucideIcon = item.icon;
   const short = item.shortLabel ?? item.label;
+  const waiting = useAttention()?.items.find((entry) => entry.key === item.count)?.count ?? 0;
   return (
     <Link
       href={item.href}
@@ -130,16 +139,16 @@ function Place({ item, active }: { item: RailItem; active: boolean }) {
       aria-current={active ? "page" : undefined}
       title={item.label}
       className={cn(
-        "flex w-full items-center rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "relative flex w-full items-center rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         // Tablet rail: an icon over its name in a 60px block. Slightly tight
         // tracking so the longest name ("Appointments") fits without an ellipsis.
         "h-[60px] flex-col justify-center gap-1 px-1 text-center text-caption font-semibold tracking-tight",
         // Computer sidebar: icon and name on one 40px row.
         "xl:h-10 xl:flex-row xl:justify-start xl:gap-3 xl:rounded-lg xl:px-3 xl:text-left xl:text-sm xl:font-medium xl:tracking-normal",
-        active ? "bg-accent text-accent-foreground" : "text-rail-foreground hover:bg-rail-hover hover:text-rail-foreground-strong",
+        active ? "bg-rail-active text-rail-foreground-strong xl:font-semibold" : "text-rail-foreground hover:bg-rail-hover hover:text-rail-foreground-strong",
       )}
     >
-      <Icon className="size-5.5 shrink-0 xl:size-5" strokeWidth={1.9} aria-hidden />
+      <Icon className="size-5.5 shrink-0 xl:size-5" strokeWidth={active ? 2.2 : 1.8} aria-hidden />
       {short === item.label ? (
         <span className="max-w-full truncate">{item.label}</span>
       ) : (
@@ -148,6 +157,12 @@ function Place({ item, active }: { item: RailItem; active: boolean }) {
           <span className="hidden max-w-full truncate xl:inline">{item.label}</span>
         </>
       )}
+      {waiting > 0 ? (
+        <span className="absolute right-2 top-1.5 rounded-full border border-border-strong bg-surface px-1.5 text-caption font-semibold tabular-nums text-foreground xl:static xl:ml-auto">
+          {countLabel(waiting)}
+          <span className="sr-only"> {waiting === 1 ? "needs" : "need"} a reply</span>
+        </span>
+      ) : null}
     </Link>
   );
 }

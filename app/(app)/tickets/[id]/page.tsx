@@ -9,6 +9,7 @@ import { labourAmountCents, readLabourSettings, roundSecondsUp } from "@/lib/lab
 import { activeLocations } from "@/lib/location";
 import { calcTotals, formatCents } from "@/lib/money";
 import { canSeeMoney } from "@/lib/money-access";
+import { IMPORT_TOTAL_NOTE } from "@/lib/imported-repairs";
 import { canManageSavedReplies } from "@/lib/saved-replies-access";
 import { smsDriverName } from "@/lib/comms/config";
 import { customerWarranties } from "@/lib/warranty";
@@ -227,6 +228,9 @@ export default async function TicketDetailPage({
         select: { id: true, number: true, status: true },
       },
       comments: {
+        // What the old system charged is money, so technicians don't get that note.
+        // (Spelled with the null: "not X" alone would also drop notes with no type.)
+        where: showMoney ? undefined : { OR: [{ updateType: null }, { updateType: { not: IMPORT_TOTAL_NOTE } }] },
         orderBy: { createdAt: "desc" },
         select: {
           id: true,
@@ -839,7 +843,8 @@ export default async function TicketDetailPage({
                 photoId={intakePhotoId(ticket.attachments)}
                 status={
                   <>
-                    <LiveStatusBadge status={ticket.status} className="py-1 text-label" />
+                    {/* A phone says it in large words on the progress line right below. */}
+                    <LiveStatusBadge status={ticket.status} className="py-1 text-label max-sm:hidden" />
                     {handedOver ? (
                       <PickupActions ticketId={ticket.id} isReady={isReadyForPickup(ticket.status)} pickedUp />
                     ) : null}
@@ -1148,11 +1153,7 @@ export default async function TicketDetailPage({
         />
 
         {/* ---------------------------------------------------------- progress */}
-        <Card>
-          <CardContent className="px-5 py-6">
-            <LiveStatusProgress statuses={statuses} current={ticket.status} visited={visitedStatuses} />
-          </CardContent>
-        </Card>
+        <LiveStatusProgress statuses={statuses} current={ticket.status} visited={visitedStatuses} />
 
         {/* ------------------------------------------------------------- body */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
@@ -1253,11 +1254,11 @@ function Fact({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1">
+    <dl className="flex min-w-0 flex-col gap-1">
       <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd title={title} className="truncate text-base text-foreground">
         {children}
       </dd>
-    </div>
+    </dl>
   );
 }

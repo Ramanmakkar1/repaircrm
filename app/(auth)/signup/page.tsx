@@ -32,14 +32,11 @@ export default async function SignupPage({
   return (
     <>
       <div className="mb-7 space-y-1.5 short-laptop:mb-3">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        <h1 className="auth-title">
           Create your shop
         </h1>
         <p className="text-body text-muted-foreground short-laptop:hidden">
-          It sets up your shop and makes you the owner; you can add your team after.
-        </p>
-        <p className="pt-1 text-sm font-semibold text-(--site-accent-ink)">
-          Free during the beta · No credit card
+          Free during the beta. No credit card. You can add your team after.
         </p>
       </div>
 
@@ -49,7 +46,7 @@ export default async function SignupPage({
         <>
           {/* Creates the same Shop + Main location + OWNER a password signup
               does, then lands on the same /setup wizard. */}
-          <GoogleButton intent="signup" className="rounded-full" />
+          <GoogleButton intent="signup" />
           <AuthDivider label="or sign up with email" />
         </>
       ) : null}

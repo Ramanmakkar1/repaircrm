@@ -1,10 +1,6 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-
 import { COMPARE_PAGES } from "@/components/marketing/content/compare";
 import { VERSUS } from "@/components/marketing/content/versus";
-import { Band, ClosingCta, FaqSection, HeroActions, Note, PageHero, PointGrid, Related } from "@/components/marketing/parts";
-import { PAGE_VISUALS } from "@/components/marketing/visuals";
+import { Band, ClosingCta, FaqSection, HeroActions, Note, PageHero, PageRow, PointGrid, Related } from "@/components/marketing/parts";
 import { CONTACT_LINK, PRICING_LINK } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -52,7 +48,7 @@ const FAQS = [
   },
   {
     q: "Can I move my data from another repair system?",
-    a: "Customers and products can be imported into Repairs helper from a spreadsheet or CSV export. Repair history cannot be migrated in one step yet.",
+    a: "Customers, products and past repairs can be imported into Repairs helper from spreadsheet or CSV exports. Past invoices, payments and photos don't move across.",
   },
 ];
 
@@ -76,9 +72,7 @@ export default function CompareIndexPage() {
     <MarketingShell>
       <JsonLd data={[breadcrumbSchema(TRAIL), faqSchema(FAQS)]} />
       <PageHero
-        visual={PAGE_VISUALS.compare}
         trail={TRAIL}
-        eyebrow="Compare"
         title="Repair shop software, compared side by side"
         lede={
           <p>
@@ -92,20 +86,10 @@ export default function CompareIndexPage() {
       </PageHero>
 
       <Band id="comparisons" tone="tray" title="Comparisons">
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="border-t border-neutral-300">
           {CARDS.map((card) => (
             <li key={card.href}>
-              <Link
-                href={card.href}
-                className="group flex h-full flex-col rounded-2xl bg-white p-6 transition-shadow hover:shadow-md"
-              >
-                <h3 className="flex items-center gap-2 text-[19px] font-semibold tracking-tight text-neutral-900">
-                  {card.title}
-                  <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                </h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-neutral-700">{card.summary}</p>
-                <p className="mt-3 text-[13px] text-neutral-600">Checked {formatLongDate(card.checked)}</p>
-              </Link>
+              <PageRow href={card.href} title={card.title} body={card.summary} meta={`Checked ${formatLongDate(card.checked)}`} />
             </li>
           ))}
         </ul>

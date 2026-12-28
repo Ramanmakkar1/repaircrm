@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { CircleCheck, Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { MetaChip } from "@/components/ui/record-card";
 import type { NeedsYouRow } from "@/lib/dashboard/logic";
 import { SectionTitle } from "./panel";
 import { RowVisual } from "./thumbs";
-import { HOME_ART } from "@/components/counter/home-art";
 
 /**
  * "Needs you now": the few things most worth doing right now, ranked, each one
@@ -33,11 +32,11 @@ export function NeedsYouSection({ rows, candidates }: { rows: readonly NeedsYouR
 
 export function NeedsYouList({ rows }: { rows: readonly NeedsYouRow[] }) {
   return (
-    <ul className="grid gap-3 lg:grid-cols-2">
+    <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
       {rows.map((row) => (
-        <li key={row.key} className="grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 rounded-xl border border-border bg-surface px-3.5 py-3 sm:grid-cols-[2.75rem_minmax(0,1fr)_auto]">
+        <li key={row.key} className="grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 px-4 py-3 sm:grid-cols-[2.75rem_minmax(0,1fr)_auto]">
           <RowVisual visual={row.visual} className="size-11" />
-          <div className="flex min-w-0 flex-col items-start gap-1">
+          <div className="flex min-w-0 flex-col items-start gap-0.5">
             <MetaChip>{row.tag}</MetaChip>
             <p className="text-sm font-medium leading-snug">{row.sentence}</p>
           </div>
@@ -53,8 +52,7 @@ export function NeedsYouList({ rows }: { rows: readonly NeedsYouRow[] }) {
 export function AllCaughtUp() {
   return (
     <div className="flex flex-col items-center gap-4 rounded-xl border border-border bg-surface px-5 py-5 text-center sm:flex-row sm:text-left">
-      {/* eslint-disable-next-line @next/next/no-img-element -- a tiny pre-sized WebP, decorative */}
-      <img src={HOME_ART.allClear} alt="" width={64} height={64} decoding="async" className="size-16 shrink-0 object-contain" />
+      <CircleCheck aria-hidden className="size-7 shrink-0 text-status-resolved-fg" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="text-body font-semibold">You are all caught up</p>
         <p className="text-sm text-muted-foreground">Nothing is late, waiting for a reply, unpaid or running out. A good moment to check in the next device.</p>

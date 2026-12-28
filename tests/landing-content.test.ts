@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 // next/font only works inside the Next compiler; the page only needs the class names.
 vi.mock("@/components/landing/fonts", () => ({
-  manrope: { className: "font-manrope", variable: "var-manrope" },
+  siteFont: { className: "font-siteFont", variable: "var-siteFont" },
 }));
 
 const { FAQS, Faq } = await import("@/components/landing/faq");

@@ -4,7 +4,6 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowRight, Search, TriangleAlert } from "lucide-react";
 
 import { mergeCustomersAction } from "@/app/(app)/customers/actions";
-import { HOME_ART } from "@/components/counter/home-art";
 import { customerLabel, fullName } from "@/components/customers/format";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -206,7 +205,6 @@ async function Candidates({
       {candidates.length === 0 ? (
         <div className="rounded-xl border border-border bg-surface">
           <EmptyState
-            picture={HOME_ART.findCustomer}
             icon={ICONS.customer}
             title={q ? "No other customer matches" : "No likely duplicates"}
             hint="Search by name, phone or email to find the other record."

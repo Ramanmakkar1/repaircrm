@@ -6,25 +6,35 @@ The app serves busy repair counters under normal shop lighting. White surfaces, 
 
 These are the values in `app/globals.css` today; the code is the source of truth and this section follows it.
 
-- **Canvas, rail and cards are all white** (`--background`, `--sidebar-bg`, `--surface` = `#ffffff`). Hairline borders (`--border` `#e3e8ee`, `--border-strong` `#cfd7e3`) separate things; shadows are only for what floats (menus, dialogs, the Ask dock).
-- **One black primary.** `--accent` is `#111111` with white text: the single primary button on a screen, the selected tab or chip, the active rail row. Everything else is outline or soft.
-- **Blue is for small accent text and focus only.** `--accent-soft-foreground` `#0058d6` on `--accent-soft` `#f3f6ff` (5.8:1); `--ring` `#006aff`. No blue buttons in the app.
-- **Text.** `--foreground` `#111214`; `--muted-foreground` `#565a60` (6.6:1 on white); `--faint-foreground` `#686d75` (5.2:1). Danger text `--destructive` `#b91c1c` (6.5:1 on white, 5.3:1 on its soft tint).
+- **Two neutral layers.** The canvas and every panel are white (`--background`, `--surface` = `#ffffff`); the rail is a cool grey a step off it (`--rail-bg` `#f6f7f9`). Hairlines (`--border` `#e3e8ee`, `--border-strong` `#cfd7e3`) separate things; shadows are only for what floats (menus, dialogs, the Ask dock). Dark mode has the same two layers.
+- **One black thing per screen.** `--accent` is `#111111` with white text: the single primary button (and the choice made in a form, like a pickup day). What is *selected* is quiet instead: the active rail row, tab and segment use `--rail-active` / `bg-selected` (`#e2e6ec`) with strong ink, plus `aria-current`.
+- **Lists are rows, not cards.** `RecordGrid` is one panel with a hairline between full-width rows; `RecordCard` is a row. From 768px of *list* width (a container query, so a list in a side column stacks) its parts are columns: who or what, detail, status, facts, then the amount right-aligned in tabular figures, then any action. Narrower, they stack under the title. Pass `null` for an empty cell and leave the prop out when the list has no such column. Leave out a picture that would be the same on every row.
+- **Late is said, not drawn.** Overdue is red words and a small red pill in its column, never a red box round the row.
+- **No card inside a card.** Record headers sit straight on the page. Inside a panel use a hairline, spacing and type weight. Menus of places (Settings, More tools) are `NavGroup` / `NavRow`: a plain heading and one panel of rows. The big picture boxes on Home, POS and the stock groups stay boxes: they are things you pick.
+- **Headers say something.** A page's line under the title is there only when it adds a fact or an instruction ("10 open · 2 ready · 8 late"), not to restate the title. A report with nothing in it is an empty state with a next step, not a chart of zeros.
+- **One blue, the brand's.** `--brand` `#1b46b4`: small links and icons (`--accent-soft-foreground`, 7.3:1 on `--accent-soft`), focus rings, progress lines, the active phone tab (`--brand-ink`, `#8fb0ff` in dark) and the flat band at the top of the phone Home. Never a button in the app.
+- **Type.** Archivo, the brand face, for everything (`--font-sans`), with the device's own face behind it. Figures that line up use `.rf-num` or a table (tabular figures).
+- **Icons.** Lucide only, one weight, set once in `globals.css`. An icon stands plain beside its words: no tinted square round it. 20px in rows and buttons, 24px in the phone's bars, 28px in an empty state.
+- **The phone is an app.** White surfaces on a soft cool grey (`#f2f4f7`); a top bar of plain icons with the shop's name and branch, or a chevron and the name of where Back goes; a tab bar whose current tab is a filled icon with brand-blue words. Home opens on the blue band: the greeting and today's money (owner and front desk only), then New repair and New sale, Needs you as a list, and the picture boxes. In the app shell the phone's own status bar takes the colour of whatever is at the top (`components/native/top-bar.ts`). Tablet and desktop stay white beside the grey rail.
+- **Progress is one line.** Steps of a flow and the states of a repair are segments of one thin blue line with a name under each (`components/ui/step-line.tsx`). A phone shows the repair's status in large words, "Step 5 of 6" and the line; "Change" opens every status in a sheet.
+- **Text.** `--foreground` `#111214`; `--muted-foreground` `#565a60` (6.6:1 on white); `--faint-foreground` `#62676f` (5.7:1). Danger text `--destructive` `#b91c1c` (6.5:1 on white, 5.3:1 on its soft tint).
 - **Status** keeps six hues (new blue, in-progress amber, waiting violet, ready teal, resolved green, overdue red). Each pill is a tint with a darker same-hue word and a dot, and every word is at least 4.5:1 on its tint in light and dark mode. Status always shows its word.
 - **Shape.** Radii 6px (controls), 8px (cards, tables), 12px (dialogs, picture tiles); `rounded-full` only for avatars, dots and count bubbles.
-- **Two densities, one palette.** Easy mode (the default) follows `docs/touch-style-guide.md`: 48px targets, picture tiles, cards instead of tables, the five-tab bar on phones and tablets and a slim rail from 1024px. Full view is the Stripe-like dense mode: tables, a grouped rail from 768px (icons only below 1280px), and 44px targets on touch screens.
-- **Pictures** come from `public/images/{home,products,catalog}`: studio shots on white, and no two tiles on one screen share a picture (`tests/hub-pictures.test.ts`).
+- **Two densities, one palette.** Easy mode (the default) follows `docs/touch-style-guide.md`: 48px targets on touch, picture tiles, roomy rows instead of dense tables. Full view is the dense mode: tables with column heads and bulk actions, and 44px targets on touch screens. Both share one navigation: a tab bar on a phone, a labelled rail from 768px and a 240px sidebar from 1280px, with the branch and the staff switch as one block at its foot.
+- **Pictures** come from `public/images/{home,products,catalog}`: plain studio photos on white, one family for Home, device pickers, repairs, check-in, stock and POS, and no two boxes on one screen share a picture (`tests/hub-pictures.test.ts`). `.rf-photo-frame` softens the white in dark. An empty screen gets a plain icon, not a picture.
 
-## The public homepage
+## The public website
 
-The public homepage takes its organization from the user’s Square and Stripe references. Its centered Manrope hero has paired calls to action above a wide, self-hosted phone-repair film. Manrope provides consistent typography for navigation, product sections and forms. Use Manrope for the hero as well, with bold, compact headlines. Keep headings short, spacing deliberate and the product easy to explore.
+The look comes from the shop itself, not from software marketing.
 
-A dedicated device section shows the actual workspace on tablet and mobile. A keyboard-accessible product explorer connects Counter, repairs, sales, stock and shop overview. Customer drop-off and pickup scenes are clearly illustrative; app screenshots use fictional demo records. Avoid invented dashboards, metrics, reviews and customer claims. The user’s cheerful husky mechanic is the brand identity, with a blue cap brim and wrench. Use its compact head mark in navigation and app icons; the full mascot and wordmark are available as a transparent master.
+- **Bench-mat blue** `#1b46b4` (`--mat`): the hero and closing band as flat, solid colour, and links. White on it is 8:1.
+- **Claim-tag yellow** `#f8cf3b` (`--tag`): only the claim tag and the button that starts a shop. Never decoration.
+- **Ink** `#10151f`, white, and one cool grey `#f3f5f8`. The header is white with an ink button, the footer is ink.
+- **Type.** Archivo for everything, a sign and label face. Headlines use weight 750 at 108% width. One family, no second display font.
+- **Pictures are the product.** Real screens from the demo shop (`public/marketing/screens`), with the phone's own capture on phones. Re-capture them when a screen changes, and move them to a new folder name because `/marketing/*` is cached for a year.
+- **Signature.** The home page follows one repair from check-in to pickup. Its yellow claim tag stays beside the story on wide screens and is ticked as each step passes.
+- **Lists of pages are rows, not card grids.** Page tops are a headline on the left and the explanation on the right.
 
-The homepage (only) uses white, cool neutral (#f4f6f8), dark ink (#111827), and blue (#2563eb). Blue buttons and small text use darker variants for contrast. These colours are scoped to the landing styles and are not the app's tokens. The assistant section uses navy (#13243d). Sections share a continuous page rather than repeated rounded panels. Screenshots remain uncropped and legible.
+Not used: gradients, glows, glass, floating or 3D objects, small capital labels above headings, numbered section labels, icon-in-a-box card grids, invented numbers, reviews or logos. Competitor prices come from `components/marketing/content/compare.ts` and carry the date they were checked.
 
-Landing styles stay scoped under `.site`. Hero height follows its content. The video has a pause control and a responsive poster; reduced motion, data saver and slow connections use the still image. Mobile navigation closes on selection or Escape. Preserve semantic headings, visible focus and the GET email-prefill signup form.
-
-Stock source, license, logo-generation prompt and verification evidence: [landing refresh](docs/square-landing-2026-10-04.md).
-
-Latest husky identity, typography, footer and search copy: [landing refinement](docs/husky-landing-2026-10-04.md).
+Sign-in and customer portal pages share the font and the blue. Inside the phone and desktop apps, sign-in drops the website's menu and footer (`PublicSite inApp`).

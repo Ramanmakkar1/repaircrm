@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Roboto } from "next/font/google";
 
 import { cn } from "@/components/ui/cn";
@@ -81,14 +80,12 @@ export function GoogleButton({
   if (next) params.set("next", next);
 
   return (
-    <Link
-      href={`/api/auth/google/start?${params.toString()}`}
-      prefetch={false}
-      className={cn(GOOGLE_BUTTON, roboto.className, className)}
-    >
+    // A plain <a>, not next/link: the route answers with a redirect to Google, which the
+    // router would first try (and fail) to fetch in the background before going there.
+    <a href={`/api/auth/google/start?${params.toString()}`} className={cn(GOOGLE_BUTTON, roboto.className, className)}>
       <GoogleMark className="size-5" />
       <span className="gsi-button-label">{label}</span>
-    </Link>
+    </a>
   );
 }
 

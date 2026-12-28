@@ -6,12 +6,11 @@ import {
   ClosingCta,
   HeroActions,
   PageHero,
-  PictureCard,
+  PageRow,
   PointGrid,
   Related,
   Shot,
 } from "@/components/marketing/parts";
-import { FEATURE_VISUALS, PAGE_VISUALS, SOFTWARE_VISUALS } from "@/components/marketing/visuals";
 import { COMPARE_LINK, DOWNLOAD_LINK, PRICING_LINK } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -68,9 +67,7 @@ export default function FeaturesIndexPage() {
     <MarketingShell>
       <JsonLd data={breadcrumbSchema(TRAIL)} />
       <PageHero
-        visual={PAGE_VISUALS.features}
         trail={TRAIL}
-        eyebrow="Features"
         title="Repair shop management software, feature by feature"
         lede={
           <p>
@@ -91,10 +88,10 @@ export default function FeaturesIndexPage() {
       </div>
 
       <Band id="main-features" tone="tray" title="The main parts of the app">
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="border-t border-neutral-300">
           {FEATURE_PAGES.map((page) => (
             <li key={page.slug}>
-              <PictureCard href={`/features/${page.slug}`} title={page.name} body={page.summary} visual={FEATURE_VISUALS[page.slug]} />
+              <PageRow href={`/features/${page.slug}`} title={page.name} body={page.summary} />
             </li>
           ))}
         </ul>
@@ -105,10 +102,10 @@ export default function FeaturesIndexPage() {
       </Band>
 
       <Band id="by-shop" tone="tray" title="By type of shop">
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="border-t border-neutral-300">
           {SOFTWARE_PAGES.map((page) => (
             <li key={page.slug}>
-              <PictureCard href={`/software/${page.slug}`} title={page.name} body={page.metaDescription} visual={SOFTWARE_VISUALS[page.slug]} />
+              <PageRow href={`/software/${page.slug}`} title={page.name} body={page.metaDescription} />
             </li>
           ))}
         </ul>

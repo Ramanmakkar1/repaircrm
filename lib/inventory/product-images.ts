@@ -65,7 +65,7 @@ export function productImageKind(product: ProductImageInput): ProductImageKind {
 export function deviceImageSource(text: string): { src: string; label: string; kind: DeviceKind } | null {
   const entry = bestDeviceEntry(text);
   const kind = entry ? DEVICE_KIND[entry.key] : undefined;
-  // The picture is the family's 3D one (same set as Home), never a product photo.
+  // The picture is the family's own photo (the same set as Home), never an exact model.
   return entry && kind ? { src: deviceArt(entry.image) ?? entry.image, label: entry.label, kind } : null;
 }
 

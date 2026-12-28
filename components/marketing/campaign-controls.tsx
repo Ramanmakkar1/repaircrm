@@ -119,8 +119,8 @@ export function CampaignActiveSwitch({
 }
 
 /**
- * The Easy-mode on/off control: the footer row of a campaign card (no top
- * border or top corners of its own, it shares the card's). The whole strip is
+ * The Easy-mode on/off control: beside a campaign's row (a strip
+ * under it on a phone). The whole strip is
  * the tap target (40px with a mouse, 48px under a finger; a bare switch is
  * only 44 x 24), and the words follow the switch the instant it is pressed.
  * The strip is a `<label>`, so pressing anywhere on it presses the switch
@@ -140,7 +140,8 @@ export function CampaignActiveStrip({
   return (
     <label
       className={cn(
-        "flex min-h-10 cursor-pointer items-center justify-between gap-3 rounded-b-xl border border-t-0 border-border bg-surface px-4 py-1.5 pointer-coarse:min-h-12",
+        "flex min-h-10 cursor-pointer items-center justify-between gap-3 border-t border-border px-4 py-1.5 pointer-coarse:min-h-12",
+        "@3xl:w-56 @3xl:shrink-0 @3xl:justify-end @3xl:self-stretch @3xl:border-t-0",
         "transition-colors hover:bg-surface-hover active:bg-surface-hover",
         "focus-within:ring-2 focus-within:ring-ring",
         busy && "cursor-wait opacity-70",

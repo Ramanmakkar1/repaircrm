@@ -18,9 +18,9 @@ import { QuickTile } from "./quick-tile";
  * a portrait tablet there is not room for a name, an email and a 24px phone
  * number on one line, so the number gets a row of its own under them.
  *
- * One panel; the tiles are boxes in it, not cards in cards. No coloured edge.
- * On a phone the black button leaves the panel (`PinnedAction` keeps it above
- * the bottom bar) and the four tiles share one row. The panel is kept tight
+ * It sits straight on the page, no box round it. No coloured edge.
+ * On a phone the black button leaves the header (`PinnedAction` keeps it above
+ * the bottom bar) and the four tiles share one row. The header is kept tight
  * there (the email link keeps its 48px tap area but not its 48px of height),
  * because the summary and the section tabs have to start on the first screen.
  *
@@ -58,7 +58,7 @@ export function CustomerHeader({
   moreMenu: React.ReactNode;
 }) {
   return (
-    <section aria-label="Customer" className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 sm:p-5">
+    <section aria-label="Customer" className="flex flex-col gap-4">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
         <div className="flex min-w-0 items-center gap-4">
           <span className="shrink-0">{visual}</span>
@@ -118,7 +118,7 @@ export function CustomerHeader({
       {/* One row of ordinary buttons from sm (New repair the filled one); four tiles on a phone. Each phone column is
           a quarter of the row but never narrower than its longest word ("appointment"), and a very narrow phone
           (under 360px) puts them two by two instead. */}
-      <div className="grid grid-cols-[repeat(4,minmax(min-content,1fr))] gap-2 border-t border-border pt-4 max-[359px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center">
+      <div className="grid grid-cols-[repeat(4,minmax(min-content,1fr))] gap-2 max-[359px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center">
         <Button className="rounded-lg max-sm:hidden" asChild>
           <Link href={newRepairHref}>
             <ICONS.ticket aria-hidden />

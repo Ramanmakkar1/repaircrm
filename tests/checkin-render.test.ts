@@ -73,10 +73,10 @@ describe("Easy-mode check-in, first paint", () => {
     expect(text(html)).toContain("Just a name or a phone number");
   });
 
-  it("shows the four steps, the current one by aria-current as well as fill", () => {
+  it("shows the four steps, the current one by aria-current as well as strong ink", () => {
     for (const label of ["Customer", "Device", "Problem", "Details"]) expect(text(html)).toContain(label);
     expect(html.match(/aria-current="step"/g)).toHaveLength(1);
-    expect(step(html)).toContain("bg-accent");
+    expect(step(html)).toContain("border-brand-ink text-foreground");
     expect(text(step(html))).toContain("Customer");
   });
 

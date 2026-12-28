@@ -1,6 +1,6 @@
 import { PictureTile } from "@/components/counter/picture-tile";
 import { catalogEntryByKey } from "@/lib/catalog/match";
-import { groupPhoto, type StockGroup } from "@/lib/inventory/groups";
+import { distinctPhotos, groupPhoto, type StockGroup } from "@/lib/inventory/groups";
 import { productImageSource } from "@/lib/inventory/product-images";
 import { groupDetail } from "./easy-lists";
 
@@ -29,7 +29,14 @@ export function groupTiles(
 ): GroupTile[] {
   const picture = (label: string) => productImageSource({ name: label, category: label }).src ?? null;
   const all: StockGroup = { key: "all", label: "All products", ...everything };
-  return [all, ...groups].map((item) => ({
+  const shelves = [all, ...groups];
+  const photos = distinctPhotos(
+    shelves.map((item) => ({
+      label: item.label,
+      photo: groupPhoto(item.key, item.label, (label) => catalogEntryByKey(item.chosenImage)?.image ?? picture(label)),
+    })),
+  );
+  return shelves.map((item, index) => ({
     key: item.key,
     title: item.label,
     detail: groupDetail(
@@ -37,7 +44,7 @@ export function groupTiles(
       item.productIds.length,
       uncounted ? item.productIds.filter((id) => !uncounted.has(id)).length : item.productIds.length,
     ),
-    photo: groupPhoto(item.key, item.label, (label) => catalogEntryByKey(item.chosenImage)?.image ?? picture(label)),
+    photo: photos[index],
     href: hrefFor(item.key),
   }));
 }

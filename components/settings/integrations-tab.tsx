@@ -516,7 +516,7 @@ function AccountCodes({ card }: { card: IntegrationCard }) {
   return (
     <form
       onSubmit={save}
-      className="flex flex-col gap-3 rounded-md border border-border bg-surface-hover/60 p-4"
+      className="flex flex-col gap-3 border-t border-border pt-4"
     >
       <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         Chart of accounts

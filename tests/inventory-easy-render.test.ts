@@ -137,11 +137,12 @@ describe("stock group boxes", () => {
     }
   });
 
-  it("falls back to the parts-organiser picture for a shelf with no picture of its own", () => {
+  it("gives every shelf a picture, and never the same one twice", () => {
     const labour = tiles.find((tile) => tile.title === "Labour");
     const other = tiles.find((tile) => tile.title === "Other items");
     expect(labour?.photo).toBeTruthy();
-    expect(other?.photo).toBe("/images/home/parts-bin.webp");
+    expect(other?.photo).toBeTruthy();
+    expect(new Set(tiles.map((tile) => tile.photo)).size).toBe(tiles.length);
   });
 
   it("renders the same picture boxes as Home, each one a link that opens that group", () => {

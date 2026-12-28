@@ -6,6 +6,8 @@
  * link-local IP literals), no credentials in the URL, a size cap and a timeout.
  */
 
+import { refuseUnlessPublic } from "@/lib/public-address";
+
 import { SupplierError } from "./types";
 
 /** Big enough for a 60,000-line price list; small enough to hold in memory. */
@@ -45,7 +47,7 @@ export function feedUrlProblem(raw: string): string | null {
 export async function fetchFeedText(fetcher: typeof fetch, rawUrl: string): Promise<string> {
   let target = rawUrl.trim();
   for (let hop = 0; hop < 4; hop++) {
-    const problem = feedUrlProblem(target);
+    const problem = feedUrlProblem(target) ?? (await refuseUnlessPublic(target));
     if (problem) throw new SupplierError(problem, "input");
     let response: Response;
     try {

@@ -65,6 +65,7 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = {
   "desktop.paired": "PC app connected",
   "desktop.revoked": "PC app disconnected",
   "ticket.deleted": "Repair deleted",
+  "ticket.imported": "Repairs imported",
   "customer.deleted": "Customer deleted",
   "customer.merged": "Customers merged",
   "invoice.voided": "Invoice voided",

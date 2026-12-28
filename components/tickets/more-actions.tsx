@@ -59,13 +59,14 @@ export function MoreActions({
         type="button"
         variant="outline"
         size="lg"
-        className="w-full px-3.5 sm:w-auto"
+        className="px-3.5 max-sm:size-12 max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:shadow-none"
+        aria-label={label}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
       >
-        <MoreHorizontal aria-hidden />
-        {label}
+        <MoreHorizontal aria-hidden className="max-sm:size-6!" />
+        <span className="max-sm:hidden">{label}</span>
       </Button>
       <div
         id={panelId}

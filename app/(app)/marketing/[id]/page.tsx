@@ -127,7 +127,7 @@ export default async function CampaignDetailPage({
     const recent = campaign.sends.slice(0, 8);
     return (
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
-        <section className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+        <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start gap-3.5">
             {/* The same megaphone chip as the campaign's card in the list. */}
             <IconVisual icon={Megaphone} className="size-10" />
@@ -151,13 +151,13 @@ export default async function CampaignDetailPage({
           </div>
         </section>
 
-        <ul className="grid grid-cols-3 gap-3" aria-label="How it is going">
+        <ul className="grid grid-cols-3 divide-x divide-border border-y border-border py-4" aria-label="How it is going">
           <EasyStat label="Waiting to go" value={tally.scheduled} />
           <EasyStat label="Sent" value={tally.sent} />
           <EasyStat label="Did not send" value={tally.skipped + tally.failed} />
         </ul>
 
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
           <section aria-labelledby="gets-title" className="flex flex-col gap-2">
             <h2 id="gets-title" className="text-[15px] font-semibold">What the customer gets</h2>
             <MessagePreview sms={channel === "SMS"} subject={previewSubject} body={previewBody} />
@@ -172,7 +172,7 @@ export default async function CampaignDetailPage({
                   : "Nobody yet. Turn it on and it starts with the customers who qualify."}
               </p>
             ) : (
-              <ul className="flex flex-col gap-2">
+              <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
                 {recent.map((send) => {
                   const name = customerLabel(send.customer);
                   const bucket = sendBucket(send.status);
@@ -181,9 +181,9 @@ export default async function CampaignDetailPage({
                       <Link
                         href={`/customers/${send.customer.id}`}
                         data-touch-control
-                        className="flex min-h-14 items-center gap-3 rounded-xl border border-border bg-surface px-3 py-2 transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="flex min-h-14 items-center gap-3 px-4 py-2 transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                       >
-                        <InitialsVisual name={name} className="size-11 text-[14px] pointer-coarse:text-base sm:size-11 sm:text-base" />
+                        <InitialsVisual name={name} />
                         <span className="flex min-w-0 flex-1 flex-col">
                           <span className="truncate text-[14px] pointer-coarse:text-base font-semibold">{name}</span>
                           <span className="text-sm text-muted-foreground">
@@ -473,7 +473,7 @@ const SEND_WORDS: Record<SendBucket, string> = {
 
 function EasyStat({ label, value }: { label: string; value: number }) {
   return (
-    <li className="flex flex-col gap-1 rounded-xl border border-border bg-surface p-4">
+    <li className="flex flex-col gap-1 px-4 first:pl-0">
       <span className="rf-num text-2xl font-semibold leading-none">{value}</span>
       <span className="text-body text-muted-foreground">{label}</span>
     </li>

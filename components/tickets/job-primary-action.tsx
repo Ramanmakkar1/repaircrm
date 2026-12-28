@@ -49,6 +49,7 @@ const INLINE = "h-10 px-4 text-[14px] [&_svg]:size-4";
 export function JobPrimaryAction({
   pickedUp,
   unbilled,
+  timeOnly = false,
   customerName,
   invoice,
   invoiceProps,
@@ -64,6 +65,8 @@ export function JobPrimaryAction({
   pickedUp: boolean;
   /** Charges or billable time are still waiting to go on an invoice. */
   unbilled: boolean;
+  /** Only logged time is left to bill, which the till cannot do. */
+  timeOnly?: boolean;
   customerName: string;
   invoice: JobInvoice | null;
   invoiceProps: Omit<InvoiceProps, "trigger" | "label" | "triggerNode">;
@@ -85,7 +88,7 @@ export function JobPrimaryAction({
   const { status } = useJobActions();
   const shopProfile = useShopProfile();
   const counterPosEnabled = counterPos ?? (shopProfile ? shopProfile.profile.enabledModules.counter_pos !== false : true);
-  const actions = jobActions({ status, pickedUp, unbilled, invoice, money, seesMoney, warranty, counterPos: counterPosEnabled });
+  const actions = jobActions({ status, pickedUp, unbilled, timeOnly, invoice, money, seesMoney, warranty, counterPos: counterPosEnabled });
   if (!actions.primary) return null;
 
   const dueCents = jobMoney({ money, invoice }).dueCents;
@@ -107,6 +110,7 @@ export function JobPrimaryAction({
   if (placement === "pinned") {
     return (
       <div className="rf-sticky-bar sm:hidden print:hidden">
+        {primary.hint ? <p className="mb-1.5 text-center text-[13px] leading-snug text-muted-foreground">{primary.hint}</p> : null}
         <ActionButton kind={actions.primary} primary {...buttonProps} />
       </div>
     );

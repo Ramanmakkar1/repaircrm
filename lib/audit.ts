@@ -52,6 +52,7 @@ export type AuditAction =
   | "desktop.paired"
   | "desktop.revoked"
   | "ticket.deleted"
+  | "ticket.imported"
   | "customer.deleted"
   | "customer.merged"
   | "invoice.voided"

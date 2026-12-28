@@ -44,13 +44,47 @@ export function inventoryGroups(products: GroupProduct[]): StockGroup[] {
 }
 
 const GROUP_PHOTOS: Record<string, string> = {
-  all: "/images/products/repair-tools.webp",
+  all: "/images/home/parts-bin.webp",
   "screen-guards": "/images/products/screen-protector.webp",
   batteries: "/images/products/phone-battery.webp",
   screens: "/images/products/display-assembly.webp",
   ports: "/images/products/charging-port.webp",
   charging: "/images/products/charger.webp",
 };
+
+/**
+ * Pictures by what a shop calls a shelf, for the names that say what is on it, then a run of plain
+ * ones for the rest, so no two boxes on the Stock screen look the same.
+ */
+const LABEL_PHOTOS: [RegExp, string][] = [
+  [/labou?r|service|bench/i, "/images/products/repair-tools.webp"],
+  [/input|keyboard|mouse/i, "/images/catalog/keyboard.webp"],
+  [/storage|ssd|hard drive/i, "/images/catalog/ssd-drive.webp"],
+  [/accessor|case/i, "/images/products/clear-case.webp"],
+];
+const SPARE_PHOTOS = [
+  "/images/home/delivery-boxes.webp",
+  "/images/catalog/screw-set.webp",
+  "/images/products/circuit-board.webp",
+  "/images/catalog/usb-hub.webp",
+  "/images/home/toolbox.webp",
+  "/images/catalog/motherboard.webp",
+  "/images/catalog/wall-charger.webp",
+  "/images/catalog/sim-tray.webp",
+  "/images/home/price-tag.webp",
+  "/images/products/camera-module.webp",
+];
+
+/** The photo for each shelf in order, never the same one twice while there is another to give. */
+export function distinctPhotos(shelves: readonly { label: string; photo: string }[]): string[] {
+  const used = new Set<string>();
+  return shelves.map(({ label, photo }) => {
+    const byName = LABEL_PHOTOS.find(([words]) => words.test(label))?.[1];
+    const pick = [photo, byName, ...SPARE_PHOTOS].find((src) => src && !used.has(src)) ?? photo;
+    used.add(pick);
+    return pick;
+  });
+}
 
 /** The parts organiser: the picture for any shelf with no better one ("Parts / Input", a shop's own category). */
 const GENERIC_SHELF_PHOTO = "/images/home/parts-bin.webp";

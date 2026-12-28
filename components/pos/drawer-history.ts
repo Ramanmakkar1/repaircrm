@@ -143,3 +143,13 @@ export function drawerTakings(
   const refundCount = refunds.reduce((sum, row) => sum + row.count, 0);
   return { rows, grossCents, refundCents, refundCount, netCents: grossCents - refundCents };
 }
+
+/**
+ * The branch half of a drawer's money query. Two branches each count their own
+ * till, so a sale in one must not make the other look short. A record with no
+ * branch (made before the shop had any) still counts, and so does everything
+ * when the drawer itself has none.
+ */
+export function drawerBranchWhere(locationId: string | null) {
+  return locationId ? { OR: [{ locationId }, { locationId: null }] } : {};
+}

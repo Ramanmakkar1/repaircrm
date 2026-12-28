@@ -64,7 +64,7 @@ export const OURS = {
   api: "REST API (v1) with per-shop keys, plus signed webhooks for 12 events.",
   devices: "Runs in the browser on phones, tablets and computers, and can be added to the home screen.",
   shipping: "No shipping labels. Built for repairs brought to your counter.",
-  migration: "Import customers and products from CSV yourself, free. Repair history does not move across in one step.",
+  migration: "Import customers, products and past repairs from a spreadsheet yourself, free. Past invoices, payments and photos don't move across.",
   suppliers:
     "MobileSentrix live search (with API access from MobileSentrix), plus searchable price lists from any supplier. Purchase orders are emailed to the supplier as PDF and CSV.",
 } as const;
@@ -96,8 +96,8 @@ export function switchingSteps(competitor: string): { title: string; body: strin
       body: `Keep ${competitor} for the repairs already in progress and check new ones in to Repairs helper, so nothing is half-moved.`,
     },
     {
-      title: "Bring customers and products across",
-      body: `Export your customer and product lists from ${competitor} as spreadsheets where it offers an export, and import them from CSV. Repair history does not move across in one step.`,
+      title: "Bring customers, products and past repairs across",
+      body: `Export your customers, products and past repairs from ${competitor} as spreadsheets where it offers an export, then import each one. You see every row before anything is saved. Past invoices, payments and photos don't move across.`,
     },
     {
       title: "Connect and test payments and messages",
@@ -249,7 +249,7 @@ export const COMPARE_PAGES: ComparePage[] = [
     ],
     theirFit: [
       "RepairShopr lists field jobs, mailed letters in the U.S., a customer map, localization and a large app center with integrations such as Slack, Google Calendar, PayPal and IT management tools. If your business depends on any of those, Repairs helper does not offer them today.",
-      "Repairs helper is also in beta. One-click migration of repair history is not available, and Stripe, Square, email and SMS each need setting up and testing before customers rely on them.",
+      "Repairs helper is also in beta. Past repairs come across from a spreadsheet, but past invoices, payments and photos do not, and Stripe, Square, email and SMS each need setting up and testing before customers rely on them.",
     ],
     faqs: [
       {
@@ -258,7 +258,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       },
       {
         q: "Can I import my data from RepairShopr?",
-        a: "Customers and products can be imported from a spreadsheet or CSV export. Repair history cannot be migrated in one step yet.",
+        a: "Yes, from spreadsheet or CSV exports: customers, products and past repairs, each with a preview before anything is saved. Past invoices, payments and photos don't move across.",
       },
       {
         q: "Where did the RepairShopr details come from?",
@@ -452,7 +452,7 @@ export const COMPARE_PAGES: ComparePage[] = [
     ],
     theirFit: [
       "RepairDesk lists features Repairs helper does not have today: a buyback and trade-in widget, a Mail-in Suite, prepaid PIN sales for US carriers, an AI receptionist and phone system, a shared inbox for Messenger, Google Business and web chat, a longer list of parts supplier integrations than Repairs helper's, and an interface that can be translated into many languages. If your shop depends on any of those, check them first.",
-      "RepairDesk also says it migrates data from other systems for free. Repairs helper is in beta: repair history cannot be migrated in one step, and Stripe, Square, email and SMS each need setting up and testing before customers rely on them.",
+      "RepairDesk also says it migrates data from other systems for free. Repairs helper is in beta: past repairs come across from a spreadsheet, but past invoices, payments and photos do not, and Stripe, Square, email and SMS each need setting up and testing before customers rely on them.",
     ],
     faqs: [
       {
@@ -465,7 +465,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       },
       {
         q: "Can I import my data from RepairDesk?",
-        a: "Customers and products can be imported from a spreadsheet or CSV export. Repair history cannot be migrated in one step yet.",
+        a: "Yes, from spreadsheet or CSV exports: customers, products and past repairs, each with a preview before anything is saved. Past invoices, payments and photos don't move across.",
       },
       {
         q: "Where did the RepairDesk details come from?",
@@ -649,7 +649,7 @@ export const COMPARE_PAGES: ComparePage[] = [
     ],
     theirFit: [
       "Orderry covers more than repair: it is also sold to service businesses such as HVAC and cleaning, and lists field service with on-site payments, payroll with commissions, phone calls through Aircall or Twilio Voice, one inbox for WhatsApp, Instagram and Messenger, online store sync with Shopify and WooCommerce, VIN and IMEI lookups, and native mobile apps. If your business depends on any of those, Repairs helper does not offer them today.",
-      "Repairs helper is in beta: repair history cannot be migrated in one step, and Stripe, Square, email and SMS each need setting up and testing before customers rely on them.",
+      "Repairs helper is in beta: past repairs come across from a spreadsheet, but past invoices, payments and photos do not, and Stripe, Square, email and SMS each need setting up and testing before customers rely on them.",
     ],
     faqs: [
       {
@@ -662,7 +662,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       },
       {
         q: "Can I import my data from Orderry?",
-        a: "Customers and products can be imported from a spreadsheet or CSV export. Repair history cannot be migrated in one step yet.",
+        a: "Yes, from spreadsheet or CSV exports: customers, products and past repairs, each with a preview before anything is saved. Past invoices, payments and photos don't move across.",
       },
       {
         q: "Where did the Orderry details come from?",
@@ -825,7 +825,7 @@ export const COMPARE_PAGES: ComparePage[] = [
     ],
     theirFit: [
       "MyGadgetRepairs lists a lot that Repairs helper does not have today: buyback and trade-in, loan devices, RMA returns, field service, mail-in repairs with courier integrations, an Apple GSX integration, device checks such as CheckMEND, gift cards and loyalty rewards, and many interface languages and currencies. If your shop depends on any of those, check them first.",
-      "Its Free for Life plan also stays free, within its limits of one user, one shop and 25 tickets and invoices a month. Repairs helper is in beta: repair history cannot be migrated in one step, and Stripe, Square, email and SMS each need setting up and testing before customers rely on them.",
+      "Its Free for Life plan also stays free, within its limits of one user, one shop and 25 tickets and invoices a month. Repairs helper is in beta: past repairs come across from a spreadsheet, but past invoices, payments and photos do not, and Stripe, Square, email and SMS each need setting up and testing before customers rely on them.",
     ],
     faqs: [
       {
@@ -838,7 +838,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       },
       {
         q: "Can I import my data from MyGadgetRepairs?",
-        a: "Customers and products can be imported from a spreadsheet or CSV export. Repair history cannot be migrated in one step yet.",
+        a: "Yes, from spreadsheet or CSV exports: customers, products and past repairs, each with a preview before anything is saved. Past invoices, payments and photos don't move across.",
       },
       {
         q: "Where did the MyGadgetRepairs details come from?",
@@ -959,7 +959,7 @@ export const COMPARE_PAGES: ComparePage[] = [
     ],
     theirFit: [
       "RepairCMS is built in Austria and lists much that suits shops in Germany and Austria: prices in euros, e-invoices on every plan, a HelloCash cash register with fiscal compliance for Germany and Austria, Lexware Office accounting and DHL shipping labels. If your shop is in Germany or Austria, or ships repairs by DHL, those count for a lot, and Repairs helper does not offer them.",
-      "RepairCMS also offers paid data migration and setup, a website repair form builder and a B2B Partner Portal for business customers. Repairs helper is in beta: repair history cannot be migrated in one step, and Stripe, Square, email and SMS each need setting up and testing before customers rely on them.",
+      "RepairCMS also offers paid data migration and setup, a website repair form builder and a B2B Partner Portal for business customers. Repairs helper is in beta: past repairs come across from a spreadsheet, but past invoices, payments and photos do not, and Stripe, Square, email and SMS each need setting up and testing before customers rely on them.",
     ],
     faqs: [
       {
@@ -972,7 +972,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       },
       {
         q: "Can I import my data from RepairCMS?",
-        a: "Customers and products can be imported from a spreadsheet or CSV export. Repair history cannot be migrated in one step yet.",
+        a: "Yes, from spreadsheet or CSV exports: customers, products and past repairs, each with a preview before anything is saved. Past invoices, payments and photos don't move across.",
       },
       {
         q: "Where did the RepairCMS details come from?",

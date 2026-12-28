@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { AI_OFF_REASON } from "@/lib/ai/types";
+
 /**
  * The vision driver (lib/ai/vision.ts).
  *
@@ -53,8 +55,7 @@ const IMG = {
 describe("describeImage", () => {
   it("is off by default", async () => {
     const result = await describeImage(IMG);
-    expect(result).toMatchObject({ ok: false });
-    expect(result.ok ? "" : result.reason).toContain("not configured");
+    expect(result).toEqual({ ok: false, reason: AI_OFF_REASON });
   });
 
   it("sends an Anthropic image content block", async () => {

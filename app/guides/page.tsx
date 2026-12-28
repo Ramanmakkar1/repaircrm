@@ -1,6 +1,5 @@
 import { GUIDES } from "@/components/marketing/content/guides";
-import { Band, ClosingCta, PageHero, PictureCard, Related } from "@/components/marketing/parts";
-import { GUIDE_VISUALS, PAGE_VISUALS } from "@/components/marketing/visuals";
+import { Band, ClosingCta, PageHero, PageRow, Related } from "@/components/marketing/parts";
 import { COMPARE_LINK, PRICING_LINK } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -22,9 +21,7 @@ export default function GuidesIndexPage() {
     <MarketingShell>
       <JsonLd data={breadcrumbSchema(TRAIL)} />
       <PageHero
-        visual={PAGE_VISUALS.guides}
         trail={TRAIL}
-        eyebrow="Guides"
         title="Guides for running a repair shop"
         lede={
           <p>
@@ -36,14 +33,13 @@ export default function GuidesIndexPage() {
       />
 
       <Band id="guides" tone="tray" title="All guides">
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="border-t border-neutral-300">
           {GUIDES.map((guide) => (
             <li key={guide.slug}>
-              <PictureCard
+              <PageRow
                 href={`/guides/${guide.slug}`}
                 title={guide.name}
                 body={guide.summary}
-                visual={GUIDE_VISUALS[guide.slug]}
                 meta={
                   <>
                     Updated <time dateTime={guide.updated}>{formatLongDate(guide.updated)}</time>

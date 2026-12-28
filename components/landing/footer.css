@@ -1,28 +1,25 @@
 /*
- * The one website footer (footer.tsx): the dark stage colour the heroes open
- * on, so every public page is bookended the same way. Plain CSS so it reads
- * the same inside .lp-root, .site and .public-site.
+ * The one website footer (footer.tsx), in ink. Plain CSS so it reads the same
+ * inside .hm, .site and .public-site.
  */
 .rh-footer {
   font-family: var(--site-font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  background:
-    radial-gradient(60% 80% at 85% 0%, rgb(37 99 235 / 0.16), transparent 70%),
-    #070b16;
+  background: #10151f;
   color: #cbd5e1;
-  border-top: 1px solid rgb(148 163 184 / 0.14);
+  border-top: 0;
   margin-top: auto;
 }
 
 .rh-footer-inner {
   width: 100%;
-  max-width: 1240px;
+  max-width: 1280px;
   margin-inline: auto;
   padding: 56px 20px 28px;
 }
 
 @media (min-width: 640px) {
   .rh-footer-inner {
-    padding: 72px 32px 32px;
+    padding: 72px 20px 32px;
   }
 }
 
@@ -48,7 +45,7 @@
 }
 
 .rh-footer-accent {
-  color: #60a5fa;
+  color: #8fb0ff;
 }
 
 .rh-footer-tagline {
@@ -75,7 +72,7 @@
   min-height: 44px;
   margin-top: 12px;
   font-weight: 650;
-  color: #93c5fd;
+  color: #8fb0ff;
 }
 
 .rh-footer-cta:hover {
@@ -96,10 +93,9 @@
 
 .rh-footer-links h2 {
   margin-bottom: 8px;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: #f8fafc;
 }
 
@@ -155,7 +151,7 @@
 }
 
 .rh-footer.rh-footer :is(a):focus-visible {
-  outline: 2px solid #93c5fd;
+  outline: 2px solid #8fb0ff;
   outline-offset: 3px;
   border-radius: 6px;
 }

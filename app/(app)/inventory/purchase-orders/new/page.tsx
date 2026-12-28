@@ -18,7 +18,6 @@ import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { PRODUCT_IMAGE_SELECT } from "@/lib/inventory/product-images";
 import { readUiPrefs } from "@/lib/prefs";
-import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata: Metadata = { title: "New order · Repairs helper" };
 
@@ -78,7 +77,6 @@ export default async function NewPurchaseOrderPage({
   const empty = (
     <Card className="mt-4">
       <EmptyState
-        picture={HOME_ART.suppliers}
         icon={ICONS.vendor}
         title={easy ? "Add a supplier first" : "No active vendors"}
         hint={
@@ -99,7 +97,7 @@ export default async function NewPurchaseOrderPage({
   );
 
   if (easy) {
-    const header = <PageHeader title="New order" description="Choose the supplier, tap what you need, then place the order." />;
+    const header = <PageHeader title="New order" />;
     return (
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-1">
         {vendors.length === 0 ? (

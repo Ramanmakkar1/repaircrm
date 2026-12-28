@@ -18,9 +18,8 @@ export type RestockLink = {
 
 /**
  * The way from Stock to buying more, one tap from the Stock list: "Running low",
- * "Orders" and "Suppliers" as a row of compact cards in the same anatomy as the
- * group tiles below (40px icon chip, name and one line, a quiet chevron), so
- * the two rows read as one system. Owners only, like the purchasing pages they open.
+ * "Orders" and "Suppliers" as a row of compact buttons (an icon, the name and
+ * one line). Owners only, like the purchasing pages they open.
  */
 export function RestockRow({ links, className }: { links: RestockLink[]; className?: string }) {
   return (
@@ -33,7 +32,7 @@ export function RestockRow({ links, className }: { links: RestockLink[]; classNa
               data-touch-control
               aria-current={link.current ? "page" : undefined}
               className={cn(
-                "flex min-h-[72px] items-center gap-3 rounded-xl border bg-surface px-4 py-3.5 transition-[border-color,background-color] duration-150",
+                "flex h-full min-h-14 items-center gap-3 rounded-xl border bg-surface px-4 py-2.5 transition-[border-color,background-color] duration-150",
                 "motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 link.current ? "border-accent ring-1 ring-accent" : "border-border hover:border-border-strong hover:bg-surface-hover",
               )}

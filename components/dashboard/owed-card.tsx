@@ -46,7 +46,7 @@ export function OwedCard({ owed, className }: { owed: OwedSection; className?: s
       </div>
 
       {nothingOwed ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface-hover px-3 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="flex items-center gap-2 text-[14px] font-medium text-muted-foreground">
             <CircleCheck className="size-[18px] shrink-0" aria-hidden />
             <span>

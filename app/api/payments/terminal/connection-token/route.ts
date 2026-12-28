@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { requireUser } from "@/lib/auth";
+import { requireMoneyUser } from "@/lib/money-guard";
 import { createConnectionToken } from "@/lib/payments";
 
 /**
@@ -12,8 +12,8 @@ import { createConnectionToken } from "@/lib/payments";
  * of Terminal, and it is why this endpoint exists rather than the register
  * holding a key.
  *
- * `requireUser` is the gate — signed-in staff of any role, because anyone who
- * can work the till can take a card. The shop is read from the session, so the
+ * `requireMoneyUser` is the gate: owners and front desk take cards, a technician
+ * gets a 404 (lib/money-access.ts). The shop is read from the session, so the
  * token is minted against the caller's own connected account and never one
  * named in the request.
  */
@@ -24,7 +24,7 @@ export const runtime = "nodejs";
 const NO_STORE = { "Cache-Control": "no-store" } as const;
 
 export async function POST(): Promise<NextResponse> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   const result = await createConnectionToken(shopId);
   if (!result.ok) {

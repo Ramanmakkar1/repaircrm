@@ -218,7 +218,7 @@ export function CustomerPicker({
                 {disabled ? (
                   <Lock className="size-4 shrink-0 text-muted-foreground" />
                 ) : (
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-hover"><ICONS.customer className="size-5 text-foreground" /></span>
+                  <span className="flex size-6 shrink-0 items-center justify-center"><ICONS.customer className="size-5 text-foreground" /></span>
                 )}
                 <div className="flex min-w-0 flex-col">
                   <span className="truncate text-base font-semibold text-foreground">
@@ -648,7 +648,7 @@ function CustomerChip({
               {disabled ? (
                 <Lock className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               ) : (
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-hover">
+                <span className="flex size-6 shrink-0 items-center justify-center">
                   <ICONS.customer className="size-4 text-foreground" aria-hidden />
                 </span>
               )}

@@ -164,19 +164,60 @@
   :root:not([data-theme="light"]) .rf-photo-frame:not(:has(img)) { background: var(--surface-hover); }
 }
 
+/* Home's picture boxes are large: in Dark their white is taken down further, so six of them never glare. */
+:root[data-theme="dark"] .rf-photo-tile { background: #c9d0da; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rf-photo-tile { background: #c9d0da; } }
+
 /*
- * Home's picture tiles (components/counter/home-tile.tsx): the glossy 3D
- * objects are cut out (transparent), so they sit on a soft stage: a faint cool
- * glow on white in Light, a quiet lift of the card in Dark.
+ * The phone (under `md`). Shipped phone apps put white surfaces on a soft cool
+ * grey; the tablet and the desktop keep the white page beside the grey rail.
+ * Set as tokens on the shell, so every screen inherits it, and dialogs (which
+ * are portalled out of the shell) stay white.
  */
-.rf-tile-stage { background: radial-gradient(120% 90% at 50% 70%, #eef3fb 0%, #ffffff 70%); }
-:root[data-theme="dark"] .rf-tile-stage { background: radial-gradient(120% 90% at 50% 70%, #262a33 0%, var(--surface) 72%); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .rf-tile-stage { background: radial-gradient(120% 90% at 50% 70%, #262a33 0%, var(--surface) 72%); }
+@media (max-width: 47.99rem) {
+  [data-app-shell] { --background: #f2f4f7; }
+  [data-app-shell] main { --surface-hover: #e9edf2; }
+  :root[data-theme="dark"] [data-app-shell] { --background: #0a0b0d; }
+  :root[data-theme="dark"] [data-app-shell] main { --surface-hover: #1e2128; }
+  /* Home's blue top: the bar and the band under it are one flat colour, and what sits on it is white. */
+  [data-brand-band] {
+    --foreground: #ffffff;
+    --muted-foreground: #dbe5fd;
+    --faint-foreground: #dbe5fd;
+    --surface-hover: rgb(255 255 255 / 0.14);
+    --avatar: rgb(255 255 255 / 0.18);
+    --accent-soft: rgb(255 255 255 / 0.18);
+    --accent-soft-foreground: #ffffff;
+    --accent: #ffffff;
+    --accent-foreground: #1b46b4;
+    --ring: #ffffff;
+    --border: rgb(255 255 255 / 0.22);
+    background: var(--brand);
+    color: #ffffff;
+  }
+}
+@media (max-width: 47.99rem) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) [data-app-shell] { --background: #0a0b0d; }
+  :root:not([data-theme="light"]) [data-app-shell] main { --surface-hover: #1e2128; }
+}
+/* Out to the screen's edges from inside the page gutter. */
+@media (max-width: 47.99rem) {
+  .rf-bleed {
+    margin-inline: calc(-1 * max(1rem, env(safe-area-inset-left))) calc(-1 * max(1rem, env(safe-area-inset-right)));
+    padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+  }
+}
+@media (min-width: 40rem) and (max-width: 47.99rem) {
+  .rf-bleed { margin-inline: -1.5rem; padding-inline: 1.5rem; }
 }
 
 /* Moving between areas: a calm 200ms fade (app/(app)/template.tsx). Opacity only. */
 @keyframes rf-page-enter { from { opacity: 0; } to { opacity: 1; } }
+/*
+ * After a link, Next brings the new page's first element to the top of <main>; without this it lined up
+ * the page itself, 14px past the title's own space, and every screen opened a little scrolled.
+ */
+.rf-page-enter, .rf-page-enter > * { scroll-margin-top: 2rem; }
 .rf-page-enter { animation: rf-page-enter 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 /* The till is one fixed screen from md (app-shell.tsx `isTillScreen`): the page wrapper fills it so only its lists scroll. */
 @media (min-width: 48rem) {
@@ -292,7 +333,7 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
  * kept in step with these values)
  * ------------------------
  * White and neutral palette with a solid black action accent (--accent
- * #111111: the one primary button, the active tab, the active rail row),
+ * #111111: the one primary button, the active tab),
  * a darker blue only for small accent text (--accent-soft-foreground) and
  * focus rings, and six semantic status colors used consistently across the
  * app. Every small-text foreground below is at least 4.5:1 on the surface it
@@ -304,9 +345,8 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
  *   resolved    → green    (done, closed out)
  *   overdue     → red      (stale / past due — needs attention)
  *
- * The canvas, the rail and every card are all #ffffff. Definition comes from
- * crisp hairline borders plus very soft, layered shadows, never from a tinted
- * background. Nothing in the palette carries a warm cast. (Restored from the
+ * The canvas and every panel are #ffffff; the rail is a cool grey a step off
+ * it. Definition comes from hairlines and spacing; shadows are for what floats. Nothing in the palette carries a warm cast. (Restored from the
  * pre-2026-11-29 design; DESIGN.md documents it.)
  *
  * Raw values live on :root / dark media query. The @theme inline block below
@@ -315,17 +355,23 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
  */
 
 :root {
-  /* surfaces — all white: canvas, rail and cards; hairlines do the separating */
+  /* surfaces: white canvas and panels, a cool grey rail; hairlines do the separating */
   --background: #ffffff; /* app canvas */
-  --sidebar-bg: #ffffff; /* the rail, divided from the page by its border */
-  /* The rail: white like the canvas, divided by its hairline; the active row is the black accent. */
-  --rail-bg: #ffffff;
-  --rail-hover: #f1f4f8;
-  --rail-foreground: #565a60; /* 6.6:1 on white */
-  --rail-foreground-strong: #111214;
-  --rail-brand: #0058d6; /* the wordmark blue "helper" */
+  --sidebar-bg: #f6f7f9; /* the rail: the one second neutral layer */
+  /* The rail: a cool grey a step off the white canvas. The active row is a darker tint with strong ink, never the black accent. */
+  --rail-bg: #f6f7f9;
+  --rail-hover: #eceff3;
+  --rail-active: #e2e6ec;
+  --rail-foreground: #52565d; /* 6.8:1 on the rail */
+  --rail-foreground-strong: #111214; /* 14.9:1 on the active tint */
+  --rail-brand: #1b46b4; /* the wordmark blue "helper" */
+
+  /* The brand blue: the phone Home band, the active phone tab, progress lines and small links. Never a button. */
+  --brand: #1b46b4; /* white text on it 8.2:1 */
+  --brand-ink: #1b46b4;
   --surface: #ffffff; /* cards, topbar, popovers */
   --surface-hover: #f1f4f8; /* hovers, chips, table header bands */
+  --avatar: #eceff3; /* initials and plain icons in a row */
   --overlay: rgb(15 18 26 / 0.4);
 
   /* borders — cool hairlines, still the main source of card definition */
@@ -335,7 +381,7 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
   /* text — the cool blue-gray ramp that reads as "financial software" */
   --foreground: #111214;
   --muted-foreground: #565a60; /* 6.6:1 on white, 6.0:1 on surface-hover */
-  --faint-foreground: #686d75; /* 5.2:1 on white: AA at 12px */
+  --faint-foreground: #62676f; /* 5.7:1 on white, 4.8:1 on the phone's grey: AA at 12px */
 
   /*
    * Primary actions and the active page use solid black for a clear,
@@ -345,10 +391,10 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
   --accent: #111111; /* white text on it: 18.9:1 */
   --accent-hover: #333333;
   --accent-foreground: #ffffff;
-  --accent-soft: #f3f6ff;
-  --accent-soft-foreground: #0058d6; /* 5.8:1 on accent-soft */
+  --accent-soft: #edf2fd;
+  --accent-soft-foreground: #1b46b4; /* 7.3:1 on accent-soft */
 
-  --ring: #006aff;
+  --ring: #1b46b4;
 
   /* destructive (also doubles as the "overdue" status color) */
   --destructive: #b91c1c; /* 6.5:1 on white, 5.3:1 on destructive-soft (#dc2626 was 4.0) */
@@ -396,13 +442,13 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
 
 @theme inline {
   /*
-   * The device's own UI face in the signed-in app (San Francisco on an iPad,
-   * Segoe UI on a counter PC, Roboto on Android): native-feeling and the
-   * clearest at small sizes. The public pages keep Manrope (--site-font-sans).
+   * Archivo, the brand face, in the app as on the public pages (loaded once by
+   * next/font as --site-font-sans on <html>); the device's own face while it
+   * loads and if it cannot.
    */
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
-    Arial, "Helvetica Neue", sans-serif;
+    var(--site-font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, Helvetica, Arial, sans-serif;
 
   --font-mono:
     ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
@@ -476,6 +522,11 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
   --color-sidebar-bg: var(--sidebar-bg);
   --color-rail-bg: var(--rail-bg);
   --color-rail-hover: var(--rail-hover);
+  --color-rail-active: var(--rail-active);
+  --color-selected: var(--rail-active); /* the chosen tab or segment: the same quiet tint as the rail */
+  --color-avatar: var(--avatar);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
   --color-rail-foreground: var(--rail-foreground);
   --color-rail-foreground-strong: var(--rail-foreground-strong);
   --color-rail-brand: var(--rail-brand);
@@ -539,10 +590,14 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
     --background: #0a0b0d; /* canvas sits BELOW the rail and cards */
     --sidebar-bg: #101216;
     --rail-bg: #101216;
-    --rail-hover: #1e2128;
+    --rail-hover: #1b1e24;
+    --rail-active: #282c34;
+    --avatar: #282c34;
     --rail-foreground: #a4a7ad;
     --rail-foreground-strong: #f2f3f4;
     --rail-brand: #60a5fa; /* the wordmark blue "helper", lifted for the dark rail */
+    --brand: #1b46b4;
+    --brand-ink: #8fb0ff; /* 8.6:1 on the dark surface */
     --surface: #15171c;
     --surface-hover: #1e2128;
     --overlay: rgb(0 0 0 / 0.6);
@@ -603,10 +658,14 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
   --background: #0a0b0d; /* canvas sits BELOW the rail and cards */
   --sidebar-bg: #101216;
   --rail-bg: #101216;
-  --rail-hover: #1e2128;
+  --rail-hover: #1b1e24;
+  --rail-active: #282c34;
+  --avatar: #282c34;
   --rail-foreground: #a4a7ad;
   --rail-foreground-strong: #f2f3f4;
   --rail-brand: #60a5fa; /* the wordmark blue "helper", lifted for the dark rail */
+  --brand: #1b46b4;
+  --brand-ink: #8fb0ff; /* 8.6:1 on the dark surface */
   --surface: #15171c;
   --surface-hover: #1e2128;
   --overlay: rgb(0 0 0 / 0.6);
@@ -709,6 +768,14 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
     font-variant-numeric: tabular-nums;
   }
 
+  /*
+   * One icon set (Lucide), one weight. The attribute on an icon loses to this,
+   * so a stray strokeWidth cannot make one glyph heavier than its neighbours;
+   * a tick stays bold (it is drawn tiny), and a utility class still wins.
+   */
+  html:has([data-app-shell]) .lucide { stroke-width: 1.85; }
+  html:has([data-app-shell]) :is(.lucide-check, .lucide-plus, .lucide-minus) { stroke-width: 2.25; }
+
   /* Object ids — ticket numbers, invoice numbers, Stripe ids — read as data. */
   .rf-id {
     font-family: var(--font-mono);
@@ -740,6 +807,12 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
 
 *::-webkit-scrollbar-track {
   background: transparent;
+}
+
+/* A phone app has no scrollbar down its side (Android's WebView drew ours, 10px wide, all the time). */
+@media (max-width: 47.99rem) and (pointer: coarse) {
+  [data-app-shell] main { scrollbar-width: none; }
+  [data-app-shell] main::-webkit-scrollbar { display: none; }
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1035,6 +1108,17 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
   .rf-dialog-content { --tw-translate-x: 0px !important; --tw-translate-y: 0px !important; top: auto !important; bottom: 0; left: 0 !important; width: 100%; max-width: none; max-height: 92dvh; transform: none !important; translate: none !important; border-radius: 20px 20px 0 0; overflow-y: auto; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
   .rf-dialog-content :is(button, input, select, [role="combobox"]):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([role="checkbox"]):not([role="switch"]) { min-height: 48px; }
   .rf-dialog-content :is(input, select, textarea) { font-size: 16px; }
+  /* The sheet's button is always on screen: a long form scrolls behind it instead of hiding Save under the fold. */
+  .rf-dialog-content [data-slot="dialog-footer"] {
+    --foot: max(20px, env(safe-area-inset-bottom));
+    position: sticky;
+    bottom: calc(-1 * var(--foot));
+    z-index: 1;
+    margin-bottom: calc(-1 * var(--foot));
+    padding-block: 12px var(--foot);
+    align-items: stretch;
+    background: var(--surface);
+  }
 }
 
 /*

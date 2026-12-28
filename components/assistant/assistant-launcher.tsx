@@ -339,7 +339,7 @@ export function AssistantLauncher({
                     }}
                     className="group flex min-h-[4.75rem] items-center gap-3 rounded-xl border border-border bg-surface p-3 text-left transition-colors hover:border-border-strong hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
                   >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-foreground">
+                    <span className="flex size-6 shrink-0 items-center justify-center text-muted-foreground">
                       <starter.icon className="size-5" aria-hidden />
                     </span>
                     <span className="min-w-0">

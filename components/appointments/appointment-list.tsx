@@ -19,7 +19,6 @@ import {
   todayIn,
   type CalendarAppointment,
 } from "./calendar-meta";
-import { HOME_ART } from "@/components/counter/home-art";
 
 /**
  * The same week as a dense day-by-day table.
@@ -66,7 +65,6 @@ export function AppointmentList({
     return (
       <Card>
         <EmptyState
-          picture={HOME_ART.appointments}
           icon={ICONS.appointment}
           title={filtered ? "Nothing booked for this person" : "Nothing booked"}
           hint={

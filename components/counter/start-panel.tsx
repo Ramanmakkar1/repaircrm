@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import {
   AlertTriangle,
   BarChart3,
@@ -21,6 +20,7 @@ import {
   Receipt,
   ShieldCheck,
   ShoppingBag,
+  Settings,
   Smartphone,
   Truck,
   Tv,
@@ -30,12 +30,12 @@ import {
 } from "lucide-react";
 import type { AttentionItem } from "@/components/counter/attention";
 import { countLabel } from "@/components/counter/attention";
+import { AttentionIcon } from "@/components/shell/needs-you";
 import { useShopProfile } from "@/components/shop-profile/shop-profile-provider";
 import { cn } from "@/components/ui/cn";
 import { LinkPending } from "@/components/ui/link-pending";
 import type { CounterCardIconKey, PrimaryActionDef } from "@/lib/shop-profile-ui";
 import { primaryActionFor, secondaryActionFor } from "./start-actions";
-import { HOME_ART } from "./home-art";
 
 const GLYPH: Record<CounterCardIconKey, LucideIcon> = {
   smartphone: Smartphone,
@@ -89,18 +89,18 @@ function StartButton({ action, primary = false }: { action: PrimaryActionDef; pr
     <Link
       href={action.href}
       className={cn(
-        "relative flex min-h-24 flex-col justify-between gap-2.5 rounded-2xl p-4 sm:min-h-0 sm:flex-row sm:items-center sm:justify-start sm:gap-4 sm:p-4",
+        "relative flex min-h-24 flex-col justify-between gap-2.5 rounded-xl p-4 sm:min-h-0 sm:flex-row sm:items-center sm:justify-start sm:gap-4 sm:p-4",
         primary
           ? "bg-accent text-accent-foreground hover:bg-accent-hover"
-          : "border-2 border-foreground/85 bg-surface text-foreground hover:bg-surface-hover",
+          : "border border-border-strong bg-surface text-foreground hover:bg-surface-hover",
         PRESS,
         FOCUS,
       )}
     >
       <span
         className={cn(
-          "flex size-11 shrink-0 items-center justify-center rounded-xl",
-          primary ? "bg-accent-foreground/12" : "bg-surface-hover",
+          "flex shrink-0 items-center justify-center self-start sm:self-auto lg:size-11 lg:rounded-xl",
+          primary ? "lg:bg-accent-foreground/12" : "lg:bg-surface-hover",
         )}
       >
         <Icon className="size-6" aria-hidden />
@@ -130,32 +130,28 @@ export function AttentionList({ items }: { items: AttentionItem[] }) {
         Needs you
       </h2>
       {open.length === 0 ? (
-        <p className="flex items-center gap-3 rounded-2xl border border-border bg-surface px-3 py-2.5 text-sm text-muted-foreground">
-          <Image src={HOME_ART.allClear} alt="" width={44} height={44} unoptimized className="size-11 shrink-0 object-contain" />
+        <p className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-sm text-muted-foreground">
+          <CheckCircle2 aria-hidden className="size-6 shrink-0 text-status-resolved-fg" />
           <span>
             <span className="block font-semibold text-foreground">All clear</span>
             Nothing is waiting on you.
           </span>
         </p>
       ) : (
-        <ul className="grid grid-cols-2 gap-2 lg:grid-cols-1 lg:gap-1.5">
+        // One row each on a phone and in the desktop's side column; two across on an upright tablet, where the list is wide.
+        <ul className="grid grid-cols-1 overflow-hidden rounded-xl border border-border bg-surface md:grid-cols-2 lg:grid-cols-1 [&>li]:-ml-px [&>li]:-mt-px [&>li]:border-l [&>li]:border-t [&>li]:border-border">
           {open.map((item) => (
             <li key={item.key}>
               <Link
                 href={item.href}
-                className={cn(
-                  "relative flex h-full min-h-12 items-center justify-between gap-1.5 rounded-xl border border-border bg-surface px-2.5 text-sm font-medium leading-tight min-[400px]:px-3 transition-colors hover:border-foreground/40 hover:bg-surface-hover sm:px-4 sm:text-base",
-                  FOCUS,
-                )}
+                className="relative flex h-full min-h-13 items-center gap-3.5 px-4 text-[15px] font-medium leading-tight transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:min-h-12"
               >
-                {/* Under 400px two tiles share a row, so the short word keeps each label on one line. */}
-                <span className="min-w-0">
-                  <span className="min-[400px]:hidden" aria-hidden>{item.short}</span>
-                  <span className="max-[399px]:sr-only">{item.label}</span>
-                </span>
-                <span className="min-w-8 shrink-0 rounded-full bg-destructive px-2.5 py-0.5 text-center text-sm font-semibold tabular-nums text-destructive-foreground">
+                <AttentionIcon photo={item.photo} />
+                <span className="min-w-0 flex-1">{item.label}</span>
+                <span className="min-w-7 shrink-0 rounded-full bg-destructive-soft px-2 py-0.5 text-center text-[13px] font-semibold tabular-nums text-destructive">
                   {countLabel(item.count)}
                 </span>
+                <ChevronRight className="size-4 shrink-0 text-faint-foreground" aria-hidden />
                 <LinkPending />
               </Link>
             </li>
@@ -177,12 +173,12 @@ export function SettingsLink({ className }: { className?: string }) {
       href="/settings"
       prefetch={false}
       className={cn(
-        "relative flex min-h-14 items-center gap-3 rounded-xl border border-border bg-surface px-3 text-base font-semibold transition-colors hover:border-foreground/40 hover:bg-surface-hover lg:min-h-12",
+        "relative flex min-h-14 items-center gap-3.5 rounded-xl border border-border bg-surface px-4 text-[15px] font-semibold transition-colors hover:border-foreground/40 hover:bg-surface-hover lg:min-h-12",
         FOCUS,
         className,
       )}
     >
-      <Image src={HOME_ART.settings} alt="" width={40} height={40} unoptimized className="size-10 shrink-0 object-contain" />
+      <Settings aria-hidden className="size-5 shrink-0 text-muted-foreground" />
       <span className="flex min-w-0 flex-1 flex-col leading-tight">
         <span>Settings</span>
         <span className="text-sm font-normal text-muted-foreground">Shop, staff, printing</span>

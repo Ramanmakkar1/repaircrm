@@ -19,7 +19,7 @@ export function AssistantPanel({ className }: { className?: string }) {
   return (
     <section aria-labelledby="assistant-title" className={cn("flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-surface p-4", className)}>
       <div className="flex items-center gap-3">
-        <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-foreground">
+        <span aria-hidden className="flex size-6 shrink-0 items-center justify-center text-muted-foreground">
           <Sparkles className="size-[18px]" />
         </span>
         <div className="min-w-0">

@@ -4,38 +4,58 @@
  * app (tablet 1024x768 @2x, phone 390x844 @3x) with the fictional "Demo Repair
  * Shop" data, so nothing here is a real customer.
  *
- * public/marketing/app/dashboard.webp is the Shop overview and is re-captured
+ * public/marketing/screens/dashboard.webp is the Shop overview and is re-captured
  * whenever that screen changes; keep the file name.
  *
  * /marketing/* is served with a one-year immutable cache (next.config.ts).
- * After re-capturing a file under the same name, purge /marketing/app/* from the
- * CDN on deploy, or give the file a new name. (A `?v=` suffix no longer works on
+ * After re-capturing a file under the same name, purge /marketing/screens/* from the
+ * CDN on deploy, or move them to a new folder name (that is why this one is `screens`). (A `?v=` suffix no longer works on
  * its own: Next 16 refuses local image sources with a query string unless
  * images.localPatterns allows it.)
  */
 
-const app = "/marketing/app";
+const app = "/marketing/screens";
 
 export const SHOTS = {
   home: {
     src: `${app}/home-tablet.webp`,
-    alt: "The Home screen on a counter tablet: big New repair and New sale buttons, a Needs you list with counts, and 3D picture tiles for Repairs, Pickup and pay, Take payment, Add customer, Find customer and Appointments.",
+    alt: "The Home screen on a counter tablet: big New repair and New sale buttons, a Needs you list with counts, and picture boxes for Repairs, Pickup and pay, Take payment, Add customer, Find customer and Appointments.",
   },
   homePhone: {
     src: `${app}/home-phone.webp`,
-    alt: "The same Home screen on a phone: New repair and New sale side by side, the Needs you counts, today's takings, and tabs for Counter, Stock and Shop.",
+    alt: "The same Home screen on a phone: today's takings and what is owed on a blue band, New repair and New sale side by side, and the Needs you list.",
   },
   newRepair: {
     src: `${app}/new-repair-tablet.webp`,
-    alt: "Checking a device in, step one of four: find the customer by name or phone, or tap a recent one, with a This repair summary on the right.",
+    alt: "Checking a device in, step two of four: picture boxes for Phone, Tablet, Watch, Headphones, Laptop and Computer, with a This repair summary on the right.",
+  },
+  newRepairPhone: {
+    src: `${app}/new-repair-phone.webp`,
+    alt: "Checking a phone in on a phone, step three of four: picture boxes for Screen Repair, Battery Replacement, Water Damage and Data Recovery.",
+  },
+  quotePhone: {
+    src: `${app}/quote-phone.webp`,
+    alt: "A quote on the customer's own phone, with the total, each line, and a big Approve button.",
+  },
+  posPhone: {
+    src: `${app}/pos-phone.webp`,
+    alt: "The POS on a phone: product pictures to tap, with the sale's total and a Pay button pinned below.",
+  },
+  pickupPhone: {
+    src: `${app}/pickup-list-phone.webp`,
+    alt: "The Ready for pickup list on a phone, with Create invoice and Hand over buttons on each repair.",
+  },
+  quote: {
+    src: `${app}/quote-tablet.webp`,
+    alt: "A quote as the customer sees it: the total, what the shop would do line by line with tax, and buttons to approve it or say no thanks.",
   },
   job: {
     src: `${app}/job-tablet.webp`,
-    alt: "A repair job on a tablet: the device, the customer with Call and Text buttons, the status steps, and a big Resume repair button beside Add part, Add photo, Message customer, Add note, Make invoice and Print.",
+    alt: "A repair job on a tablet: the device, the customer with Call and Text buttons, the status steps, and a big Hand over to customer button above Add part, Add photo, Message customer, Add note and Print.",
   },
   jobPhone: {
     src: `${app}/job-phone.webp`,
-    alt: "The same repair job on a phone, with a big Resume repair button pinned above the tab bar.",
+    alt: "The same repair job on a phone, showing Step 5 of 6, Ready for Pickup, with one big button pinned above the tab bar.",
   },
   pickup: {
     src: `${app}/pickup-list-tablet.webp`,
@@ -43,7 +63,7 @@ export const SHOTS = {
   },
   sell: {
     src: `${app}/pos-tablet.webp`,
-    alt: "The POS screen: product pictures to tap on the left, and the current sale with a total and Cash, Card and Split buttons on the right.",
+    alt: "The POS screen: product pictures to tap on the left, and a sale with a screen assembly and a glass protector, its total and Cash, Card and Split buttons on the right.",
   },
   invoicePhone: {
     src: `${app}/invoice-phone.webp`,
@@ -80,7 +100,7 @@ export const SHOTS = {
   },
   reorder: {
     src: `${app}/reorder-1024.webp`,
-    alt: "The Reorder screen: low-stock products with a quantity and a supplier to buy each from, and draft orders grouped by supplier with a Create 4 draft orders button.",
+    alt: "The Reorder screen: low-stock products with a quantity and a supplier to buy each from, and draft orders grouped by supplier with a Create 2 draft orders button.",
   },
 } as const;
 

@@ -67,10 +67,10 @@ export function RepairHeader({
         {back.label}
       </Link>
 
-      <section className="rounded-2xl border border-border bg-surface">
-        <div className="flex flex-col gap-1 p-4 sm:p-5">
+      <section>
+        <div className="flex flex-col gap-1 pb-4">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 className="min-w-0 text-balance break-words text-title font-semibold leading-tight tracking-tight sm:text-display">
+            <h1 className="min-w-0 text-balance break-words text-title font-semibold leading-tight tracking-tight ">
               <span className="rf-num">#{number}</span> {title}
             </h1>
             {status}
@@ -116,12 +116,12 @@ export function RepairHeader({
         </div>
 
         {facts.length > 0 ? (
-          <div className="flex flex-wrap overflow-hidden rounded-b-2xl border-t border-border">
+          <div className="flex flex-wrap overflow-hidden border-y border-border">
             {facts.map((fact) => (
               <div
                 key={fact.label}
                 // basis sets the wrap threshold; min-w-0 is what lets the value truncate
-                className={cn("flex min-w-0 flex-1 basis-[150px] flex-col gap-1 border-l border-border px-4 py-3 first:border-l-0")}
+                className={cn("flex min-w-0 flex-1 basis-[150px] flex-col gap-1 border-l border-border px-4 py-3 first:border-l-0 first:pl-0")}
               >
                 <p className="truncate text-sm text-muted-foreground">{fact.label}</p>
                 <div className="min-w-0 break-words text-base text-foreground">

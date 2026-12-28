@@ -87,7 +87,7 @@ export function TeamTab({
       </div>
 
       {simple ? (
-        <ul aria-label="Your team" className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <ul aria-label="Your team" className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
           {members.map((member) => (
             <PersonCard
               key={member.id}
@@ -349,7 +349,7 @@ function PersonCard({
 }) {
   const word = signInWord(member, member.active);
   return (
-    <li className="flex min-h-[72px] items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3">
+    <li className="flex min-h-[72px] items-center gap-3.5 px-4 py-3">
       <InitialsVisual name={member.name} className={cn("size-10 shrink-0 text-[13px]", !member.active && "opacity-60")} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">

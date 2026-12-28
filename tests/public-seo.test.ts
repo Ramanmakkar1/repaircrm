@@ -1,10 +1,8 @@
-import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/auth", () => ({ getSession: async () => null }));
-vi.mock("@/components/landing-home/landing-home-client", () => ({
-  LandingHomeClient: () => React.createElement("main", null, "Repair shop software"),
-}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers(), cookies: async () => ({ get: () => undefined }) }));
+vi.mock("@/components/landing-home/home", () => ({ LandingHome: () => null }));
 vi.mock("@/components/ui/toaster", () => ({ AppToaster: () => null }));
 import RootPage, { metadata } from "@/app/page";
 import { metadata as defaults } from "@/app/layout";
@@ -28,7 +26,7 @@ describe("public search metadata", () => {
       url: "/",
       images: [
         {
-          url: "/marketing/repair-shop-software-husky-og.png",
+          url: "/marketing/repair-shop-software-share.png",
           width: 1200,
           height: 630,
         },
@@ -76,7 +74,7 @@ describe("public search metadata", () => {
     const disallow = (Array.isArray(rules.rules) ? rules.rules[0] : rules.rules).disallow as string[];
     expect(disallow).toContain("/api/");
     // Public pages, their images and opted-in shop pages must stay crawlable.
-    for (const open of ["/pricing", "/features", "/s/", "/marketing/app/", "/shop-logo/", "/login", "/signup"])
+    for (const open of ["/pricing", "/features", "/s/", "/marketing/screens/", "/shop-logo/", "/login", "/signup"])
       expect(disallow.some((rule) => !rule.endsWith("$") && open.startsWith(rule))).toBe(false);
   });
 });

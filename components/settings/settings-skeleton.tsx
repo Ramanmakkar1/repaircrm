@@ -44,7 +44,7 @@ function EasySettingsSkeleton() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
       <HeaderSkeleton />
 
-      {/* The hub: same headings, same grid and the same tile height as SettingsHub. */}
+      {/* The hub: same headings and rows as SettingsHub. */}
       <div className="flex flex-col gap-5">
         {groups.map((group) => (
           <div key={group.label} className="flex flex-col gap-2.5">

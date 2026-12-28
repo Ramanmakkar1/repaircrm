@@ -34,7 +34,6 @@ import { shopZone } from "@/lib/inventory/shop-zone";
 import { formatCents } from "@/lib/money";
 import { requestNow } from "@/lib/now";
 import { readUiPrefs } from "@/lib/prefs";
-import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata: Metadata = { title: "Purchase orders · Repairs helper" };
 
@@ -139,11 +138,6 @@ export default async function PurchaseOrdersPage({
 
       <PageHeader
         title="Purchase orders"
-        description={
-          easy
-            ? "What you have ordered from suppliers, and what has arrived."
-            : "What the shop has asked its vendors for, and how much of it has landed."
-        }
         actions={
           <>
             <Button variant="outline" asChild>
@@ -235,7 +229,6 @@ export default async function PurchaseOrdersPage({
         <Card>
           <CardContent className="px-0 py-0">
             <EmptyState
-              picture={HOME_ART.purchaseOrders}
               icon={ICONS.purchaseOrder}
               title={
                 filtered

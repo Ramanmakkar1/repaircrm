@@ -201,7 +201,7 @@ export function InlineEdit({
       /* A container that clips or nowraps its children would swallow the
          error line below — see the note in components/ui/object-header.tsx. */
       data-inline-edit=""
-      className={cn("inline-flex min-w-0 flex-col gap-0.5", className)}
+      className={cn("inline-flex min-w-0 max-w-full flex-col items-start gap-0.5", className)}
     >
       <button
         type="button"
@@ -209,7 +209,7 @@ export function InlineEdit({
         disabled={disabled}
         aria-label={`Edit ${label.toLowerCase()}`}
         className={cn(
-          "group relative -mx-1 inline-flex min-w-0 items-center gap-1.5 rounded-sm px-1 py-0.5 text-left transition-colors",
+          "group relative -mx-1 inline-flex min-w-0 max-w-[calc(100%+0.5rem)] items-center gap-1.5 rounded-sm px-1 py-0.5 text-left transition-colors",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
           disabled
             ? "cursor-default"
@@ -226,7 +226,8 @@ export function InlineEdit({
             aria-hidden
             className={cn(
               HINT_ICON,
-              "opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100",
+              // Over the end of the text, not beside it: its reserved room cut a phone number short.
+              "absolute right-0.5 rounded-xs bg-surface-hover opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100",
             )}
           />
         )}

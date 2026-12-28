@@ -1,6 +1,6 @@
 import * as React from "react";
 import Link from "next/link";
-import { AlertCircle, FileText, Receipt } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 
 import { calcTotals, formatCents } from "@/lib/money";
 import { EstimateStatusBadge, InvoiceStatusBadge } from "@/components/billing/status-badge";
@@ -8,7 +8,7 @@ import { estimateCardLine, estimateMoneyLine, type CardLine, type MoneyLine, typ
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { ICONS } from "@/components/ui/icons";
-import { IconVisual, MetaChip, RecordCard, RecordGrid } from "@/components/ui/record-card";
+import { MetaChip, RecordCard, RecordGrid } from "@/components/ui/record-card";
 import { invoiceRowFigures, type InvoiceRowInput } from "./customer-screen";
 
 export type CustomerInvoiceRow = InvoiceRowInput & { id: string; number: number };
@@ -47,34 +47,21 @@ function Line({ line }: { line: CardLine }) {
   );
 }
 
-/**
- * The total, then the balance in words ("$27.05 due", "Paid"). Drawn twice and
- * CSS shows one: a column on the right from a tablet up, a row under the chips
- * on a phone, where a right-hand column would leave the title four letters.
- */
-function Money({ cents, money, struck, where }: { cents: number; money: MoneyLine; struck?: boolean; where: "column" | "row" }) {
-  const total = (
-    <span className={cn("rf-num text-[17px] font-semibold leading-tight tabular-nums", struck ? "text-faint-foreground line-through" : "text-foreground")}>
-      {formatCents(cents)}
-    </span>
-  );
-  const words = money.text ? <span className={cn("rf-num text-[13px] font-semibold leading-tight", MONEY_TONE[money.tone])}>{money.text}</span> : null;
-
-  return where === "column" ? (
-    <span className="hidden h-full min-w-20 flex-col items-end justify-center gap-0.5 text-right sm:flex">
-      {total}
-      {words}
-    </span>
-  ) : (
-    <span className="flex w-full flex-wrap items-baseline justify-between gap-x-3 pt-1 sm:hidden">
-      {total}
-      {words}
+/** The total, then the balance in words ("$27.05 due", "Paid"), right-aligned on every screen. */
+function Money({ cents, money, struck }: { cents: number; money: MoneyLine; struck?: boolean }) {
+  return (
+    <span className="flex flex-col items-end gap-0.5 text-right">
+      <span className={cn("rf-num text-[15px] font-semibold leading-tight tabular-nums", struck ? "text-faint-foreground line-through" : "text-foreground")}>
+        {formatCents(cents)}
+      </span>
+      {money.text ? <span className={cn("rf-num text-[12.5px] leading-tight", MONEY_TONE[money.tone])}>{money.text}</span> : null}
     </span>
   );
 }
 
-/** On a phone the money moves into the chip row, so the kit's right-hand slot is hidden outright (its gap would still cost 16px). */
-const PHONE_NO_TRAILING = "max-sm:[&>span:last-child]:hidden";
+const DATES = "text-[13px] leading-snug text-muted-foreground";
+/** The same money column as the Invoices list. */
+const MONEY_COLUMN = "max-w-[45%] @3xl:w-32 @3xl:max-w-none";
 
 export function InvoiceRow({ invoice, now }: { invoice: CustomerInvoiceRow; now: number }) {
   const figures = invoiceRowFigures(invoice, now);
@@ -85,22 +72,22 @@ export function InvoiceRow({ invoice, now }: { invoice: CustomerInvoiceRow; now:
   return (
     <RecordCard
       href={`/invoices/${invoice.id}`}
-      className={cn("h-full", PHONE_NO_TRAILING)}
-      visual={<IconVisual icon={Receipt} />}
+      trailingClassName={MONEY_COLUMN}
       title={<span className={cn(voided && "text-faint-foreground line-through")}>Invoice #{invoice.number}</span>}
-      subtitle={<Line line={figures.line} />}
+      status={chipRepeatsWords ? null : <InvoiceStatusBadge status={figures.status} size="md" />}
       meta={
         <>
-          {chipRepeatsWords ? null : <InvoiceStatusBadge status={figures.status} size="md" />}
+          <span className={DATES}>
+            <Line line={figures.line} />
+          </span>
           {figures.overdue ? (
             <MetaChip tone="alert" icon={AlertCircle}>
               {figures.overdue}
             </MetaChip>
           ) : null}
-          <Money cents={figures.totalCents} money={figures.money} struck={voided} where="row" />
         </>
       }
-      trailing={<Money cents={figures.totalCents} money={figures.money} struck={voided} where="column" />}
+      trailing={<Money cents={figures.totalCents} money={figures.money} struck={voided} />}
     />
   );
 }
@@ -113,22 +100,22 @@ export function EstimateRow({ estimate, now }: { estimate: CustomerEstimateRow; 
   return (
     <RecordCard
       href={`/estimates/${estimate.id}`}
-      className={cn("h-full", PHONE_NO_TRAILING)}
-      visual={<IconVisual icon={FileText} />}
+      trailingClassName={MONEY_COLUMN}
       title={`Quote #${estimate.number}`}
-      subtitle={<Line line={line} />}
+      status={<EstimateStatusBadge status={estimate.status} size="md" />}
       meta={
         <>
-          <EstimateStatusBadge status={estimate.status} size="md" />
+          <span className={DATES}>
+            <Line line={line} />
+          </span>
           {line.late ? (
             <MetaChip tone="alert" icon={AlertCircle}>
               Quote expired
             </MetaChip>
           ) : null}
-          <Money cents={totalCents} money={money} where="row" />
         </>
       }
-      trailing={<Money cents={totalCents} money={money} where="column" />}
+      trailing={<Money cents={totalCents} money={money} />}
     />
   );
 }
@@ -173,7 +160,7 @@ export function CustomerInvoices({
     <div className="flex flex-col gap-6">
       {invoices.length > 0 ? (
         <Group title="Invoices" count={invoiceTotal}>
-          <RecordGrid className="md:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-2">
+          <RecordGrid>
             {invoices.map((invoice) => (
               <li key={invoice.id}>
                 <InvoiceRow invoice={invoice} now={now} />
@@ -204,7 +191,7 @@ export function CustomerInvoices({
 
       {estimates.length > 0 ? (
         <Group title="Quotes" count={estimateTotal}>
-          <RecordGrid className="md:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-2">
+          <RecordGrid>
             {estimates.map((estimate) => (
               <li key={estimate.id}>
                 <EstimateRow estimate={estimate} now={now} />

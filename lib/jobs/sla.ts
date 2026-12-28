@@ -26,6 +26,9 @@ import { formatInZone } from "@/lib/shop-time";
 /** How many breached tickets one pass will notify about. Keeps a backlog sane. */
 const MAX_ALERTS_PER_RUN = 25;
 
+/** How long an alert that never went out keeps being retried. */
+const RETRY_ALERT_MS = 24 * 60 * 60 * 1000;
+
 export type SlaRunResult = {
   breached: number;
   notified: number;
@@ -42,14 +45,16 @@ export async function runSlaChecksForShop(shopId: string): Promise<SlaRunResult>
   });
   if (!shop) return result;
 
-  // Open tickets that are past their promised date. `slaBreachedAt: null` is
-  // what makes the stamp idempotent — a ticket already marked is not re-marked.
+  // Open tickets that are past their promised date.
   const overdue = await db.ticket.findMany({
     where: {
       shopId,
       status: { not: RESOLVED_STATUS },
       dueDate: { lt: now },
-      slaBreachedAt: null,
+      // Not marked yet, or marked within the last day with nobody told: the mail
+      // was down, or it was past the cap below. A day, so a backlog from before
+      // cannot turn into a flood.
+      OR: [{ slaBreachedAt: null }, { slaNotifiedAt: null, slaBreachedAt: { gte: new Date(now.getTime() - RETRY_ALERT_MS) } }],
     },
     orderBy: { dueDate: "asc" },
     select: {
@@ -57,6 +62,7 @@ export async function runSlaChecksForShop(shopId: string): Promise<SlaRunResult>
       number: true,
       subject: true,
       dueDate: true,
+      slaBreachedAt: true,
       slaNotifiedAt: true,
       assignedTo: { select: { name: true, email: true, active: true } },
       customer: { select: { firstName: true, lastName: true, businessName: true } },
@@ -66,7 +72,7 @@ export async function runSlaChecksForShop(shopId: string): Promise<SlaRunResult>
   if (overdue.length === 0) return result;
 
   const stamped = await db.ticket.updateMany({
-    where: { id: { in: overdue.map((ticket) => ticket.id) }, shopId },
+    where: { id: { in: overdue.filter((ticket) => !ticket.slaBreachedAt).map((ticket) => ticket.id) }, shopId },
     data: { slaBreachedAt: now },
   });
   result.breached = stamped.count;

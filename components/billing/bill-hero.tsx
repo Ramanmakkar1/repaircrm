@@ -4,7 +4,7 @@ import { AlertCircle, ArrowLeft, Check, ChevronRight, Phone } from "lucide-react
 
 import { cn } from "@/components/ui/cn";
 import { telHref } from "@/components/customers/customer-facts";
-import { tilesLayoutClass, type BalanceBlock, type BalanceState, type QuoteBlock, type WhenTone } from "./bill-display";
+import { tilesLayoutClass, type BalanceBlock, type QuoteBlock, type WhenTone } from "./bill-display";
 
 /**
  * The top of the POS-style bill screen (Easy mode), for an invoice or an
@@ -15,12 +15,10 @@ import { tilesLayoutClass, type BalanceBlock, type BalanceState, type QuoteBlock
  *   | Invoice #1014   (Sent)         |   a summary rail, like the total
  *   | Okonkwo Dental Group >         |   panel of a till: who, how much,
  *   | (512) 555-0178        [Call]   |   the one big button, a few tiles
- *   | +----------------------------+ |
- *   | | $450.00 due                | |
+ * *   | | $450.00 due                | |
  *   | | Overdue since Oct 2        | |
  *   | | Collected so far ...       | |
- *   | +----------------------------+ |
- *   | [      Take payment          ] |
+ * *   | [      Take payment          ] |
  *   | [Send again][Message][Print]   |
  *   +--------------------------------+
  *
@@ -43,16 +41,6 @@ export function BackLink({ label, href }: { label: string; href: string }) {
   );
 }
 
-const BOX_TONE: Record<BalanceState | "quote" | "quote-late", string> = {
-  due: "border-border bg-surface-hover",
-  overdue: "border-status-overdue/50 bg-status-overdue-bg",
-  paid: "border-status-resolved/40 bg-status-resolved-bg",
-  draft: "border-border bg-surface-hover",
-  void: "border-border bg-surface-hover",
-  quote: "border-border bg-surface-hover",
-  "quote-late": "border-status-overdue/50 bg-status-overdue-bg",
-};
-
 const WHEN_TONE: Record<WhenTone, string> = {
   alert: "font-semibold text-status-overdue-fg",
   good: "font-semibold text-status-resolved-fg",
@@ -73,7 +61,8 @@ function WhenLine({ text, tone }: { text: string; tone: WhenTone }) {
 /**
  * THE HERO: the amount due in very large type, when it is due in words, and
  * what has been collected. "Paid in full", "Draft" and "Voided" stand where the
- * figure would be, so the state is always a word and never only a colour.
+ * figure would be, so the state is always a word and never only a colour. A
+ * rule sets it off from who it is for: it is not a box inside the summary.
  */
 export function BalanceHero({ block, className }: { block: BalanceBlock; className?: string }) {
   const figureTone =
@@ -88,7 +77,7 @@ export function BalanceHero({ block, className }: { block: BalanceBlock; classNa
   return (
     <div
       data-state={block.state}
-      className={cn("flex flex-col gap-2 rounded-xl border p-4", BOX_TONE[block.state], className)}
+      className={cn("flex flex-col gap-1.5 border-t border-border pt-4", className)}
     >
       {block.figure ? (
         <p className="flex flex-wrap items-baseline gap-x-2">
@@ -114,7 +103,7 @@ export function QuoteHero({ block, expired, className }: { block: QuoteBlock; ex
   return (
     <div
       data-state={expired ? "expired" : "quote"}
-      className={cn("flex flex-col gap-2 rounded-xl border p-4", BOX_TONE[expired ? "quote-late" : "quote"], className)}
+      className={cn("flex flex-col gap-1.5 border-t border-border pt-4", className)}
     >
       <p className="flex flex-wrap items-baseline gap-x-2">
         <span

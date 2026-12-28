@@ -413,7 +413,8 @@ describe("the till's layout classes", () => {
     expect(html).toContain("Phone scanner");
     expect(html).toContain("Use my phone as a scanner");
     // The clutter the till removed: no page title, no cash drawer, no tools row.
-    expect(html).not.toContain("<h1");
+    // (a screen reader still gets one heading).
+    expect(html.match(/<h1[^>]*>/g)).toEqual(['<h1 class="sr-only">']);
     expect(html).not.toContain("DRAWER");
     expect(html).not.toContain('aria-label="Everyday tools"');
     expect(html).not.toContain("Ask your shop assistant");

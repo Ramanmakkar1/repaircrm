@@ -31,14 +31,17 @@ picture helps, plain words.
 
 | Need | Use | File |
 | --- | --- | --- |
-| Picture box on a hub | `PictureTile` | `components/counter/picture-tile.tsx` |
+| Picture box on Home | `HomeTile` | `components/counter/home-tile.tsx` |
+| Picture box for a stock group | `PictureTile` | `components/counter/picture-tile.tsx` |
+| A menu of places (Settings, More tools) | `NavGroup` + `NavRow` | `components/ui/nav-rows.tsx` |
+| Steps of a flow, states of a repair | `stepClass` + `StepWords` | `components/ui/step-line.tsx` |
 | Row of pill views (All / Unpaid / ...) | `FilterTabs` | `components/ui/filter-tabs.tsx` |
 | A record in a list | `RecordCard` + `RecordGrid` | `components/ui/record-card.tsx` |
 | Picture for a record | `PhotoVisual`, `InitialsVisual`, `IconVisual` | same |
 | A small fact on a card | `MetaChip` | same |
 | Status | `StatusBadge` / `StatusPill` | `components/ui/badge.tsx` |
 | Page title + one action | `PageHeader` | `components/ui/page-header.tsx` |
-| Empty list | `EmptyState` with `photo`, and `actionLabel` + `actionHref` | `components/ui/empty-state.tsx` |
+| Empty list | `EmptyState` with `icon`, and `actionLabel` + `actionHref` | `components/ui/empty-state.tsx` |
 | Device picture | `DeviceVisual` | `components/dashboard/device-visual.tsx` |
 | Loading screen | `PageHeaderSkeleton`, `RecordCardsSkeleton`, `PictureTileGridSkeleton` | `components/ui/skeleton.tsx` |
 | Focus a field on arrival | `useFineAutoFocus` (never bare `autoFocus` on a form) | `components/ui/auto-focus.ts` |
@@ -53,25 +56,33 @@ white in every theme). Light and dark must both work.
 
 ## Page recipes
 
-### Hub (a screen of boxes)
-Title, one line, then a `PictureTile` grid (`grid-cols-2 sm:grid-cols-3 xl:grid-cols-4`).
-Every tile has its own picture from `public/images/home`, `products` or
-`catalog`, and it shows what the label says; no two tiles on one hub share
-one (`tests/hub-pictures.test.ts`). Only the first few tiles prefetch.
+### Boxes (Home, POS, stock groups)
+Picture boxes, two across on a phone and three from a tablet. Every box has its
+own photo from `public/images/home`, `products` or `catalog`, and it shows what
+the label says; no two boxes on one screen share one
+(`tests/hub-pictures.test.ts`). Only the first few prefetch.
+
+### Menu of places (More tools, Money, Settings)
+Title, then `NavGroup`s of `NavRow`s: a plain heading and one panel of rows, each
+an icon, a name, one line and its state in words at the end.
 
 ### List (Repairs, Invoices, Estimates, Customers, Enquiries, Stock, Orders, ...)
-1. `PageHeader`: title, one short description, ONE primary action.
+1. `PageHeader`: title, ONE primary action, and a line under the title only when
+   it says something the title does not ("10 open · 2 ready · 8 late").
 2. `FilterTabs` for the main views, with counts.
 3. One large search field (min 48px) and, if needed, one "Filters" button.
-4. Easy mode: `RecordGrid` of `RecordCard` (full-width rows up to 1024px, then
-   two columns; the title gets two lines and the status sits under it; at most
-   three facts). Full mode: keep the existing table.
+4. Easy mode: `RecordGrid` of `RecordCard`: one panel, a hairline between rows.
+   Where the list is 768px or wider the parts are columns (who, status, facts,
+   amount on the right); narrower, they stack under the title. At most three
+   facts. Late is said in words and a red pill, never a red box round the row.
+   Full mode: keep the existing table.
 5. Empty state that names the next action.
 6. Pagination as two big buttons (Previous / Next) with "Page 2 of 5".
 
 ### Detail (a repair, an invoice, a customer)
-Title + status badge + the single next action as a big black button, then simple
-sections. No coloured side stripes. Facts as label/value pairs, not nested cards.
+The header sits straight on the page (no box): title, status, the single next
+action as a big black button, then simple sections. A repair shows one progress
+line. No coloured side stripes. Facts as label/value pairs, not nested cards.
 
 ### Form (new repair, new invoice, new customer)
 Already one screen with optional "more details". Keep it: at most four visible
@@ -94,8 +105,10 @@ inputs, everything else behind one toggle.
 
 ## The controls row, Needs you and search
 
-- Back, Home, the shop (only with 2+ locations), Search, the **Needs you**
-  bell and the account. All 48px.
+- Phone: the shop's name with its branch under it (with 2+ locations it opens
+  the choice), or a chevron and the name of where Back goes; then Search, New
+  repair, the **Needs you** bell and the account as plain icons, 48px each.
+  From a tablet up: Back, the shop, Search, New repair, the bell, the account.
 - **Needs you** counts ready for pickup, customer replies, overdue repairs,
   new enquiries, unpaid invoices (not for technicians) and low stock. Home's
   list, the bell and the badge on the phone tab bar's Home all read the same
@@ -117,11 +130,12 @@ inputs, everything else behind one toggle.
   (`next`, `done`, `send`) so the keyboard's return key says what it does.
 - The viewport uses `interactive-widget=resizes-content`: fixed Next / Save /
   Pay bars ride above the keyboard.
-- **Navigation never disappears.** Easy mode keeps the five tabs (Home,
-  Repairs, Sell, Stock, Ask) along the bottom up to 1024px, phones and counter
-  tablets alike, and shows the same five as a slim rail on the left above
-  that. Full view uses the bottom tabs on a phone and its grouped rail from
-  768px (`components/shell/app-rail.tsx`).
+- **Navigation never disappears.** A phone has the tab bar (four places and
+  Ask); from 768px the labelled rail takes over, and from 1280px it is a 240px
+  sidebar with the branch and the staff switch at its foot. The same in Easy
+  mode and Full view (`components/shell/rail-items.ts`).
+- **A new screen or step starts at its title.** A step change scrolls to the
+  top at once, and a sheet keeps its button on screen while its form scrolls.
 - **Back never hops sideways.** Opening Appointments from the tab bar while
   on Purchase orders, Back goes to Appointments' parent (Home), not "Back to
   Purchase orders". A record in another section (the customer a repair was
@@ -146,7 +160,7 @@ inputs, everything else behind one toggle.
 - **Taps**: every in-app link shows a slim bar across the top while the next
   screen loads; picture tiles also dim with a spinner (`LinkPending`). Give a
   route a `loading.tsx` built from the shared skeletons when it is slow.
-- **Empty and error screens**: a picture, one plain sentence, one line of what
+- **Empty and error screens**: a plain icon, one plain sentence, one line of what
   to do and one big button. The in-app error and not-found screens follow it.
 
 ## Pictures

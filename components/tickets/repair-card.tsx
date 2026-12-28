@@ -17,17 +17,14 @@ import {
 } from "./repair-card-facts";
 
 /**
- * One repair as one big tappable card: the same card on the Repairs list and on
+ * One repair as one tappable row: the same row on the Repairs list and on
  * the dashboard, so a job looks the same wherever you meet it.
  *
- *   [ device ]  #1008 · Owen Fitzgerald                      (MW)
- *               ThinkPad T14 - pop-ups and browser redirects
- *               ● In Progress  Overdue 2d  High priority  Parts: 1 ordered
+ *   [ device ]  #1008 · Owen Fitzgerald          ● In Progress   Overdue 2d   (MW)
+ *               ThinkPad T14 - pop-ups and ads
  *
- * The status sits with the facts rather than at the top right: a status such as
- * "Waiting on Customer" is wider than the name it would squeeze off the line on
- * a phone. The word is always shown (colour only backs it up), and there is no
- * coloured stripe down the edge.
+ * On a phone the status and facts drop under the title. The word is always
+ * shown (colour only backs it up), and there is no coloured stripe on the edge.
  */
 export type RepairCardData = {
   id: string;
@@ -78,9 +75,9 @@ export function RepairCard({
       visual={<DeviceVisual label={device ?? repair.subject} type={repair.asset?.type ?? ""} photoId={pickIntakePhotoId(repair.attachments)} />}
       title={`#${repair.number} · ${customer}`}
       subtitle={repairSubtitle(repair.subject, device)}
+      status={<StatusPill tone={STATUS_TONE[normalizeStatus(repair.status)]} label={repair.status} />}
       meta={
         <>
-          <StatusPill tone={STATUS_TONE[normalizeStatus(repair.status)]} label={repair.status} className="py-1 text-label" />
           {chips.due ? (
             <MetaChip icon={Clock} tone={chips.due.alert ? "alert" : "neutral"}>
               {chips.due.label}
@@ -96,16 +93,10 @@ export function RepairCard({
               <MetaChip>{chips.more.label}</MetaChip>
             </span>
           ) : null}
-          <TechMark tech={tech} className="ml-auto size-7 text-xs sm:hidden" />
         </>
       }
-      // On a phone the line is too narrow to give a corner to the initials, so
-      // they ride at the end of the facts instead.
-      trailing={
-        <span className="hidden h-full items-center sm:flex">
-          <TechMark tech={tech} className="size-9 text-label" />
-        </span>
-      }
+      trailing={<TechMark tech={tech} className="size-8 text-xs" />}
+      trailingClassName="@3xl:w-8"
     />
   );
 }
@@ -113,7 +104,7 @@ export function RepairCard({
 /** The assigned person as small initials in a soft circle; a dashed "?" when nobody has it. */
 function TechMark({ tech, className }: { tech: string | null; className?: string }) {
   return tech ? (
-    <span title={tech} className={cn("flex shrink-0 items-center justify-center rounded-full bg-accent-soft font-semibold text-accent-soft-foreground", className)}>
+    <span title={tech} className={cn("flex shrink-0 items-center justify-center rounded-full bg-avatar font-semibold text-muted-foreground", className)}>
       <span aria-hidden>{initials(tech)}</span>
       <span className="sr-only">Assigned to {tech}</span>
     </span>

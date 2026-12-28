@@ -1,4 +1,4 @@
-import { Home, LayoutGrid, RefreshCw, Sparkles, Truck, Wrench } from "lucide-react";
+import { Home, Inbox, LayoutGrid, RefreshCw, Sparkles, Truck, Wrench } from "lucide-react";
 import { ICONS, type LucideIcon } from "@/components/ui/icons";
 import {
   getShopTypePreset,
@@ -23,6 +23,8 @@ export type RailItem = {
   children?: RailChild[];
   /** Other areas that light this item ("/invoices" and "/estimates" light POS). */
   also?: readonly string[];
+  /** The "Needs you" number shown on the row (components/counter/attention.ts). */
+  count?: "replies";
 };
 function coreIcon(iconKey: CoreNavDef["iconKey"]): LucideIcon {
   switch (iconKey) {
@@ -242,6 +244,9 @@ export function tillRail(
     HOME_ITEM,
     ...(sell ? [sell, ...places.filter((item) => item !== sell)] : places),
   ];
+  // After Customers, so the phone bar keeps its first three places; a phone opens it from Home or More.
+  const customers = items.findIndex((item) => item.href === "/customers");
+  items.splice(customers < 0 ? items.length : customers + 1, 0, INBOX_ITEM);
   if (!items.some((item) => item.href === "/reports")) {
     items.push({ label: "Reports", href: "/reports", icon: ICONS.reports });
   }
@@ -255,3 +260,6 @@ export function tillRail(
 
 /** Home: the register-style Home page. Every signed-in person starts here. */
 export const HOME_ITEM: RailItem = { label: "Home", href: "/counter", icon: Home };
+
+/** Inbox: every customer's texts and emails, with how many are waiting for a reply. */
+export const INBOX_ITEM: RailItem = { label: "Inbox", href: "/inbox", icon: Inbox, count: "replies" };

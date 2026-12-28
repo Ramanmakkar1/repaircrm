@@ -349,11 +349,6 @@ export default async function AppointmentsPage({
   const header = (
     <PageHeader
       title="Appointments"
-      description={
-        simple
-          ? "Who is coming in, and when."
-          : "Drop-offs, pickups, callbacks and on-site jobs — who's booked in and when."
-      }
       actions={
         <NewAppointmentButton
           pickers={pickers}

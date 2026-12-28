@@ -4,7 +4,7 @@ import { PageHeaderSkeleton, RowsSkeleton, Skeleton } from "@/components/ui/skel
 export default function PurchaseOrdersLoading() {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeaderSkeleton filters={5} />
+      <PageHeaderSkeleton filters={5} description={false} />
 
       <div className="flex flex-wrap items-center gap-2">
         {Array.from({ length: 4 }, (_, index) => (

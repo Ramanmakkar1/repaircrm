@@ -1,15 +1,15 @@
 import { Check } from "lucide-react";
 import { cn } from "@/components/ui/cn";
+import { stepClass } from "@/components/ui/step-line";
 import { jobSteps } from "./job-screen-logic";
 import { isResolved } from "./ticket-meta";
 
 /**
  * Horizontal pipeline tracker across the shop's workflow states.
  *
- * Numbered circles joined by a track, the way a delivery tracker looks: steps
- * before the current one are green with a tick, the current one is a filled
- * accent circle, later ones are hollow. A Resolved ticket lights every step it
- * went through.
+ * One thin line in segments (components/ui/step-line.tsx): the steps it went
+ * through are blue with a tick, the current one is in strong ink, later ones
+ * are grey. A Resolved ticket ticks every step it went through.
  *
  * The states come from `jobSteps`, the same model as the Easy view's status
  * row, so a step the repair jumped past says "Skipped" on both screens instead
@@ -34,89 +34,25 @@ export function StatusProgress({
   const allDone = isResolved(current);
 
   return (
-    /*
-      On a phone six steps share ~350px, which crushed "Waiting on Customer"
-      down to "Waiting on…" — a tracker whose labels you cannot read is not a
-      tracker. Below `sm` each step keeps enough width for its own words and
-      the row scrolls sideways instead; from `sm` up they all fit and it goes
-      back to filling the width.
-    */
-    <ol
-      className={cn(
-        "flex w-full items-start overflow-x-auto pb-1 sm:overflow-x-visible sm:pb-0",
-        className,
-      )}
-    >
-      {steps.map(({ status, state }, i) => {
-        const skipped = state === "skipped";
+    // One thin line, the same as the Easy view's status row. On a phone the names would crush, so each
+    // step keeps enough width for its own words and the row scrolls sideways.
+    <ol className={cn("grid w-full auto-cols-[minmax(6.5rem,1fr)] grid-flow-col gap-1.5 overflow-x-auto pb-1 sm:auto-cols-[minmax(0,1fr)] sm:overflow-x-visible sm:pb-0", className)}>
+      {steps.map(({ status, state }) => {
         const done = state === "done" || (allDone && state === "current");
         const active = !allDone && state === "current";
-        const reached = done || active;
-        const words = skipped ? "skipped" : done ? "done" : active ? "current step" : "not reached yet";
+        const words = state === "skipped" ? "skipped" : done ? "done" : active ? "current step" : "not reached yet";
 
         return (
-          <li
-            key={status}
-            aria-current={active ? "step" : undefined}
-            className="flex min-w-[86px] flex-1 flex-col items-center gap-2 sm:min-w-0"
-          >
-            <div className="flex w-full items-center">
-              <Track filled={done || skipped || (active && i > 0)} hidden={i === 0} />
-              <span
-                aria-hidden
-                className={cn(
-                  "flex size-9 shrink-0 items-center justify-center rounded-full border-2 text-label font-bold transition-colors",
-                  done
-                    ? "border-status-resolved bg-status-resolved text-white"
-                    : active
-                      ? "border-accent bg-accent text-accent-foreground shadow-sm"
-                      : skipped
-                        ? "border-dashed border-border-strong bg-surface text-muted-foreground"
-                        : "border-border-strong bg-surface text-faint-foreground",
-                )}
-              >
-                {done ? (
-                  <Check className="size-4" strokeWidth={3} />
-                ) : (
-                  i + 1
-                )}
-              </span>
-              <Track filled={done || skipped} hidden={i === steps.length - 1} />
-            </div>
-            <span
-              className={cn(
-                "line-clamp-2 px-1 text-center text-caption leading-tight",
-                active
-                  ? "font-bold text-foreground"
-                  : reached
-                    ? "font-semibold text-status-resolved-fg"
-                    : "text-faint-foreground",
-              )}
-              title={status}
-            >
+          <li key={status} aria-current={active ? "step" : undefined} title={status} className={stepClass(active ? "current" : done ? "done" : state)}>
+            <span className={cn("text-label leading-snug", active ? "font-bold" : "font-medium")}>
+              {done ? <Check aria-hidden className="mr-1 inline size-3.5 align-[-2px] text-brand-ink" /> : null}
               {status}
-              {skipped ? <span aria-hidden className="block text-[11.5px] font-medium text-muted-foreground">Skipped</span> : null}
+              {state === "skipped" ? <span aria-hidden className="block text-caption font-normal">Skipped</span> : null}
               <span className="sr-only">, {words}</span>
             </span>
           </li>
         );
       })}
     </ol>
-  );
-}
-
-function Track({ filled, hidden }: { filled: boolean; hidden: boolean }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "h-1.5 flex-1 rounded-full transition-colors",
-        hidden
-          ? "bg-transparent"
-          : filled
-            ? "bg-status-resolved"
-            : "bg-border-strong/50",
-      )}
-    />
   );
 }

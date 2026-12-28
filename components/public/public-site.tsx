@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { SiteFooter } from "@/components/landing/footer";
-import { Navbar, type NavTone } from "@/components/landing/hero/navbar";
+import { Navbar } from "@/components/landing/hero/navbar";
 import { cn } from "@/components/ui/cn";
 import { PUBLIC_SCOPE } from "./scope";
 
@@ -21,14 +21,11 @@ export function PublicSite({
   children,
   actions,
   className,
-  tone = "light",
 }: {
   children: ReactNode;
   /** Right side of the header. Default: Sign in and Start free. */
   actions?: ReactNode;
   className?: string;
-  /** `stage` when the page opens on the dark 3D stage (the 404). */
-  tone?: NavTone;
 }) {
   return (
     <div id="top" className={cn(PUBLIC_SCOPE, "flex min-h-dvh w-full flex-1 flex-col bg-background text-(--site-ink)", className)}>
@@ -36,7 +33,7 @@ export function PublicSite({
         Skip to content
       </a>
       <header className="contents">
-        <Navbar tone={tone} actions={actions} />
+        <Navbar actions={actions} />
       </header>
       <main id="main" className="flex w-full flex-1 flex-col">
         {children}

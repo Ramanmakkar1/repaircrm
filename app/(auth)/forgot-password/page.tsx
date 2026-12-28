@@ -18,7 +18,7 @@ export default async function ForgotPasswordPage() {
   return (
     <>
       <div className="mb-7 space-y-1.5">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        <h1 className="auth-title">
           Reset your password
         </h1>
         <p className="text-body text-muted-foreground">

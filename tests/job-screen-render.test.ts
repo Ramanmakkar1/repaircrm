@@ -147,7 +147,8 @@ describe("StatusSteps", () => {
 
   it("is one tappable pill per state of the pipeline, each saying its word", () => {
     const out = render("In Progress");
-    expect(out.match(/<button\b/g)).toHaveLength(6);
+    // Six in the row, and the phone line's one "Change status".
+    expect(out.match(/<button\b/g)).toHaveLength(7);
     for (const status of STATUSES) expect(out).toContain(status);
     expect(out).toContain('aria-label="Repair status"');
   });
@@ -157,8 +158,8 @@ describe("StatusSteps", () => {
     expect(out.match(/aria-current="step"/g)).toHaveLength(1);
     const current = out.match(/<button[^>]*aria-current="step"[^>]*>[\s\S]*?<\/button>/)?.[0] ?? "";
     expect(current).toContain("Waiting for Parts");
-    // Filled dark like a chosen tab: the screen's blue is kept for its one big button.
-    expect(current).toContain("bg-foreground");
+    // Strong ink on the blue line: the screen's black is kept for its one big button.
+    expect(current).toContain("border-brand-ink text-foreground");
   });
 
   it("ticks the steps behind the current one and says so in words", () => {
@@ -175,15 +176,24 @@ describe("StatusSteps", () => {
     expect(out.match(/aria-current="step"/g)).toHaveLength(1);
   });
 
-  it("makes every pill a real button: 44px on a phone, a 36px segment of the 40px row from sm (a touch screen's Easy workspace lifts it to 48px)", () => {
+  it("makes every step a real button at least 44px tall (a touch screen's Easy workspace lifts it to 48px)", () => {
     const out = render("New");
     const buttons = out.match(/<button\b[^>]*>/g) ?? [];
-    expect(buttons).toHaveLength(6);
+    expect(buttons).toHaveLength(7);
     for (const tag of buttons) {
       expect(tag).toContain('type="button"');
-      expect(tag).toMatch(/\bmin-h-11\b/);
-      expect(tag).toMatch(/\bsm:min-h-9\b/);
+      expect(tag).toMatch(/\bmin-h-1[12]\b/);
     }
+  });
+
+  it("on a phone says the status, where it is and offers one way to change it, with no wall of boxes", () => {
+    const out = render("Waiting for Parts");
+    const phone = out.match(/<section aria-label="Progress"[\s\S]*?<\/section>/)?.[0] ?? "";
+    expect(phone).toContain("sm:hidden");
+    expect(phone.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).toContain("Step 3 of 6 Waiting for Parts");
+    expect(phone.match(/<button\b/g)).toHaveLength(1);
+    expect(phone).toContain('aria-label="Change status"');
+    expect(phone).not.toContain("Skipped");
   });
 
   it("leaves the current step with nothing to press", () => {
@@ -194,7 +204,7 @@ describe("StatusSteps", () => {
 
   it("adds a status the shop has renamed away as the current step", () => {
     const out = html(inProvider("Awaiting Quote", h(StatusSteps, { statuses: STATUSES })));
-    expect(out.match(/<button\b/g)).toHaveLength(7);
+    expect(out.match(/<button\b/g)).toHaveLength(8);
     expect(out.match(/aria-current="step"/g)).toHaveLength(1);
     expect(out).toContain("Awaiting Quote");
   });
@@ -465,7 +475,7 @@ describe("JobTabs", () => {
     expect(out.match(/aria-current="page"/g)).toHaveLength(1);
     const current = out.match(/<a[^>]*aria-current="page"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? "";
     expect(current).toContain("Money");
-    expect(current).toContain("bg-foreground");
+    expect(current).toContain("bg-selected");
   });
 
   it("shows counts as numbers where they mean something", () => {

@@ -1,4 +1,4 @@
-import { CardGridSkeleton, PageHeaderSkeleton } from "@/components/ui/skeleton";
+import { RecordCardsSkeleton, PageHeaderSkeleton } from "@/components/ui/skeleton";
 
 /**
  * The inbox groups a status count over every lead in the shop before it can
@@ -9,7 +9,7 @@ export default function LeadsLoading() {
     <div className="flex flex-col gap-6">
       <PageHeaderSkeleton filters={6} />
 
-      <CardGridSkeleton count={6} height="h-[248px]" />
+      <RecordCardsSkeleton count={6} />
     </div>
   );
 }

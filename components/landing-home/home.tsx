@@ -1,0 +1,190 @@
+import "./landing.css";
+
+import Image from "next/image";
+import Link from "next/link";
+import { Check, Minus } from "lucide-react";
+
+import { siteFont } from "@/components/landing/fonts";
+import { SiteFooter } from "@/components/landing/footer";
+import { Navbar } from "@/components/landing/hero/navbar";
+import { SHOTS } from "@/components/landing/media";
+import { ASSISTANT_EXAMPLES, FAQ_ITEMS, PRICE_CHECKED, PRICE_ROWS, ROLE_ROWS } from "./data";
+import { RepairStory } from "./repair-story";
+import { ScreenPicture } from "./screen-picture";
+import { SignupForm } from "./signup-form";
+
+/**
+ * The public home page. Its look comes from the shop itself: the blue of an
+ * anti-static bench mat, and the yellow of a claim tag, which is used only for
+ * the tag and for the one button that starts a shop.
+ */
+export function LandingHome({ year }: { year: number }) {
+  return (
+    <div className={`${siteFont.className} ${siteFont.variable} hm`}>
+      <a href="#main" className="hm-skip">
+        Skip to content
+      </a>
+      <header className="contents">
+        <Navbar />
+      </header>
+      <main id="main">
+        <section id="top" className="hm-hero" aria-labelledby="hero-title">
+          <div className="hm-wrap">
+            <div className="hm-hero-words">
+              <h1 id="hero-title">Repair shop software that keeps up with the counter</h1>
+              <p>
+                Check a device in, quote it, order the part, take the payment and hand it back. The whole job stays on
+                one ticket, from a tablet your staff can use on day one.
+              </p>
+              <SignupForm id="hero-email" note="Free during the beta. No credit card." />
+              <Link href="/demo" className="hm-hero-demo">
+                Or try the live demo without signing up
+              </Link>
+            </div>
+<ScreenPicture className="hm-hero-shot" tablet={SHOTS.home} phone={SHOTS.homePhone} sizes="(min-width: 1024px) 900px, 100vw" priority />
+          </div>
+        </section>
+
+        <section id="explorer" className="hm-section" aria-labelledby="story-title">
+          <div className="hm-wrap">
+            <div className="hm-head">
+              <h2 id="story-title">Follow one repair through your shop</h2>
+              <p>These are the real screens, with a demo shop’s records.</p>
+            </div>
+            <span id="customer-screens" />
+            <RepairStory />
+          </div>
+        </section>
+
+        <section id="roles" className="hm-section hm-grey" aria-labelledby="roles-title">
+          <div className="hm-wrap hm-split">
+            <div className="hm-head">
+              <h2 id="roles-title">One tablet, three kinds of staff</h2>
+              <p>
+                People switch with a six-digit PIN, and each one sees only what their job needs. Money a technician
+                shouldn’t see is never sent to their screen.
+              </p>
+            </div>
+            <div className="hm-table-scroll" role="region" aria-labelledby="roles-title" tabIndex={0}>
+              <table className="hm-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Can see and use</th>
+                    <th scope="col">Technician</th>
+                    <th scope="col">Front desk</th>
+                    <th scope="col">Owner</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ROLE_ROWS.map((row) => (
+                    <tr key={row.what}>
+                      <th scope="row">{row.what}</th>
+                      {[row.tech, row.desk, row.owner].map((yes, i) => (
+                        <td key={i}>
+                          {yes ? <Check size={20} strokeWidth={2.6} aria-hidden="true" /> : <Minus size={20} aria-hidden="true" className="hm-no" />}
+                          <span className="sr-only">{yes ? "Yes" : "No"}</span>
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="assistant" className="hm-section" aria-labelledby="assistant-title">
+          <div className="hm-wrap hm-assistant">
+            <Image src={SHOTS.assistant.src} alt={SHOTS.assistant.alt} width={2048} height={1536} sizes="(min-width: 1024px) 640px, 100vw" />
+            <div className="hm-head">
+              <h2 id="assistant-title">Ask out loud when your hands are full</h2>
+              <ul className="hm-asks">
+                {ASSISTANT_EXAMPLES.map((ask) => (
+                  <li key={ask}>“{ask}”</li>
+                ))}
+              </ul>
+              <p>
+                It answers from your shop’s own records and keeps to what that person is allowed to see. It asks before it
+                removes anything. Typing works too, and the common questions work without an AI provider.
+              </p>
+              <Link href="/features/ai-assistant">What the assistant can and can’t do</Link>
+            </div>
+          </div>
+        </section>
+
+        <section id="pricing" className="hm-section hm-grey" aria-labelledby="pricing-title">
+          <div className="hm-wrap">
+            <div className="hm-head">
+              <h2 id="pricing-title">Free while we’re in beta, for your whole team</h2>
+              <p>
+                We’ll announce paid plans well before anything changes, and you can export your records at any time. For
+                comparison, here is where others start when you pay monthly.
+              </p>
+            </div>
+            <div className="hm-table-scroll" role="region" aria-labelledby="pricing-title" tabIndex={0}>
+              <table className="hm-table hm-prices">
+                <thead>
+                  <tr>
+                    <th scope="col">Software</th>
+                    <th scope="col">From, a month</th>
+                    <th scope="col">What that covers</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="hm-ours">
+                    <th scope="row">Repairs helper</th>
+                    <td>$0</td>
+                    <td>All staff, all locations, no limit on tickets</td>
+                  </tr>
+                  {PRICE_ROWS.map((row) => (
+                    <tr key={row.name}>
+                      <th scope="row">
+                        <Link href={row.href}>{row.name}</Link>
+                      </th>
+                      <td>{row.price}</td>
+                      <td>
+                        {row.per}, {row.catch}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="hm-small">
+              From each company’s own pricing page, checked {PRICE_CHECKED}. RepairDesk’s page shows “$” without naming
+              the currency. Card processing, text messages and AI are billed by the providers you connect.{" "}
+              <Link href="/pricing">See what’s included</Link>
+            </p>
+          </div>
+        </section>
+
+        <section id="faq" className="hm-section" aria-labelledby="faq-title">
+          <div className="hm-wrap hm-split">
+            <div className="hm-head">
+              <h2 id="faq-title">Before you start</h2>
+              <p>
+                Something else? Write to <a href="mailto:support@repairshelper.com">support@repairshelper.com</a>.
+              </p>
+            </div>
+            <div className="hm-faq">
+              {FAQ_ITEMS.map((item) => (
+                <details key={item.id}>
+                  <summary>{item.q}</summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="hm-close" aria-labelledby="close-title">
+          <div className="hm-wrap">
+            <h2 id="close-title">Book in your next repair with it</h2>
+            <SignupForm id="close-email" note="Free during the beta. No credit card." />
+          </div>
+        </section>
+      </main>
+      <SiteFooter year={year} />
+    </div>
+  );
+}

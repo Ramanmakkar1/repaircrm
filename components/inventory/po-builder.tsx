@@ -8,6 +8,7 @@ import { AlertCircle, Check, ChevronUp, Minus, PackageSearch, Pencil, Plus, Stor
 import { createPurchaseOrderAction, type PoFormState } from "@/app/(app)/inventory/purchase-orders/actions";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
+import { stepClass, StepWords } from "@/components/ui/step-line";
 import {
   Dialog,
   DialogContent,
@@ -274,7 +275,7 @@ export function PoBuilder({
         <div
           role="region"
           aria-label="This order"
-          className="rf-sticky-bar flex items-center gap-3 sm:pr-24 lg:hidden print:hidden"
+          className="rf-sticky-bar flex items-center gap-3 lg:hidden print:hidden"
         >
           <button
             type="button"
@@ -354,14 +355,14 @@ export function PoBuilder({
 // The steps
 // ---------------------------------------------------------------------------
 
-/** 1 Supplier, 2 Items, 3 Check. Never locked; the current one is filled AND carries aria-current. */
+/** 1 Supplier, 2 Items, 3 Check. Never locked; the current one is in strong ink AND carries aria-current. */
 function Stepper({ step, draft, vendor, onStep }: { step: number; draft: PoDraft; vendor: PoBuilderVendor | null; onStep: (next: number) => void }) {
   const count = draft.lines.reduce((sum, line) => sum + line.quantity, 0);
   const done = [Boolean(vendor), draft.lines.length > 0, false];
   const text = [vendor?.name ?? null, count > 0 ? `${count} ${count === 1 ? "item" : "items"}` : null, null];
   return (
     <nav aria-label="New order steps">
-      <ol className="grid grid-cols-3 gap-2">
+      <ol className="grid grid-cols-3 gap-1.5">
         {PO_STEPS.map((item, index) => {
           const current = index === step;
           return (
@@ -370,32 +371,9 @@ function Stepper({ step, draft, vendor, onStep }: { step: number; draft: PoDraft
                 type="button"
                 onClick={() => onStep(index)}
                 aria-current={current ? "step" : undefined}
-                className={cn(
-                  "flex h-full min-h-10 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 text-center transition-colors pointer-coarse:min-h-12 sm:flex-row sm:justify-start sm:gap-2 sm:px-3 sm:py-1.5 sm:text-left",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  current ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-foreground hover:border-ring",
-                )}
+                className={stepClass(current ? "current" : done[index] ? "done" : "todo")}
               >
-                <span
-                  aria-hidden
-                  className={cn(
-                    "flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold",
-                    current ? "bg-accent-foreground text-accent" : done[index] ? "bg-accent-soft text-accent-soft-foreground" : "bg-surface-hover text-muted-foreground",
-                  )}
-                >
-                  {done[index] && !current ? <Check className="size-3.5" strokeWidth={3} /> : index + 1}
-                </span>
-                <span className="flex min-w-0 max-w-full flex-col sm:flex-row sm:items-baseline sm:gap-1.5">
-                  <span className="truncate text-label font-semibold leading-tight sm:shrink-0 sm:text-[14px]">
-                    {item.label}
-                    {done[index] && !current ? <span className="sr-only"> (done)</span> : null}
-                  </span>
-                  {text[index] ? (
-                    <span className={cn("hidden min-w-0 truncate text-label leading-tight sm:block", current ? "text-accent-foreground/80" : "text-muted-foreground")}>
-                      {text[index]}
-                    </span>
-                  ) : null}
-                </span>
+                <StepWords label={item.label} current={current} done={done[index]} text={text[index]} />
               </button>
             </li>
           );
@@ -453,7 +431,7 @@ function SupplierStep({
         href="/inventory/vendors"
         className="flex min-h-[4.5rem] items-center gap-3 rounded-xl border border-dashed border-border-strong bg-surface p-3 text-left text-muted-foreground transition-colors hover:border-ring hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-hover">
+        <span aria-hidden className="flex size-6 shrink-0 items-center justify-center">
           <Store className="size-[18px]" strokeWidth={1.8} />
         </span>
         <span className="flex min-w-0 flex-col gap-0.5">

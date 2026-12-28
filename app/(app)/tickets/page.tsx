@@ -12,10 +12,10 @@ import { canSeeMoney } from "@/lib/money-access";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { HOME_ART } from "@/components/counter/home-art";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { ACTIONS } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
+import { ICONS } from "@/components/ui/icons";
 import { RecordGrid } from "@/components/ui/record-card";
 import { TicketCard } from "@/components/tickets/ticket-card";
 import { RepairCard } from "@/components/tickets/repair-card";
@@ -297,7 +297,7 @@ export default async function TicketsPage({
           <Card className="rounded-xl shadow-none">
             {boardEmpty.action === "new" ? (
               <EmptyState
-                picture={HOME_ART.emptyTray}
+                icon={ICONS.ticket}
                 title={boardEmpty.title}
                 hint={boardEmpty.hint}
                 actionLabel={boardEmpty.label}
@@ -305,7 +305,7 @@ export default async function TicketsPage({
               />
             ) : (
               <EmptyState
-                picture={HOME_ART.emptyTray}
+                icon={ICONS.ticket}
                 // The board holds open repairs only; the link above searches the rest.
                 title={boardEmpty.action === "search" ? `No open repairs match “${q}”` : boardEmpty.title}
                 hint={boardEmpty.hint}
@@ -568,6 +568,7 @@ export default async function TicketsPage({
             active: viewIsActive(view, { status, due }),
             count: viewCount(view, counts),
           }))}
+          footer={role === "OWNER" ? { label: "Import old repairs", href: "/tickets/import" } : undefined}
         />
         <div className="ml-1 flex h-10 shrink-0 items-center">
           <SavedViewsControl
@@ -620,7 +621,7 @@ export default async function TicketsPage({
       <div className="flex flex-col gap-5">
         <PageHeader
           title={<AreaName href="/tickets" fallback="Repairs" />}
-          description="Every job, from check-in to pickup."
+          description={boardSummary({ open: counts.open, ready: statusRows.reduce((sum, row) => sum + (isReadyForPickup(row.status) ? row._count._all : 0), 0), late: overdueCount })}
           actions={viewActions("list")}
         />
 
@@ -677,7 +678,6 @@ export default async function TicketsPage({
     <div className="flex flex-col gap-5">
       <PageHeader
         title={<AreaName href="/tickets" fallback="Repairs" />}
-        description="Track repair jobs from intake to pickup."
         actions={viewActions("list")}
       />
 
@@ -834,6 +834,14 @@ export default async function TicketsPage({
           </div>
         )}
 
+        {role === "OWNER" ? (
+          <p className="mt-4 text-center text-sm text-muted-foreground">
+            <Link href="/tickets/import" className="font-medium underline-offset-4 hover:text-foreground hover:underline">
+              Import old repairs
+            </Link>
+          </p>
+        ) : null}
+
         <BulkBar noun="ticket">
           <TicketBulkActions techs={techs} statuses={statuses} />
         </BulkBar>
@@ -872,10 +880,10 @@ function loadToolbarLookups(shopId: string) {
  */
 function RepairListEmpty({ empty, href, big = false }: { empty: RepairEmpty; href: string; big?: boolean }) {
   return empty.action === "new" ? (
-    <EmptyState picture={HOME_ART.emptyTray} title={empty.title} hint={empty.hint} actionLabel={empty.label} actionHref={href} />
+    <EmptyState icon={ICONS.ticket} title={empty.title} hint={empty.hint} actionLabel={empty.label} actionHref={href} />
   ) : (
     <EmptyState
-      picture={HOME_ART.emptyTray}
+      icon={ICONS.ticket}
       title={empty.title}
       hint={empty.hint}
       action={

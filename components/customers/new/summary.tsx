@@ -95,7 +95,7 @@ export function MobileBar({
       // Fixed just above the phone's tab bar (4rem tall; there is none from sm up, where the
       // assistant button sits at the right, hence the extra padding there). <main> keeps 7rem
       // of bottom padding, so the last of the page is never hidden behind it.
-      className="rf-sticky-bar flex items-center gap-3 sm:pr-24 lg:hidden print:hidden"
+      className="rf-sticky-bar flex items-center gap-3 lg:hidden print:hidden"
     >
       <InitialsVisual name={name} className="size-10 text-[15px] sm:size-11" />
       <div className="flex min-w-0 flex-1 flex-col">

@@ -10,8 +10,7 @@ import { cn } from "./cn";
  *   <StickyActionBar className="lg:hidden">…</StickyActionBar>
  *
  * Pass the breakpoint where the page shows the action inline instead
- * (`lg:hidden`, `md:hidden`), and `sm:pr-24` when the round Ask button floats
- * bottom-right on that screen.
+ * (`lg:hidden`, `md:hidden`).
  */
 export function StickyActionBar({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (

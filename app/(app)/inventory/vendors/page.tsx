@@ -16,7 +16,6 @@ import { RecordGrid } from "@/components/ui/record-card";
 import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { readUiPrefs } from "@/lib/prefs";
-import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata: Metadata = { title: "Suppliers · Repairs helper" };
 
@@ -113,11 +112,6 @@ export default async function VendorsPage({
 
       <PageHeader
         title={easy ? "Suppliers" : "Vendors"}
-        description={
-          easy
-            ? "Who you buy parts from, and what is on order with them."
-            : "Everyone the shop buys parts from, and what's on order with them."
-        }
         actions={
           <>
             <Button variant="outline" asChild>
@@ -161,7 +155,6 @@ export default async function VendorsPage({
       {cards.length === 0 ? (
         <Card>
           <EmptyState
-            picture={HOME_ART.suppliers}
             icon={ICONS.vendor}
             title={
               query

@@ -48,8 +48,8 @@ describe("InvoiceCard", () => {
     const out = html(createElement(InvoiceCard, { invoice, now: NOW }));
     expect(out).toContain("1 day overdue");
     expect(out).toContain("text-status-overdue-fg");
-    // A full tinted border, never a left/right stripe.
-    expect(out).toContain("border-status-overdue/50");
+    // Said in words and the red date, never a red box round the row or a stripe.
+    expect(out).not.toContain("border-status-overdue");
     expect(out).not.toMatch(/border-[lr]-/);
   });
 
@@ -82,11 +82,11 @@ describe("InvoiceCard", () => {
     expect(out).not.toContain("overdue");
   });
 
-  it("draws the money twice and lets CSS pick, so a phone gets the amount under the chips", () => {
+  it("says the money once, right-aligned in tabular figures on every screen", () => {
     const out = html(createElement(InvoiceCard, { invoice, now: NOW }));
-    expect(out.match(/\$450\.00 due/g)).toHaveLength(2);
-    expect(out).toContain("sm:hidden");
-    expect(out).toContain("max-sm:[&amp;&gt;span:last-child]:hidden");
+    expect(out.match(/\$450\.00 due/g)).toHaveLength(1);
+    expect(out).toContain("text-right");
+    expect(out).toContain("tabular-nums");
   });
 });
 

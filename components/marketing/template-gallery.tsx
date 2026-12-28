@@ -174,15 +174,12 @@ export function TemplateRow({ enabledNames }: { enabledNames: string[] }) {
   if (remaining.length === 0) return null;
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-dashed border-border-strong bg-surface-hover/40 px-4 py-3.5">
-      <div className="flex items-center gap-2">
-        <Sparkles className="size-4 text-accent-soft-foreground" />
-        <span className="text-[13px] font-semibold text-muted-foreground">
-          Add from a template
-        </span>
-      </div>
+    <section aria-labelledby="templates-title" className="flex flex-col gap-3">
+      <h2 id="templates-title" className="text-[15px] font-semibold">
+        Add from a template
+      </h2>
 
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
         {remaining.map((template) => {
           const Icon = TEMPLATE_ICONS[template.icon];
           const busy = pendingId === template.id;
@@ -194,30 +191,31 @@ export function TemplateRow({ enabledNames }: { enabledNames: string[] }) {
               disabled={busy}
               onClick={() => enable(template)}
               className={cn(
-                "rf-lift group flex items-center gap-2.5 rounded-md border border-border bg-surface py-2 pl-2.5 pr-3.5 text-left shadow-xs",
-                "hover:border-accent/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+                "flex min-h-15 w-full items-center gap-3.5 px-4 py-2.5 text-left transition-colors hover:bg-surface-hover",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                 "disabled:pointer-events-none disabled:opacity-60",
               )}
             >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-accent-soft text-accent-soft-foreground">
+              <span className="flex size-6 shrink-0 items-center justify-center text-muted-foreground">
                 {busy ? (
-                  <Loader2 className="size-4 animate-spin" />
+                  <Loader2 className="size-5 animate-spin" />
                 ) : (
-                  <Icon className="size-4" />
+                  <Icon className="size-5" />
                 )}
               </span>
-              <span className="flex flex-col leading-tight">
-                <span className="text-sm font-bold text-foreground">
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-snug">
+                <span className="text-[14px] font-semibold text-foreground">
                   {template.name}
                 </span>
-                <span className="text-caption text-muted-foreground">
+                <span className="text-[13px] text-muted-foreground">
                   {TRIGGER_LABEL[template.trigger]} · {delayLabel(template.delayDays)}
                 </span>
               </span>
+              <span className="shrink-0 text-[14px] font-semibold text-accent-soft-foreground">Add</span>
             </button>
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

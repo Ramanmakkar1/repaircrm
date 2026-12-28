@@ -44,7 +44,6 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <PageHeader
         title={connection.vendor.name}
-        description="Price list, order email and connection for this supplier."
         breadcrumbs={[
           { label: "Settings", href: "/settings" },
           { label: "Suppliers", href: "/settings/integrations/suppliers" },

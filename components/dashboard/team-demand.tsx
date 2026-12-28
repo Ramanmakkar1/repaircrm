@@ -41,7 +41,7 @@ export function WorkloadCard({ workload, className }: { workload: ShopOverview["
       </h2>
       <p className={CARD_NOTE}>Open repairs per person.</p>
       {rows.length === 0 ? (
-        <p className="mt-3 flex items-center gap-2 rounded-lg bg-surface-hover px-3 py-3 text-[14px] font-medium text-muted-foreground">
+        <p className="mt-3 flex items-center gap-2 text-[14px] font-medium text-muted-foreground">
           <Users className="size-[18px] shrink-0" aria-hidden />
           No open repairs, so nobody is busy.
         </p>
@@ -89,7 +89,7 @@ export function SellingCard({ selling, className }: { selling: NonNullable<ShopO
       </h2>
       <p className={CARD_NOTE}>Top products by sales, last 7 days.</p>
       {rows.length === 0 ? (
-        <p className="mt-3 rounded-lg bg-surface-hover px-3 py-3 text-[14px] font-medium text-muted-foreground">No products sold yet this week.</p>
+        <p className="mt-3 text-[14px] font-medium text-muted-foreground">No products sold yet this week.</p>
       ) : (
         <ol className="mt-2.5 flex flex-col gap-0.5">
           {rows.map((row, index) => {
@@ -137,7 +137,7 @@ export function PopularCard({ popular, className }: { popular: readonly PopularR
       </h2>
       <p className={CARD_NOTE}>What people brought in, last 30 days.</p>
       {popular.length === 0 ? (
-        <p className="mt-3 rounded-lg bg-surface-hover px-3 py-3 text-[14px] font-medium text-muted-foreground">No repairs checked in over the last 30 days.</p>
+        <p className="mt-3 text-[14px] font-medium text-muted-foreground">No repairs checked in over the last 30 days.</p>
       ) : (
         <ul className="mt-3 flex flex-col gap-3">
           {popular.map((row) => (

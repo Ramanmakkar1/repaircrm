@@ -1,6 +1,6 @@
 "use server";
 
-import { requireUser } from "@/lib/auth";
+import { requireMoneyUser } from "@/lib/money-guard";
 import { sendEmail } from "@/lib/comms";
 import { formatCents } from "@/lib/money";
 import { formatDate } from "@/components/billing/format";
@@ -41,7 +41,7 @@ export async function emailStatementAction(input: {
   from: string;
   to: string;
 }): Promise<EmailStatementResult> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   // The statement's days are the shop's days, as on the screen it was sent from.
   const zone = await loadShopZone(shopId);

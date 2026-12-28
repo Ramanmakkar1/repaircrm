@@ -255,13 +255,13 @@ describe("catalogue import and settings", () => {
       driver: "mobilesentrix",
       shopId: "shop_2",
       orderEmail: "orders@ms.test",
-      credentials: { consumerKey: "ck", consumerSecret: "cs" },
+      credentials: { consumerKey: "ck", consumerSecret: "plain-consumer-secret" },
     });
     expect(result).toEqual({ ok: true, id: "sc_new" });
     const created = callsTo("supplierConnection.create")[0].args.data as Record<string, unknown>;
     expect(created).toMatchObject({ shopId: SHOP, vendorId: "v_new", driver: "mobilesentrix" });
     expect(String(created.credentials)).toMatch(/^v1\./);
-    expect(String(created.credentials)).not.toContain("cs");
+    expect(String(created.credentials)).not.toContain("plain-consumer-secret");
     expectEveryQueryScoped(SHOP);
   });
 

@@ -27,25 +27,23 @@ import {
   generateOpenAiCompatible,
   type GenerateInput,
 } from "./drivers";
-import type { AiResult } from "./types";
+import { AI_OFF_REASON, type AiResult } from "./types";
 
 export { aiDriverName, aiEnabled, sttEnabled } from "./config";
 export { transcribe, type TranscribeResult } from "./transcribe";
 export type { AiResult, DraftTone } from "./types";
 export {
+  AI_OFF_REASON,
   asDraftTone,
   DRAFT_TONES,
   DRAFT_TONE_LABEL,
 } from "./types";
 
-const NOT_CONFIGURED =
-  "AI is not configured — set AI_DRIVER and the chosen provider's API key";
-
 export async function generate(input: GenerateInput): Promise<AiResult> {
   const driver = aiDriverName();
   switch (driver) {
     case "off":
-      return { ok: false, reason: NOT_CONFIGURED };
+      return { ok: false, reason: AI_OFF_REASON };
     case "anthropic":
       return generateAnthropic(input);
     case "ollama":

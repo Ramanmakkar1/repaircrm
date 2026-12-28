@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { requireUser } from "@/lib/auth";
+import { requireMoneyUser } from "@/lib/money-guard";
 import { db } from "@/lib/db";
 import { loadShopZone } from "@/lib/dashboard/shop-zone";
 import { recurringCalendarDate } from "@/lib/recurring-clock";
@@ -119,7 +119,7 @@ export async function createScheduleAction(
   _state: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   const name = readName(formData);
   if (!name) return formError("Give this schedule a name.");
@@ -173,7 +173,7 @@ export async function updateScheduleAction(
   _state: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   const id = String(formData.get("id") ?? "");
   const existing = await db.recurringInvoice.findFirst({
@@ -242,7 +242,7 @@ export async function setScheduleActiveAction(
   id: string,
   active: boolean,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   const updated = await db.recurringInvoice.updateMany({
     where: { id, shopId },
@@ -266,7 +266,7 @@ export async function toggleScheduleActiveFormAction(formData: FormData): Promis
  * dangling origin is worse than a paused schedule. Deactivate instead.
  */
 export async function deleteScheduleAction(formData: FormData): Promise<void> {
-  const { shopId, role } = await requireUser();
+  const { shopId, role } = await requireMoneyUser();
   if (role !== "OWNER") return;
 
   const id = String(formData.get("id") ?? "");
@@ -374,7 +374,7 @@ async function generate(shopId: string, scheduleId: string): Promise<RunResult> 
 
 /** "Run now" — bills the current period immediately, on or ahead of schedule. */
 export async function runRecurringInvoice(scheduleId: string): Promise<RunResult> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
   const result = await generate(shopId, scheduleId);
   if (result.ok) revalidateSchedule(scheduleId);
   return result;
@@ -395,7 +395,7 @@ export async function runDueRecurringInvoices(): Promise<{
   failed: number;
   errors: string[];
 }> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
   const zone = await loadShopZone(shopId);
 
   const due = await db.recurringInvoice.findMany({

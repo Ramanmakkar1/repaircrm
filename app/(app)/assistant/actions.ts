@@ -28,6 +28,7 @@ import { requireUser } from "@/lib/auth";
 import { consumeAiQuota } from "@/lib/ai/quota";
 import { quickCommand } from "@/lib/ai/quick-commands";
 import { possibleProductMatch, productCandidateTokens } from "@/lib/ai/product-matching";
+import { AI_OFF_REASON } from "@/lib/ai/types";
 import { rateLimit } from "@/lib/rate-limit";
 import { db } from "@/lib/db";
 import { loadShopZone } from "@/lib/dashboard/shop-zone";
@@ -109,7 +110,11 @@ export async function runAssistantAction(
   const quota = await consumeAiQuota(shopId, "text");
   if (!quota.ok) return { kind: "error", message: quota.reason };
   const interpreted = await interpretCommand(text, context);
-  if (!interpreted.ok) return { kind: "error", message: interpreted.reason };
+  if (!interpreted.ok) {
+    return interpreted.reason === AI_OFF_REASON
+      ? { kind: "info", message: WITHOUT_AI }
+      : { kind: "error", message: interpreted.reason };
+  }
 
   const outcome = await dispatch(interpreted.intent, text, { shopId, userId, role }, context);
   // A "which one?" question keeps the original request alive, so the short
@@ -118,6 +123,10 @@ export async function runAssistantAction(
     ? { ...outcome, continuation: text }
     : outcome;
 }
+
+/** Without an AI provider only the exact phrases in lib/ai/quick-commands.ts work, so say which. */
+const WITHOUT_AI =
+  "I can’t do that one here yet. I can answer short questions like ‘Find customer Sarah’, ‘Repair 1042’, ‘Low stock’, ‘Ready for pickup’, ‘Late repairs’, ‘Appointments today’ or ‘Sales today’, or open a screen: ‘Open reports’.";
 
 /** Marks an outcome whose follow-up answer should continue the same request. */
 const ASK_AGAIN = "\u0000ask-again";

@@ -169,7 +169,7 @@ export default async function ScheduleDetailPage({
             status={<StatusPill tone={state.tone} label={state.label} />}
             customer={{ name, href: `/customers/${schedule.customer.id}`, phone }}
             hero={
-              <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-surface-hover p-4">
+              <div className="flex flex-col gap-1.5 border-t border-border pt-4">
                 <p className="flex flex-wrap items-baseline gap-x-2">
                   <span className="rf-num text-[28px] font-bold leading-none tracking-tight text-foreground">
                     {formatCents(totals.totalCents)}

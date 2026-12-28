@@ -121,6 +121,12 @@ describe("jobActions: the one big button by status", () => {
   const base = { pickedUp: false, unbilled: false, invoice: null };
   const pick = (status: string, over: Partial<Parameters<typeof jobActions>[0]> = {}) => jobActions({ status, ...base, ...over });
 
+  it("only logged time left to bill goes to Make invoice: the till bills charges and would open empty", () => {
+    const ready = { unbilled: true, invoice: { status: "PAID" }, money: { kind: "paid" as const, dueCents: 0 } };
+    expect(pick("Ready for Pickup", { ...ready, timeOnly: true }).primary).toBe("invoice");
+    expect(pick("Ready for Pickup", ready).primary).toBe("till");
+  });
+
   it("New starts the repair", () => {
     expect(pick("New")).toEqual({ primary: "start", secondary: null });
   });

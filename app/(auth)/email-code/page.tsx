@@ -15,7 +15,7 @@ export default async function EmailCodePage({ searchParams }: { searchParams: Pr
   return (
     <>
       <div className="mb-7 space-y-1.5">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        <h1 className="auth-title">
           {purpose === "reset" ? "Reset with an email code" : "Sign in with an email code"}
         </h1>
         <p className="text-body leading-relaxed text-muted-foreground">

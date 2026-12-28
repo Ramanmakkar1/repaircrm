@@ -185,6 +185,28 @@ describe("customer data for a technician carries no money", () => {
   });
 });
 
+describe("a technician never loads emailed totals", () => {
+  it("leaves the customer page's outbox unread and points to the Inbox", async () => {
+    handlers["customer.findFirst"] = () => ({
+      id: "cus_1", firstName: "Anna", lastName: "Lopez", email: "anna@example.com", mobile: "780-555-0142", emailOptIn: true, smsOptIn: false,
+      createdAt: new Date("2026-01-02T12:00:00Z"), updatedAt: new Date(), contacts: [], assets: [], _count: { tickets: 0, invoices: 0, estimates: 0 },
+    });
+    handlers["ticket.findMany"] = () => [];
+    handlers["ticket.count"] = () => 0;
+    handlers["ticket.groupBy"] = () => [];
+    handlers["ticket.aggregate"] = () => ({ _max: { createdAt: null } });
+    handlers["communicationLog.findMany"] = () => [{ id: "m1", type: "EMAIL", direction: "OUT", to: "anna@example.com", subject: "Invoice", body: "You owe $120.00", createdAt: new Date() }];
+    handlers["shop.findUnique"] = () => ({ timezone: "UTC" });
+    for (const simple of [true, false]) {
+      prefs.simple = simple;
+      const html = await render(CustomerPage as AnyPage, { params: params({ id: "cus_1" }), searchParams: params({ tab: "details" }) });
+      expect(html).not.toMatch(MONEY);
+      expect(html).toContain("/inbox/c-cus_1");
+    }
+    expect(callsTo("communicationLog.findMany")).toHaveLength(0);
+  });
+});
+
 describe("repair data for a technician carries no money", () => {
   const ticket = {
     id: "t_1",

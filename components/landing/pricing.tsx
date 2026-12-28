@@ -20,7 +20,7 @@ export const INCLUDED = [
 ];
 
 export const NOT_YET = [
-  "One-click migration with repair history from another system is not available; customers and products can be imported from a spreadsheet or CSV.",
+  "There is no one-click migration from another system. Customers, products and past repairs come across from a spreadsheet or CSV; past invoices, payments and photos do not.",
   "Stripe and Square connections need your own account, provider credentials and test verification before they go live.",
   "Email and SMS need a provider set up for your shop before real messages are delivered.",
   "Connected providers (AI, SMS, card processing) may charge their own usage fees.",

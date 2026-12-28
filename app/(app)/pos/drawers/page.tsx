@@ -12,7 +12,8 @@ import { FilterTabs } from "@/components/ui/filter-tabs";
 import { ACTIONS, ICONS } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { IconVisual, MetaChip } from "@/components/ui/record-card";
-import { cn } from "@/components/ui/cn";
+import { DrawerChip } from "@/components/pos/drawer-chip";
+import { loadOpenDrawer } from "@/components/pos/drawer-data";
 import { DRAWER_VERDICT_META } from "@/components/pos/drawer-types";
 import {
   DRAWER_VIEWS,
@@ -23,7 +24,6 @@ import {
   shopClockLabel,
 } from "@/components/pos/drawer-history";
 import { getDrawerSummaryAction } from "./actions";
-import { HOME_ART } from "@/components/counter/home-art";
 
 export const metadata = { title: "Cash drawers · Repairs helper" };
 export const dynamic = "force-dynamic";
@@ -48,7 +48,7 @@ export default async function DrawersPage({
 }: {
   searchParams: Promise<{ view?: string | string[] }>;
 }) {
-  const { shopId } = await requireRole("OWNER");
+  const { shopId, userId } = await requireRole("OWNER");
   const [{ view: rawView }, shop] = await Promise.all([
     searchParams,
     db.shop.findUnique({ where: { id: shopId }, select: { timezone: true } }),
@@ -78,6 +78,8 @@ export default async function DrawersPage({
   const openSession = sessions.find((session) => session.closedAt === null) ?? null;
   const openSummary = openSession ? await getDrawerSummaryAction(openSession.id) : null;
 
+  const openDrawer = await loadOpenDrawer(shopId, userId);
+
   const counts = drawerViewCounts(sessions, zone);
   const shown = view
     ? sessions.filter((session) => drawerCardWords(session, zone).verdict === view)
@@ -87,7 +89,6 @@ export default async function DrawersPage({
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <PageHeader
         title="Cash drawers"
-        description="Every open and close: what should have been in the till, and what was counted."
       />
 
       {/* ------------------------------------------------- today's drawer -- */}
@@ -116,18 +117,12 @@ export default async function DrawersPage({
             </>
           )}
         </div>
-        <Button asChild className="h-10 w-full px-5 text-[14px] font-semibold pointer-coarse:h-12 sm:w-auto">
-          <Link href="/pos">
-            <ICONS.cash />
-            {openSession ? "Count and close" : "Open the drawer"}
-          </Link>
-        </Button>
+        <DrawerChip drawer={openDrawer} isOwner={false} />
       </section>
 
       {sessions.length === 0 ? (
         <div className="rounded-xl border border-border bg-surface">
           <EmptyState
-            picture={HOME_ART.money}
             icon={ICONS.cash}
             title="No drawers yet"
             hint="Open the drawer at the register at the start of the day, and count it at the end. Each day shows here."
@@ -158,22 +153,19 @@ export default async function DrawersPage({
               No drawers in this view.
             </p>
           ) : (
-            <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
+            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
               {shown.map((session) => {
                 const words = drawerCardWords(session, zone);
                 const meta = words.verdict === "open" ? null : DRAWER_VERDICT_META[words.verdict];
                 return (
                   <li
                     key={session.id}
-                    className={cn(
-                      "flex h-full flex-col gap-3 rounded-xl border bg-surface p-4",
-                      words.verdict === "short" ? "border-status-overdue/50" : "border-border",
-                    )}
+                    className="grid gap-x-6 gap-y-2 px-4 py-3.5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)_auto] lg:items-center"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex min-w-0 flex-col gap-0.5">
-                        <p className="rf-num text-[17px] font-semibold leading-tight text-foreground">{words.title}</p>
-                        <p className="text-body text-muted-foreground">{words.when}</p>
+                    <div className="flex items-start justify-between gap-3 lg:justify-start">
+                      <div className="flex min-w-0 flex-col gap-0.5 lg:w-56">
+                        <p className="rf-num text-[15px] font-semibold leading-tight text-foreground">{words.title}</p>
+                        <p className="text-[13px] text-muted-foreground">{words.when}</p>
                       </div>
                       <StatusPill
                         className="shrink-0"
@@ -182,7 +174,8 @@ export default async function DrawersPage({
                       />
                     </div>
 
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex min-w-0 flex-col gap-1">
+                    <div className="flex flex-wrap gap-x-4 gap-y-1">
                       <MetaChip>Float {formatCents(session.openingCents)}</MetaChip>
                       {session.expectedCents !== null ? (
                         <MetaChip>Should be {formatCents(session.expectedCents)}</MetaChip>
@@ -193,13 +186,12 @@ export default async function DrawersPage({
                     </div>
 
                     {session.note ? (
-                      <p className="rounded-lg bg-surface-hover px-3.5 py-2.5 text-[14px] leading-relaxed text-muted-foreground">
-                        {session.note}
-                      </p>
+                      <p className="text-[13px] leading-snug text-foreground">{session.note}</p>
                     ) : null}
+                    </div>
 
-                    <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-                      <span className="min-w-0 truncate text-[14px] text-muted-foreground">
+                    <div className="flex flex-wrap items-center justify-between gap-3 lg:justify-end">
+                      <span className="min-w-0 truncate text-[13px] text-muted-foreground">
                         {session.openedBy.name}
                         {session.closedBy ? ` → ${session.closedBy.name}` : ""}
                       </span>

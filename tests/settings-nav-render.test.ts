@@ -43,9 +43,9 @@ describe("Settings hub (Easy mode navigation)", () => {
   it("gives every tile a picture (initials for My profile) and a 64px-tall target", () => {
     const html = hub(OWNER_PANELS);
     expect(html).toContain("min-h-16");
-    // Every screen but My profile has its picture, drawn as a 40px icon chip.
+    // Every screen but My profile has its picture, drawn as a plain icon.
     expect(html).not.toContain("<img");
-    expect(html.match(/bg-accent-soft text-accent-soft-foreground size-10 rounded-lg/g)?.length ?? 0).toBeGreaterThanOrEqual(OWNER_PANELS.length - 1);
+    expect(html.match(/<svg[^>]*class="[^"]*size-5/g)?.length ?? 0).toBeGreaterThanOrEqual(OWNER_PANELS.length - 1);
     expect(html).toContain(">DO<");
   });
 

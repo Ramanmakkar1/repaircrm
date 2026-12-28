@@ -132,7 +132,7 @@ export function RefundDialog({
   payments: RefundablePayment[];
   customerName: string;
   defaultMethod?: string;
-  /** What the invoice owes now (refund-aware), so the dialog can say what it will owe after. */
+  /** What the invoice owes now (refund-aware); a refund leaves it unchanged, and the dialog says so. */
   owingNowCents?: number;
   /** Detail-page action rows run at `sm`; everywhere else keeps the default. */
   size?: ButtonProps["size"];
@@ -205,8 +205,6 @@ export function RefundDialog({
   const stripeInvolved =
     !refundToCard &&
     (linked ? linked.isStripe : payments.some((payment) => payment.isStripe));
-  const owingAfter =
-    owingNowCents === undefined ? null : Math.max(owingNowCents, 0) + Math.max(typedCents, 0);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -390,12 +388,11 @@ export function RefundDialog({
                 customerName,
               })}
             </span>
-            {owingAfter !== null && owingAfter > 0 ? (
-              <span className="text-muted-foreground">
-                A refund puts the money back on the bill, so the invoice then
-                shows {formatCents(owingAfter)} owing.
-              </span>
-            ) : null}
+            {/* A refund closes, it does not re-open: components/billing/refund-math.ts. */}
+            <span className="text-muted-foreground">
+              A refund never adds to what they owe.
+              {owingNowCents && owingNowCents > 0 ? ` The ${formatCents(owingNowCents)} still unpaid stays as it is.` : ""}
+            </span>
           </div>
 
           {stripeInvolved && method !== "CREDIT" ? (

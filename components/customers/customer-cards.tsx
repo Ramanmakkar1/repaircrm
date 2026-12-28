@@ -20,11 +20,11 @@ export type CustomerCardRow = {
 };
 
 /**
- * The Easy mode customer list: one big card per person, the way Home shows
- * boxes. Picture (initials), name, the business when there is one, phone then
- * email, and up to three facts in words, each only when true.
+ * The Easy mode customer list: one row per person. Initials, name with the
+ * business under it, how to reach them, and up to three facts in words, each
+ * only when true.
  *
- * The card is one link to the customer. The phone's tap-to-call button is a
+ * The row is one link to the customer. The phone's tap-to-call button is a
  * SIBLING of that link (never inside it: a link in a link is invalid and
  * ambiguous), parked over the space the card reserves on its right edge.
  */
@@ -56,30 +56,19 @@ export function CustomerCards({
         return (
           <li key={row.id} className="relative">
             <RecordCard
-              // h-full: the grid stretches the <li> to the tallest card in the
-              // row; the card must fill it so every card in a row is the same
-              // height and the call button (centred on the <li>) is centred on the card.
-              className="h-full"
               href={`/customers/${row.id}`}
               visual={isPlaceholderName(title) ? <IconVisual icon={ICONS.customer} /> : <InitialsVisual name={title} />}
               title={title}
-              subtitle={
-                business || phone || email ? (
-                  // At most two lines, so the card's own two-line clamp never
-                  // cuts anything: the business (when there is one), then the phone
-                  // with the email beside it. The phone never shrinks; a long email
-                  // gives way with an ellipsis, and on a phone it is left off (the
-                  // card has no room for it; the customer page has it, tap-to-edit).
-                  <span className="block">
-                    {business ? <span className="block truncate font-medium text-foreground">{business}</span> : null}
-                    {phone || email ? (
-                      <span className="flex min-w-0 items-baseline gap-3">
-                        {phone ? <span className="shrink-0">{phone}</span> : null}
-                        {email ? <span className={cn("min-w-0 truncate", phone && "hidden sm:block")}>{email}</span> : null}
-                      </span>
-                    ) : null}
+              subtitle={business ?? undefined}
+              // The phone first (it never shortens), the email under it. On a phone
+              // the email is left off when there is a number: the customer page has it.
+              detail={
+                phone || email ? (
+                  <span className="flex min-w-0 flex-col">
+                    {phone ? <span className="rf-num text-foreground">{phone}</span> : null}
+                    {email ? <span className={cn("truncate", phone && "hidden @3xl:block")}>{email}</span> : null}
                   </span>
-                ) : undefined
+                ) : null
               }
               meta={
                 facts.length > 0
@@ -88,10 +77,11 @@ export function CustomerCards({
                         {fact.label}
                       </MetaChip>
                     ))
-                  : undefined
+                  : null
               }
               // Reserves the right edge for the call button below.
-              trailing={phone ? <CallButtonSpace /> : undefined}
+              trailing={phone ? <CallButtonSpace /> : null}
+              trailingClassName="@3xl:w-12"
             />
             {phone ? <CallButton phone={phone} who={title} /> : null}
           </li>

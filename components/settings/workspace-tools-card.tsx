@@ -57,10 +57,10 @@ export function WorkspaceToolsCard() {
           </div>
         </div>
 
-        <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <ul className="divide-y divide-border border-t border-border">
           {WORKSPACE_MODULES.map((mod) => (
             <li key={mod.id}>
-              <label className="flex min-h-16 cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-surface px-3.5 py-2.5">
+              <label className="flex min-h-16 cursor-pointer items-center justify-between gap-6 py-2.5">
                 <span className="flex min-w-0 flex-col">
                   <span className="text-[14px] font-semibold text-foreground">
                     {mod.label}

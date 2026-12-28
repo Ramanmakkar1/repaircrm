@@ -1,14 +1,14 @@
 "use client";
 
-import "@/components/landing-home/landing.css";
+import "./theme.css";
 import "./demo.css";
 
 import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, Check, ChevronDown, Cpu, Ellipsis, Laptop, Moon, RotateCcw, Smartphone, Sun, Tv, X } from "lucide-react";
 
-import { manrope } from "@/components/landing/fonts";
-import { HomeBrandLogo } from "@/components/landing-home/brand-logo";
+import { siteFont } from "@/components/landing/fonts";
+import { HomeBrandLogo } from "./brand-logo";
 import {
   DEMO_EVENT_NAME,
   createDemoState,
@@ -520,7 +520,7 @@ export function DemoExperience({ initialShopType }: { initialShopType: ShopTypeI
 
   return (
     <div
-      className={`${manrope.className} ${manrope.variable} lp-root demo-root flex min-h-dvh w-full flex-col`}
+      className={`${siteFont.className} ${siteFont.variable} lp-root demo-root flex min-h-dvh w-full flex-col`}
       data-lp-theme={theme}
       data-demo-mode={tour.mode}
       style={{ backgroundColor: "var(--lp-stage-bg)" }}

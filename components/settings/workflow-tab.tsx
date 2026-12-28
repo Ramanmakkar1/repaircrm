@@ -213,7 +213,7 @@ function ChipListCard({
     <Card>
       <CardHeader icon={icon} title={title} description={description} />
       <CardContent className="flex flex-col gap-4">
-        <ol className="flex flex-col gap-2">
+        <ol className="divide-y divide-border border-y border-border">
           {items.map((item, index) => {
             const locked =
               pinned !== undefined &&
@@ -222,8 +222,8 @@ function ChipListCard({
               <li
                 key={item}
                 className={cn(
-                  "flex min-h-12 items-center gap-3 rounded-lg border px-3 py-1",
-                  locked ? "border-accent-soft-foreground/30 bg-accent-soft" : "border-border bg-surface",
+                  "flex min-h-12 items-center gap-3 py-1",
+                  locked && "text-foreground",
                 )}
               >
                 <span

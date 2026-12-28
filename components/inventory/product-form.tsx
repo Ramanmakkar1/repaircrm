@@ -392,7 +392,7 @@ export function ProductForm({
 
             <details ref={extraDetails} className="group overflow-hidden rounded-xl border border-border bg-surface">
               <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-surface-hover active:bg-surface-hover [&::-webkit-details-marker]:hidden">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-hover">
+                <span className="flex size-6 shrink-0 items-center justify-center">
                   <SlidersHorizontal aria-hidden className="size-[18px]" />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -455,7 +455,7 @@ export function ProductForm({
         <div
           role="region"
           aria-label={saveLabel}
-          className="rf-sticky-bar flex items-center gap-3 sm:pr-24 lg:hidden print:hidden"
+          className="rf-sticky-bar flex items-center gap-3 lg:hidden print:hidden"
         >
           <PictureThumb name={values.name} category={values.category.trim() || null} value={catalogImage} uploadedPhotoUrl={photoUrl} />
           <div className="flex min-w-0 flex-1 flex-col">

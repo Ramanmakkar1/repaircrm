@@ -27,7 +27,7 @@ function CustomerRow({ customer, onPick }: { customer: SearchCustomer; onPick: (
     <button
       type="button"
       onClick={onPick}
-      className="flex min-h-15 w-full items-center gap-3 rounded-xl border border-border bg-surface px-3 py-2.5 text-left transition-[border-color,transform] duration-150 hover:border-ring active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex min-h-15 w-full min-w-0 items-center gap-3.5 px-4 py-2.5 text-left transition-colors duration-150 hover:bg-surface-hover motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
     >
       <InitialsVisual name={customer.label} className="size-10 text-[13.5px]" />
       <span className="flex min-w-0 flex-1 flex-col">
@@ -213,9 +213,13 @@ export function CustomerStep({
 
       {typed ? (
         <div className="flex flex-col gap-2" aria-live="polite">
+          {matches.length > 0 ? (
+          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
           {matches.slice(0, SHOWN).map((customer) => (
             <CustomerRow key={customer.id} customer={customer} onPick={() => pick(customer.id)} />
           ))}
+          </div>
+          ) : null}
           {matches.length === 0 ? (
             <p className="px-1 text-[14px] text-muted-foreground">Nobody on file matches &ldquo;{typed}&rdquo;.</p>
           ) : null}
@@ -230,7 +234,7 @@ export function CustomerStep({
       <button
         type="button"
         onClick={() => startNew(typed)}
-        className="flex min-h-15 w-full items-center gap-3 rounded-xl border border-border bg-surface px-3 py-2.5 text-left transition-[border-color,transform] duration-150 hover:border-ring active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-h-15 w-full min-w-0 items-center gap-3.5 rounded-xl border border-border bg-surface px-4 py-2.5 text-left transition-colors duration-150 hover:bg-surface-hover motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
           <UserPlus className="size-[18px]" />
@@ -243,9 +247,8 @@ export function CustomerStep({
 
       {!typed && ctx.customers.length > 0 ? (
         <div className="@container flex flex-col gap-2">
-          <h3 className="px-1 text-[13px] font-medium text-muted-foreground">Or tap a customer</h3>
-          {/* Two across only when a full name fits (not in the ~330px tablet column). */}
-          <div className="grid gap-2 @lg:grid-cols-2">
+          <h3 className="text-[13px] font-medium text-muted-foreground">Or tap a customer</h3>
+          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
             {ctx.customers.slice(0, RECENT).map((customer) => (
               <CustomerRow key={customer.id} customer={customer} onPick={() => pick(customer.id)} />
             ))}

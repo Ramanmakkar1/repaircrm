@@ -96,6 +96,7 @@ export const NATIVE_BROWSER_PATHS: readonly string[] = [
   "/time-clock/export",
   "/customers/import/sample",
   "/inventory/import/sample",
+  "/tickets/import/sample",
 ];
 
 /** Whether a same-site pathname belongs in the system browser (see above). */
@@ -115,4 +116,9 @@ export function opensInSystemBrowser(pathname: string): boolean {
  */
 export function isIosAppUserAgent(userAgent: string | null | undefined): boolean {
   return /\bRepairsHelperApp\/\S+ ios(?:\s|$)/.test(userAgent ?? "");
+}
+
+/** Any of our own apps: the phone shells (mobile/) or the Windows / macOS app (desktop/). */
+export function isOwnAppUserAgent(userAgent: string | null | undefined): boolean {
+  return /\bRepairsHelper(?:App|Desktop)\//.test(userAgent ?? "");
 }

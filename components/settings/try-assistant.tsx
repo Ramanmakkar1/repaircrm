@@ -12,13 +12,13 @@ export function TryAssistant({ phrases }: { phrases: readonly string[] }) {
     window.dispatchEvent(new CustomEvent(OPEN_SHOP_ASSISTANT, { detail }));
   }
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="divide-y divide-border border-t border-border">
       {phrases.map((phrase) => (
         <li key={phrase}>
           <Button
             type="button"
-            variant="outline"
-            className="h-auto min-h-10 w-full justify-start whitespace-normal px-3.5 py-2 text-left text-[14px] pointer-coarse:min-h-12"
+            variant="ghost"
+            className="h-auto min-h-12 w-full justify-start whitespace-normal rounded-none px-0 py-2 text-left text-[14px] pointer-coarse:min-h-12"
             onClick={() => open(phrase)}
           >
             <MessageSquareText aria-hidden />

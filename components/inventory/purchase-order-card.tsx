@@ -3,7 +3,7 @@ import { PackageCheck } from "lucide-react";
 
 import { StatusPill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { InitialsVisual, MetaChip, RecordCard } from "@/components/ui/record-card";
+import { InitialsVisual, MetaChip } from "@/components/ui/record-card";
 import { isLate } from "@/lib/inventory/dates";
 import { formatCents } from "@/lib/money";
 import { poDateLabel, receivedLabel } from "./easy-lists";
@@ -24,12 +24,11 @@ export type PurchaseOrderCardData = {
 };
 
 /**
- * One purchase order in the Easy-mode list: the supplier's initials (so ten
- * orders are not ten identical boxes), "Order #1002", the supplier underneath,
- * the delivery date and what has arrived as small facts, and its status in
- * words over what it costs. A delivery that is past its day says "Late" in
+ * One purchase order in the Easy-mode list: the supplier's initials, "Order
+ * #1002" with the supplier underneath, its status in words, the delivery date
+ * and what has arrived, and what it costs. A delivery that is past its day says "Late" in
  * words. An order that is out with the supplier carries a "Book in delivery"
- * button under it, which opens the order with the booking-in sheet already up.
+ * button beside it, which opens the order with the booking-in sheet already up.
  *
  * `todayKey` and `zone` are the shop's calendar day and time zone
  * (lib/inventory/dates.ts); without them nothing is ever called late.
@@ -73,35 +72,24 @@ export function PurchaseOrderCard({
         ) : null}
       </>
     ),
-    trailing: (
-      // Status over the total, both on the right: on a phone a pill in the title row
-      // would squeeze "Order #1002" down to "Order ...".
-      <span className="flex h-full flex-col items-end justify-center gap-2">
-        <StatusPill tone={meta.tone} label={meta.label} struck={meta.struck} />
-        <span className="rf-num text-xl font-semibold tabular-nums">{formatCents(totals.totalCents)}</span>
-      </span>
-    ),
+    status: <StatusPill tone={meta.tone} label={meta.label} struck={meta.struck} />,
+    trailing: <span className="rf-num text-[15px] font-semibold tabular-nums">{formatCents(totals.totalCents)}</span>,
   };
 
-  if (canBookIn) {
-    return (
-      <RecordWithActions
-        {...card}
-        actions={
+  return (
+    <RecordWithActions
+      {...card}
+      actionsClassName="@3xl:w-44"
+      actions={
+        canBookIn ? (
           <Button variant="ghost" asChild className={`${FOOTER_ACTION} gap-1.5 font-semibold text-foreground`}>
             <Link href={`${href}?receive=1`} aria-label={`Book in the delivery for order #${order.number}`}>
               <PackageCheck aria-hidden />
               Book in delivery
             </Link>
           </Button>
-        }
-      />
-    );
-  }
-
-  return (
-    <li className="flex">
-      <RecordCard className="min-w-0 flex-1" {...card} />
-    </li>
+        ) : null
+      }
+    />
   );
 }

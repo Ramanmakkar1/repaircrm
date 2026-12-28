@@ -299,7 +299,9 @@ export default async function CustomerHubPage({
           },
         })
       : Promise.resolve([]),
-    needs.details
+    // The outbox holds invoice and quote emails with their totals, so it is never
+    // loaded for a technician. They read a customer's messages in the Inbox.
+    needs.details && showMoney
       ? db.communicationLog.findMany({
           where: { shopId, customerId: id },
           orderBy: { createdAt: "desc" },
@@ -337,7 +339,7 @@ export default async function CustomerHubPage({
           },
         })
       : Promise.resolve([]),
-    needs.details ? db.communicationLog.count({ where: { shopId, customerId: id } }) : Promise.resolve(0),
+    needs.details && showMoney ? db.communicationLog.count({ where: { shopId, customerId: id } }) : Promise.resolve(0),
     // The store-credit audit trail, for the credit dialog. Only techs never see
     // the dialog, so their request never runs this query.
     showMoney
@@ -544,7 +546,13 @@ export default async function CustomerHubPage({
             ) : null}
             {/* The Message tile's "Past messages" lands here. */}
             <div id="messages" className="min-w-0 scroll-mt-4">
-              <CommunicationsCard entries={communications} total={communicationCount} timeZone={timeZone} />
+              {showMoney ? (
+                <CommunicationsCard entries={communications} total={communicationCount} timeZone={timeZone} />
+              ) : (
+                <Link href={`/inbox/c-${id}?view=all`} data-touch-control className="inline-flex min-h-11 items-center text-body font-semibold text-accent-soft-foreground hover:underline">
+                  See their messages in the Inbox
+                </Link>
+              )}
             </div>
           </div>
         ) : null}
@@ -739,7 +747,13 @@ export default async function CustomerHubPage({
           {showMoney ? (
             <PaymentsCard payments={payments} total={paymentTotals._count._all} timeZone={timeZone} />
           ) : null}
-          <CommunicationsCard entries={communications} total={communicationCount} timeZone={timeZone} />
+          {showMoney ? (
+                <CommunicationsCard entries={communications} total={communicationCount} timeZone={timeZone} />
+              ) : (
+                <Link href={`/inbox/c-${id}?view=all`} data-touch-control className="inline-flex min-h-11 items-center text-body font-semibold text-accent-soft-foreground hover:underline">
+                  See their messages in the Inbox
+                </Link>
+              )}
         </div>
       </div>
     </div>

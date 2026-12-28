@@ -8,7 +8,7 @@ export type HomeTileProps = {
   href: string;
   title: string;
   detail?: string;
-  /** A picture from Home's 3D set (components/counter/home-art.ts). */
+  /** A photo from components/counter/home-art.ts. */
   picture: string;
   /** Count to flag, with its word ("2 ready"), so it never relies on colour alone. */
   alert?: string;
@@ -22,8 +22,8 @@ export type HomeTileProps = {
 /**
  * The one tile Home is built from: a picture you recognise at a glance, a
  * plain name, one line of live detail. The whole tile is the tap target.
- * The picture sits on a soft stage that is light in both themes, so the
- * glossy objects keep their colours in Dark mode too.
+ * The photo fills the top of the box on its own white, softened in Dark mode
+ * (`.rf-photo-frame`), so it reads as a picture of the thing, not as a sticker.
  */
 export function HomeTile({ href, title, detail, picture, alert, mark: Mark, prefetch, className }: HomeTileProps) {
   return (
@@ -31,14 +31,14 @@ export function HomeTile({ href, title, detail, picture, alert, mark: Mark, pref
       href={href}
       prefetch={prefetch === false ? false : undefined}
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface",
-        "transition-[border-color,box-shadow,transform] duration-150 hover:border-foreground/30 hover:shadow-md active:scale-[0.98]",
+        "group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface",
+        "transition-[border-color,transform] duration-150 hover:border-foreground/30 active:scale-[0.98]",
         "motion-reduce:transition-none motion-reduce:active:scale-100",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         className,
       )}
     >
-      <span className="rf-tile-stage relative block aspect-[16/10] w-full">
+      <span className="rf-photo-frame rf-photo-tile relative block aspect-[16/10] w-full">
         {/*
           `unoptimized`: the pictures are already 768px WebPs (sharp at 2x up to
           the 384px a tile ever draws them),
@@ -52,7 +52,7 @@ export function HomeTile({ href, title, detail, picture, alert, mark: Mark, pref
           fill
           unoptimized
           sizes="(min-width: 1024px) 260px, 45vw"
-          className="object-contain p-2.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:transform-none sm:p-3"
+          className="object-contain p-1.5 sm:p-2.5"
         />
         {Mark ? (
           <span className="absolute bottom-2 right-2 flex size-8 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-sm ring-2 ring-surface">
@@ -60,7 +60,7 @@ export function HomeTile({ href, title, detail, picture, alert, mark: Mark, pref
           </span>
         ) : null}
       </span>
-      <span className="flex flex-1 flex-col gap-0.5 border-t border-border px-3 pb-3 pt-2.5 sm:px-4 sm:pb-3.5">
+      <span className="flex flex-1 flex-col gap-0.5 px-3 pb-3 pt-2.5 sm:px-4 sm:pb-3.5">
         <span className="text-body font-semibold sm:text-lead">{title}</span>
         {detail ? <span className="text-label text-muted-foreground">{detail}</span> : null}
       </span>

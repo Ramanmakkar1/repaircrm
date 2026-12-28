@@ -12,7 +12,7 @@ import { RESOLVED_STATUS } from "@/components/tickets/ticket-meta";
 import { attentionItems } from "@/components/counter/attention";
 import { loadAttentionCounts } from "@/components/counter/attention-data";
 import { SetupChecklist } from "@/components/onboarding/setup-checklist";
-import { TodayStrip } from "@/components/dashboard/today-strip";
+import { TodayBand, TodayStrip } from "@/components/dashboard/today-strip";
 import { HomeTabs, type HomeTab } from "@/components/counter/home-tabs";
 import { asHomeTab, HOME_TAB_COOKIE } from "@/components/counter/home-tab-cookie";
 import { HomeTile } from "@/components/counter/home-tile";
@@ -78,16 +78,22 @@ export default async function CounterPage({ searchParams }: { searchParams: Prom
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 pb-4">
       <div className="grid gap-5 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[19rem_minmax(0,1fr)]">
         <aside className="flex min-w-0 flex-col gap-4">
-          <div>
-            <h1 className="text-title font-semibold">{firstName ? `Hello, ${firstName}` : "Your shop"}</h1>
-            <p className="text-base text-muted-foreground">Tap a box to get started.</p>
+          {/* On a phone the greeting and today's money are one blue band, flush with the bar above it. */}
+          <div data-brand-band="" className="rf-bleed flex flex-col gap-3 max-md:-mt-3.5 max-md:pb-3 max-md:pt-2 sm:max-md:-mt-4">
+            <div>
+              <h1 className="text-title font-semibold">{firstName ? `Hello, ${firstName}` : "Your shop"}</h1>
+              <p className="text-base text-muted-foreground max-md:hidden">Tap a box to get started.</p>
+            </div>
+            <div className="md:hidden">
+              <TodayBand />
+            </div>
           </div>
           <StartButtons canSell={canSeeMoney(role)} />
           {/* Ready, replies, overdue, new enquiries, unpaid, low stock: one list for Home, the bell and the tab bar. */}
           <AttentionList items={attentionItems(counts, role)} />
         </aside>
         <div className="flex min-w-0 flex-col gap-4">
-          <TodayStrip />
+          <TodayStrip className="max-md:hidden" />
           <HomeTabs tabs={tabs} initial={initial} />
         </div>
       </div>

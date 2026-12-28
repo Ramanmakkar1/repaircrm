@@ -14,7 +14,6 @@ import {
   Shot,
   Steps,
 } from "@/components/marketing/parts";
-import { SOFTWARE_VISUALS } from "@/components/marketing/visuals";
 import { PRICING_LINK, guideLinks, relatedFeatureLinks } from "@/components/marketing/related";
 import { ContentSections } from "@/components/marketing/sections";
 import { MarketingShell } from "@/components/marketing/shell";
@@ -52,7 +51,7 @@ export default async function SoftwarePage({ params }: Props) {
   return (
     <MarketingShell>
       <JsonLd data={[breadcrumbSchema(trail), faqSchema(page.faqs)]} />
-      <PageHero visual={SOFTWARE_VISUALS[page.slug]} trail={trail} eyebrow={page.name} title={page.h1} lede={<p>{page.lede}</p>}>
+      <PageHero trail={trail} title={page.h1} lede={<p>{page.lede}</p>}>
         <HeroActions secondary={{ href: "/features", label: "See all features" }} />
       </PageHero>
 

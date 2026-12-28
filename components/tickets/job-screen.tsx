@@ -140,13 +140,13 @@ export function JobMoneyLinks({
   return (
     <section aria-label="Invoices and quotes" className="flex flex-col gap-2">
       <JobBlockTitle>Invoices and quotes</JobBlockTitle>
-      <ul className="flex flex-col gap-2">
+      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
         {invoices.map((invoice) => (
           <li key={`i-${invoice.id}`}>
             <Link
               href={`/invoices/${invoice.id}`}
               data-touch-control
-              className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2.5 transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-12 items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             >
               {/* The words are one flex child, so the gap sits only between the icon and the text. */}
               <span className="flex items-center gap-2 text-[14px] font-semibold">
@@ -164,7 +164,7 @@ export function JobMoneyLinks({
             <Link
               href={`/estimates/${estimate.id}`}
               data-touch-control
-              className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2.5 transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-12 items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             >
               <span className="flex items-center gap-2 text-[14px] font-semibold">
                 <ICONS.estimate aria-hidden className="size-[18px] text-muted-foreground" />

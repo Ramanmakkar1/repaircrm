@@ -125,14 +125,14 @@ export function CannedTab({
           />
         </Card>
       ) : (
-        <ul aria-label="Saved replies" className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <ul aria-label="Saved replies" className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
           {responses.map((item) => (
             <li
               key={item.id}
-              className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-surface p-4"
+              className="flex min-w-0 flex-col gap-1 px-4 py-3.5"
             >
               <div className="flex items-center justify-between gap-3">
-                <h3 className="min-w-0 text-lead font-semibold leading-tight text-foreground [overflow-wrap:anywhere]">
+                <h3 className="min-w-0 text-[15px] font-semibold leading-tight text-foreground [overflow-wrap:anywhere]">
                   {item.title}
                 </h3>
                 {canManage ? (
@@ -148,7 +148,7 @@ export function CannedTab({
                 ) : null}
               </div>
               {/* The message as the customer reads it. */}
-              <p className="line-clamp-5 whitespace-pre-wrap rounded-xl rounded-tl-md bg-surface-hover px-4 py-3 text-[14px] leading-relaxed text-foreground">
+              <p className="line-clamp-5 whitespace-pre-wrap text-[14px] leading-relaxed text-muted-foreground sm:pr-24">
                 {item.body}
               </p>
             </li>

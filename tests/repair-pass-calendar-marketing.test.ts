@@ -79,8 +79,8 @@ describe("appointment cards keep the scroll position", () => {
     for (const link of links) expect(link).toContain('data-scroll="false"');
   });
 
-  it("still looks like the shared card (same radius, border and 76px height)", () => {
-    expect(html).toContain("min-h-[76px]");
+  it("still looks like the shared card (one panel, 68px rows)", () => {
+    expect(html).toContain("min-h-[68px]");
     expect(html).toContain("rounded-xl border border-border bg-surface");
   });
 });

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CircleCheck } from "lucide-react";
 
 import { ReorderForm } from "@/components/suppliers/reorder-form";
 import { Button } from "@/components/ui/button";
-import { HOME_ART } from "@/components/counter/home-art";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ACTIONS } from "@/components/ui/icons";
@@ -47,7 +47,7 @@ export default async function ReorderPage() {
         empty={
           <Card>
             <EmptyState
-              picture={HOME_ART.allClear}
+              icon={CircleCheck}
               photo="parts-bin"
               title="Nothing needs reordering"
               hint="Products at or below their reorder point show up here."

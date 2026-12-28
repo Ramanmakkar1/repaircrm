@@ -1,4 +1,4 @@
-import { manrope } from "@/components/landing/fonts";
+import { siteFont } from "@/components/landing/fonts";
 import "./public-site.css";
 
 /**
@@ -6,4 +6,4 @@ import "./public-site.css";
  * Manrope type, blue pill buttons, light palette). No hooks and nothing
  * server-only, so client screens such as the check-in desk can use it too.
  */
-export const PUBLIC_SCOPE = `${manrope.className} ${manrope.variable} rf-landing public-site`;
+export const PUBLIC_SCOPE = `${siteFont.className} ${siteFont.variable} rf-landing public-site`;

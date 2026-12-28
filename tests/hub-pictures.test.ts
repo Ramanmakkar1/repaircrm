@@ -32,10 +32,10 @@ describe("every tile on a hub has its own picture", () => {
     for (const photo of [...photos, ...art]) expect(exists(photo), photo).toBe(true);
   });
 
-  it("device families come from the same 3D set, and nothing else is swapped", () => {
+  it("device families are photos from the same set, and nothing else is swapped", () => {
     for (const name of DEVICE_ART_NAMES) {
       const src = deviceArt(name);
-      expect(src, name).toBe(`/images/home3d/devices/${name}.webp`);
+      expect(src, name).toBe(`/images/products/${name}.webp`);
       expect(exists(src as string), name).toBe(true);
       expect(deviceArt(`/images/products/${name}.webp`), name).toBe(src);
       expect(pictureSrc(name), name).toBe(src);

@@ -193,7 +193,13 @@ export function BillBuilder({
     shownRefusals.current = refusals;
     const message = refused ? (leftRef.current?.querySelector("section [data-issues]") ?? leftRef.current?.querySelector("[data-issues]")) : null;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    (message ?? stepperRef.current)?.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+    if (message) {
+      message.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+      return;
+    }
+    // A new step starts at the top, title and all: whichever box scrolls (the page on a phone, the
+    // left column on a till screen) goes back to its start at once, so no step opens part way down.
+    for (let box: HTMLElement | null = stepperRef.current; box; box = box.parentElement) box.scrollTop = 0;
   }, [step, refusals]);
 
   const goTo = (next: number) => setStep(Math.max(0, Math.min(LAST_STEP, next)));

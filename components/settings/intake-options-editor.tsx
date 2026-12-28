@@ -527,7 +527,7 @@ function AddTile({ kind, label, detail, disabled, onClick }: { kind: "device" | 
       >
         {/* In the 56px slot the photos use, so "Add a device" lines up with the names above it. */}
         <span aria-hidden className="flex shrink-0 items-center justify-center sm:size-14">
-          <span className="flex size-10 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-foreground">
+          <span className="flex size-6 items-center justify-center text-muted-foreground">
             <Plus className="size-5" />
           </span>
         </span>

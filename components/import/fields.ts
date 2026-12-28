@@ -6,7 +6,7 @@
  * both agree about which columns exist and what counts as valid.
  */
 
-export type ImportKind = "customers" | "products";
+export type ImportKind = "customers" | "products" | "repairs";
 /** Explicit mapping choice for sheets without their own product codes. */
 export const GENERATE_SKU = -2;
 
@@ -19,6 +19,8 @@ export type ImportField = {
   required?: boolean;
   /** Header spellings seen in the wild, normalised the same way headers are. */
   aliases: string[];
+  /** Spellings too short or common to look for inside a longer header ("number", "customer"). */
+  exact?: string[];
   hint?: string;
 };
 
@@ -37,13 +39,18 @@ export const CUSTOMER_FIELDS: ImportField[] = [
     label: "First name",
     kind: "text",
     required: true,
-    aliases: ["firstname", "first", "givenname", "forename", "fname"],
+    aliases: ["firstname", "first", "givenname", "forename"],
+    // Many systems export one full-name column; the importer splits it when no last-name column is matched.
+    exact: ["fname", "name", "fullname", "customername", "customerfullname", "clientname", "contactname", "customer", "client"],
+    hint: "One column with the full name is fine. We split it for you.",
   },
   {
     key: "lastName",
     label: "Last name",
     kind: "text",
-    aliases: ["lastname", "last", "surname", "familyname", "lname"],
+    aliases: ["lastname", "last", "surname", "familyname"],
+    // Exact only: "fullname" has "lname" inside it.
+    exact: ["lname"],
   },
   {
     key: "businessName",
@@ -95,8 +102,90 @@ export const PRODUCT_FIELDS: ImportField[] = [
   { key: "vendorSku", label: "Supplier's part number", kind: "text", aliases: ["vendorsku", "suppliersku", "vendorpartnumber", "supplierpart", "mpn"] },
 ];
 
+/**
+ * Repair history from another system. The names cover the usual headers of
+ * RepairDesk, RepairShopr, Orderry and MyGadgetRepairs.
+ */
+export const REPAIR_FIELDS: ImportField[] = [
+  {
+    key: "oldNumber",
+    label: "Old ticket number",
+    kind: "text",
+    aliases: ["ticketnumber", "ticketid", "ticketno", "jobnumber", "jobno", "jobid", "ordernumber", "orderno", "orderid", "repairid", "repairnumber", "referencenumber"],
+    exact: ["ticket", "job", "order", "workorder", "workordernumber", "number", "no", "id", "ref", "reference"],
+    hint: "Kept on the repair so you can still search for it.",
+  },
+  {
+    key: "customerName",
+    label: "Customer name",
+    kind: "text",
+    aliases: ["customername", "clientname", "customerfullname", "contactname"],
+    exact: ["customer", "client", "name", "fullname", "firstname", "customerfirstname", "clientfirstname"],
+  },
+  { key: "phone", label: "Phone", kind: "phone", aliases: ["phone", "mobile", "telephone"], exact: ["cell", "tel", "contactnumber"] },
+  { key: "email", label: "Email", kind: "email", aliases: ["email"], exact: ["mail"] },
+  {
+    key: "problem",
+    label: "Problem",
+    kind: "text",
+    aliases: ["problem", "issue", "fault", "defect", "malfunction", "complaint", "servicename", "repairdescription"],
+    exact: ["subject", "service", "services", "description", "ticketsubject", "repair", "repairtype"],
+  },
+  {
+    key: "status",
+    label: "Status",
+    kind: "text",
+    aliases: ["ticketstatus", "repairstatus", "jobstatus", "orderstatus", "workorderstatus"],
+    exact: ["status", "stage", "currentstatus"],
+  },
+  {
+    key: "createdDate",
+    label: "Created date",
+    kind: "text",
+    aliases: ["createddate", "createdat", "createdon", "datecreated", "creationdate", "checkindate", "checkedin", "receiveddate", "datereceived", "bookedindate", "ticketdate", "orderdate", "jobdate"],
+    exact: ["created", "date", "datein", "opened", "dateopened", "openedat"],
+  },
+  {
+    key: "completedDate",
+    label: "Completed date",
+    kind: "text",
+    aliases: ["completeddate", "datecompleted", "completedat", "completedon", "completiondate", "resolveddate", "resolvedat", "resolvedon", "closeddate", "closedat", "closedon", "dateclosed", "finisheddate", "collecteddate", "pickedupdate"],
+    exact: ["completed", "resolved", "closed", "finished", "dateout", "repairedon"],
+  },
+  {
+    key: "customerLastName",
+    label: "Last name, if it has its own column",
+    kind: "text",
+    aliases: ["customerlastname", "clientlastname"],
+    exact: ["lastname", "surname"],
+  },
+  { key: "deviceType", label: "Device type", kind: "text", aliases: ["devicetype", "assettype", "devicecategory", "producttype"], exact: ["type", "category", "repaircategory"] },
+  { key: "deviceBrand", label: "Device brand", kind: "text", aliases: ["brand", "devicemake", "manufacturer"], exact: ["make"] },
+  { key: "deviceModel", label: "Device model", kind: "text", aliases: ["model", "devicename", "assetname"], exact: ["device", "devices", "asset", "item"] },
+  { key: "serial", label: "Serial or IMEI", kind: "text", aliases: ["serial", "imei"], exact: ["sn", "esn"], hint: "Used to spot a device the customer already has here." },
+  { key: "notes", label: "Notes", kind: "text", aliases: ["notes", "comments", "remarks"], exact: ["note", "comment"], hint: "Saved as a note only your team can see." },
+  {
+    key: "totalCharged",
+    label: "Total charged",
+    kind: "text",
+    aliases: ["totalcharged", "grandtotal", "totalamount", "totalprice", "amountcharged", "tickettotal", "ordertotal", "invoicetotal"],
+    exact: ["total", "price", "amount", "charged"],
+    hint: "Saved as a note for reference. It is never added to your takings.",
+  },
+];
+
 export function fieldsFor(kind: ImportKind): ImportField[] {
-  return kind === "customers" ? CUSTOMER_FIELDS : PRODUCT_FIELDS;
+  return kind === "customers" ? CUSTOMER_FIELDS : kind === "repairs" ? REPAIR_FIELDS : PRODUCT_FIELDS;
+}
+
+/** What still has to be matched before going on, in words. */
+export function missingFields(kind: ImportKind, isMatched: (key: string) => boolean): string[] {
+  const missing = fieldsFor(kind).filter((field) => field.required && !isMatched(field.key)).map((field) => field.label);
+  if (kind === "repairs") {
+    if (!["customerName", "customerLastName", "phone", "email"].some(isMatched)) missing.push("Customer name, phone or email");
+    if (!["problem", "deviceType", "deviceBrand", "deviceModel", "serial"].some(isMatched)) missing.push("Problem or device");
+  }
+  return missing;
 }
 
 // ---------------------------------------------------------------------------
@@ -130,7 +219,7 @@ export function autoMap(headers: readonly string[], fields: ImportField[]): Mapp
       const index = normalized.findIndex((header, position) => {
         if (used.has(position) || header === "") return false;
         return pass === "exact"
-          ? field.aliases.includes(header)
+          ? field.aliases.includes(header) || field.exact?.includes(header)
           : field.aliases.some(
               (alias) => alias.length >= 3 && header.includes(alias),
             );
@@ -201,5 +290,10 @@ export const SAMPLE_CSV: Record<ImportKind, string> = {
     "Name,SKU,UPC,Price,Cost,Qty,Reorder Point,Category,Taxable,Vendor,Vendor SKU",
     "iPhone 14 Screen Assembly,SCR-IP14,0810001100011,219.00,128.50,6,3,Parts / Displays,yes,Mobile Sentrix,MS-IP14-OLED",
     "Bench Diagnostic (1 hr),LAB-DIAG,,95.00,,0,,Labour,no,,",
+  ].join("\r\n"),
+  repairs: [
+    "Ticket Number,Customer Name,Phone,Email,Device Type,Brand,Model,Serial/IMEI,Problem,Status,Created Date,Completed Date,Notes,Total Charged",
+    "1042,Elena Marsh,(555) 010-2201,elena.marsh@example.com,Phone,Apple,iPhone 13,356789012345678,Cracked screen,Completed,2024-03-25,2024-03-27,Fitted a new screen,189.00",
+    "1043,Dev Patel,(555) 010-3310,dev@pateldental.example,Laptop,Dell,XPS 13,DX13-7781,Battery does not charge,Waiting for parts,2024-04-02 14:30,,Battery on order,",
   ].join("\r\n"),
 };

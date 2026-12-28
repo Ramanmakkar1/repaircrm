@@ -56,7 +56,7 @@ export function SectionCard({
       <CardContent className="p-0">
         {isEmpty ? (
           <div className="flex flex-col items-center gap-2.5 px-5 py-8 text-center">
-            <span className="flex size-10 items-center justify-center rounded-lg bg-surface-hover">
+            <span className="flex size-6 items-center justify-center">
               <Icon className="size-[18px] text-faint-foreground" />
             </span>
             <p className="max-w-xs text-label leading-snug text-muted-foreground">

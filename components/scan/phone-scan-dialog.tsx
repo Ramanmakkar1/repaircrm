@@ -232,7 +232,7 @@ export function PhoneScanDialog({
 
         {phase.status === "error" || phase.status === "ended" ? (
           <div className="flex flex-col items-center gap-3 py-8 text-center">
-            <span className="flex size-11 items-center justify-center rounded-full bg-surface-hover text-muted-foreground">
+            <span className="flex size-6 items-center justify-center text-muted-foreground">
               {phase.status === "ended" ? (
                 <ACTIONS.disconnect className="size-5" />
               ) : (

@@ -33,7 +33,7 @@ export default async function VerifyPage({
   return (
     <>
       <div className="mb-7 space-y-1.5">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        <h1 className="auth-title">
           Enter your code
         </h1>
         <p className="text-body leading-relaxed text-muted-foreground">

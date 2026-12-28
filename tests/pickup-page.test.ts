@@ -116,7 +116,7 @@ describe("Repairs page, Ready for pickup view, Easy mode", () => {
     expect(html).toContain("#1015 · Owen Brooks");
     expect(html).toContain("#1001 · Owen Marquez");
     // The ordinary list's header and bulk-free toolbar are not drawn twice.
-    expect(html).not.toContain("Every job, from check-in to pickup.");
+    expect(html).not.toContain("data-record-list");
     expect(html).not.toContain("Search repairs\"");
   });
 
@@ -175,14 +175,14 @@ describe("Repairs page: where the pickup counter does not apply", () => {
   it("keeps the ordinary cards on every other view", async () => {
     for (const params of [{ view: "list" }, { status: "all" }, { status: "In Progress" }] as Record<string, string>[]) {
       const html = await render(params);
-      expect(html, JSON.stringify(params)).toContain("Every job, from check-in to pickup.");
+      expect(html, JSON.stringify(params)).toContain("data-record-list");
       expect(html).not.toContain("Hand the device back and collect payment.");
     }
   });
 
   it("keeps the ordinary cards under the Overdue lens, which overrides the status in the query", async () => {
     const html = await render({ status: "Ready for Pickup", due: "overdue" });
-    expect(html).toContain("Every job, from check-in to pickup.");
+    expect(html).toContain("data-record-list");
     expect(html).not.toContain("Hand the device back and collect payment.");
   });
 

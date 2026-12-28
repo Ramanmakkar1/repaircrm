@@ -48,14 +48,14 @@ export function TakingsHero({ today, className }: { today: TodaySection; classNa
 
         <Comparison comparison={today.comparison} />
 
-        <ul className="mt-auto flex flex-wrap gap-1.5 pt-1" aria-label="How it was paid">
+        <ul className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-1 text-[13px]" aria-label="How it was paid">
           {chips.map((chip) => (
-            <li key={chip.label} className="rounded-md bg-surface-hover px-2 py-1 text-[13px]">
+            <li key={chip.label}>
               <span className="text-muted-foreground">{chip.label}</span> <span className="rf-num font-semibold">{plainMoney(chip.cents)}</span>
             </li>
           ))}
           {today.refundCents > 0 ? (
-            <li className="rounded-md bg-surface-hover px-2 py-1 text-[13px]">
+            <li>
               <span className="text-muted-foreground">Refunded</span> <span className="rf-num font-semibold">{plainMoney(today.refundCents)}</span>
             </li>
           ) : null}
@@ -70,9 +70,9 @@ export function TakingsHero({ today, className }: { today: TodaySection; classNa
 const COMPARISON_STYLE: Record<TakingsComparison["kind"], string> = {
   up: "bg-status-resolved-bg text-status-resolved-fg",
   down: "bg-status-in-progress-bg text-status-in-progress-fg",
-  same: "bg-surface-hover text-muted-foreground",
+  same: "px-0 text-muted-foreground",
   first: "bg-status-new-bg text-status-new-fg",
-  none: "bg-surface-hover text-muted-foreground",
+  none: "px-0 text-muted-foreground",
 };
 
 /** The comparison as words with an arrow: the arrow only backs the sentence up. */
@@ -96,7 +96,7 @@ type WeekDay = TodaySection["days"][number];
  * under the 48px a finger needs. Now each day is a plain list item (the list a
  * screen reader walks: "Monday, Sep 28: $269.59 taken"), the printed amount,
  * weekday initial and date number are decoration on top of that sentence, and
- * the one link is full width and 40px tall (48px for a finger). Today's own figure is one tap away
+ * the one link is 40px tall (48px for a finger). Today's own figure is one tap away
  * already: "Reports" beside "Takings today".
  *
  * Today is the filled bar with the bold label; the others are quieter, so
@@ -113,6 +113,10 @@ export function WeekBars({ days, totalCents, href }: { days: readonly WeekDay[];
         <span className="font-semibold">Last 7 days</span>
         <span className="rf-num text-muted-foreground">{formatCents(totalCents)} in all</span>
       </figcaption>
+      {days.every((day) => day.netCents === 0) ? (
+        // Seven "$0"s are not a chart: say it once.
+        <p className="flex min-h-24 flex-1 items-center text-[14px] text-muted-foreground">No payments in the last 7 days. They show here as bars, one a day.</p>
+      ) : (
       <ol className="grid min-h-32 flex-1 grid-cols-7 gap-1">
         {days.map((day) => {
           const height = day.netCents > 0 ? Math.max(4, (day.netCents / max) * 100) : 0;
@@ -142,10 +146,11 @@ export function WeekBars({ days, totalCents, href }: { days: readonly WeekDay[];
           );
         })}
       </ol>
+      )}
       <Link
         href={weekHref}
         data-touch-control
-        className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-border px-3 text-[14px] font-medium text-foreground transition-colors hover:border-ring hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex min-h-10 w-fit items-center gap-1 rounded-lg text-[13px] font-semibold text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         See these 7 days in Reports
         <span aria-hidden>→</span>

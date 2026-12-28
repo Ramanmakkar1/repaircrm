@@ -107,6 +107,7 @@ export function AppShell({
           inherits a colour.
         */}
         <div
+          data-app-shell=""
           data-density={prefs.density}
           data-touch-workspace={prefs.simple ? "true" : undefined}
           className="flex h-dvh w-full flex-col overflow-hidden bg-background"
@@ -121,8 +122,11 @@ export function AppShell({
                 `!`: the gutter rule in globals.css is unlayered, so only an important utility outranks it.
               */}
               <div
+                // On a phone, Home's bar is the top of its blue band (app/(app)/counter/page.tsx).
+                data-brand-band={path === "/counter" ? "" : undefined}
                 className={cn(
-                  "rf-gutter shrink-0 border-b border-border bg-surface pb-2 pt-[max(.5rem,env(safe-area-inset-top))] print:hidden",
+                  "rf-gutter shrink-0 border-b border-border bg-surface pb-1 pt-[max(.25rem,env(safe-area-inset-top),var(--safe-area-inset-top,0px))] md:pb-2 md:pt-[max(.5rem,env(safe-area-inset-top))] print:hidden",
+                  path === "/counter" && "max-md:border-transparent",
                   till && (path === "/pos" ? "md:[--gutter:1.25rem]!" : "md:[--gutter:1.5rem]!"),
                 )}
               >

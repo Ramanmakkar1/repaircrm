@@ -17,7 +17,7 @@ import { UserMenu, type CurrentUser } from "./user-menu";
 /**
  * The till's top bar, the same on every signed-in screen:
  *
- *   shop name (or Back, deeper in) · one box that finds anything (an item, a
+ *   shop name and branch (or Back, deeper in) · one box that finds anything (an item, a
  *   customer, a phone number, a repair #) · the branch · New repair · Ask ·
  *   the bell · who is signed in.
  *
@@ -53,10 +53,21 @@ export function WorkspaceControls({ user, locations, currentLocationId, prefs, o
       {/* An empty slot (the shop's name is in the sidebar at xl; Home is in it from md) is hidden so it takes no gap. */}
       <div className={cn("flex min-w-0 shrink items-center gap-2", root && "xl:hidden", backIsHome && "md:hidden")}>
         {root ? (
-          // On a phone the name may take two short lines rather than lose its end to "…".
-          <span className="flex min-h-10 min-w-0 items-center text-[15px] font-bold leading-[1.15] tracking-tight sm:text-base xl:hidden" data-shop-name="true" title={shopName}>
-            <span className="line-clamp-2 break-words sm:line-clamp-1">{shopName}</span>
-          </span>
+          <>
+            {/* A phone: the shop's name, with the branch under it; with two or more branches it opens the choice. */}
+            {locations.length > 1 ? (
+              <span className="flex min-w-0 md:hidden">
+                <LocationSwitcher locations={locations} currentId={currentLocationId} tone="title" title={shopName} />
+              </span>
+            ) : null}
+            <span
+              className={cn("flex min-h-10 min-w-0 items-center text-base font-bold tracking-tight xl:hidden", locations.length > 1 && "max-md:hidden")}
+              data-shop-name="true"
+              title={shopName}
+            >
+              <span className="truncate">{shopName}</span>
+            </span>
+          </>
         ) : (
           <BackHomeControls path={path} />
         )}
@@ -76,16 +87,16 @@ export function WorkspaceControls({ user, locations, currentLocationId, prefs, o
         <kbd className="hidden rounded bg-surface px-1.5 py-0.5 font-sans text-caption text-faint-foreground xl:inline">{shortcut}</kbd>
       </button>
 
-      <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
-        {locations.length > 1 ? <div className="xl:hidden"><LocationSwitcher locations={locations} currentId={currentLocationId} /></div> : null}
+      <div className="ml-auto flex shrink-0 items-center sm:gap-1.5">
+        {locations.length > 1 ? <div className="max-md:hidden xl:hidden"><LocationSwitcher locations={locations} currentId={currentLocationId} /></div> : null}
         <button
           type="button"
           onClick={onSearch}
           aria-label="Search name, phone or #"
           aria-keyshortcuts="Control+K Meta+K"
-          className="flex size-10 shrink-0 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 xl:hidden"
+          className="flex size-10 pointer-coarse:size-12 shrink-0 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 xl:hidden"
         >
-          <Search aria-hidden className="size-5" />
+          <Search aria-hidden className="size-[22px] sm:size-5" />
         </button>
         {path === "/counter" ? null : <Link
           href="/tickets/new"
@@ -94,12 +105,14 @@ export function WorkspaceControls({ user, locations, currentLocationId, prefs, o
           // Always the same outline, on check-in too (a button that changes colour
           // when tapped reads as a different button).
           className={cn(
-            "ml-1 inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover pointer-coarse:min-w-11 sm:px-3.5",
-            "aria-[current=page]:border-foreground",
+            "inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover pointer-coarse:min-w-12",
+            // A plain plus on a phone; a labelled outline button once there is room for its words.
+            "sm:ml-1 sm:border sm:border-border-strong sm:bg-surface sm:px-3.5",
+            "sm:aria-[current=page]:border-foreground",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           )}
         >
-          <Plus aria-hidden className="size-4" strokeWidth={2.5} />
+          <Plus aria-hidden className="size-[22px] sm:size-4" />
           <span className="hidden sm:inline">New repair</span>
           <span className="sr-only sm:hidden">New repair</span>
         </Link>}

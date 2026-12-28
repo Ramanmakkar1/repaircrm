@@ -59,6 +59,8 @@ describe("Back says where it goes, in the shop's words", () => {
     ["/inventory", "Stock"],
     ["/inventory/p1", "Product"],
     ["/inventory/vendors", "Suppliers"],
+    ["/inventory/find-part", "Find a part"],
+    ["/inventory/reorder", "Reorder"],
     ["/inventory/vendors/v1", "Supplier"],
     ["/inventory/purchase-orders/p1", "Purchase order"],
     ["/leads", "Enquiries"],

@@ -137,7 +137,7 @@ export function PhoneScanner({
   if (ended) {
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background px-6 text-center">
-        <span className="flex size-12 items-center justify-center rounded-full bg-surface-hover text-muted-foreground">
+        <span className="flex size-6 items-center justify-center text-muted-foreground">
           <ACTIONS.disconnect className="size-6" />
         </span>
         <h1 className="text-lg font-bold tracking-tight text-foreground">

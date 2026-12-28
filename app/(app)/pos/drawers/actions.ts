@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 
-import { requireUser } from "@/lib/auth";
+import { requireMoneyUser } from "@/lib/money-guard";
 import { db } from "@/lib/db";
 import { newRecordLocationId } from "@/lib/location";
+import { drawerBranchWhere } from "@/components/pos/drawer-history";
 import type { DrawerSummary } from "@/components/pos/drawer-types";
 
 /**
@@ -54,7 +55,7 @@ function clampCents(value: number): number {
 export async function openDrawerAction(
   openingCents: number,
 ): Promise<DrawerResult> {
-  const { shopId, userId } = await requireUser();
+  const { shopId, userId } = await requireMoneyUser();
   const locationId = await newRecordLocationId(shopId, userId);
 
   const open = await db.cashDrawerSession.findFirst({
@@ -91,11 +92,11 @@ export async function openDrawerAction(
 export async function getDrawerSummaryAction(
   drawerId: string,
 ): Promise<{ ok: true; summary: DrawerSummary } | { ok: false; error: string }> {
-  const { shopId } = await requireUser();
+  const { shopId } = await requireMoneyUser();
 
   const drawer = await db.cashDrawerSession.findFirst({
     where: { id: drawerId, shopId },
-    select: { id: true, openedAt: true, openingCents: true, closedAt: true },
+    select: { id: true, locationId: true, openedAt: true, openingCents: true, closedAt: true },
   });
   if (!drawer) return { ok: false, error: "That drawer no longer exists." };
 
@@ -106,7 +107,7 @@ export async function getDrawerSummaryAction(
 /** Shared by the close action and the summary read, so they cannot disagree. */
 async function summarise(
   shopId: string,
-  drawer: { openedAt: Date; openingCents: number; closedAt: Date | null },
+  drawer: { locationId: string | null; openedAt: Date; openingCents: number; closedAt: Date | null },
 ): Promise<DrawerSummary> {
   // A closed drawer is measured over the window it was actually open for;
   // a live one runs to now.
@@ -115,19 +116,21 @@ async function summarise(
     ...(drawer.closedAt ? { lte: drawer.closedAt } : {}),
   };
 
+  const branch = drawerBranchWhere(drawer.locationId);
+
   const [payments, deposits, refunds] = await Promise.all([
     db.payment.aggregate({
-      where: { shopId, method: "CASH", createdAt: window },
+      where: { shopId, method: "CASH", createdAt: window, invoice: branch },
       _sum: { amountCents: true },
       _count: true,
     }),
     db.deposit.aggregate({
-      where: { shopId, method: "CASH", refundedAt: null, createdAt: window },
+      where: { shopId, method: "CASH", refundedAt: null, createdAt: window, ticket: branch },
       _sum: { amountCents: true },
       _count: true,
     }),
     db.refund.aggregate({
-      where: { shopId, method: "CASH", createdAt: window },
+      where: { shopId, method: "CASH", createdAt: window, invoice: branch },
       _sum: { amountCents: true },
       _count: true,
     }),
@@ -167,11 +170,11 @@ export async function closeDrawerAction(
   drawerId: string,
   input: { countedCents: number; note: string },
 ): Promise<DrawerResult> {
-  const { shopId, userId } = await requireUser();
+  const { shopId, userId } = await requireMoneyUser();
 
   const drawer = await db.cashDrawerSession.findFirst({
     where: { id: drawerId, shopId, closedAt: null },
-    select: { id: true, openedAt: true, openingCents: true, closedAt: true },
+    select: { id: true, locationId: true, openedAt: true, openingCents: true, closedAt: true },
   });
   if (!drawer) return { ok: false, error: "That drawer is already closed." };
 

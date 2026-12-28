@@ -21,7 +21,6 @@ import {
   visitMoment,
   type CardFact,
 } from "./card-meta";
-import { HOME_ART } from "@/components/counter/home-art";
 
 const FACT_ICON: Record<CardFact["key"], typeof Clock> = {
   range: Clock,
@@ -80,7 +79,6 @@ export function AppointmentCards({
     return (
       <div className="rounded-xl border border-border bg-surface">
         <EmptyState
-          picture={HOME_ART.appointments}
           className="py-8"
           icon={ICONS.appointment}
           title={filtered ? "Nothing booked for this person" : "Nothing booked"}
@@ -294,14 +292,13 @@ export function AppointmentCard({
     );
 
   return (
-    // One box: the card and its Mark done / More buttons share a border, so the
-    // buttons can never read as belonging to the card beside or below them.
-    <li className={cn("flex flex-col overflow-hidden rounded-xl border border-border bg-surface", parts.settled && "bg-surface-hover/40")}>
+    // One row: Mark done / More sit beside it, or under it where the list is narrow.
+    <li className={cn("flex flex-col overflow-hidden rounded-xl border border-border bg-surface @3xl:flex-row @3xl:items-center", parts.settled && "bg-surface-hover/40")}>
       <RecordCard
         href={editHref}
         // The card opens the edit dialog over this page: keep the list where it is.
         scroll={false}
-        className={cn("rounded-none border-0 bg-transparent active:scale-100", parts.settled && "text-muted-foreground")}
+        className={cn("min-w-0 flex-1 rounded-none border-0 bg-transparent", parts.settled && "text-muted-foreground")}
         visual={picture}
         title={parts.title}
         subtitle={parts.subtitle}
@@ -319,7 +316,7 @@ export function AppointmentCard({
           </>
         }
       />
-      <div className="border-t border-border px-3 py-2">
+      <div className="border-t border-border px-3 py-2 @3xl:w-60 @3xl:shrink-0 @3xl:border-t-0 @3xl:pl-0">
         <AppointmentRowActions
           layout="buttons"
           appointmentId={appointment.id}

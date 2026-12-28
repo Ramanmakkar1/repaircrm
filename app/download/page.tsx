@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import { Band, ClosingCta, FaqSection, HeroActions, Note, PageHero, PointGrid, Related } from "@/components/marketing/parts";
-import { PAGE_VISUALS } from "@/components/marketing/visuals";
 import { CONTACT_LINK, PRICING_LINK, relatedFeatureLinks } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -89,9 +88,7 @@ export default function DownloadPage() {
     <MarketingShell>
       <JsonLd data={[breadcrumbSchema(TRAIL), faqSchema(FAQS)]} />
       <PageHero
-        visual={PAGE_VISUALS.download}
         trail={TRAIL}
-        eyebrow="Download"
         title="Download Repairs helper, or start in your browser"
         lede={
           <p>
