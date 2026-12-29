@@ -1,18 +1,15 @@
 /*
- * The home page (home.tsx). Bench-mat blue, claim-tag yellow, ink and white.
- * Photographs do the showing; everything else is flat: no gradients or glows. Yellow means
- * "the ticket" or "start a shop" and nothing else. White on --mat is 8.1:1,
- * ink on --tag is 12:1.
+ * The home page (home.tsx). White, light grey and ink, with one blue for links
+ * and buttons only. Photographs and app screens carry the colour. No gradients,
+ * glows, tilted shapes or floating cards. White on --mat is 8.1:1.
  */
 .hm {
   --mat: #1b46b4;
   --mat-deep: #15378f;
-  --tag: #f8cf3b;
-  --tag-deep: #e6b91c;
   --ink: #10151f;
   --body: #3d4656;
   --line: #d9dee6;
-  --grey: #f3f5f8;
+  --grey: #f5f6f8;
   color: var(--ink);
   background: #fff;
   color-scheme: light;
@@ -39,25 +36,17 @@ body:has(.hm) { background: #fff; }
 .hm-skip { position: fixed; left: 1rem; top: -5rem; z-index: 60; background: var(--ink); color: #fff; padding: 0.75rem 1.25rem; border-radius: 6px; font-weight: 600; }
 .hm-skip:focus { top: 1rem; }
 
-/* The opening: people at the counter, words on the wall beside them (.photo-panel in frame.css). */
-.hm-hero-demo { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.25rem; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+/* The opening: words, and a real bench beside them. */
+.hm-hero { display: grid; gap: 2.5rem; padding-block: clamp(2.5rem, 7vw, 4rem) 3.5rem; }
+.hm-hero-words h1 { max-width: 15em; }
+.hm-hero-words > p { margin-top: 1.25rem; max-width: 32rem; font-size: 1.1875rem; line-height: 1.55; color: var(--body); }
+.hm-hero-demo { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.25rem; color: var(--mat); font-weight: 600; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
 .hm-hero-demo:hover { text-decoration-thickness: 2px; }
-.hm-hero p { font-size: 1.1875rem; line-height: 1.55; }
-.hm-hero .photo-panel-words > p { margin-top: 1.25rem; max-width: 32rem; color: #e4ebfb; }
-.hm-hero .hm-signup > p { font-size: 0.9375rem; }
+.hm-hero-photo { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 30%; border-radius: 12px; }
 @media (min-width: 1024px) {
-  .hm-hero { min-height: clamp(33rem, 100svh - 9rem, 46rem); }
-  .hm .hm-hero h1 { max-width: 44%; }
-  .hm-hero .hm-hero-demo { width: auto; align-self: flex-start; }
+  .hm-hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: clamp(2.5rem, 5vw, 5.5rem); padding-block: 1.5rem clamp(2.5rem, 4vw, 4rem); }
+  .hm-hero-photo { height: clamp(30rem, 100svh - 12rem, 42rem); aspect-ratio: auto; }
 }
-
-/* A piece of the app laid over a photograph. */
-.hm-float { position: absolute; display: grid; gap: 0.1rem; padding: 0.9rem 1.15rem; border-radius: 14px; background: #fff; color: var(--ink); font-size: 0.875rem; line-height: 1.4; box-shadow: 0 18px 40px -16px rgb(16 21 31 / 0.55); }
-.hm-float strong { font-size: 1.125rem; font-weight: 750; letter-spacing: -0.015em; }
-.hm-float span { color: var(--body); }
-.hm-float em { display: inline-flex; align-items: center; gap: 0.4rem; justify-self: start; margin-top: 0.5rem; padding: 0.3rem 0.65rem; border-radius: 6px; background: var(--tag); font-style: normal; font-weight: 700; }
-.hm-float-ticket { left: 0.75rem; bottom: 0.75rem; }
-@media (min-width: 1024px) { .hm .hm-float-ticket { align-self: end; justify-self: end; left: auto; bottom: auto; position: relative; margin: 0 clamp(1.5rem, 4vw, 4rem) clamp(1.5rem, 3vw, 2.5rem) 0; font-size: 0.9375rem; } }
 
 .hm-signup { margin-top: 2rem; max-width: 30rem; }
 .hm-signup-row { display: flex; gap: 0.5rem; }
@@ -65,9 +54,6 @@ body:has(.hm) { background: #fff; }
 .hm-signup input::placeholder { color: #5b6473; opacity: 1; }
 .hm-signup button { min-height: 54px; padding: 0 1.5rem; border-radius: 10px; background: var(--mat); color: #fff; font-size: 1.0625rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color 150ms ease-out; }
 .hm-signup button:hover { background: var(--mat-deep); }
-/* On the blue close a blue button would vanish, so the tag's yellow takes over. */
-.photo-panel .hm-signup button { background: var(--tag); color: var(--ink); }
-.photo-panel .hm-signup button:hover { background: var(--tag-deep); }
 .hm-signup > p { margin-top: 0.75rem; font-size: 0.9375rem; color: var(--body); }
 .hm-signup > .hm-signup-error { color: #b91c1c; font-weight: 600; }
 .photo-panel .hm-signup input { border-color: #fff; }
@@ -94,15 +80,16 @@ body:has(.hm) { background: #fff; }
 }
 @media (min-width: 1024px) and (max-width: 1279px) { .hm-connects { gap: 1.5rem; } .hm-connects ul { font-size: 0.9375rem; } }
 
-/* The same records on a computer and a phone, on the mat. */
-.hm-devices { display: grid; gap: 2.5rem; overflow: hidden; padding: 2rem 1.5rem 0; border-radius: 24px; background: var(--mat); color: #fff; }
-.hm-devices-words p { margin-top: 1rem; max-width: 30rem; color: #e4ebfb; }
-.hm .hm-devices-link { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 48px; margin-top: 1.25rem; padding-inline: 1.25rem; border-radius: 10px; background: #fff; color: var(--mat); font-weight: 700; }
-.hm-devices-link:hover { background: #e4ebfb; }
-.hm .hm-devices a:focus-visible { outline-color: #fff; }
+/* App screens stand on plain grey. */
+.hm-panel { overflow: hidden; border-radius: 12px; background: var(--grey); }
+.hm :is(.hm-devices-words, .hm-approve-words) p { margin-top: 1rem; max-width: 30rem; color: var(--body); }
+.hm :is(.hm-devices-words, .hm-approve-words) a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.75rem; }
+
+/* The same records on a computer and a phone. */
+.hm-devices { display: grid; gap: 2.5rem; padding: 2rem 1.5rem 0; }
 .hm-devices-screens { position: relative; align-self: end; padding-right: 13%; }
-.hm-screen-computer { display: block; width: 100%; height: auto; border: 0.5rem solid var(--ink); border-bottom: 0; border-radius: 14px 14px 0 0; background: #fff; }
-.hm-screen-phone { position: absolute; right: 0; bottom: -7%; width: 25%; height: auto; border: 0.35rem solid var(--ink); border-radius: 1.4rem; background: #fff; }
+.hm-screen-computer { display: block; width: 100%; height: auto; border: 0.4rem solid var(--ink); border-bottom: 0; border-radius: 10px 10px 0 0; background: #fff; }
+.hm-screen-phone { position: absolute; right: 0; bottom: -7%; width: 25%; height: auto; border: 0.3rem solid var(--ink); border-radius: 1.2rem; background: #fff; }
 @media (min-width: 1024px) {
   .hm-devices { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: 3rem; padding: 3.5rem clamp(2rem, 3vw, 3rem) 0 clamp(2.5rem, 4vw, 4rem); }
   .hm-devices-words { align-self: center; padding-bottom: 3.5rem; }
@@ -110,56 +97,43 @@ body:has(.hm) { background: #fff; }
   .hm-screen-phone { width: 23%; }
 }
 
-/* The customer's side: a person, their screen, and the words, on the mat's palest blue. */
-.hm-approve { position: relative; display: grid; gap: 2rem; padding: 2rem 1.5rem; border-radius: 28px; background: #dbe5fa; }
-.hm-approve-words p { margin-top: 1rem; max-width: 30rem; color: #2c3950; }
-.hm .hm-button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 48px; margin-top: 1.5rem; padding-inline: 1.25rem; border-radius: 10px; background: var(--mat); color: #fff; font-weight: 700; }
-.hm .hm-button:hover { background: var(--mat-deep); }
-.hm-approve-person { display: block; width: 86%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 999px 999px 24px 24px; }
-.hm-approve-screen { position: absolute; right: 1.25rem; bottom: 1.5rem; width: 42%; overflow: hidden; border: 0.4rem solid var(--ink); border-radius: 1.75rem; background: #fff; box-shadow: 0 24px 50px -20px rgb(16 21 31 / 0.6); }
-.hm-approve-screen img { display: block; width: 100%; height: auto; }
+/* The customer's side: the words, and the page they get on their phone. */
+.hm-approve { display: grid; gap: 2rem; }
+.hm-approve-screen { height: 26rem; padding: 2.5rem 1.5rem 0; }
+.hm-approve-screen img { display: block; width: min(18rem, 100%); height: auto; margin-inline: auto; border: 0.4rem solid var(--ink); border-bottom: 0; border-radius: 1.75rem 1.75rem 0 0; background: #fff; }
 @media (min-width: 1024px) {
-  .hm-approve { grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 0.62fr); align-items: center; gap: 0; padding: clamp(2.5rem, 4vw, 4rem); }
-  .hm-approve-words { padding-right: 3rem; }
-  .hm-approve-person { width: 100%; }
-  .hm-approve-screen { position: relative; right: auto; bottom: auto; width: 116%; margin-left: -16%; }
+  .hm-approve { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; gap: clamp(3rem, 6vw, 6rem); }
+  .hm-approve-screen { height: 34rem; padding-top: 3.5rem; }
+  .hm-approve-screen img { width: 21rem; }
 }
 
 /* What each kind of shop fixes. */
-.hm-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 2.5rem; }
-.hm-kind { position: relative; display: block; overflow: hidden; border-radius: 20px; font-weight: 650; font-size: 1.0625rem; line-height: 1.3; }
-.hm-kind img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-.hm-kind:hover img { transform: scale(1.04); }
-.hm-kind span { position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 48px; padding: 0.4rem 1rem; border-radius: 12px; background: #fff; }
+.hm-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; margin-top: 2.5rem; }
+.hm-kind { display: block; font-weight: 650; font-size: 1.0625rem; line-height: 1.3; }
+.hm-kind img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+.hm-kind span { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 48px; padding-top: 0.5rem; }
 .hm-kind svg { flex: none; width: 1.125rem; height: 1.125rem; color: var(--mat); transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .hm-kind:hover svg { transform: translateX(4px); }
 .hm-kind:hover span { color: var(--mat); }
-@media (min-width: 1024px) { .hm-kinds { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; } .hm-kind img { aspect-ratio: 4 / 5; } }
+@media (min-width: 1024px) { .hm-kinds { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; } }
 
-/* The claim tag: a punched hole, a ticket number, and a tick list that picks the step. */
+/* The repair ticket: its number, and the steps you can pick. */
 .hm-story { display: grid; gap: 2rem; }
 .hm-story-side { display: grid; gap: 2rem; align-content: start; }
-.hm-tag {
-  padding: 4rem 1.25rem 1.25rem; background: var(--tag); border-radius: 8px;
-  -webkit-mask: radial-gradient(circle 11px at 50% 32px, #0000 98%, #000);
-  mask: radial-gradient(circle 11px at 50% 32px, #0000 98%, #000);
-  clip-path: polygon(18% 0, 82% 0, 100% 3.25rem, 100% 100%, 0 100%, 0 3.25rem);
-}
-.hm-tag-no { font-size: 2.5rem; line-height: 1; font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.hm-tag-device { margin-top: 0.6rem; font-weight: 700; }
-.hm-tag-fault { font-size: 0.9375rem; line-height: 1.4; }
-.hm-tag [role="tablist"] { display: grid; margin-top: 1rem; padding-top: 0.75rem; border-top: 2px dashed rgb(16 21 31 / 0.45); }
-.hm-tag [role="tab"] { display: flex; align-items: center; gap: 0.7rem; min-height: 48px; margin-inline: -0.6rem; padding-inline: 0.6rem; border-radius: 6px; font-weight: 600; text-align: left; cursor: pointer; transition: background-color 150ms ease-out; }
-.hm-tag [role="tab"]:hover { background: rgb(16 21 31 / 0.07); }
-.hm-tag [role="tab"][aria-selected="true"] { background: var(--ink); color: #fff; }
-.hm .hm-tag [role="tab"]:focus-visible { outline-color: var(--ink); outline-offset: -3px; }
-.hm .hm-tag [role="tab"][aria-selected="true"]:focus-visible { outline-color: #fff; }
-.hm-tag [role="tab"] > span { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border: 2px solid currentColor; border-radius: 4px; }
-.hm-tag [data-done="true"] > span { background: var(--ink); border-color: var(--ink); color: var(--tag); }
-.hm-tag [aria-selected="true"] > span { background: var(--tag); border-color: var(--tag); color: var(--ink); }
+.hm-tag { padding: 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.hm-tag-no { font-size: 1.5rem; line-height: 1.1; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.hm-tag-device { margin-top: 0.35rem; font-weight: 600; }
+.hm-tag-fault { font-size: 0.9375rem; line-height: 1.4; color: var(--body); }
+.hm-tag [role="tablist"] { display: grid; gap: 2px; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+.hm-tag [role="tab"] { display: flex; align-items: center; gap: 0.7rem; min-height: 48px; margin-inline: -0.6rem; padding-inline: 0.6rem; border-radius: 8px; font-weight: 600; text-align: left; cursor: pointer; transition: background-color 150ms ease-out; }
+.hm-tag [role="tab"]:hover { background: var(--grey); }
+.hm-tag [role="tab"][aria-selected="true"] { background: var(--grey); color: var(--mat); }
+.hm .hm-tag [role="tab"]:focus-visible { outline-offset: -3px; }
+.hm-tag [role="tab"] > span { display: grid; place-items: center; flex: none; width: 1.375rem; height: 1.375rem; border: 1.5px solid #8a94a4; border-radius: 50%; }
+.hm-tag [data-done="true"] > span { background: var(--mat); border-color: var(--mat); color: #fff; }
 .hm-panels > div:not([hidden]) { animation: hm-show 240ms ease-out; }
 .hm-panels p { margin-top: 0.5rem; max-width: 40rem; color: var(--body); }
-.hm-step-shot { display: block; overflow: hidden; margin-top: 1.5rem; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.hm-step-shot { display: block; overflow: hidden; margin-top: 1.5rem; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
 .hm-step-shot img { display: block; width: 100%; height: auto; }
 @keyframes hm-show { from { opacity: 0; } to { opacity: 1; } }
 /* On a phone, the top of the phone screen in a phone's own frame. */
@@ -167,25 +141,19 @@ body:has(.hm) { background: #fff; }
 @media (min-width: 1024px) {
   .hm-story { grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: clamp(2.5rem, 4.5vw, 4.5rem); align-items: start; }
   .hm-story-side h2 { font-size: clamp(1.75rem, 2.7vw, 2.5rem); }
-  .hm-tag { width: min(100%, 19rem); }
+  .hm-tag { width: min(100%, 20rem); }
 }
 
 /* Payments and stock: a large photo each, the second one mirrored. */
 .hm-around { display: grid; gap: clamp(3rem, 5vw, 5rem); }
 .hm-around article { display: grid; gap: 1.75rem; }
-.hm-shot { position: relative; }
-.hm-shot img { display: block; width: 100%; height: auto; border-radius: 24px; }
-.hm-shot .hm-float { right: 1rem; bottom: 1rem; margin: 0; }
-.hm-shot.is-round img { aspect-ratio: 5 / 4; object-fit: cover; border-radius: 46% 54% 40% 60% / 52% 44% 56% 48%; }
-@media (min-width: 1024px) { .hm-shot .hm-float { right: -2rem; bottom: 2.5rem; } .hm-around article:nth-child(even) .hm-float { right: auto; left: -2rem; } }
-/* What the technician is saying, in the tag's yellow. */
-.hm-say { position: absolute; left: 0; top: 8%; padding: 0.85rem 1.25rem; border-radius: 18px 18px 18px 4px; background: var(--tag); color: var(--ink); font-size: clamp(1.0625rem, 1.5vw, 1.375rem); line-height: 1.3; font-weight: 700; letter-spacing: -0.015em; }
-.hm-around article > div:not(.hm-shot) p { margin-top: 1rem; max-width: 30rem; color: var(--body); }
+.hm :is(.hm-around, .hm-assistant) img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
+.hm-around article p { margin-top: 1rem; max-width: 30rem; color: var(--body); }
 .hm-around a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.75rem; }
 @media (min-width: 1024px) {
   .hm-around article { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(3rem, 6vw, 6rem); align-items: center; }
   .hm-around article:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
-  .hm-around article:nth-child(even) .hm-shot { order: 1; }
+  .hm-around article:nth-child(even) img { order: 1; }
 }
 
 /* Positioned, so the hidden Yes and No words inside can't widen the page. */
@@ -222,23 +190,10 @@ body:has(.hm) { background: #fff; }
 
 .hm-assistant { display: grid; gap: 2.5rem; }
 .hm-asks { margin-block: 1.75rem; }
-.hm-asks li { font-size: clamp(1.25rem, 1.9vw, 1.5rem); line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: var(--mat); }
+.hm-asks li { font-size: clamp(1.25rem, 1.9vw, 1.5rem); line-height: 1.3; font-weight: 600; letter-spacing: -0.01em;  }
 .hm-asks li + li { margin-top: 0.75rem; }
 .hm-assistant .hm-head > a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.5rem; }
 @media (min-width: 1024px) { .hm-assistant { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(3rem, 6vw, 6rem); align-items: center; } }
-
-/* The three roles, each with a face and what that person can open. */
-.hm-people { display: grid; gap: 1.25rem; margin-top: 2.5rem; }
-.hm-people > li { position: relative; overflow: hidden; border-radius: 24px; background: #fff; }
-.hm-people > li > img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 20%; }
-.hm .hm-people h3 { position: absolute; left: 1rem; top: 1rem; padding: 0.5rem 1rem; border-radius: 10px; background: var(--tag); font-size: 1.125rem; }
-.hm-people ul { display: grid; gap: 0.7rem; padding: 1.5rem; font-size: 1rem; line-height: 1.4; }
-.hm-people ul li { display: flex; gap: 0.65rem; font-weight: 550; }
-.hm-people ul svg { flex: none; width: 1.125rem; height: 1.125rem; margin-top: 0.15rem; color: var(--mat); }
-.hm-people ul [data-no] { font-weight: 400; color: #5b6473; }
-.hm-people ul [data-no] svg { color: #7b8596; }
-@media (min-width: 768px) { .hm-people { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 768px) and (max-width: 1023px) { .hm-people ul { padding: 1.1rem; font-size: 0.9375rem; } }
 
 .hm-faq details { border-bottom: 1px solid #cdd4de; }
 .hm-faq details:first-child { border-top: 1px solid #cdd4de; }
@@ -248,27 +203,10 @@ body:has(.hm) { background: #fff; }
 .hm-faq details[open] summary::after { transform: translateY(2px) rotate(-135deg); }
 .hm-faq details > p { padding-bottom: 1.5rem; max-width: 42rem; color: var(--body); }
 
-.hm-close { --focus-y: 62%; margin-block: 0 var(--panel-gap); }
+.hm-close { margin-block: 0 var(--panel-gap); }
 @media (min-width: 1024px) { .hm-close { min-height: 36rem; } }
-
-/* Pieces laid over photographs settle into place as the page moves. They are fully visible without this. */
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    :is(.hm-shot .hm-float, .hm-say, .hm-approve-screen) { animation: hm-settle linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
-  }
-}
-@keyframes hm-settle { from { translate: 0 1.75rem; } to { translate: 0 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   html:has(.hm) { scroll-behavior: auto; }
   .hm * { transition: none !important; animation: none !important; }
-}
-
-@media (max-width: 639px) {
-  .hm-kind { font-size: 0.9375rem; }
-  .hm-kind span { left: 0.5rem; right: 0.5rem; bottom: 0.5rem; padding-inline: 0.75rem; }
-  .hm-float { padding: 0.6rem 0.85rem; font-size: 0.8125rem; }
-  .hm-float strong { font-size: 1rem; }
-  .hm-shot .hm-float { right: 0.75rem; bottom: 0.75rem; }
-  .hm-shot .hm-float span:last-child { display: none; }
 }

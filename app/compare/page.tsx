@@ -75,7 +75,7 @@ export default function CompareIndexPage() {
       <PageHero
         trail={TRAIL}
         title="Repair shop software, compared side by side"
-        media={<HeroPhoto photo={PHOTOS.owner} />}
+        media={<HeroPhoto photo={PHOTOS.workshop} />}
         lede={
           <p>
             Looking for an alternative to the repair software you use now, or choosing your first one? Each page

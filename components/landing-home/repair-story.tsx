@@ -70,7 +70,7 @@ export function RepairStory({ children }: { children: ReactNode }) {
           <div key={step.id} id={step.id} role="tabpanel" aria-labelledby={`tab-${step.id}`} hidden={i !== at}>
             <h3>{step.title}</h3>
             <p>{step.body}</p>
-            <ScreenPicture className="hm-step-shot" tablet={step.shot} phone={step.phone} sizes="(min-width: 1024px) 62vw, 100vw" />
+            <ScreenPicture className="hm-step-shot" tablet={step.shot} phone={step.phone} />
           </div>
         ))}
       </div>

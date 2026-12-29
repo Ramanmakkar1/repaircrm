@@ -14,16 +14,15 @@ const BENEFITS = [
 ] as const;
 
 /**
- * The other half of the screen from 1024px: the same shop as the website's
- * photographs. Signing in shows a repair about to be handed back; creating a
- * shop says what it does today.
+ * The other half of the screen from 1024px: a real photograph of repair work.
+ * Creating a shop also says what it does today.
  */
 export function AuthAside() {
   const isNew = useSelectedLayoutSegment() === "signup";
-  const photo = isNew ? PHOTOS.owner : PHOTOS.frontDesk;
+  const photo = isNew ? PHOTOS.workshop : PHOTOS.bench;
   return (
     <aside className="auth-aside" data-new={isNew || undefined} aria-label={isNew ? "What your shop can do today" : undefined} aria-hidden={isNew ? undefined : true}>
-      <Image src={photo.src} alt="" width={photo.width} height={photo.height} sizes="(min-width: 1024px) 58vw, 1px" priority />
+      <Image src={photo.src} alt="" width={photo.width} height={photo.height} priority />
       {isNew ? (
         <div className="auth-aside-words">
           <h2>What your shop can do today</h2>
@@ -36,15 +35,7 @@ export function AuthAside() {
             ))}
           </ul>
         </div>
-      ) : (
-        <div className="auth-aside-ticket">
-          <strong>#1001 iPhone 14 Pro</strong>
-          <span>Cracked screen</span>
-          <em>
-            <Check size={16} strokeWidth={3} /> Ready for pickup
-          </em>
-        </div>
-      )}
+      ) : null}
     </aside>
   );
 }

@@ -50,10 +50,10 @@ export const REPAIR_STEPS = [
 
 /** The shops it is made for, each with its own page. */
 export const SHOP_KINDS = [
-  { name: "Phone repair", href: "/software/phone-repair-shop-software", photo: PHOTOS.phoneRepair },
-  { name: "Computer repair", href: "/software/computer-repair-shop-software", photo: PHOTOS.laptopRepair },
-  { name: "Game console repair", href: "/software/game-console-repair-software", photo: PHOTOS.consoleRepair },
-  { name: "Electronics repair", href: "/software/electronics-repair-shop-software", photo: PHOTOS.devices },
+  { name: "Phone repair", href: "/software/phone-repair-shop-software", photo: PHOTOS.phoneParts },
+  { name: "Computer repair", href: "/software/computer-repair-shop-software", photo: PHOTOS.laptop },
+  { name: "Game console repair", href: "/software/game-console-repair-software", photo: PHOTOS.console },
+  { name: "Electronics repair", href: "/software/electronics-repair-shop-software", photo: PHOTOS.board },
 ] as const;
 
 /** Services a shop connects with its own account (components/marketing/content/features.ts, integrations-and-api). */
@@ -66,24 +66,15 @@ export const AROUND = [
     body: "The repair is already on the bill. Add a case or a screen guard, then take cash, card or both, and the till works out the change.",
     link: "How the till works",
     href: "/features/point-of-sale",
-    photo: PHOTOS.payLaugh,
-    card: { label: "Total", value: "$264.12", note: "Screen and glass guard on one bill" },
+    photo: PHOTOS.payment,
   },
   {
     title: "Know what is in the drawer",
     body: "Parts come off your stock as you use them. Low ones line up for reordering, and the order goes to your supplier as a PDF.",
     link: "How stock works",
     href: "/features/inventory-management",
-    photo: PHOTOS.stockShelf,
-    card: { label: "iPhone 12 Battery", value: "14 in stock", note: "Counts down as you use them" },
+    photo: PHOTOS.shelves,
   },
-] as const;
-
-/** Who uses the shop's tablet. `key` picks that person's column in ROLE_ROWS. */
-export const ROLES = [
-  { key: "tech", name: "Technician", photo: PHOTOS.technician },
-  { key: "desk", name: "Front desk", photo: PHOTOS.frontDesk },
-  { key: "owner", name: "Owner", photo: PHOTOS.owner },
 ] as const;
 
 /** What each role can see, as enforced on the server (lib/money-access.ts). */

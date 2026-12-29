@@ -19,8 +19,8 @@ describe("hero", () => {
     expect(out).not.toMatch(/helping hand|AI helper/);
   });
   it("leads with app screenshots, using the phone capture on phones", () => {
-    expect(out).toContain("/marketing/app/home-tablet.webp");
-    expect(out).toContain("/marketing/app/home-phone.webp");
+    expect(out).toContain("/marketing/app/home-tablet-2.webp");
+    expect(out).toContain("/marketing/app/home-phone-2.webp");
     expect(out).toContain("/marketing/app/job-phone.webp");
     expect(out).toContain('media="(max-width: 639px)"');
     expect(out).toContain("Demo shop data");
@@ -70,8 +70,8 @@ describe("navigation", () => {
 describe("real counter preview", () => {
   const out = html(React.createElement(DashboardPreview));
   it("provides responsive actual app screenshots with honest demo labeling", () => {
-    expect(out).toContain("/marketing/app/home-tablet.webp");
-    expect(out).toContain("/marketing/app/home-phone.webp");
+    expect(out).toContain("/marketing/app/home-tablet-2.webp");
+    expect(out).toContain("/marketing/app/home-phone-2.webp");
     expect(out).toContain("(max-width: 639px)");
     expect(out).toContain("Demo shop data");
     expect(out).toContain("<figcaption");

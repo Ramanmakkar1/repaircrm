@@ -89,7 +89,7 @@ export function PageHero({ trail, title, lede, media, children }: { trail: Crumb
 /** A bench photograph beside a page's title (components/landing/media.ts PHOTOS). */
 export function HeroPhoto({ photo, focus = "50% 25%" }: { photo: Photo; focus?: string }) {
   return (
-    <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="(min-width: 1024px) 52vw, 100vw" priority className="site-hero-photo" style={{ objectPosition: focus }} />
+    <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} priority className="site-hero-photo" style={{ objectPosition: focus }} />
   );
 }
 
@@ -98,7 +98,7 @@ export function Stage({ shot, caption, priority = false, height = 1536 }: { shot
   return (
     <figure className="site-stage">
       <div>
-        <Image src={shot.src} alt={shot.alt} width={2048} height={height} sizes="(min-width: 1024px) 52vw, 150vw" priority={priority} />
+        <Image src={shot.src} alt={shot.alt} width={2048} height={height} priority={priority} />
       </div>
       <figcaption>{caption}</figcaption>
     </figure>
@@ -110,7 +110,7 @@ export function PictureTile({ href, src, title, body, photo = false }: { href: s
   return (
     <Link href={href} className={cn("site-tile", photo && "is-photo")}>
       <span className="site-tile-picture">
-        <Image src={src} alt="" width={1536} height={photo ? 1024 : 1152} sizes="(min-width: 1024px) 40vw, 100vw" />
+        <Image src={src} alt="" width={1536} height={photo ? 1024 : 1152} />
       </span>
       <h3>
         {title} <ArrowRight size={18} aria-hidden="true" />
@@ -234,7 +234,7 @@ export function Shot({
           alt={shot.alt}
           width={phone ? 1170 : 2048}
           height={phone ? 2532 : 1536}
-          sizes={phone ? "300px" : "(min-width: 1024px) 88vw, 100vw"}
+         
           priority={priority}
           className="h-auto w-full"
         />
@@ -323,7 +323,7 @@ export function Related({ links, title = "Keep reading" }: { links: readonly Rel
 export function ClosingCta({ title, body }: { title: string; body: string }) {
   return (
     <section aria-labelledby="closing-title" className="photo-panel site-closing">
-      <Image src={PHOTOS.team.src} alt={PHOTOS.team.alt} width={PHOTOS.team.width} height={PHOTOS.team.height} sizes="100vw" />
+      <Image src={PHOTOS.desk.src} alt={PHOTOS.desk.alt} width={PHOTOS.desk.width} height={PHOTOS.desk.height} />
       <div className="site-wrap photo-panel-words">
         <h2 id="closing-title" className="site-h2">
           {title}

@@ -15,20 +15,18 @@
 }
 
 /*
- * A photograph the width of the window with words on its painted blue wall
- * (the home page's opening, and every page's close). The photo's left half is
- * plain wall; the blue fade over it keeps white words readable at any crop.
+ * The close of every page: a real workshop the width of the window, dark on
+ * the left where the words go. The ink fade keeps white words readable.
  */
-.photo-panel { --panel-gap: clamp(0.5rem, 1.2vw, 1.25rem); position: relative; isolation: isolate; overflow: hidden; margin-inline: var(--panel-gap); border-radius: 24px; background: #1b46b4; color: #fff; }
+.photo-panel { --panel-gap: clamp(0.5rem, 1.2vw, 1.25rem); position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column-reverse; margin-inline: var(--panel-gap); border-radius: 12px; background: #10151f; color: #fff; }
 .photo-panel > .site-wrap { width: min(var(--site-width), 100% - 2 * (var(--site-gutter) - var(--panel-gap))); }
-.photo-panel > img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; object-position: 88% 50%; }
-.photo-panel { display: flex; flex-direction: column-reverse; }
+.photo-panel > img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; object-position: 100% 50%; }
 .photo-panel-words { padding-block: 3rem 2.5rem; }
 @media (min-width: 1024px) {
-  .photo-panel { display: grid; border-radius: 32px; }
+  .photo-panel { display: grid; }
   .photo-panel > * { grid-area: 1 / 1; }
-  .photo-panel > img { position: absolute; inset: 0; z-index: -2; height: 100%; aspect-ratio: auto; object-position: 100% var(--focus-y, 20%); }
-  .photo-panel::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #1b46b4 36%, rgb(27 70 180 / 0) 54%); }
+  .photo-panel > img { position: absolute; inset: 0; z-index: -2; height: 100%; aspect-ratio: auto; object-position: 100% 45%; }
+  .photo-panel::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #10151f 34%, rgb(16 21 31 / 0.35) 66%, rgb(16 21 31 / 0) 85%); }
   .photo-panel-words { display: flex; flex-direction: column; justify-content: center; }
   .photo-panel-words > * { width: 100%; max-width: 38%; }
 }

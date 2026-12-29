@@ -17,9 +17,9 @@ export const metadata = pageMetadata({
 
 /** Three to start with, each led by a photograph; the rest are a list. */
 const FEATURED = [
-  { slug: "repair-intake-checklist", photo: PHOTOS.technician.src },
-  { slug: "how-to-price-repairs", photo: PHOTOS.payLaugh.src },
-  { slug: "how-to-start-a-phone-repair-business", photo: PHOTOS.owner.src },
+  { slug: "repair-intake-checklist", photo: PHOTOS.phoneParts.src },
+  { slug: "how-to-price-repairs", photo: PHOTOS.payment.src },
+  { slug: "how-to-start-a-phone-repair-business", photo: PHOTOS.workshop.src },
 ];
 
 const TRAIL = [{ name: "Guides", path: "/guides" }];

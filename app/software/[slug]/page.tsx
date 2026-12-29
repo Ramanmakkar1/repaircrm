@@ -24,10 +24,10 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema, faqSchema } from "@/lib/seo/schema";
 
 const PAGE_PHOTO: Record<string, { photo: (typeof PHOTOS)[keyof typeof PHOTOS]; focus?: string }> = {
-  "phone-repair-shop-software": { photo: PHOTOS.phoneRepair, focus: "50% 45%" },
-  "computer-repair-shop-software": { photo: PHOTOS.laptopRepair, focus: "50% 45%" },
-  "game-console-repair-software": { photo: PHOTOS.consoleRepair, focus: "50% 50%" },
-  "electronics-repair-shop-software": { photo: PHOTOS.boardRepair, focus: "50% 70%" },
+  "phone-repair-shop-software": { photo: PHOTOS.phoneMicroscope, focus: "50% 45%" },
+  "computer-repair-shop-software": { photo: PHOTOS.laptop, focus: "50% 45%" },
+  "game-console-repair-software": { photo: PHOTOS.console, focus: "50% 50%" },
+  "electronics-repair-shop-software": { photo: PHOTOS.board, focus: "50% 70%" },
 };
 
 export const dynamicParams = false;
@@ -60,7 +60,7 @@ export default async function SoftwarePage({ params }: Props) {
   return (
     <MarketingShell>
       <JsonLd data={[breadcrumbSchema(trail), faqSchema(page.faqs)]} />
-      <PageHero trail={trail} title={page.h1} lede={<p>{page.lede}</p>} media={<HeroPhoto {...(PAGE_PHOTO[page.slug] ?? { photo: PHOTOS.devices })} />}>
+      <PageHero trail={trail} title={page.h1} lede={<p>{page.lede}</p>} media={<HeroPhoto {...(PAGE_PHOTO[page.slug] ?? { photo: PHOTOS.desk })} />}>
         <HeroActions secondary={{ href: "/features", label: "See all features" }} />
       </PageHero>
 

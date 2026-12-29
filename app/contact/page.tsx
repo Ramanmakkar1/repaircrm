@@ -64,7 +64,7 @@ export default function ContactPage() {
       <PageHero
         trail={TRAIL}
         title="Contact Repairs helper"
-        media={<HeroPhoto photo={PHOTOS.frontDesk} />}
+        media={<HeroPhoto photo={PHOTOS.counter} />}
         lede={
           <p>
             Email is the fastest way to reach us. Write to{" "}

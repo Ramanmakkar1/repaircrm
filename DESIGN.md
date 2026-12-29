@@ -34,13 +34,13 @@ These are the values in `app/globals.css` today; the code is the source of truth
 The look comes from the shop itself, not from software marketing.
 
 - **Bench-mat blue** `#1b46b4` (`--mat`): the closing band as flat, solid colour, links, and the mat in every photograph. White on it is 8:1.
-- **Claim-tag yellow** `#f8cf3b` (`--tag`): the claim tag, and the button that starts a shop where it sits on blue. On white that button is the mat blue, like every other primary button. Never decoration.
 - **Ink** `#10151f`, white, and one cool grey `#f3f5f8`. The header is white with an ink button, the footer is ink.
 - **Type.** Archivo for everything, a sign and label face. Headlines use weight 750 at 108% width. One family, no second display font.
-- **Photographs of the bench.** One set in one light (`public/marketing/photos`, listed in `components/landing/media.ts` as `PHOTOS`): white counter, blue mat, yellow tag, hands and no faces, no brands, no readable words. They were made with an image generator, so never caption one as a real shop, customer or member of staff. A new one uses the same art direction. The tablet in the hero shows the real Home screen.
+- **Photographs are real.** Twelve Pexels photos of real repair work (`public/marketing/workshop`, listed with their ids in `components/landing/media.ts`). Never AI-made pictures: the owner rejected them. Stock people are never described as our staff or customers, and other companies' names stay out of the crop.
+- **Website colour.** White, `#f5f6f8` grey and ink; the one blue is for links and buttons. No yellow, no blue walls or pale blue boxes, nothing floating over a photo, corners 12px.
 - **Screens are real.** Captures of the demo shop (`public/marketing/app`), one at a time. Re-capture them when a screen changes, and move them to a new folder name because `/marketing/*` is cached for a year.
 - **One idea to a section.** A short headline, one or two sentences, one picture, one link. White space does the separating; white and the cool grey alternate.
-- **Signature.** The home page follows one repair from check-in to pickup. Its yellow claim tag is the control: its tick list picks the step, and that step's screen is beside it.
+- **Signature.** The home page follows one repair from check-in to pickup: a plain ticket card lists the steps, and the picked step's real screen is beside it.
 - **Lists of pages are rows, not card grids.** Page tops are a headline on the left and the explanation on the right.
 
 Not used: gradients, glows, glass, floating or 3D objects, small capital labels above headings, numbered section labels, icon-in-a-box card grids, invented numbers, reviews or logos. Competitor prices come from `components/marketing/content/compare.ts` and carry the date they were checked.
@@ -53,5 +53,4 @@ Sign-in and customer portal pages share the font and the blue. Inside the phone 
 - Size website things in rem. Above a 1536px window the root size grows (18px at 1920, 22px at 2560), so the page fills a big monitor instead of sitting in a strip.
 - Primary buttons are blue on every website page, sign in included. Never black.
 - Inner pages: `PageHero media={…}` puts a photo (`HeroPhoto`) or a real screen (`Stage`) beside the title. `Band` holds its title on the left and content on the right; use `wide` only for tables and picture walls. Alternate white and tray so two greys never touch.
-- People: `public/marketing/people` is one AI-made shoot (the people do not exist). Never name them, quote them or call them customers. `.photo-panel` (`frame.css`) is the full-width photo with words on its blue wall: the home page's opening and every page's close.
 - Pictures are never resized on request (`images.unoptimized` in `next.config.ts`; the resizer can jam a size for everyone). Save each file as WebP at the size it is shown, 2000px wide at most.

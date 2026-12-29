@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     url: "/",
     images: [
       {
-        url: "/marketing/share-people.jpg",
+        url: "/marketing/share-bench.jpg",
         width: 1200,
         height: 630,
         alt: "Repairs helper: repair shop software for check-in, the bench and pickup",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: ["/marketing/share-people.jpg"],
+    images: ["/marketing/share-bench.jpg"],
   },
   alternates: { canonical: "/" },
 };
