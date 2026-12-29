@@ -56,7 +56,7 @@ export const FOOTER_GROUPS = [
 export function SiteFooter({ year = new Date().getFullYear() }: { year?: number }) {
   return (
     <footer className="rh-footer">
-      <div className="rh-footer-inner">
+      <div className="rh-footer-inner site-wrap">
         <div className="rh-footer-top">
           <div className="rh-footer-brand">
             <Link href="/" className="rh-footer-logo" aria-label="Repairs helper home">

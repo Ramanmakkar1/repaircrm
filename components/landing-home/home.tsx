@@ -28,7 +28,7 @@ export function LandingHome({ year }: { year: number }) {
         <Navbar />
       </header>
       <main id="main">
-        <section id="top" className="hm-hero" aria-labelledby="hero-title">
+        <section id="top" className="site-wrap hm-hero" aria-labelledby="hero-title">
           <div className="hm-hero-words">
             <h1 id="hero-title">Repair shop software that keeps up with the counter</h1>
             <p>Check a device in, quote it, fix it, take the payment and hand it back. The whole job stays on one ticket.</p>
@@ -37,17 +37,27 @@ export function LandingHome({ year }: { year: number }) {
               Or try the live demo
             </Link>
           </div>
-          <Image className="hm-hero-photo" src={PHOTOS.counter.src} alt={PHOTOS.counter.alt} width={PHOTOS.counter.width} height={PHOTOS.counter.height} sizes="(min-width: 1024px) 1100px, 100vw" priority />
+          <Image className="hm-hero-photo" src={PHOTOS.counter.src} alt={PHOTOS.counter.alt} width={PHOTOS.counter.width} height={PHOTOS.counter.height} sizes="(min-width: 1024px) 70vw, 100vw" priority />
+        </section>
+
+        <section id="explorer" className="hm-section hm-grey" aria-labelledby="story-title">
+          <div className="site-wrap">
+            <span id="customer-screens" />
+            <RepairStory>
+              <h2 id="story-title">Follow one repair through your shop</h2>
+              <p>Pick a step on the tag. These are the real screens, with a demo shop’s records.</p>
+            </RepairStory>
+          </div>
         </section>
 
         <section id="shops" className="hm-section" aria-labelledby="shops-title">
-          <div className="hm-wrap">
+          <div className="site-wrap">
             <h2 id="shops-title">Made for the bench you work at</h2>
             <ul className="hm-kinds">
               {SHOP_KINDS.map((kind) => (
                 <li key={kind.href}>
                   <Link href={kind.href} className="hm-kind">
-                    <Image src={kind.photo.src} alt="" width={kind.photo.width} height={kind.photo.height} sizes="(min-width: 1024px) 300px, 50vw" />
+                    <Image src={kind.photo.src} alt="" width={kind.photo.width} height={kind.photo.height} sizes="(min-width: 1024px) 23vw, 50vw" />
                     <span>
                       {kind.name} <ArrowRight size={18} aria-hidden="true" />
                     </span>
@@ -58,22 +68,11 @@ export function LandingHome({ year }: { year: number }) {
           </div>
         </section>
 
-        <section id="explorer" className="hm-section hm-grey" aria-labelledby="story-title">
-          <div className="hm-wrap">
-            <div className="hm-head">
-              <h2 id="story-title">Follow one repair through your shop</h2>
-              <p>Tap a step on the tag. These are the real screens, with a demo shop’s records.</p>
-            </div>
-            <span id="customer-screens" />
-            <RepairStory />
-          </div>
-        </section>
-
         <section id="around" className="hm-section" aria-label="Payments and stock">
-          <div className="hm-wrap hm-around">
+          <div className="site-wrap hm-around">
             {AROUND.map((item) => (
               <article key={item.href}>
-                <Image src={item.photo.src} alt={item.photo.alt} width={item.photo.width} height={item.photo.height} sizes="(min-width: 1024px) 720px, 100vw" />
+                <Image src={item.photo.src} alt={item.photo.alt} width={item.photo.width} height={item.photo.height} sizes="(min-width: 1024px) 52vw, 100vw" />
                 <div>
                   <h2>{item.title}</h2>
                   <p>{item.body}</p>
@@ -85,7 +84,7 @@ export function LandingHome({ year }: { year: number }) {
         </section>
 
         <section id="roles" className="hm-section hm-grey" aria-labelledby="roles-title">
-          <div className="hm-wrap hm-split">
+          <div className="site-wrap hm-split">
             <div className="hm-head">
               <h2 id="roles-title">One tablet, three kinds of staff</h2>
               <p>
@@ -122,8 +121,8 @@ export function LandingHome({ year }: { year: number }) {
         </section>
 
         <section id="assistant" className="hm-section" aria-labelledby="assistant-title">
-          <div className="hm-wrap hm-assistant">
-            <Image src={PHOTOS.boardRepair.src} alt={PHOTOS.boardRepair.alt} width={PHOTOS.boardRepair.width} height={PHOTOS.boardRepair.height} sizes="(min-width: 1024px) 720px, 100vw" />
+          <div className="site-wrap hm-assistant">
+            <Image src={PHOTOS.boardRepair.src} alt={PHOTOS.boardRepair.alt} width={PHOTOS.boardRepair.width} height={PHOTOS.boardRepair.height} sizes="(min-width: 1024px) 52vw, 100vw" />
             <div className="hm-head">
               <h2 id="assistant-title">Ask out loud when your hands are full</h2>
               <ul className="hm-asks">
@@ -141,7 +140,7 @@ export function LandingHome({ year }: { year: number }) {
         </section>
 
         <section id="pricing" className="hm-section hm-grey" aria-labelledby="pricing-title">
-          <div className="hm-wrap">
+          <div className="site-wrap">
             <div className="hm-head">
               <h2 id="pricing-title">Free while we’re in beta, for your whole team</h2>
               <p>
@@ -187,7 +186,7 @@ export function LandingHome({ year }: { year: number }) {
         </section>
 
         <section id="faq" className="hm-section" aria-labelledby="faq-title">
-          <div className="hm-wrap hm-split">
+          <div className="site-wrap hm-split">
             <div className="hm-head">
               <h2 id="faq-title">Before you start</h2>
               <p>
@@ -206,7 +205,7 @@ export function LandingHome({ year }: { year: number }) {
         </section>
 
         <section className="hm-close" aria-labelledby="close-title">
-          <div className="hm-close-words">
+          <div className="site-wrap hm-close-words">
             <h2 id="close-title">Book in your next repair with it</h2>
             <SignupForm id="close-email" note="Free during the beta. No credit card." />
           </div>

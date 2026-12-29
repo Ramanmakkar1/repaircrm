@@ -9,7 +9,7 @@ import { cn } from "@/components/ui/cn";
 import type { Crumb, Faq } from "@/lib/seo/schema";
 
 /** Content column width shared by every marketing section. */
-const WRAP = "mx-auto w-[calc(100%-2.5rem)] max-w-[1240px]";
+const WRAP = "site-wrap";
 
 /** Visible breadcrumb trail; the BreadcrumbList JSON-LD mirrors it. */
 export function Breadcrumbs({ trail }: { trail: Crumb[] }) {
@@ -171,7 +171,7 @@ export function Shot({
           alt={shot.alt}
           width={phone ? 1170 : 2048}
           height={phone ? 2532 : 1536}
-          sizes={phone ? "300px" : "(min-width: 1280px) 1240px, 100vw"}
+          sizes={phone ? "300px" : "(min-width: 1024px) 88vw, 100vw"}
           priority={priority}
           className="h-auto w-full"
         />
@@ -185,7 +185,7 @@ export function Shot({
 export function PagePhoto({ photo, focus = "50% 50%" }: { photo: Photo; focus?: string }) {
   return (
     <div className={cn(WRAP, "pb-14 sm:pb-20")}>
-      <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="(min-width: 1280px) 1240px, 100vw" priority className="site-photo" style={{ objectPosition: focus }} />
+      <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="(min-width: 1024px) 88vw, 100vw" priority className="site-photo" style={{ objectPosition: focus }} />
     </div>
   );
 }
@@ -269,7 +269,7 @@ export function Related({ links, title = "Keep reading" }: { links: readonly Rel
 export function ClosingCta({ title, body }: { title: string; body: string }) {
   return (
     <section aria-labelledby="closing-title" className="site-closing">
-      <div className="site-closing-words">
+      <div className="site-wrap site-closing-words">
         <h2 id="closing-title" className="site-h2 max-w-[22ch]">
           {title}
         </h2>

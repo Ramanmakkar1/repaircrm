@@ -43,13 +43,11 @@ export function Panel({
 }
 
 /**
- * The same column every other landing section uses (.site-container): 20px
- * gutters on phones, 32px from 768px, at most 1280px wide. Tailwind classes, so
- * it also works on pages that do not load site.css.
+ * The one website column (.site-wrap in frame.css).
  */
 export function Container({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={cn("mx-auto w-[calc(100%-40px)] max-w-[1280px] md:w-[calc(100%-64px)]", className)}>
+    <div className={cn("site-wrap", className)}>
       {children}
     </div>
   );

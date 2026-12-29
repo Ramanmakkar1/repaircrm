@@ -108,7 +108,7 @@
  * The sign-in family (app/(auth)/layout.tsx): the form on the page itself, not
  * in a floating card, with the app on bench-mat blue beside it from 1024px.
  */
-.public-site.auth { display: grid; min-height: 100dvh; --accent: #10151f; --accent-hover: #2b3445; }
+.public-site.auth { display: grid; min-height: 100dvh; }
 .auth-side { display: flex; flex-direction: column; min-width: 0; padding: env(safe-area-inset-top) max(1.25rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(1.25rem, env(safe-area-inset-left)); }
 .auth-side > header { padding-block: 1.25rem; }
 .auth-brand { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 48px; border-radius: 6px; }
@@ -118,8 +118,8 @@
 .auth-side > footer a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.875rem; color: var(--muted-foreground); }
 .auth-side > footer a:hover { color: var(--foreground); text-decoration: underline; }
 .auth-aside { display: none; }
-:root[data-theme="dark"] .public-site.auth { --accent: #f2f4f8; --accent-hover: #d9dde5; --accent-foreground: #10151f; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .public-site.auth { --accent: #f2f4f8; --accent-hover: #d9dde5; --accent-foreground: #10151f; } }
+:root[data-theme="dark"] .public-site.auth { --accent: #3564dc; --accent-hover: #2a55c6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .public-site.auth { --accent: #3564dc; --accent-hover: #2a55c6; } }
 @media (min-width: 640px) { .auth-side { padding-inline: 2rem; } .auth-side > main { margin-top: auto; } }
 @media (min-width: 1024px) {
   .public-site.auth { grid-template-columns: minmax(28rem, 0.85fr) minmax(0, 1.15fr); }
@@ -128,7 +128,7 @@
   .auth-aside ul { max-width: 32rem; margin-top: 1.5rem; padding-right: 2rem; }
   .auth-aside li { display: flex; gap: 0.75rem; padding-block: 0.4rem; line-height: 1.45; }
   .auth-aside li svg { flex: none; margin-top: 2px; color: #f8cf3b; }
-  .auth-aside img { flex: none; width: 860px; max-width: none; height: auto; margin-bottom: -4rem; border: 12px solid #10151f; border-radius: 24px; }
+  .auth-aside img { flex: none; width: 54rem; max-width: none; height: auto; margin-bottom: -4rem; border: 12px solid #10151f; border-radius: 24px; }
   .auth-aside:has(ul) img { margin-bottom: -16rem; }
 }
 @media (min-width: 1024px) and (max-height: 40rem) { .auth-side > header { padding-block: 0.5rem; } .auth-side form { row-gap: 0.75rem; } }

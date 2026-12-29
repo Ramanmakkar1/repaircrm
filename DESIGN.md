@@ -45,3 +45,9 @@ The look comes from the shop itself, not from software marketing.
 Not used: gradients, glows, glass, floating or 3D objects, small capital labels above headings, numbered section labels, icon-in-a-box card grids, invented numbers, reviews or logos. Competitor prices come from `components/marketing/content/compare.ts` and carry the date they were checked.
 
 Sign-in and customer portal pages share the font and the blue. Inside the phone and desktop apps, sign-in drops the website's menu and footer (`PublicSite inApp`).
+
+## Website width
+
+- Every website section uses `.site-wrap` (`components/landing/frame.css`): one column, one side margin. Never set a page width or `px-*` gutter by hand.
+- Size website things in rem. Above a 1536px window the root size grows (18px at 1920, 22px at 2560), so the page fills a big monitor instead of sitting in a strip.
+- Primary buttons are blue on every website page, sign in included. Never black.

@@ -1,5 +1,6 @@
 "use client";
 
+import "../frame.css";
 import "./navbar.css";
 
 import Link from "next/link";
@@ -96,10 +97,10 @@ export function Navbar({ actions }: { actions?: ReactNode }) {
 
   return (
     <div
-      className="site-nav-bar sticky top-0 z-40 flex justify-center px-3 sm:px-5"
+      className="site-nav-bar sticky top-0 z-40"
       data-scrolled={scrolled || open ? "true" : "false"}
     >
-      <nav ref={wrapRef} aria-label="Main" className="site-navbar relative flex w-full max-w-[1240px] items-center gap-2 py-2.5">
+      <nav ref={wrapRef} aria-label="Main" className="site-navbar site-wrap relative flex items-center gap-2 py-2.5">
         <Link href="/" aria-label="Repairs helper home" className="site-nav-brand flex h-11 shrink-0 items-center gap-2 rounded-md">
           <BrandMark priority className="h-9 w-9 sm:h-10 sm:w-10" />
           <RepairPilotWordmark className="text-lg" accentClassName="site-nav-wordmark-accent" />

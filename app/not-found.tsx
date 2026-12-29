@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <PublicSite>
-      <section aria-labelledby="nf-title" className="mx-auto flex w-full max-w-[1240px] flex-1 flex-col justify-center px-5 py-20 sm:px-8">
+      <section aria-labelledby="nf-title" className="site-wrap flex flex-1 flex-col justify-center py-20">
         <h1 id="nf-title" className="public-title">
           We can&apos;t find that page
         </h1>

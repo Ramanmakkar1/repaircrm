@@ -11,37 +11,34 @@
 }
 
 .rh-footer-inner {
-  width: 100%;
-  max-width: 1280px;
-  margin-inline: auto;
-  padding: 56px 20px 28px;
+  padding-block: 3.5rem 1.75rem;
 }
 
 @media (min-width: 640px) {
   .rh-footer-inner {
-    padding: 72px 20px 32px;
+    padding-block: 4.5rem 2rem;
   }
 }
 
 .rh-footer-top {
   display: grid;
-  gap: 44px;
+  gap: 2.75rem;
 }
 
 @media (min-width: 1024px) {
   .rh-footer-top {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 2fr);
-    gap: 64px;
+    gap: 4rem;
   }
 }
 
 .rh-footer-logo {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 48px;
+  gap: 0.625rem;
+  min-height: 3rem;
   color: #f8fafc;
-  border-radius: 12px;
+  border-radius: 0.75rem;
 }
 
 .rh-footer-accent {
@@ -49,7 +46,7 @@
 }
 
 .rh-footer-tagline {
-  margin-top: 18px;
+  margin-top: 1.125rem;
   font-size: 1.25rem;
   line-height: 1.35;
   font-weight: 650;
@@ -58,7 +55,7 @@
 }
 
 .rh-footer-about {
-  margin-top: 10px;
+  margin-top: 0.625rem;
   max-width: 36ch;
   font-size: 0.9375rem;
   line-height: 1.65;
@@ -69,8 +66,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
-  margin-top: 12px;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
   font-weight: 650;
   color: #8fb0ff;
 }
@@ -82,7 +79,7 @@
 .rh-footer-links {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px 20px;
+  gap: 2rem 1.25rem;
 }
 
 @media (min-width: 768px) {
@@ -92,7 +89,7 @@
 }
 
 .rh-footer-links h2 {
-  margin-bottom: 8px;
+  margin-bottom: 0.5rem;
   font-size: 0.9375rem;
   font-weight: 700;
   letter-spacing: 0;
@@ -102,7 +99,7 @@
 .rh-footer-links a {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 2.5rem;
   font-size: 0.9375rem;
   color: #a8b4c7;
   overflow-wrap: anywhere;
@@ -111,7 +108,7 @@
 
 @media (pointer: coarse) {
   .rh-footer-links a {
-    min-height: 44px;
+    min-height: 2.75rem;
   }
 }
 
@@ -123,9 +120,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 24px;
-  margin-top: 48px;
-  padding-top: 20px;
+  gap: 0.5rem 1.5rem;
+  margin-top: 3rem;
+  padding-top: 1.25rem;
   border-top: 1px solid rgb(148 163 184 / 0.16);
   font-size: 0.8125rem;
   color: #94a3b8;
@@ -134,7 +131,7 @@
 .rh-footer-bottom a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 2.75rem;
   color: #cbd5e1;
   text-decoration: underline;
   text-underline-offset: 3px;

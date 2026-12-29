@@ -1,3 +1,4 @@
+import "@/components/landing/frame.css";
 import type { ReactNode } from "react";
 import { headers } from "next/headers";
 import Link from "next/link";

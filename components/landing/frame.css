@@ -1,0 +1,15 @@
+/*
+ * The frame every website page shares: one column width, one side margin, and
+ * type that grows with a big monitor. Loaded by the header (navbar.tsx), so any
+ * page with the header has it. Widths are in rem so the column grows with the type.
+ */
+:root {
+  --site-width: 84rem;
+  --site-gutter: clamp(1.25rem, 4.5vw, 4.5rem);
+}
+.site-wrap { width: min(var(--site-width), 100% - 2 * var(--site-gutter)); margin-inline: auto; }
+
+/* 16px up to a 1536px window, about 18px at 1920 and 22px at 2560. Kept as a share of the visitor's own text size. */
+@media (min-width: 1537px) {
+  html:has(:is(.site-nav-bar, .auth-side)) { font-size: min(calc(100% + (100vw - 1536px) * 0.006), 137.5%); }
+}
