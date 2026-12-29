@@ -1,6 +1,7 @@
 import Link from "next/link";
-import Image from "next/image";
+import * as React from "react";
 import type { LucideIcon } from "lucide-react";
+import { artIcon } from "@/components/ui/art";
 import { cn } from "@/components/ui/cn";
 import { LinkPending } from "@/components/ui/link-pending";
 
@@ -8,67 +9,45 @@ export type HomeTileProps = {
   href: string;
   title: string;
   detail?: string;
-  /** A photo from components/counter/home-art.ts. */
+  /** A picture name from components/counter/home-art.ts, drawn as its icon (components/ui/art.tsx). */
   picture: string;
+  /** An icon that says it better than the picture's own. */
+  icon?: LucideIcon;
   /** Count to flag, with its word ("2 ready"), so it never relies on colour alone. */
   alert?: string;
-  /** Small round mark over the picture to tell look-alike tiles apart (add vs find). */
-  mark?: LucideIcon;
   /** false for the long tail, so Home does not fetch thirty screens nobody is about to open. */
   prefetch?: boolean;
   className?: string;
 };
 
 /**
- * The one tile Home is built from: a picture you recognise at a glance, a
- * plain name, one line of live detail. The whole tile is the tap target.
- * The photo fills the top of the box on its own white, softened in Dark mode
- * (`.rf-photo-frame`), so it reads as a picture of the thing, not as a sticker.
+ * The one tile Home is built from: an icon, a plain name, one line of live
+ * detail. The whole tile is the tap target. Every icon is the same line and
+ * the same blue, so a wall of them reads as one set.
  */
-export function HomeTile({ href, title, detail, picture, alert, mark: Mark, prefetch, className }: HomeTileProps) {
+export function HomeTile({ href, title, detail, picture, icon, alert, prefetch, className }: HomeTileProps) {
   return (
     <Link
       href={href}
       prefetch={prefetch === false ? false : undefined}
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xs",
+        "group relative flex h-full min-h-32 flex-col justify-between gap-4 overflow-hidden rounded-xl border border-border bg-surface p-4 shadow-xs sm:min-h-36 sm:p-5",
         "transition-[border-color,box-shadow,transform] duration-150 hover:border-ring/50 hover:shadow-md active:scale-[0.98]",
         "motion-reduce:transition-none motion-reduce:active:scale-100",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         className,
       )}
     >
-      <span className="rf-photo-frame rf-photo-tile relative block aspect-[16/10] w-full">
-        {/*
-          `unoptimized`: the pictures are already 768px WebPs (sharp at 2x up to
-          the 384px a tile ever draws them),
-          and Next's optimizer wedges a URL for the life of the server once a
-          request for it is aborted mid-resize (a tap away from Home while
-          tiles load). Served as-is, they cannot.
-        */}
-        <Image
-          src={picture}
-          alt=""
-          fill
-          unoptimized
-          sizes="(min-width: 1024px) 260px, 45vw"
-          className="object-contain p-1.5 sm:p-2.5"
-        />
-        {Mark ? (
-          <span className="absolute bottom-2 right-2 flex size-8 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-sm ring-2 ring-surface">
-            <Mark className="size-4" strokeWidth={2.5} aria-hidden />
-          </span>
-        ) : null}
+      <span className="flex items-start justify-between gap-2">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-foreground">
+          {React.createElement(icon ?? artIcon(picture), { "aria-hidden": true, className: "size-6" })}
+        </span>
+        {alert ? <span className="rounded-full bg-destructive-soft px-2.5 py-0.5 text-label font-semibold text-destructive">{alert}</span> : null}
       </span>
-      <span className="flex flex-1 flex-col gap-0.5 px-3 pb-3 pt-2.5 sm:px-4 sm:pb-3.5">
+      <span className="flex flex-col gap-0.5">
         <span className="text-body font-semibold sm:text-lead">{title}</span>
         {detail ? <span className="text-label text-muted-foreground">{detail}</span> : null}
       </span>
-      {alert ? (
-        <span className="absolute left-2.5 top-2.5 rounded-full bg-destructive px-2.5 py-0.5 text-label font-semibold text-destructive-foreground shadow-sm">
-          {alert}
-        </span>
-      ) : null}
       {/* A tap always shows it took, even while the next screen is still on its way. */}
       <LinkPending />
     </Link>

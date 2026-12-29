@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import { PackageCheck, UserPlus, UserSearch, Wrench, type LucideIcon } from "lucide-react";
 import { canSeeMoney, isMoneyHref } from "@/lib/money-access";
 import { HOME_ART } from "./home-art";
 
@@ -19,8 +19,8 @@ export type HomeTileDef = {
   picture: string;
   /** Count to flag, with its word ("2 ready"), so it never relies on colour alone. */
   alert?: string;
-  /** Small round mark to tell look-alike tiles apart (add vs find). */
-  mark?: LucideIcon;
+  /** An icon that says it better than the picture's own. */
+  icon?: LucideIcon;
   /** Money: hidden from a technician. */
   money?: boolean;
   /** Owner only (buying, suppliers, imports). */
@@ -35,11 +35,11 @@ export type HomeTileGroups = { counter: HomeTileDef[]; stock: HomeTileDef[]; sho
 export function homeTiles({ open, ready, unpaid, low, booked }: HomeCounts): HomeTileGroups {
   return {
     counter: [
-      { href: "/tickets", title: "Repairs", detail: `${open} open · ${ready} ready`, picture: HOME_ART.repairs },
-      { href: "/tickets?status=Ready%20for%20Pickup", title: "Pickup & pay", detail: "Hand a device back", picture: HOME_ART.pickup, alert: ready ? `${ready} ready` : undefined },
+      { href: "/tickets", title: "Repairs", detail: `${open} open · ${ready} ready`, picture: HOME_ART.repairs, icon: Wrench },
+      { href: "/tickets?status=Ready%20for%20Pickup", title: "Pickup & pay", detail: "Hand a device back", picture: HOME_ART.pickup, icon: PackageCheck, alert: ready ? `${ready} ready` : undefined },
       { href: "/invoices?status=unpaid", title: "Take payment", detail: unpaid ? `${unpaid} unpaid` : "Collect what's owed", picture: HOME_ART.payment, money: true },
-      { href: "/customers/new", title: "Add customer", detail: "Name or phone", picture: HOME_ART.addCustomer, prefetch: false },
-      { href: "/customers", title: "Find customer", detail: "Search name or phone", picture: HOME_ART.findCustomer },
+      { href: "/customers/new", title: "Add customer", detail: "Name or phone", picture: HOME_ART.addCustomer, icon: UserPlus, prefetch: false },
+      { href: "/customers", title: "Find customer", detail: "Search name or phone", picture: HOME_ART.findCustomer, icon: UserSearch },
       { href: "/appointments", title: "Appointments", detail: booked ? `${booked} booked today` : "Book or check today", picture: HOME_ART.appointments },
     ],
     stock: [

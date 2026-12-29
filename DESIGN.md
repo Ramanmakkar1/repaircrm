@@ -26,7 +26,8 @@ These are the values in `app/globals.css` today; the code is the source of truth
 - **Status** keeps six hues (new blue, in-progress amber, waiting violet, ready teal, resolved green, overdue red). Each pill is a tint with a darker same-hue word and a dot, and every word is at least 4.5:1 on its tint in light and dark mode. Status always shows its word.
 - **Shape.** Radii 10px (controls), 12px (cards, tables), 14px (picture boxes), 16px (dialogs and Home's top panel); `rounded-full` only for avatars, dots and count bubbles.
 - **Two densities, one palette.** Easy mode (the default) follows `docs/touch-style-guide.md`: 48px targets on touch, picture tiles, roomy rows instead of dense tables. Full view is the dense mode: tables with column heads and bulk actions, and 44px targets on touch screens. Both share one navigation: a tab bar on a phone, a labelled rail from 768px and a 240px sidebar from 1280px, with the branch and the staff switch as one block at its foot.
-- **Pictures** come from `public/images/{home,products,catalog}`: plain studio photos on white, one family for Home, device pickers, repairs, check-in, stock and POS, and no two boxes on one screen share a picture (`tests/hub-pictures.test.ts`). `.rf-photo-frame` softens the white in dark. An empty screen gets an icon on a soft blue circle, not a picture.
+- **Home's boxes carry icons, not pictures.** One line icon in one pale blue square each; mixed studio photos clashed. "Needs you" runs the full width above them.
+- **Pictures** come from `public/images/{home,products,catalog}`: plain studio photos on white, one family for device pickers, repairs, check-in, stock and POS, and no two boxes on one screen share a picture (`tests/hub-pictures.test.ts`). `.rf-photo-frame` softens the white in dark. An empty screen gets an icon on a soft blue circle, not a picture.
 
 ## The public website
 
@@ -53,3 +54,4 @@ Sign-in and customer portal pages share the font and the blue. Inside the phone 
 - Primary buttons are blue on every website page, sign in included. Never black.
 - Inner pages: `PageHero media={…}` puts a photo (`HeroPhoto`) or a real screen (`Stage`) beside the title. `Band` holds its title on the left and content on the right; use `wide` only for tables and picture walls. Alternate white and tray so two greys never touch.
 - People: `public/marketing/people` is one AI-made shoot (the people do not exist). Never name them, quote them or call them customers. `.photo-panel` (`frame.css`) is the full-width photo with words on its blue wall: the home page's opening and every page's close.
+- Pictures are never resized on request (`images.unoptimized` in `next.config.ts`; the resizer can jam a size for everyone). Save each file as WebP at the size it is shown, 2000px wide at most.

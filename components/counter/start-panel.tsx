@@ -137,8 +137,14 @@ export function AttentionList({ items }: { items: AttentionItem[] }) {
           </span>
         </p>
       ) : (
-        // One row each on a phone and in the desktop's side column; two across on an upright tablet, where the list is wide.
-        <ul className="grid grid-cols-1 overflow-hidden rounded-xl border border-border bg-surface md:grid-cols-2 lg:grid-cols-1 [&>li]:-ml-px [&>li]:-mt-px [&>li]:border-l [&>li]:border-t [&>li]:border-border">
+        // One row each on a phone. Wider, the rows share the line between them, so one waiting job never leaves an empty column.
+        <ul
+          className={cn(
+            "grid grid-cols-1 overflow-hidden rounded-xl border border-border bg-surface [&>li]:-ml-px [&>li]:-mt-px [&>li]:border-l [&>li]:border-t [&>li]:border-border",
+            open.length > 1 && "md:grid-cols-2",
+            open.length === 4 ? "xl:grid-cols-4" : open.length > 2 && "lg:grid-cols-3",
+          )}
+        >
           {open.map((item) => (
             <li key={item.key}>
               <Link

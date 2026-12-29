@@ -12,6 +12,14 @@ const nextConfig: NextConfig = {
   // Keep the standalone output for Docker while allowing OpenNext to produce
   // the Worker bundle for Cloudflare.
   output: process.env.CLOUDFLARE_BUILD === "1" ? undefined : "standalone",
+  /*
+   * Pictures are served as they are, never resized on request. Next's resizer
+   * wedges a size for the life of the server when the first visitor to ask for
+   * it leaves mid-resize: every later visitor waits forever (seen live on
+   * 2026-12-29, on the home page's own photo). So files in public/ are saved
+   * at the size they are shown, as WebP.
+   */
+  images: { unoptimized: true },
   serverExternalPackages: ["@prisma/client", ".prisma/client", "web-push"],
 
   async headers() {

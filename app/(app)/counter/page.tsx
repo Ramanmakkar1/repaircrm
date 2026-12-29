@@ -26,7 +26,7 @@ export const dynamic = "force-dynamic";
  * Home works like a register: the two jobs that happen all day are pinned,
  * what needs a person sits under them, and everything else is one tab away,
  * grouped the way the shop thinks (the counter, the stock room, the office).
- * Every tile has a picture, a plain name and one line of live detail.
+ * Every tile has an icon, a plain name and one line of live detail.
  * Nothing is removed - the long tail lives under "More tools". The till
  * (/pos) is the New sale button, the rail's Sell and the phone bar's Sell.
  */
@@ -57,7 +57,7 @@ export default async function CounterPage({ searchParams }: { searchParams: Prom
               detail={tile.detail}
               picture={tile.picture}
               alert={tile.alert}
-              mark={tile.mark}
+              icon={tile.icon}
               prefetch={prefetch && tile.prefetch !== false}
             />
           </li>
@@ -90,15 +90,9 @@ export default async function CounterPage({ searchParams }: { searchParams: Prom
         <StartButtons canSell={canSeeMoney(role)} />
         <TodayStrip className="max-md:hidden md:col-span-2 md:rounded-none md:border-0 md:border-t md:bg-transparent md:p-0 md:pt-3" />
       </div>
-      <div className="grid gap-5 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[19rem_minmax(0,1fr)]">
-        <aside className="flex min-w-0 flex-col gap-4">
-          {/* Ready, replies, overdue, new enquiries, unpaid, low stock: one list for Home, the bell and the tab bar. */}
-          <AttentionList items={attentionItems(counts, role)} />
-        </aside>
-        <div className="flex min-w-0 flex-col gap-4">
-          <HomeTabs tabs={tabs} initial={initial} />
-        </div>
-      </div>
+      {/* Ready, replies, overdue, new enquiries, unpaid, low stock: one list for Home, the bell and the tab bar. */}
+      <AttentionList items={attentionItems(counts, role)} />
+      <HomeTabs tabs={tabs} initial={initial} />
       <SettingsLink className="md:hidden" />
       <SetupChecklist />
     </div>
