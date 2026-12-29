@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { Band, ClosingCta, FaqSection, HeroActions, Note, PageHero, PointGrid, Related } from "@/components/marketing/parts";
+import { Band, ClosingCta, FaqSection, HeroActions, Note, PageHero, PointGrid, Related, Stage } from "@/components/marketing/parts";
+import { SHOTS } from "@/components/landing/media";
 import { CONTACT_LINK, PRICING_LINK, relatedFeatureLinks } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -90,6 +91,7 @@ export default function DownloadPage() {
       <PageHero
         trail={TRAIL}
         title="Download Repairs helper, or start in your browser"
+        media={<Stage shot={SHOTS.stockDesktop} height={1280} caption="Stock on the office computer, in the browser, with demo data." priority />}
         lede={
           <p>
             Repairs helper works in the browser on any phone, tablet or computer, with nothing to install. A Windows PC
@@ -101,12 +103,13 @@ export default function DownloadPage() {
         <HeroActions secondary={{ href: "/features", label: "See all features" }} />
       </PageHero>
 
-      <Band id="browser" tone="tray" title="Available now: the browser app" intro={<p>This is the full product, not a cut-down version.</p>}>
+      <Band id="browser" title="Available now: the browser app" intro={<p>This is the full product, not a cut-down version.</p>}>
         <PointGrid points={BROWSER} />
       </Band>
 
       <Band
         id="windows"
+        tone="tray"
         title="Windows PC app: coming soon"
         intro={
           <p>
@@ -136,8 +139,8 @@ export default function DownloadPage() {
         </div>
       </Band>
 
-      <Band id="phones" tone="tray" title="Android and iPhone apps: coming soon">
-        <div className="max-w-3xl space-y-4 text-[15px] leading-relaxed text-neutral-700">
+      <Band id="phones" title="Android and iPhone apps: coming soon">
+        <div className="max-w-3xl space-y-4 text-base leading-relaxed text-neutral-700">
           <p>
             The phone apps open the same Repairs helper as the website, and use the phone&apos;s own camera for
             ticket photos. The Android app is not yet in Google Play, and the iPhone and iPad app is not yet

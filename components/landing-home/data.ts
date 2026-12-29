@@ -56,6 +56,9 @@ export const SHOP_KINDS = [
   { name: "Electronics repair", href: "/software/electronics-repair-shop-software", photo: PHOTOS.devices },
 ] as const;
 
+/** Services a shop connects with its own account (components/marketing/content/features.ts, integrations-and-api). */
+export const CONNECTS = ["Stripe", "Square", "QuickBooks Online", "Xero", "Twilio", "MobileSentrix"] as const;
+
 /** The work around the repair. */
 export const AROUND = [
   {

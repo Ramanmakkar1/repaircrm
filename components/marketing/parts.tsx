@@ -44,23 +44,79 @@ export function Breadcrumbs({ trail }: { trail: Crumb[] }) {
   );
 }
 
-/** The top of a page: breadcrumbs, the page's single h1, and beside it the lede and actions. */
-export function PageHero({ trail, title, lede, children }: { trail: Crumb[]; title: string; lede: ReactNode; children?: ReactNode }) {
+/**
+ * The top of a page: breadcrumbs, the page's single h1, the lede and actions.
+ * With `media` (a photo, a screen, the price card) the words stack on the left
+ * and the picture sits beside them; without it the lede sits beside the title.
+ */
+export function PageHero({ trail, title, lede, media, children }: { trail: Crumb[]; title: string; lede: ReactNode; media?: ReactNode; children?: ReactNode }) {
+  const words = (
+    <div>
+      <div className="site-lede">{lede}</div>
+      {children ? <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">{children}</div> : null}
+    </div>
+  );
+  const heading = (
+    <h1 id="page-title" className="site-page-title">
+      {title}
+    </h1>
+  );
   return (
-    <section className="site-page-hero" aria-labelledby="page-title">
+    <section className={cn("site-page-hero", media ? "has-media" : "is-plain")} aria-labelledby="page-title">
       <div className={WRAP}>
         <Breadcrumbs trail={trail} />
         <div className="site-page-hero-grid">
-          <h1 id="page-title" className="site-page-title">
-            {title}
-          </h1>
-          <div>
-            <div className="site-lede">{lede}</div>
-            {children ? <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">{children}</div> : null}
-          </div>
+          {media ? (
+            <>
+              <div className="site-page-hero-words">
+                {heading}
+                {words}
+              </div>
+              <div className="min-w-0">{media}</div>
+            </>
+          ) : (
+            <>
+              {heading}
+              {words}
+            </>
+          )}
         </div>
       </div>
     </section>
+  );
+}
+
+/** A bench photograph beside a page's title (components/landing/media.ts PHOTOS). */
+export function HeroPhoto({ photo, focus = "50% 50%" }: { photo: Photo; focus?: string }) {
+  return (
+    <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="(min-width: 1024px) 52vw, 100vw" priority className="site-hero-photo" style={{ objectPosition: focus }} />
+  );
+}
+
+/** One real app screen on the bench-mat blue, with a caption saying what it shows. */
+export function Stage({ shot, caption, priority = false, height = 1536 }: { shot: ShotData; caption: string; priority?: boolean; height?: number }) {
+  return (
+    <figure className="site-stage">
+      <div>
+        <Image src={shot.src} alt={shot.alt} width={2048} height={height} sizes="(min-width: 1024px) 52vw, 150vw" priority={priority} />
+      </div>
+      <figcaption>{caption}</figcaption>
+    </figure>
+  );
+}
+
+/** A page in a wall of pages, led by its own picture. */
+export function PictureTile({ href, src, title, body, photo = false }: { href: string; src: string; title: string; body: string; photo?: boolean }) {
+  return (
+    <Link href={href} className={cn("site-tile", photo && "is-photo")}>
+      <span className="site-tile-picture">
+        <Image src={src} alt="" width={1536} height={photo ? 1024 : 1152} sizes="(min-width: 1024px) 40vw, 100vw" />
+      </span>
+      <h3>
+        {title} <ArrowRight size={18} aria-hidden="true" />
+      </h3>
+      <p>{body}</p>
+    </Link>
   );
 }
 
@@ -79,31 +135,43 @@ export function HeroActions({ secondary }: { secondary?: { href: string; label: 
   );
 }
 
-/** A content band. Alternate `tray` and white to keep the home page rhythm. */
+/**
+ * A content band. Alternate `tray` and white to keep the home page rhythm. On a
+ * computer the title and intro (and `aside`, such as a phone screen) hold the
+ * left column and the content fills the right; `wide` puts the title on top
+ * for tables and walls of pictures.
+ */
 export function Band({
   id,
   title,
   intro,
+  aside,
   tone = "white",
+  wide = false,
   children,
 }: {
   id: string;
   title: string;
   intro?: ReactNode;
+  aside?: ReactNode;
   tone?: "white" | "tray";
+  wide?: boolean;
   children: ReactNode;
 }) {
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className={cn("py-14 sm:py-20", tone === "tray" ? "bg-(--site-tray)" : "bg-white")}
+      className={cn("site-band", tone === "tray" ? "bg-(--site-tray)" : "bg-white")}
     >
-      <div className={WRAP}>
-        <h2 id={`${id}-title`} className="site-h2 max-w-[24ch]">
-          {title}
-        </h2>
-        {intro ? <div className="site-lede mt-4 max-w-[64ch]">{intro}</div> : null}
-        <div className="mt-10">{children}</div>
+      <div className={cn(WRAP, "site-band-grid", wide && "is-wide")}>
+        <div>
+          <h2 id={`${id}-title`} className="site-h2">
+            {title}
+          </h2>
+          {intro ? <div className="site-lede mt-4 max-w-[64ch]">{intro}</div> : null}
+          {aside ? <div className="mt-8 hidden lg:block">{aside}</div> : null}
+        </div>
+        <div className="min-w-0">{children}</div>
       </div>
     </section>
   );
@@ -126,15 +194,10 @@ export function PointGrid({ points }: { points: readonly { title: string; body: 
 /** Numbered workflow steps. */
 export function Steps({ steps }: { steps: readonly { title: string; body: ReactNode }[] }) {
   return (
-    <ol className="grid gap-x-12 gap-y-9 md:grid-cols-2">
+    <ol className="site-steps">
       {steps.map((step, i) => (
-        <li key={step.title} className="flex gap-5 border-t border-neutral-300 pt-5">
-          <span
-            aria-hidden="true"
-            className="w-7 shrink-0 text-[1.75rem] font-bold leading-none tabular-nums text-(--site-accent-ink)"
-          >
-            {i + 1}
-          </span>
+        <li key={step.title}>
+          <span aria-hidden="true">{i + 1}</span>
           <div>
             <h3 className="text-lead font-semibold tracking-tight text-neutral-900">{step.title}</h3>
             <p className="mt-1.5 text-body leading-relaxed text-neutral-700">{step.body}</p>
@@ -164,7 +227,7 @@ export function Shot({
   priority?: boolean;
 }) {
   return (
-    <figure className={cn("w-full", phone ? "mx-auto max-w-[300px]" : "")}>
+    <figure className={cn("w-full", phone && "max-w-[17rem]")}>
       <div className="overflow-hidden rounded-xl border border-neutral-300 bg-white">
         <Image
           src={shot.src}
@@ -181,19 +244,10 @@ export function Shot({
   );
 }
 
-/** A bench photograph at the top of a page (components/landing/media.ts PHOTOS). Wide, so the page's words stay near the top. */
-export function PagePhoto({ photo, focus = "50% 50%" }: { photo: Photo; focus?: string }) {
-  return (
-    <div className={cn(WRAP, "pb-14 sm:pb-20")}>
-      <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="(min-width: 1024px) 88vw, 100vw" priority className="site-photo" style={{ objectPosition: focus }} />
-    </div>
-  );
-}
-
 /** A plain note for setup requirements and honest limits. */
 export function Note({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <aside className="rounded-lg border border-neutral-300 bg-white p-5 sm:p-6">
+    <aside className="site-note">
       <p className="text-body font-semibold text-neutral-900">{title}</p>
       <div className="mt-2 text-body leading-relaxed text-neutral-700">{children}</div>
     </aside>
@@ -203,12 +257,12 @@ export function Note({ title, children }: { title: string; children: ReactNode }
 /** Visible FAQ. Pair it with faqSchema(faqs) only on the same page. */
 export function FaqSection({ faqs, title = "Common questions" }: { faqs: readonly Faq[]; title?: string }) {
   return (
-    <section aria-labelledby="faq-title" className="bg-(--site-tray) py-14 sm:py-20">
-      <div className={cn(WRAP, "grid gap-10 lg:grid-cols-12 lg:gap-14")}>
-        <h2 id="faq-title" className="site-h2 lg:col-span-4">
+    <section aria-labelledby="faq-title" className="bg-(--site-tray) site-band">
+      <div className={cn(WRAP, "site-band-grid")}>
+        <h2 id="faq-title" className="site-h2">
           {title}
         </h2>
-        <div className="site-faqs lg:col-span-8">
+        <div className="site-faqs">
           {faqs.map((faq, i) => (
             <details key={faq.q} open={i === 0} className="group border-b border-neutral-300">
               <summary className="flex min-h-14 cursor-pointer list-none items-center gap-4 py-4 text-lead font-medium tracking-tight text-neutral-900 [&::-webkit-details-marker]:hidden">
@@ -248,7 +302,7 @@ export type RelatedLink = { href: string; title: string; body: string };
 /** Descriptive internal links to neighbouring pages. */
 export function Related({ links, title = "Keep reading" }: { links: readonly RelatedLink[]; title?: string }) {
   return (
-    <section aria-labelledby="related-title" className="bg-white py-14 sm:py-20">
+    <section aria-labelledby="related-title" className="bg-white site-band">
       <div className={WRAP}>
         <h2 id="related-title" className="site-h2">
           {title}

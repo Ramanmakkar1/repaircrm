@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { PHOTOS, type Photo } from "@/components/landing/media";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { GUIDES, guideBySlug, sectionId } from "@/components/marketing/content/guides";
-import { ClosingCta, FaqSection, Note, PageHero, Related, WRAP } from "@/components/marketing/parts";
+import { ClosingCta, FaqSection, Note, HeroPhoto, PageHero, Related, WRAP } from "@/components/marketing/parts";
 import { guideLinks, relatedFeatureLinks } from "@/components/marketing/related";
 import { DarkCta } from "@/components/landing/ui";
 import { PRINT_BASE_CSS } from "@/components/billing/print-styles";
@@ -42,6 +43,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+/** The printable templates show the sheet itself instead. */
+const GUIDE_PHOTO: Record<string, Photo> = {
+  "what-is-repair-shop-software": PHOTOS.counter,
+  "repair-intake-checklist": PHOTOS.phoneRepair,
+  "how-to-price-repairs": PHOTOS.payment,
+  "repair-warranty-policy": PHOTOS.boardRepair,
+  "unclaimed-repairs-policy": PHOTOS.parts,
+  "how-much-do-repairs-cost": PHOTOS.laptopRepair,
+  "check-iphone-battery-health-and-replaced-parts": PHOTOS.phoneRepair,
+  "how-to-start-a-phone-repair-business": PHOTOS.devices,
+};
+
 export default async function GuidePage({ params }: Props) {
   const guide = guideBySlug((await params).slug);
   if (!guide) notFound();
@@ -69,8 +82,8 @@ export default async function GuidePage({ params }: Props) {
           faqSchema(guide.faqs),
         ]}
       />
-      <PageHero trail={trail} title={guide.h1} lede={<p>{guide.answer}</p>}>
-        <p className="text-[13px] text-neutral-600">
+      <PageHero trail={trail} title={guide.h1} lede={<p>{guide.answer}</p>} media={GUIDE_PHOTO[guide.slug] ? <HeroPhoto photo={GUIDE_PHOTO[guide.slug]} /> : undefined}>
+        <p className="text-[0.875rem] text-neutral-600">
           By {OPERATOR.name} · Published <time dateTime={guide.published}>{formatLongDate(guide.published)}</time>
           {guide.updated !== guide.published ? (
             <>
@@ -90,7 +103,7 @@ export default async function GuidePage({ params }: Props) {
           <div className="print-root rh-template-preview overflow-x-auto">
             <RepairTemplateSheet kind={guide.template} />
           </div>
-          <p className="mt-4 text-[15px] text-neutral-700">
+          <p className="mt-4 text-base text-neutral-700">
             Free to use in your shop. Open the{" "}
             <Link href={templatePath(guide.template)} className="underline underline-offset-4">
               printable version
@@ -103,8 +116,8 @@ export default async function GuidePage({ params }: Props) {
       <div className={cn(WRAP, "grid gap-10 pb-16 sm:pb-20 lg:grid-cols-12 lg:gap-14")}>
         <nav aria-label="In this guide" className="lg:col-span-4">
           <div className="rounded-2xl bg-(--site-tray) p-5 sm:p-6 lg:sticky lg:top-24">
-            <p className="text-[15px] font-semibold text-neutral-900">In this guide</p>
-            <ol className="mt-3 space-y-2 text-[15px] leading-snug">
+            <p className="text-base font-semibold text-neutral-900">In this guide</p>
+            <ol className="mt-3 space-y-2 text-base leading-snug">
               {guide.sections.map((section) => (
                 <li key={section.heading}>
                   <a href={`#${sectionId(section.heading)}`} className="text-neutral-700 underline-offset-4 hover:underline">
@@ -121,11 +134,11 @@ export default async function GuidePage({ params }: Props) {
             <section key={section.heading} aria-labelledby={sectionId(section.heading)} className="mb-12 scroll-mt-24">
               <h2
                 id={sectionId(section.heading)}
-                className="scroll-mt-24 text-[26px] font-semibold leading-tight tracking-tight text-neutral-900"
+                className="scroll-mt-24 text-[1.75rem] font-semibold leading-tight tracking-tight text-neutral-900"
               >
                 {section.heading}
               </h2>
-              <div className="mt-4 space-y-4 text-[17px] leading-relaxed text-neutral-700">
+              <div className="mt-4 space-y-4 text-[1.0625rem] leading-relaxed text-neutral-700">
                 {section.body.map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
                 ))}
@@ -142,12 +155,12 @@ export default async function GuidePage({ params }: Props) {
                       <li key={step.title} className="flex gap-4">
                         <span
                           aria-hidden="true"
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-(--site-tray) text-[14px] font-semibold text-(--site-accent-ink)"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-(--site-tray) text-[0.9375rem] font-semibold text-(--site-accent-ink)"
                         >
                           {i + 1}
                         </span>
                         <div>
-                          <h3 className="text-[17px] font-semibold tracking-tight text-neutral-900">{step.title}</h3>
+                          <h3 className="text-[1.0625rem] font-semibold tracking-tight text-neutral-900">{step.title}</h3>
                           <p className="mt-1">{step.body}</p>
                         </div>
                       </li>
@@ -155,7 +168,7 @@ export default async function GuidePage({ params }: Props) {
                   </ol>
                 ) : null}
                 {section.sample ? (
-                  <blockquote className="rounded-2xl border-l-4 border-(--site-accent-ink) bg-(--site-tray) p-5 text-[16px] text-neutral-800">
+                  <blockquote className="rounded-2xl bg-(--site-tray) p-5 text-base text-neutral-800">
                     {section.sample}
                   </blockquote>
                 ) : null}

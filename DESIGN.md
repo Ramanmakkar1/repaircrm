@@ -51,3 +51,4 @@ Sign-in and customer portal pages share the font and the blue. Inside the phone 
 - Every website section uses `.site-wrap` (`components/landing/frame.css`): one column, one side margin. Never set a page width or `px-*` gutter by hand.
 - Size website things in rem. Above a 1536px window the root size grows (18px at 1920, 22px at 2560), so the page fills a big monitor instead of sitting in a strip.
 - Primary buttons are blue on every website page, sign in included. Never black.
+- Inner pages: `PageHero media={…}` puts a photo (`HeroPhoto`) or a real screen (`Stage`) beside the title. `Band` holds its title on the left and content on the right; use `wide` only for tables and picture walls. Alternate white and tray so two greys never touch.

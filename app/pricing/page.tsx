@@ -1,4 +1,6 @@
-import { Pricing } from "@/components/landing/pricing";
+import { NOT_YET, PriceCard } from "@/components/landing/pricing";
+import Link from "next/link";
+
 import {
   Band,
   ClosingCta,
@@ -9,8 +11,6 @@ import {
 } from "@/components/marketing/parts";
 import { COMPARE_LINK, CONTACT_LINK } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
-import { ContentSections } from "@/components/marketing/sections";
-import type { ContentSection } from "@/components/marketing/content/sections";
 import { JsonLd } from "@/components/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema, faqSchema, softwareSchema } from "@/lib/seo/schema";
@@ -56,29 +56,11 @@ const FAQS = [
 ];
 
 /** Figures from each company's own pricing page, as cited on the comparison pages (checked December 14, 2026). */
-const MARKET: ContentSection[] = [
-  {
-    id: "market",
-    title: "What repair shop software usually costs",
-    intro:
-      "For comparison, here is what other repair shop software lists on its own pricing pages, checked December 14, 2026. Each comparison page cites the source.",
-    list: [
-      "RepairShopr: $74.99 to $174.99 USD a month billed annually ($89.99 to $189.99 billed monthly), priced by plan, with 1 user account on Starter.",
-      "RepairDesk: $79 or $119 per store a month billed annually ($99 or $149 billed monthly), with a custom quote for Advanced.",
-      "Orderry: $39 a month for Hobby, then from $69, $99 and $199 USD a month, plus fees for extra employees and locations.",
-      "RepairCMS: €29 to €99 a month billed annually for 1 to 3 users, Enterprise from €299, excluding VAT.",
-    ],
-    after: [
-      "On top of the subscription, most shops also pay for card processing and text messages, and sometimes for add-ons, extra users or extra locations. Add those up for your own staff and stores before comparing.",
-    ],
-    links: [
-      { href: "/compare/repairshopr-alternative", label: "RepairShopr" },
-      { href: "/compare/repairdesk-alternative", label: "RepairDesk" },
-      { href: "/compare/orderry-alternative", label: "Orderry" },
-      { href: "/compare/repaircms-alternative", label: "RepairCMS" },
-      { href: "/compare/repairshopr-vs-repairdesk", label: "RepairShopr vs RepairDesk" },
-    ],
-  },
+const MARKET = [
+  { name: "RepairShopr", href: "/compare/repairshopr-alternative", price: "$74.99 to $174.99 USD", note: "Billed annually, or $89.99 to $189.99 billed monthly. Priced by plan, with 1 user account on Starter." },
+  { name: "RepairDesk", href: "/compare/repairdesk-alternative", price: "$79 or $119", note: "Per store, billed annually, or $99 or $149 billed monthly. Advanced is a custom quote." },
+  { name: "Orderry", href: "/compare/orderry-alternative", price: "$39 to $199 USD", note: "$39 for Hobby, then from $69, $99 and $199, plus fees for extra employees and locations." },
+  { name: "RepairCMS", href: "/compare/repaircms-alternative", price: "€29 to €99", note: "Billed annually for 1 to 3 users, Enterprise from €299, excluding VAT." },
 ];
 
 const CHECKS = [
@@ -107,6 +89,7 @@ export default function PricingPage() {
       <PageHero
         trail={TRAIL}
         title="Repair shop software pricing"
+        media={<PriceCard />}
         lede={
           <p>
             One plan, and it costs nothing while Repairs helper is in beta. Below is exactly what is
@@ -115,13 +98,56 @@ export default function PricingPage() {
         }
       />
 
-      <Pricing />
+      <Band id="not-yet" title="Before you rely on it" intro={<p>What is not finished yet, or needs an account of your own.</p>}>
+        <ul className="border-t border-neutral-300">
+          {NOT_YET.map((item) => (
+            <li key={item} className="border-b border-neutral-300 py-5 text-body text-neutral-700">
+              {item}
+            </li>
+          ))}
+        </ul>
+      </Band>
 
       <Band id="costs" tone="tray" title="Working out what your shop will actually spend">
         <PointGrid points={CHECKS} />
       </Band>
 
-      <ContentSections sections={MARKET} first="white" />
+      <Band
+        id="market"
+        title="What repair shop software usually costs"
+        intro={<p>What others list on their own pricing pages, checked December 14, 2026. Each comparison page cites the source.</p>}
+      >
+        <table className="site-facts stacks">
+          <thead>
+            <tr>
+              <th scope="col">Software</th>
+              <th scope="col">Listed price, a month</th>
+              <th scope="col">What to know</th>
+            </tr>
+          </thead>
+          <tbody>
+            {MARKET.map((row) => (
+              <tr key={row.name}>
+                <th scope="row">
+                  <Link href={row.href} className="text-(--site-accent-ink) underline underline-offset-4">
+                    {row.name}
+                  </Link>
+                </th>
+                <td className="site-price">{row.price}</td>
+                <td>{row.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-6 text-body text-neutral-700">
+          On top of the subscription, most shops also pay for card processing and text messages, and sometimes for
+          add-ons, extra users or extra locations. Add those up for your own staff and stores before comparing. Weighing
+          up the two biggest?{" "}
+          <Link href="/compare/repairshopr-vs-repairdesk" className="text-(--site-accent-ink) underline underline-offset-4">
+            RepairShopr vs RepairDesk
+          </Link>
+        </p>
+      </Band>
 
       <FaqSection faqs={FAQS} title="Pricing questions" />
       <Related links={[COMPARE_LINK, CONTACT_LINK, { href: "/features", title: "All features", body: "Every part of the app, with what each one needs before you rely on it." }]} />

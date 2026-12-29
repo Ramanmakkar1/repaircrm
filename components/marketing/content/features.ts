@@ -440,9 +440,13 @@ export const FEATURE_PAGES: FeaturePage[] = [
     h1: "A customer portal, check-in desk and shop page for your repair business",
     lede:
       "Most calls to a repair shop are some version of “is it ready yet?”. Repairs helper gives customers their own place to check, approve and pay, and gives walk-ins a way to check themselves in.",
-    shot: SHOTS.home,
+    shot: SHOTS.quote,
     shotCaption:
-      "The staff Home screen on a counter tablet, captured from the app with demo data. Repairs that customers check in themselves join the same repair list as the ones your staff check in.",
+      "A quote as the customer sees it, with demo data: the total, each line, and buttons to approve it or say no thanks.",
+    phoneShot: {
+      shot: SHOTS.quotePhone,
+      caption: "The same quote on the customer's own phone, opened from a link.",
+    },
     workflowTitle: "Four ways customers reach you",
     workflowIntro: "The shop page and the check-in desk stay off until the owner switches them on in Settings.",
     steps: [

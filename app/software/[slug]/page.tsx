@@ -8,12 +8,12 @@ import {
   ClosingCta,
   FaqSection,
   HeroActions,
+  HeroPhoto,
   Note,
   PageHero,
-  PagePhoto,
   PointGrid,
   Related,
-  Shot,
+  Stage,
   Steps,
 } from "@/components/marketing/parts";
 import { PRICING_LINK, guideLinks, relatedFeatureLinks } from "@/components/marketing/related";
@@ -60,22 +60,20 @@ export default async function SoftwarePage({ params }: Props) {
   return (
     <MarketingShell>
       <JsonLd data={[breadcrumbSchema(trail), faqSchema(page.faqs)]} />
-      <PageHero trail={trail} title={page.h1} lede={<p>{page.lede}</p>}>
+      <PageHero trail={trail} title={page.h1} lede={<p>{page.lede}</p>} media={<HeroPhoto {...(PAGE_PHOTO[page.slug] ?? { photo: PHOTOS.devices })} />}>
         <HeroActions secondary={{ href: "/features", label: "See all features" }} />
       </PageHero>
-
-      <PagePhoto {...(PAGE_PHOTO[page.slug] ?? { photo: PHOTOS.devices })} />
 
       <Band id="day" tone="tray" title={page.dayTitle} intro={<p>{page.dayIntro}</p>}>
         <Steps steps={page.day} />
         <div className="mt-14">
-          <Shot shot={page.shot} caption={page.shotCaption} />
+          <Stage shot={page.shot} caption={page.shotCaption} />
         </div>
       </Band>
 
       <Band id="fit" title={page.fitTitle}>
         <PointGrid points={page.fit} />
-        <div className="mt-12 max-w-3xl">
+        <div className="mt-12">
           <Note title="What it does not do (yet)">
             <ul className="list-disc space-y-1.5 pl-5">
               {page.limits.map((line) => (

@@ -26,6 +26,60 @@ export const NOT_YET = [
   "Connected providers (AI, SMS, card processing) may charge their own usage fees.",
 ];
 
+/** The one price, and everything it covers. */
+export function PriceCard() {
+  return (
+    <div className="rounded-2xl bg-(--site-tray) p-6 sm:p-9">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-lead font-semibold tracking-tight text-neutral-900">
+          Beta
+        </p>
+        <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-label text-neutral-800">
+          <span
+            aria-hidden="true"
+            className="h-2 w-2 rounded-full bg-(--site-accent)"
+          />
+          Open now
+        </span>
+      </div>
+      <p className="mt-6 flex items-end gap-3">
+        <span
+          className="font-medium leading-none text-neutral-900"
+          style={{
+            fontSize: "clamp(4rem, 8vw, 6rem)",
+            letterSpacing: "-0.04em",
+          }}
+        >
+          {PRICE}
+        </span>
+        <span className="pb-2 text-body text-neutral-700">
+          per shop, per month
+        </span>
+      </p>
+      <ul className="mt-8 space-y-3 border-t border-neutral-300/70 pt-8">
+        {INCLUDED.map((item) => (
+          <li
+            key={item}
+            className="flex gap-3 text-body leading-relaxed text-neutral-900"
+          >
+            <Check
+              aria-hidden="true"
+              className="mt-0.5 h-[18px] w-[18px] shrink-0 text-(--site-accent-ink)"
+            />
+            {item}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-9">
+        <DarkCta href="/signup">Start free</DarkCta>
+        <p className="mt-3 text-label text-neutral-600">
+          No credit card. Nothing in Repairs helper asks for one.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function Pricing() {
   return (
     <Panel id="pricing" labelledBy="pricing-title">
@@ -43,53 +97,8 @@ export function Pricing() {
           </p>
         </div>
 
-        <div className="rounded-2xl bg-(--site-tray) p-6 sm:p-9 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-lead font-semibold tracking-tight text-neutral-900">
-              Beta
-            </p>
-            <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-label text-neutral-800">
-              <span
-                aria-hidden="true"
-                className="h-2 w-2 rounded-full bg-(--site-accent)"
-              />
-              Open now
-            </span>
-          </div>
-          <p className="mt-6 flex items-end gap-3">
-            <span
-              className="font-medium leading-none text-neutral-900"
-              style={{
-                fontSize: "clamp(64px, 11vw, 104px)",
-                letterSpacing: "-0.04em",
-              }}
-            >
-              {PRICE}
-            </span>
-            <span className="pb-2 text-body text-neutral-700">
-              per shop, per month
-            </span>
-          </p>
-          <ul className="mt-8 space-y-3 border-t border-neutral-300/70 pt-8">
-            {INCLUDED.map((item) => (
-              <li
-                key={item}
-                className="flex gap-3 text-body leading-relaxed text-neutral-900"
-              >
-                <Check
-                  aria-hidden="true"
-                  className="mt-0.5 h-[18px] w-[18px] shrink-0 text-(--site-accent-ink)"
-                />
-                {item}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-9">
-            <DarkCta href="/signup">Start free</DarkCta>
-            <p className="mt-3 text-label text-neutral-600">
-              No credit card. Nothing in Repairs helper asks for one.
-            </p>
-          </div>
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <PriceCard />
         </div>
 
         <details className="group border-y border-neutral-200 lg:col-start-1 lg:row-start-2">

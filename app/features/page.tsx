@@ -9,9 +9,9 @@ import {
   Band,
   ClosingCta,
   HeroActions,
+  HeroPhoto,
   PageHero,
-  PagePhoto,
-  PageRow,
+  PictureTile,
   PointGrid,
   Related,
 } from "@/components/marketing/parts";
@@ -73,6 +73,7 @@ export default function FeaturesIndexPage() {
       <PageHero
         trail={TRAIL}
         title="Repair shop management software, feature by feature"
+        media={<HeroPhoto photo={PHOTOS.counter} focus="82% 45%" />}
         lede={
           <p>
             Repairs helper covers the work of an independent repair shop: checking devices in, fixing them,
@@ -84,13 +85,11 @@ export default function FeaturesIndexPage() {
         <HeroActions secondary={{ href: "/pricing", label: "See pricing" }} />
       </PageHero>
 
-      <PagePhoto photo={PHOTOS.counter} focus="60% 45%" />
-
-      <Band id="main-features" tone="tray" title="The main parts of the app">
-        <ul className="border-t border-neutral-300">
+      <Band id="main-features" tone="tray" wide title="The main parts of the app">
+        <ul className="site-tiles">
           {FEATURE_PAGES.map((page) => (
             <li key={page.slug}>
-              <PageRow href={`/features/${page.slug}`} title={page.name} body={page.summary} />
+              <PictureTile href={`/features/${page.slug}`} src={page.shot.src} title={page.name} body={page.summary} />
             </li>
           ))}
         </ul>
@@ -100,12 +99,12 @@ export default function FeaturesIndexPage() {
         <PointGrid points={MORE} />
       </Band>
 
-      <Band id="by-shop" tone="tray" title="By type of shop">
+      <Band id="by-shop" tone="tray" wide title="By type of shop">
         <ul className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-5">
           {SHOP_KINDS.map((kind) => (
             <li key={kind.href}>
               <Link href={kind.href} className="group block font-semibold text-neutral-900">
-                <Image src={kind.photo.src} alt="" width={kind.photo.width} height={kind.photo.height} sizes="(min-width: 1024px) 300px, 50vw" className="aspect-square w-full rounded-2xl object-cover" />
+                <Image src={kind.photo.src} alt="" width={kind.photo.width} height={kind.photo.height} sizes="(min-width: 1024px) 23vw, 50vw" className="aspect-square w-full rounded-2xl object-cover" />
                 <span className="flex min-h-12 items-center justify-between gap-2 pt-2 group-hover:text-(--site-accent-ink)">
                   {kind.name} <ArrowRight size={18} aria-hidden="true" className="shrink-0 text-(--site-accent-ink)" />
                 </span>

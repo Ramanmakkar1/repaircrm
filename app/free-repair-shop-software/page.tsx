@@ -10,7 +10,7 @@ import {
   PageHero,
   PointGrid,
   Related,
-  Shot,
+  Stage,
   Steps,
 } from "@/components/marketing/parts";
 import { COMPARE_LINK, PRICING_LINK } from "@/components/marketing/related";
@@ -203,6 +203,13 @@ export default function FreeRepairShopSoftwarePage() {
       <PageHero
         trail={TRAIL}
         title="Free repair shop software for your whole team"
+        media={
+          <Stage
+            shot={SHOTS.home}
+            caption="The Home screen on a counter tablet, with demo data: New repair and New sale, the Needs you list and the main tools."
+            priority
+          />
+        }
         lede={
           <p>
             Repairs helper is free while it is in beta: every feature, every staff account and every
@@ -214,21 +221,13 @@ export default function FreeRepairShopSoftwarePage() {
         <HeroActions secondary={{ href: "/pricing", label: "See pricing details" }} />
       </PageHero>
 
-      <div className="mx-auto w-full max-w-[1184px] px-5 pb-16 sm:px-8">
-        <Shot
-          shot={SHOTS.home}
-          caption="The Home screen on a counter tablet, captured from the app with demo data: New repair and New sale, the Needs attention list and the main tools."
-          priority
-        />
-      </div>
-
       <Band id="included" tone="tray" title="What you get for $0">
         <PointGrid points={INCLUDED} />
       </Band>
 
       <Band id="costs" title="What can still cost money">
         <PointGrid points={COSTS} />
-        <div className="mt-12 max-w-3xl">
+        <div className="mt-12">
           <Note title="What “free” means here">
             <ul className="list-disc space-y-1.5 pl-5">
               <li>No feature tiers and no per-seat charges during the beta.</li>

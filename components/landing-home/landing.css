@@ -75,6 +75,33 @@ body:has(.hm) { background: #fff; }
 .hm-split { display: grid; gap: 2.5rem; }
 @media (min-width: 1024px) { .hm-split { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(3rem, 5vw, 5rem); align-items: start; } }
 
+/* Services a shop can connect, as one quiet line under the opening. */
+.hm-connects { display: grid; gap: 1rem; padding-block: 1.5rem 3rem; }
+.hm .hm-connects h2 { font-size: 0.9375rem; line-height: 1.4; font-weight: 600; font-stretch: 100%; letter-spacing: 0; color: var(--body); }
+.hm-connects ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; font-size: 1.125rem; font-weight: 700; letter-spacing: -0.015em; }
+.hm-connects > a { justify-self: start; font-size: 0.9375rem; }
+@media (min-width: 1024px) {
+  .hm-connects { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2.5rem; padding-block: 1.75rem; border-top: 1px solid var(--line); }
+  .hm-connects ul { justify-content: space-between; flex-wrap: nowrap; gap: 1.25rem; white-space: nowrap; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) { .hm-connects { gap: 1.5rem; } .hm-connects ul { font-size: 0.9375rem; } }
+
+/* The same records on a computer and a phone, on the mat. */
+.hm-devices { display: grid; gap: 2.5rem; overflow: hidden; padding: 2rem 1.5rem 0; border-radius: 24px; background: var(--mat); color: #fff; }
+.hm-devices-words p { margin-top: 1rem; max-width: 30rem; color: #e4ebfb; }
+.hm .hm-devices-link { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 48px; margin-top: 1.25rem; padding-inline: 1.25rem; border-radius: 10px; background: #fff; color: var(--mat); font-weight: 700; }
+.hm-devices-link:hover { background: #e4ebfb; }
+.hm .hm-devices a:focus-visible { outline-color: #fff; }
+.hm-devices-screens { position: relative; align-self: end; padding-right: 13%; }
+.hm-screen-computer { display: block; width: 100%; height: auto; border: 0.5rem solid var(--ink); border-bottom: 0; border-radius: 14px 14px 0 0; background: #fff; }
+.hm-screen-phone { position: absolute; right: 0; bottom: -7%; width: 25%; height: auto; border: 0.35rem solid var(--ink); border-radius: 1.4rem; background: #fff; }
+@media (min-width: 1024px) {
+  .hm-devices { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: 3rem; padding: 3.5rem clamp(2rem, 3vw, 3rem) 0 clamp(2.5rem, 4vw, 4rem); }
+  .hm-devices-words { align-self: center; padding-bottom: 3.5rem; }
+  .hm-devices-screens { padding-right: 10%; }
+  .hm-screen-phone { width: 23%; }
+}
+
 /* What each kind of shop fixes. */
 .hm-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; margin-top: 2.5rem; }
 .hm-kind { display: block; font-weight: 650; font-size: 1.0625rem; line-height: 1.3; }

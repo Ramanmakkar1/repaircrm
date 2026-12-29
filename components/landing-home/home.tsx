@@ -7,8 +7,8 @@ import { ArrowRight, Check, Minus } from "lucide-react";
 import { siteFont } from "@/components/landing/fonts";
 import { SiteFooter } from "@/components/landing/footer";
 import { Navbar } from "@/components/landing/hero/navbar";
-import { PHOTOS } from "@/components/landing/media";
-import { AROUND, ASSISTANT_EXAMPLES, FAQ_ITEMS, PRICE_CHECKED, PRICE_ROWS, ROLE_ROWS, SHOP_KINDS } from "./data";
+import { PHOTOS, SHOTS } from "@/components/landing/media";
+import { AROUND, ASSISTANT_EXAMPLES, CONNECTS, FAQ_ITEMS, PRICE_CHECKED, PRICE_ROWS, ROLE_ROWS, SHOP_KINDS } from "./data";
 import { RepairStory } from "./repair-story";
 import { SignupForm } from "./signup-form";
 
@@ -38,6 +38,16 @@ export function LandingHome({ year }: { year: number }) {
             </Link>
           </div>
           <Image className="hm-hero-photo" src={PHOTOS.counter.src} alt={PHOTOS.counter.alt} width={PHOTOS.counter.width} height={PHOTOS.counter.height} sizes="(min-width: 1024px) 70vw, 100vw" priority />
+        </section>
+
+        <section className="site-wrap hm-connects" aria-labelledby="connects-title">
+          <h2 id="connects-title">Connects to what you already use</h2>
+          <ul>
+            {CONNECTS.map((name) => (
+              <li key={name}>{name}</li>
+            ))}
+          </ul>
+          <Link href="/features/integrations-and-api">All integrations</Link>
         </section>
 
         <section id="explorer" className="hm-section hm-grey" aria-labelledby="story-title">
@@ -80,6 +90,27 @@ export function LandingHome({ year }: { year: number }) {
                 </div>
               </article>
             ))}
+          </div>
+        </section>
+
+        <section id="devices" className="hm-section" aria-labelledby="devices-title">
+          <div className="site-wrap">
+            <div className="hm-devices">
+              <div className="hm-devices-words">
+                <h2 id="devices-title">The same shop on every screen</h2>
+                <p>
+                  Take repairs in on the counter tablet, check stock at the office computer and see the day from your
+                  phone. It runs in the browser you already have, so there is nothing to install.
+                </p>
+                <Link href="/download" className="hm-devices-link">
+                  What it runs on <ArrowRight size={18} aria-hidden="true" />
+                </Link>
+              </div>
+              <div className="hm-devices-screens">
+                <Image className="hm-screen-computer" src={SHOTS.stockDesktop.src} alt={SHOTS.stockDesktop.alt} width={2880} height={1800} sizes="(min-width: 1024px) 50vw, 90vw" />
+                <Image className="hm-screen-phone" src={SHOTS.homePhone.src} alt={SHOTS.homePhone.alt} width={1170} height={2532} sizes="(min-width: 1024px) 15vw, 30vw" />
+              </div>
+            </div>
           </div>
         </section>
 

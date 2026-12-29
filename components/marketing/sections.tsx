@@ -24,7 +24,7 @@ export function ContentSections({
           intro={section.intro ? <p>{section.intro}</p> : undefined}
         >
           {section.paragraphs || section.list || section.after ? (
-            <div className="max-w-3xl space-y-4 text-[15px] leading-relaxed text-neutral-700">
+            <div className="space-y-4 text-base leading-relaxed text-neutral-700">
               {section.paragraphs?.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
@@ -51,7 +51,7 @@ export function ContentSections({
             </div>
           ) : null}
           {section.links?.length ? (
-            <p className="mt-10 max-w-3xl text-[15px] leading-relaxed text-neutral-700">
+            <p className="mt-10 text-base leading-relaxed text-neutral-700">
               Read next:{" "}
               {section.links.map((item, i) => (
                 <span key={item.href}>

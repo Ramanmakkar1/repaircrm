@@ -79,7 +79,7 @@ export default function ContactPage() {
           {ROUTES.map((route) => (
             <li key={route.title} className="flex flex-col border-t border-neutral-300 pt-5">
               <h3 className="text-[19px] font-semibold tracking-tight text-neutral-900">{route.title}</h3>
-              <p className="mt-2 flex-1 text-[15px] leading-relaxed text-neutral-700">{route.body}</p>
+              <p className="mt-2 flex-1 text-base leading-relaxed text-neutral-700">{route.body}</p>
               {route.action.href.startsWith("mailto:") ? (
                 <a href={route.action.href} className="site-text-link mt-4 break-all">
                   <Mail size={17} aria-hidden="true" /> {route.action.label}
@@ -96,8 +96,8 @@ export default function ContactPage() {
 
       <Band id="operator" title="Who you are writing to">
         <div className="grid gap-8 md:grid-cols-2">
-          <address className="not-italic text-[15px] leading-relaxed text-neutral-700">
-            <span className="block text-[17px] font-semibold text-neutral-900">{OPERATOR.name}</span>
+          <address className="not-italic text-base leading-relaxed text-neutral-700">
+            <span className="block text-[1.0625rem] font-semibold text-neutral-900">{OPERATOR.name}</span>
             Operator of Repairs helper
             <br />
             {OPERATOR.city}, {OPERATOR.region}, Canada
@@ -106,7 +106,7 @@ export default function ContactPage() {
               {SUPPORT_EMAIL}
             </a>
           </address>
-          <p className="text-[15px] leading-relaxed text-neutral-700">
+          <p className="text-base leading-relaxed text-neutral-700">
             Repairs helper is governed by the{" "}
             <Link href="/terms" className="underline underline-offset-4">
               terms of service

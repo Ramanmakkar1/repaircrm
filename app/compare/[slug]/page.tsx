@@ -53,7 +53,7 @@ function Source({ page, ids }: { page: ComparePage; ids: string[] }) {
           href={page.sources[id].href}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-1 block text-[12px] text-neutral-600 underline underline-offset-2"
+          className="mt-1 block text-[0.8125rem] text-neutral-600 underline underline-offset-2"
         >
           Source: {page.sources[id].label}
         </a>
@@ -81,6 +81,7 @@ export default async function ComparePageRoute({ params }: Props) {
       <Band
         id="table"
         tone="tray"
+        wide
         title="Side by side"
         intro={
           <p>
@@ -91,19 +92,19 @@ export default async function ComparePageRoute({ params }: Props) {
       >
         <div className="rounded-2xl bg-white md:overflow-x-auto">
           {/* Below md each row stacks into a card with its own labels; the header row is visually hidden. */}
-          <table className="w-full border-collapse text-left text-[14px] leading-relaxed max-md:block md:min-w-[640px]">
+          <table className="site-facts ours-second max-md:block md:min-w-[40rem]">
             <caption className="sr-only">
               Repairs helper and {page.competitor} compared, {checked}
             </caption>
             <thead className="max-md:sr-only">
-              <tr className="border-b border-neutral-200">
-                <th scope="col" className="w-[22%] p-4 font-semibold text-neutral-900">
+              <tr>
+                <th scope="col" className="w-[20%]">
                   Topic
                 </th>
-                <th scope="col" className="w-[39%] p-4 font-semibold text-neutral-900">
+                <th scope="col" className="w-[40%]">
                   Repairs helper
                 </th>
-                <th scope="col" className="w-[39%] p-4 font-semibold text-neutral-900">
+                <th scope="col" className="w-[40%]">
                   {page.competitor} (from its website)
                 </th>
               </tr>
@@ -112,20 +113,20 @@ export default async function ComparePageRoute({ params }: Props) {
               {page.rows.map((row) => (
                 <tr
                   key={row.topic}
-                  className="border-b border-neutral-100 align-top last:border-0 max-md:block max-md:px-1 max-md:py-3"
+                  className="max-md:block max-md:border-b max-md:border-neutral-200 max-md:py-3"
                 >
                   <th
                     scope="row"
-                    className="p-4 font-medium text-neutral-900 max-md:block max-md:pb-1 max-md:text-[16px]"
+                    className="max-md:block max-md:border-0! max-md:px-0! max-md:pb-1!"
                   >
                     {row.topic}
                   </th>
-                  <td className="p-4 text-neutral-700 max-md:block max-md:py-1.5">
-                    <span className="block text-[12px] font-semibold text-neutral-900 md:hidden">Repairs helper</span>
+                  <td className="max-md:block max-md:border-0! max-md:px-0! max-md:py-1.5!">
+                    <span className="block text-[0.8125rem] font-semibold text-neutral-900 md:hidden">Repairs helper</span>
                     {row.ours}
                   </td>
-                  <td className="p-4 text-neutral-700 max-md:block max-md:py-1.5">
-                    <span className="block text-[12px] font-semibold text-neutral-900 md:hidden">
+                  <td className="max-md:block max-md:border-0! max-md:px-0! max-md:py-1.5!">
+                    <span className="block text-[0.8125rem] font-semibold text-neutral-900 md:hidden">
                       {page.competitor}
                     </span>
                     {row.theirs}
@@ -139,7 +140,7 @@ export default async function ComparePageRoute({ params }: Props) {
       </Band>
 
       <Band id="fit" title={`When ${page.competitor} may suit you better`}>
-        <div className="max-w-3xl space-y-4 text-[15px] leading-relaxed text-neutral-700">
+        <div className="max-w-3xl space-y-4 text-base leading-relaxed text-neutral-700">
           {page.theirFit.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -150,7 +151,7 @@ export default async function ComparePageRoute({ params }: Props) {
 
       <Band id="different" tone={(page.sections?.length ?? 0) % 2 === 0 ? "tray" : "white"} title="What Repairs helper does differently">
         <PointGrid points={OUR_DIFFERENCES} />
-        <div className="mt-10 max-w-3xl">
+        <div className="mt-10">
           <Note title="Sources">
             <ul className="space-y-1.5">
               {Object.values(page.sources).map((source) => (

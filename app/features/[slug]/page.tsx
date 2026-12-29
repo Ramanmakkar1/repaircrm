@@ -12,6 +12,7 @@ import {
   PointGrid,
   Related,
   Shot,
+  Stage,
   Steps,
 } from "@/components/marketing/parts";
 import { guideLinks, relatedFeatureLinks } from "@/components/marketing/related";
@@ -48,26 +49,17 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
   return (
     <MarketingShell>
       <JsonLd data={[breadcrumbSchema(trail), faqSchema(page.faqs)]} />
-      <PageHero trail={trail} title={page.h1} lede={<p>{page.lede}</p>}>
+      <PageHero trail={trail} title={page.h1} lede={<p>{page.lede}</p>} media={<Stage shot={page.shot} caption={page.shotCaption} height={page.slug === "phone-diagnostics" ? 1400 : 1536} priority />}>
         <HeroActions secondary={{ href: "/features", label: "See all features" }} />
       </PageHero>
 
-      <div className="mx-auto grid w-full max-w-[1184px] items-start gap-10 px-5 pb-16 sm:px-8 lg:grid-cols-[1fr_auto]">
-        <Shot shot={page.shot} caption={page.shotCaption} priority />
-        {page.phoneShot ? (
-          <div className="hidden lg:block lg:w-[260px]">
-            <Shot shot={page.phoneShot.shot} caption={page.phoneShot.caption} phone />
-          </div>
-        ) : null}
-      </div>
-
-      <Band id="workflow" tone="tray" title={page.workflowTitle} intro={<p>{page.workflowIntro}</p>}>
+      <Band id="workflow" tone="tray" title={page.workflowTitle} intro={<p>{page.workflowIntro}</p>} aside={page.phoneShot ? <Shot shot={page.phoneShot.shot} caption={page.phoneShot.caption} phone /> : null}>
         <Steps steps={page.steps} />
       </Band>
 
       <Band id="details" title={page.pointsTitle}>
         <PointGrid points={page.points} />
-        <div className="mt-12 max-w-3xl">
+        <div className="mt-12">
           <Note title="Before you rely on it">
             <ul className="list-disc space-y-1.5 pl-5">
               {page.setup.map((line) => (

@@ -1,5 +1,6 @@
+import { PHOTOS } from "@/components/landing/media";
 import { GUIDES } from "@/components/marketing/content/guides";
-import { Band, ClosingCta, PageHero, PageRow, Related } from "@/components/marketing/parts";
+import { Band, ClosingCta, PageHero, PageRow, PictureTile, Related } from "@/components/marketing/parts";
 import { COMPARE_LINK, PRICING_LINK } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -13,6 +14,13 @@ export const metadata = pageMetadata({
     "Practical guides and free printable templates for repair shops: pricing, intake, work orders, invoices, warranties and starting a phone repair shop.",
   path: "/guides",
 });
+
+/** Three to start with, each led by a photograph; the rest are a list. */
+const FEATURED = [
+  { slug: "repair-intake-checklist", photo: PHOTOS.phoneRepair.src },
+  { slug: "how-to-price-repairs", photo: PHOTOS.payment.src },
+  { slug: "how-to-start-a-phone-repair-business", photo: PHOTOS.devices.src },
+];
 
 const TRAIL = [{ name: "Guides", path: "/guides" }];
 
@@ -32,9 +40,22 @@ export default function GuidesIndexPage() {
         }
       />
 
-      <Band id="guides" tone="tray" title="All guides">
+      <Band id="start" wide title="Good ones to start with">
+        <ul className="site-tiles">
+          {FEATURED.map(({ slug, photo }) => {
+            const guide = GUIDES.find((g) => g.slug === slug);
+            return guide ? (
+              <li key={slug}>
+                <PictureTile photo href={`/guides/${slug}`} src={photo} title={guide.name} body={guide.summary} />
+              </li>
+            ) : null;
+          })}
+        </ul>
+      </Band>
+
+      <Band id="guides" tone="tray" title="More guides and templates">
         <ul className="border-t border-neutral-300">
-          {GUIDES.map((guide) => (
+          {GUIDES.filter((guide) => !FEATURED.some((f) => f.slug === guide.slug)).map((guide) => (
             <li key={guide.slug}>
               <PageRow
                 href={`/guides/${guide.slug}`}
