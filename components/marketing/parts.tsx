@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight, ChevronRight, Plus } from "lucide-react";
 
+import { PHOTOS, type Photo } from "@/components/landing/media";
 import { DarkCta } from "@/components/landing/ui";
 import { cn } from "@/components/ui/cn";
 import type { Crumb, Faq } from "@/lib/seo/schema";
@@ -180,6 +181,15 @@ export function Shot({
   );
 }
 
+/** A bench photograph at the top of a page (components/landing/media.ts PHOTOS). Wide, so the page's words stay near the top. */
+export function PagePhoto({ photo, focus = "50% 50%" }: { photo: Photo; focus?: string }) {
+  return (
+    <div className={cn(WRAP, "pb-14 sm:pb-20")}>
+      <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="(min-width: 1280px) 1240px, 100vw" priority className="site-photo" style={{ objectPosition: focus }} />
+    </div>
+  );
+}
+
 /** A plain note for setup requirements and honest limits. */
 export function Note({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -259,7 +269,7 @@ export function Related({ links, title = "Keep reading" }: { links: readonly Rel
 export function ClosingCta({ title, body }: { title: string; body: string }) {
   return (
     <section aria-labelledby="closing-title" className="site-closing">
-      <div className={WRAP}>
+      <div className="site-closing-words">
         <h2 id="closing-title" className="site-h2 max-w-[22ch]">
           {title}
         </h2>
@@ -269,6 +279,7 @@ export function ClosingCta({ title, body }: { title: string; body: string }) {
         </Link>
         <p className="mt-3 text-body">Free during the beta. No credit card.</p>
       </div>
+      <Image src={PHOTOS.handover.src} alt={PHOTOS.handover.alt} width={PHOTOS.handover.width} height={PHOTOS.handover.height} sizes="(min-width: 1024px) 50vw, 100vw" />
     </section>
   );
 }

@@ -14,6 +14,7 @@ import type { SwitcherLocation } from "./location-switcher";
 import { WorkspaceControls } from "./workspace-controls";
 import type { CurrentUser } from "./user-menu";
 import { InstallProvider } from "@/components/pwa/install-provider";
+import { AppMotion } from "@/components/shell/app-motion";
 import { OfflineBar } from "@/components/shell/offline-bar";
 import { MobileNavigation } from "./mobile-navigation";
 import { AppSidebar } from "./app-sidebar";
@@ -123,6 +124,7 @@ export function AppShell({
                 `!`: the gutter rule in globals.css is unlayered, so only an important utility outranks it.
               */}
               <div
+                data-app-bar=""
                 // On a phone, Home's bar is the top of its blue band (app/(app)/counter/page.tsx).
                 data-brand-band={path === "/counter" ? "" : undefined}
                 className={cn(
@@ -134,6 +136,7 @@ export function AppShell({
                 <WorkspaceControls user={user} locations={locations} currentLocationId={currentLocationId} prefs={prefs} onSearch={() => setSearchOpen(true)} />
               </div>
               <OfflineBar />
+              <AppMotion />
               {/* Bottom padding (--rf-dock-space, globals.css) leaves room under the last row and a page's Save button. */}
               <main
                 data-till={till ? "true" : undefined}

@@ -1844,7 +1844,7 @@ function pickupOutcome(status: string, channel: "text" | "email", owner: boolean
   }
   return {
     ok: true,
-    notice: `Marked ready — but the message didn't send (${status.replace(/^failed:\s*/, "").slice(0, 80)}). Give the customer a call.`,
+    notice: `Marked ready — but the message didn't send. Give the customer a call.`,
   };
 }
 

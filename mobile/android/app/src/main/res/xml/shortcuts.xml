@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hold the app icon: the three things a counter does most. Opened by native-bridge.tsx (appUrlOpen). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="new_repair" android:enabled="true" android:icon="@drawable/shortcut_repair" android:shortcutShortLabel="@string/shortcut_new_repair">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.repairshelper.app" android:targetClass="com.repairshelper.app.MainActivity" android:data="https://repairshelper.com/tickets/new" />
+    </shortcut>
+    <shortcut android:shortcutId="new_sale" android:enabled="true" android:icon="@drawable/shortcut_sale" android:shortcutShortLabel="@string/shortcut_new_sale">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.repairshelper.app" android:targetClass="com.repairshelper.app.MainActivity" android:data="https://repairshelper.com/pos" />
+    </shortcut>
+    <shortcut android:shortcutId="ready" android:enabled="true" android:icon="@drawable/shortcut_pickup" android:shortcutShortLabel="@string/shortcut_ready">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.repairshelper.app" android:targetClass="com.repairshelper.app.MainActivity" android:data="https://repairshelper.com/tickets?status=Ready%20for%20Pickup" />
+    </shortcut>
+</shortcuts>

@@ -1,5 +1,5 @@
 import { COMPARE_LINKS } from "@/components/marketing/content/compare";
-import { SHOTS } from "@/components/landing/media";
+import { PHOTOS, SHOTS } from "@/components/landing/media";
 
 /**
  * One repair, start to finish. The home page tells the whole product through
@@ -45,6 +45,32 @@ export const REPAIR_STEPS = [
     body: "Everything ready to go is on one list. Print or send the receipt with the warranty on it, and the parts you used are already taken off your stock.",
     shot: SHOTS.pickup,
     phone: SHOTS.pickupPhone,
+  },
+] as const;
+
+/** The shops it is made for, each with its own page. */
+export const SHOP_KINDS = [
+  { name: "Phone repair", href: "/software/phone-repair-shop-software", photo: PHOTOS.phoneRepair },
+  { name: "Computer repair", href: "/software/computer-repair-shop-software", photo: PHOTOS.laptopRepair },
+  { name: "Game console repair", href: "/software/game-console-repair-software", photo: PHOTOS.consoleRepair },
+  { name: "Electronics repair", href: "/software/electronics-repair-shop-software", photo: PHOTOS.devices },
+] as const;
+
+/** The work around the repair. */
+export const AROUND = [
+  {
+    title: "Take payment without retyping it",
+    body: "The repair is already on the bill. Add a case or a screen guard, then take cash, card or both, and the till works out the change.",
+    link: "How the till works",
+    href: "/features/point-of-sale",
+    photo: PHOTOS.payment,
+  },
+  {
+    title: "Know what is in the drawer",
+    body: "Parts come off your stock as you use them. Low ones line up for reordering, and the order goes to your supplier as a PDF.",
+    link: "How stock works",
+    href: "/features/inventory-management",
+    photo: PHOTOS.parts,
   },
 ] as const;
 

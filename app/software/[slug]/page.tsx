@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { PHOTOS } from "@/components/landing/media";
 import { SOFTWARE_PAGES, softwareBySlug } from "@/components/marketing/content/software";
 import {
   Band,
@@ -9,6 +10,7 @@ import {
   HeroActions,
   Note,
   PageHero,
+  PagePhoto,
   PointGrid,
   Related,
   Shot,
@@ -20,6 +22,13 @@ import { MarketingShell } from "@/components/marketing/shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema, faqSchema } from "@/lib/seo/schema";
+
+const PAGE_PHOTO: Record<string, { photo: (typeof PHOTOS)[keyof typeof PHOTOS]; focus?: string }> = {
+  "phone-repair-shop-software": { photo: PHOTOS.phoneRepair, focus: "50% 45%" },
+  "computer-repair-shop-software": { photo: PHOTOS.laptopRepair, focus: "50% 45%" },
+  "game-console-repair-software": { photo: PHOTOS.consoleRepair, focus: "50% 50%" },
+  "electronics-repair-shop-software": { photo: PHOTOS.boardRepair, focus: "50% 70%" },
+};
 
 export const dynamicParams = false;
 
@@ -55,12 +64,13 @@ export default async function SoftwarePage({ params }: Props) {
         <HeroActions secondary={{ href: "/features", label: "See all features" }} />
       </PageHero>
 
-      <div className="mx-auto w-full max-w-[1184px] px-5 pb-16 sm:px-8">
-        <Shot shot={page.shot} caption={page.shotCaption} priority />
-      </div>
+      <PagePhoto {...(PAGE_PHOTO[page.slug] ?? { photo: PHOTOS.devices })} />
 
       <Band id="day" tone="tray" title={page.dayTitle} intro={<p>{page.dayIntro}</p>}>
         <Steps steps={page.day} />
+        <div className="mt-14">
+          <Shot shot={page.shot} caption={page.shotCaption} />
+        </div>
       </Band>
 
       <Band id="fit" title={page.fitTitle}>

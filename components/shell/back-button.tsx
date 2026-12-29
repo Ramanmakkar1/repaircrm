@@ -50,7 +50,7 @@ export function BackHomeControls({ path }: { path: string }) {
           backIsHome && "sm:hidden",
         )}
       >
-        <Link href={href} aria-label={`Back to ${name}`} data-touch-control>
+        <Link href={href} aria-label={`Back to ${name}`} data-touch-control data-nav-back="">
           <ChevronLeft aria-hidden className="size-6 sm:hidden" />
           <ArrowLeft aria-hidden className="size-5 max-sm:hidden" />
           <span aria-hidden className="min-w-0 truncate sm:hidden">{name}</span>

@@ -291,6 +291,43 @@
  */
 .rf-page-enter, .rf-page-enter > * { scroll-margin-top: 2rem; }
 .rf-page-enter { animation: rf-page-enter 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/*
+ * A phone moves like an app: deeper slides in from the right, Back slides out
+ * to the right, the bottom tabs switch in place (app/(app)/template.tsx). The
+ * top bar and the tabs stay still above the moving screens. From md there is
+ * no slide: the pictures are switched off and the fade above does the work.
+ */
+::view-transition { pointer-events: none; }
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-old(root) { display: none; }
+::view-transition-old(.rf-screen-out) { display: none; }
+::view-transition-new(.rf-screen-in) { animation: none; }
+@media (max-width: 47.99rem) and (prefers-reduced-motion: no-preference) {
+  [data-app-bar] { view-transition-name: rf-bar; }
+  [data-phone-tabs] { view-transition-name: rf-tabs; }
+  ::view-transition-group(rf-bar), ::view-transition-group(rf-tabs) { animation: none; z-index: 10; }
+  ::view-transition-old(rf-bar), ::view-transition-old(rf-tabs) { display: none; }
+  ::view-transition-new(rf-bar), ::view-transition-new(rf-tabs) { animation: none; }
+  @supports (view-transition-class: a) { .rf-page-enter { animation: none; } }
+  html[data-nav="forward"]::view-transition-old(.rf-screen-out) { display: block; --rf-x: -18%; animation: rf-screen-leave 110ms ease-in both; }
+  html[data-nav="forward"]::view-transition-new(.rf-screen-in) { --rf-x: 38%; animation: rf-screen-arrive 260ms cubic-bezier(0.2, 0.8, 0.2, 1) 50ms both; }
+  html[data-nav="back"]::view-transition-old(.rf-screen-out) { display: block; --rf-x: 38%; animation: rf-screen-leave 110ms ease-in both; }
+  html[data-nav="back"]::view-transition-new(.rf-screen-in) { --rf-x: -18%; animation: rf-screen-arrive 260ms cubic-bezier(0.2, 0.8, 0.2, 1) 50ms both; }
+  html[data-nav="tab"]::view-transition-new(.rf-screen-in) { --rf-x: 0; animation: rf-screen-arrive 140ms ease-out both; }
+}
+@keyframes rf-screen-arrive { from { opacity: 0; translate: var(--rf-x) 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes rf-screen-leave { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: var(--rf-x) 0; } }
+
+/*
+ * Inside the installed app, holding a finger on a button, tab, picture or
+ * heading does nothing, as in any app. What people copy (numbers, messages,
+ * fields) can still be selected.
+ */
+html[data-native] { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; overscroll-behavior: none; }
+html[data-native] :is(button, a, nav, label, h1, h2, h3, img, svg, [role="tab"], [data-app-bar], [data-phone-tabs]) { -webkit-user-select: none; user-select: none; }
+html[data-native] img { -webkit-user-drag: none; }
+html[data-native] :is(a[href^="tel:"], a[href^="mailto:"]) { -webkit-user-select: text; user-select: text; }
+
 /* The till is one fixed screen from md (app-shell.tsx `isTillScreen`): the page wrapper fills it so only its lists scroll. */
 @media (min-width: 48rem) {
   main[data-till="true"] .rf-page-enter { height: 100%; }

@@ -1,15 +1,19 @@
-import { SHOTS } from "@/components/landing/media";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+
+import { SHOP_KINDS } from "@/components/landing-home/data";
+import { PHOTOS } from "@/components/landing/media";
 import { FEATURE_PAGES } from "@/components/marketing/content/features";
-import { SOFTWARE_PAGES } from "@/components/marketing/content/software";
 import {
   Band,
   ClosingCta,
   HeroActions,
   PageHero,
+  PagePhoto,
   PageRow,
   PointGrid,
   Related,
-  Shot,
 } from "@/components/marketing/parts";
 import { COMPARE_LINK, DOWNLOAD_LINK, PRICING_LINK } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
@@ -80,12 +84,7 @@ export default function FeaturesIndexPage() {
         <HeroActions secondary={{ href: "/pricing", label: "See pricing" }} />
       </PageHero>
 
-      <div className="mx-auto w-full max-w-[1184px] px-5 pb-16 sm:px-8">
-        <Shot
-          shot={SHOTS.home}
-          caption="The Home screen on a counter tablet, captured from the app with demo data: New repair and New sale, the Needs attention list and the main tools."
-        />
-      </div>
+      <PagePhoto photo={PHOTOS.counter} focus="60% 45%" />
 
       <Band id="main-features" tone="tray" title="The main parts of the app">
         <ul className="border-t border-neutral-300">
@@ -102,10 +101,15 @@ export default function FeaturesIndexPage() {
       </Band>
 
       <Band id="by-shop" tone="tray" title="By type of shop">
-        <ul className="border-t border-neutral-300">
-          {SOFTWARE_PAGES.map((page) => (
-            <li key={page.slug}>
-              <PageRow href={`/software/${page.slug}`} title={page.name} body={page.metaDescription} />
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-5">
+          {SHOP_KINDS.map((kind) => (
+            <li key={kind.href}>
+              <Link href={kind.href} className="group block font-semibold text-neutral-900">
+                <Image src={kind.photo.src} alt="" width={kind.photo.width} height={kind.photo.height} sizes="(min-width: 1024px) 300px, 50vw" className="aspect-square w-full rounded-2xl object-cover" />
+                <span className="flex min-h-12 items-center justify-between gap-2 pt-2 group-hover:text-(--site-accent-ink)">
+                  {kind.name} <ArrowRight size={18} aria-hidden="true" className="shrink-0 text-(--site-accent-ink)" />
+                </span>
+              </Link>
             </li>
           ))}
         </ul>

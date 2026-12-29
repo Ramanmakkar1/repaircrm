@@ -833,7 +833,17 @@ body:has(.site) {
 }
 .site .site-faqs { border-top: 1px solid #cdd4de; }
 
-.site .site-closing { background: #1b46b4; color: #fff; padding-block: clamp(3.5rem, 7vw, 6rem); }
+.site .site-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 20px; }
+@media (min-width: 640px) { .site .site-photo { aspect-ratio: 21 / 9; } }
+/* The same close as the home page: words on the mat, the bag going back over the counter. */
+.site .site-closing { display: grid; background: #1b46b4; color: #fff; }
+.site .site-closing-words { width: min(1240px, 100% - 2.5rem); margin-inline: auto; padding-block: 4rem 3rem; }
+.site .site-closing img { display: block; width: 100%; height: 20rem; object-fit: cover; object-position: 50% 55%; }
+@media (min-width: 1024px) {
+  .site .site-closing { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+  .site .site-closing-words { align-self: center; width: auto; max-width: 36rem; margin-inline: max(1.25rem, (100vw - 1240px) / 2) 3.5rem; }
+  .site .site-closing img { height: 30rem; }
+}
 .site .site-closing-button { display: inline-flex; align-items: center; min-height: 54px; margin-top: 2rem; padding-inline: 1.5rem; border-radius: 6px; background: #f8cf3b; color: #10151f; font-size: 1.0625rem; font-weight: 700; }
 .site .site-closing-button:hover { background: #e6b91c; }
 .site .site-closing a:focus-visible { outline-color: #fff; }

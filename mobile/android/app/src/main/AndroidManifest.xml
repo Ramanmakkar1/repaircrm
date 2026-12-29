@@ -19,6 +19,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
             <!-- Brings the app back after Google sign-in in the browser tab
                  (lib/google/native-handoff.ts in the web app). -->
             <intent-filter>

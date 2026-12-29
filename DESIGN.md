@@ -15,6 +15,7 @@ These are the values in `app/globals.css` today; the code is the source of truth
 - **One blue, the brand's.** `--brand` `#1b46b4`: small links and icons (`--accent-soft-foreground`, 7.3:1 on `--accent-soft`), focus rings, progress lines, the active phone tab (`--brand-ink`, `#8fb0ff` in dark) and the flat band at the top of the phone Home. Never a button in the app.
 - **Type.** Archivo, the brand face, for everything (`--font-sans`), with the device's own face behind it. Figures that line up use `.rf-num` or a table (tabular figures).
 - **Icons.** Lucide only, one weight, set once in `globals.css`. An icon stands plain beside its words: no tinted square round it. 20px in rows and buttons, 24px in the phone's bars, 28px in an empty state.
+- **It moves like an app.** On a phone a deeper screen slides in, Back slides out, and the tabs switch in place while the bars stay still (`components/shell/app-motion.tsx`, `rf-screen-*` in `globals.css`); pulling down refreshes the installed app. No slide from 768px or with reduced motion.
 - **The phone is an app.** White surfaces on a soft cool grey (`#f2f4f7`); a top bar of plain icons with the shop's name and branch, or a chevron and the name of where Back goes; a tab bar whose current tab is a filled icon with brand-blue words. Home opens on the blue band: the greeting and today's money (owner and front desk only), then New repair and New sale, Needs you as a list, and the picture boxes. In the app shell the phone's own status bar takes the colour of whatever is at the top (`components/native/top-bar.ts`). Tablet and desktop stay white beside the grey rail.
 - **A phone's first screen is content.** The title and its button share one row (the button says one word there: Add, New, Book), then search, then the views, and the rows start under them. Related screens fold into one "..." beside it. A record's other actions are one panel of icon-over-word tiles, four at most and More, the same on every record. The next step is one solid black button resting on the tab bar; it never covers what is above it, messages rise over it, and with the keyboard up the tab bar steps aside for it.
 - **Say it once.** No "Normal priority", no "$450.00" over "$450.00 due", no helper line that repeats the title, no lone dash: a missing value is words ("Not set", "None yet"). Ages are words too ("3 months ago", never "3mo"). A report with nothing in it is one line, not an empty chart box.
@@ -29,12 +30,14 @@ These are the values in `app/globals.css` today; the code is the source of truth
 
 The look comes from the shop itself, not from software marketing.
 
-- **Bench-mat blue** `#1b46b4` (`--mat`): the hero and closing band as flat, solid colour, and links. White on it is 8:1.
+- **Bench-mat blue** `#1b46b4` (`--mat`): the closing band as flat, solid colour, links, and the mat in every photograph. White on it is 8:1.
 - **Claim-tag yellow** `#f8cf3b` (`--tag`): only the claim tag and the button that starts a shop. Never decoration.
 - **Ink** `#10151f`, white, and one cool grey `#f3f5f8`. The header is white with an ink button, the footer is ink.
 - **Type.** Archivo for everything, a sign and label face. Headlines use weight 750 at 108% width. One family, no second display font.
-- **Pictures are the product.** Real screens from the demo shop (`public/marketing/screens`), with the phone's own capture on phones. Re-capture them when a screen changes, and move them to a new folder name because `/marketing/*` is cached for a year.
-- **Signature.** The home page follows one repair from check-in to pickup. Its yellow claim tag stays beside the story on wide screens and is ticked as each step passes.
+- **Photographs of the bench.** One set in one light (`public/marketing/photos`, listed in `components/landing/media.ts` as `PHOTOS`): white counter, blue mat, yellow tag, hands and no faces, no brands, no readable words. They were made with an image generator, so never caption one as a real shop, customer or member of staff. A new one uses the same art direction. The tablet in the hero shows the real Home screen.
+- **Screens are real.** Captures of the demo shop (`public/marketing/screens` for the tablet, `public/marketing/phone` for the phone), one at a time. Re-capture them when a screen changes, and move them to a new folder name because `/marketing/*` is cached for a year.
+- **One idea to a section.** A short headline, one or two sentences, one picture, one link. White space does the separating; white and the cool grey alternate.
+- **Signature.** The home page follows one repair from check-in to pickup. Its yellow claim tag is the control: its tick list picks the step, and that step's screen is beside it.
 - **Lists of pages are rows, not card grids.** Page tops are a headline on the left and the explanation on the right.
 
 Not used: gradients, glows, glass, floating or 3D objects, small capital labels above headings, numbered section labels, icon-in-a-box card grids, invented numbers, reviews or logos. Competitor prices come from `components/marketing/content/compare.ts` and carry the date they were checked.

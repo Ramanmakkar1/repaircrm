@@ -2,21 +2,21 @@ import "./landing.css";
 
 import Image from "next/image";
 import Link from "next/link";
-import { Check, Minus } from "lucide-react";
+import { ArrowRight, Check, Minus } from "lucide-react";
 
 import { siteFont } from "@/components/landing/fonts";
 import { SiteFooter } from "@/components/landing/footer";
 import { Navbar } from "@/components/landing/hero/navbar";
-import { SHOTS } from "@/components/landing/media";
-import { ASSISTANT_EXAMPLES, FAQ_ITEMS, PRICE_CHECKED, PRICE_ROWS, ROLE_ROWS } from "./data";
+import { PHOTOS } from "@/components/landing/media";
+import { AROUND, ASSISTANT_EXAMPLES, FAQ_ITEMS, PRICE_CHECKED, PRICE_ROWS, ROLE_ROWS, SHOP_KINDS } from "./data";
 import { RepairStory } from "./repair-story";
-import { ScreenPicture } from "./screen-picture";
 import { SignupForm } from "./signup-form";
 
 /**
- * The public home page. Its look comes from the shop itself: the blue of an
- * anti-static bench mat, and the yellow of a claim tag, which is used only for
- * the tag and for the one button that starts a shop.
+ * The public home page. Its look comes from the shop itself: photographs of
+ * the bench, the blue of its mat, and the yellow of a claim tag, which is used
+ * only for the tag and for the one button that starts a shop. One idea to a
+ * section, few words, and one real screen at a time.
  */
 export function LandingHome({ year }: { year: number }) {
   return (
@@ -29,30 +29,58 @@ export function LandingHome({ year }: { year: number }) {
       </header>
       <main id="main">
         <section id="top" className="hm-hero" aria-labelledby="hero-title">
+          <div className="hm-hero-words">
+            <h1 id="hero-title">Repair shop software that keeps up with the counter</h1>
+            <p>Check a device in, quote it, fix it, take the payment and hand it back. The whole job stays on one ticket.</p>
+            <SignupForm id="hero-email" note="Free during the beta. No credit card." />
+            <Link href="/demo" className="hm-hero-demo">
+              Or try the live demo
+            </Link>
+          </div>
+          <Image className="hm-hero-photo" src={PHOTOS.counter.src} alt={PHOTOS.counter.alt} width={PHOTOS.counter.width} height={PHOTOS.counter.height} sizes="(min-width: 1024px) 1100px, 100vw" priority />
+        </section>
+
+        <section id="shops" className="hm-section" aria-labelledby="shops-title">
           <div className="hm-wrap">
-            <div className="hm-hero-words">
-              <h1 id="hero-title">Repair shop software that keeps up with the counter</h1>
-              <p>
-                Check a device in, quote it, order the part, take the payment and hand it back. The whole job stays on
-                one ticket, from a tablet your staff can use on day one.
-              </p>
-              <SignupForm id="hero-email" note="Free during the beta. No credit card." />
-              <Link href="/demo" className="hm-hero-demo">
-                Or try the live demo without signing up
-              </Link>
-            </div>
-<ScreenPicture className="hm-hero-shot" tablet={SHOTS.home} phone={SHOTS.homePhone} sizes="(min-width: 1024px) 900px, 100vw" priority />
+            <h2 id="shops-title">Made for the bench you work at</h2>
+            <ul className="hm-kinds">
+              {SHOP_KINDS.map((kind) => (
+                <li key={kind.href}>
+                  <Link href={kind.href} className="hm-kind">
+                    <Image src={kind.photo.src} alt="" width={kind.photo.width} height={kind.photo.height} sizes="(min-width: 1024px) 300px, 50vw" />
+                    <span>
+                      {kind.name} <ArrowRight size={18} aria-hidden="true" />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
-        <section id="explorer" className="hm-section" aria-labelledby="story-title">
+        <section id="explorer" className="hm-section hm-grey" aria-labelledby="story-title">
           <div className="hm-wrap">
             <div className="hm-head">
               <h2 id="story-title">Follow one repair through your shop</h2>
-              <p>These are the real screens, with a demo shop’s records.</p>
+              <p>Tap a step on the tag. These are the real screens, with a demo shop’s records.</p>
             </div>
             <span id="customer-screens" />
             <RepairStory />
+          </div>
+        </section>
+
+        <section id="around" className="hm-section" aria-label="Payments and stock">
+          <div className="hm-wrap hm-around">
+            {AROUND.map((item) => (
+              <article key={item.href}>
+                <Image src={item.photo.src} alt={item.photo.alt} width={item.photo.width} height={item.photo.height} sizes="(min-width: 1024px) 720px, 100vw" />
+                <div>
+                  <h2>{item.title}</h2>
+                  <p>{item.body}</p>
+                  <Link href={item.href}>{item.link}</Link>
+                </div>
+              </article>
+            ))}
           </div>
         </section>
 
@@ -95,7 +123,7 @@ export function LandingHome({ year }: { year: number }) {
 
         <section id="assistant" className="hm-section" aria-labelledby="assistant-title">
           <div className="hm-wrap hm-assistant">
-            <Image src={SHOTS.assistant.src} alt={SHOTS.assistant.alt} width={2048} height={1536} sizes="(min-width: 1024px) 640px, 100vw" />
+            <Image src={PHOTOS.boardRepair.src} alt={PHOTOS.boardRepair.alt} width={PHOTOS.boardRepair.width} height={PHOTOS.boardRepair.height} sizes="(min-width: 1024px) 720px, 100vw" />
             <div className="hm-head">
               <h2 id="assistant-title">Ask out loud when your hands are full</h2>
               <ul className="hm-asks">
@@ -178,10 +206,11 @@ export function LandingHome({ year }: { year: number }) {
         </section>
 
         <section className="hm-close" aria-labelledby="close-title">
-          <div className="hm-wrap">
+          <div className="hm-close-words">
             <h2 id="close-title">Book in your next repair with it</h2>
             <SignupForm id="close-email" note="Free during the beta. No credit card." />
           </div>
+          <Image src={PHOTOS.handover.src} alt={PHOTOS.handover.alt} width={PHOTOS.handover.width} height={PHOTOS.handover.height} sizes="(min-width: 1024px) 50vw, 100vw" />
         </section>
       </main>
       <SiteFooter year={year} />
