@@ -75,25 +75,27 @@ export default async function CounterPage({ searchParams }: { searchParams: Prom
   const initial = asHomeTab(params.tab) ?? asHomeTab(jar.get(HOME_TAB_COOKIE)?.value) ?? "counter";
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 pb-4">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 pb-4 md:gap-6">
+      {/*
+        The top of Home is brand blue at every size. On a phone it is a band flush with the bar above it, and the two
+        jobs sit under it; from md it is one panel that holds the greeting, the two jobs and today's money.
+      */}
+      <div data-home-top="" className="flex flex-col gap-4 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] md:items-center md:gap-x-8 md:gap-y-5 md:rounded-2xl md:p-6">
+        <div data-brand-band="" className="rf-bleed flex flex-col gap-3 max-md:-mt-3.5 max-md:pb-3 max-md:pt-2 sm:max-md:-mt-4">
+          <h1 className="text-title font-semibold md:text-[2rem] md:font-bold md:leading-tight md:tracking-tight">{firstName ? `Hello, ${firstName}` : "Your shop"}</h1>
+          <div className="md:hidden">
+            <TodayBand />
+          </div>
+        </div>
+        <StartButtons canSell={canSeeMoney(role)} />
+        <TodayStrip className="max-md:hidden md:col-span-2 md:rounded-none md:border-0 md:border-t md:bg-transparent md:p-0 md:pt-3" />
+      </div>
       <div className="grid gap-5 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[19rem_minmax(0,1fr)]">
         <aside className="flex min-w-0 flex-col gap-4">
-          {/* On a phone the greeting and today's money are one blue band, flush with the bar above it. */}
-          <div data-brand-band="" className="rf-bleed flex flex-col gap-3 max-md:-mt-3.5 max-md:pb-3 max-md:pt-2 sm:max-md:-mt-4">
-            <div>
-              <h1 className="text-title font-semibold">{firstName ? `Hello, ${firstName}` : "Your shop"}</h1>
-              <p className="text-base text-muted-foreground max-md:hidden">Tap a box to get started.</p>
-            </div>
-            <div className="md:hidden">
-              <TodayBand />
-            </div>
-          </div>
-          <StartButtons canSell={canSeeMoney(role)} />
           {/* Ready, replies, overdue, new enquiries, unpaid, low stock: one list for Home, the bell and the tab bar. */}
           <AttentionList items={attentionItems(counts, role)} />
         </aside>
         <div className="flex min-w-0 flex-col gap-4">
-          <TodayStrip className="max-md:hidden" />
           <HomeTabs tabs={tabs} initial={initial} />
         </div>
       </div>

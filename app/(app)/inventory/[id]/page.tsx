@@ -200,7 +200,7 @@ export default async function ProductPage({
           />
         )}
 
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:rounded-2xl sm:border sm:border-border sm:bg-surface sm:p-5 sm:shadow-xs">
           <div className="flex min-w-0 items-center gap-4">
             <ProductImage
               productId={product.id}

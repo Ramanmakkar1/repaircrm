@@ -194,16 +194,39 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rf-photo-tile { background: #c9d0da; } }
 
 /*
- * The phone (under `md`). Shipped phone apps put white surfaces on a soft cool
- * grey; the tablet and the desktop keep the white page beside the grey rail.
+ * White cards on a soft cool grey, on every size of screen.
  * Set as tokens on the shell, so every screen inherits it, and dialogs (which
  * are portalled out of the shell) stay white.
  */
+[data-app-shell] { --background: #f2f4f7; }
+[data-app-shell] main { --surface-hover: #e9edf2; }
+:root[data-theme="dark"] [data-app-shell] { --background: #0a0b0d; }
+:root[data-theme="dark"] [data-app-shell] main { --surface-hover: #1e2128; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) [data-app-shell] { --background: #0a0b0d; }
+  :root:not([data-theme="light"]) [data-app-shell] main { --surface-hover: #1e2128; }
+}
+/* From md the same blue is one panel at the top of Home: the greeting, the two jobs, today's money. */
+@media (min-width: 48rem) {
+  [data-home-top] {
+    --foreground: #ffffff;
+    --muted-foreground: #dbe5fd;
+    --faint-foreground: #dbe5fd;
+    --background: #1b46b4;
+    --surface: rgb(255 255 255 / 0.1);
+    --surface-hover: rgb(255 255 255 / 0.18);
+    --accent: #ffffff;
+    --accent-hover: #edf2fd;
+    --accent-foreground: #1b46b4;
+    --accent-soft-foreground: #ffffff;
+    --border: rgb(255 255 255 / 0.24);
+    --border-strong: rgb(255 255 255 / 0.45);
+    --ring: #ffffff;
+    background: var(--brand);
+    color: #ffffff;
+  }
+}
 @media (max-width: 47.99rem) {
-  [data-app-shell] { --background: #f2f4f7; }
-  [data-app-shell] main { --surface-hover: #e9edf2; }
-  :root[data-theme="dark"] [data-app-shell] { --background: #0a0b0d; }
-  :root[data-theme="dark"] [data-app-shell] main { --surface-hover: #1e2128; }
   /* Home's blue top: the bar and the band under it are one flat colour, and what sits on it is white. */
   [data-brand-band] {
     --foreground: #ffffff;
@@ -220,10 +243,6 @@
     background: var(--brand);
     color: #ffffff;
   }
-}
-@media (max-width: 47.99rem) and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) [data-app-shell] { --background: #0a0b0d; }
-  :root:not([data-theme="light"]) [data-app-shell] main { --surface-hover: #1e2128; }
 }
 /* Out to the screen's edges from inside the page gutter. */
 @media (max-width: 47.99rem) {
@@ -441,9 +460,9 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
  * the homepage has its own --lp-* set in components/landing-home/landing.css,
  * kept in step with these values)
  * ------------------------
- * White and neutral palette with a solid black action accent (--accent
- * #111111: the one primary button, the active tab),
- * a darker blue only for small accent text (--accent-soft-foreground) and
+ * White and neutral palette with one action colour, the brand blue (--accent
+ * #1b46b4: the one primary button and the choice made in a form),
+ * the same blue for small accent text (--accent-soft-foreground) and
  * focus rings, and six semantic status colors used consistently across the
  * app. Every small-text foreground below is at least 4.5:1 on the surface it
  * sits on (WCAG AA at 12-13px) in light and dark:
@@ -454,8 +473,8 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
  *   resolved    → green    (done, closed out)
  *   overdue     → red      (stale / past due — needs attention)
  *
- * The canvas and every panel are #ffffff; the rail is a cool grey a step off
- * it. Definition comes from hairlines and spacing; shadows are for what floats. Nothing in the palette carries a warm cast. (Restored from the
+ * In the app the canvas is a soft cool grey and panels, cards and the rail are
+ * white on it. Definition comes from that step, hairlines and spacing; shadows are for what floats. Nothing in the palette carries a warm cast. (Restored from the
  * pre-2026-11-29 design; DESIGN.md documents it.)
  *
  * Raw values live on :root / dark media query. The @theme inline block below
@@ -468,14 +487,14 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
   --background: #ffffff; /* app canvas */
   --sidebar-bg: #f6f7f9; /* the rail: the one second neutral layer */
   /* The rail: a cool grey a step off the white canvas. The active row is a darker tint with strong ink, never the black accent. */
-  --rail-bg: #f6f7f9;
-  --rail-hover: #eceff3;
-  --rail-active: #e2e6ec;
+  --rail-bg: #ffffff;
+  --rail-hover: #f1f4f8;
+  --rail-active: #e4ebfa; /* a tint of the brand blue */
   --rail-foreground: #52565d; /* 6.8:1 on the rail */
   --rail-foreground-strong: #111214; /* 14.9:1 on the active tint */
   --rail-brand: #1b46b4; /* the wordmark blue "helper" */
 
-  /* The brand blue: the phone Home band, the active phone tab, progress lines and small links. Never a button. */
+  /* The brand blue: the phone Home band, the active phone tab, progress lines and small links. The same value as --accent. */
   --brand: #1b46b4; /* white text on it 8.2:1 */
   --brand-ink: #1b46b4;
   --surface: #ffffff; /* cards, topbar, popovers */
@@ -493,12 +512,12 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
   --faint-foreground: #62676f; /* 5.7:1 on white, 4.8:1 on the phone's grey: AA at 12px */
 
   /*
-   * Primary actions and the active page use solid black for a clear,
-   * predictable hierarchy. Status colors remain distinct so the repair board
+   * The one primary action on a screen is solid brand blue, the same blue as
+   * the website, the phone's top and its current tab. Status colors remain distinct so the repair board
    * still communicates urgency at a glance.
    */
-  --accent: #111111; /* white text on it: 18.9:1 */
-  --accent-hover: #333333;
+  --accent: #1b46b4; /* the brand blue; white text on it: 8.2:1 */
+  --accent-hover: #15378f;
   --accent-foreground: #ffffff;
   --accent-soft: #edf2fd;
   --accent-soft-foreground: #1b46b4; /* 7.3:1 on accent-soft */
@@ -572,11 +591,11 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
    */
   --radius-xs: 0.1875rem; /* 3px  */
   --radius-sm: 0.25rem; /*    4px  */
-  --radius-md: 0.375rem; /*   6px  — buttons, inputs, badges */
-  --radius-lg: 0.5rem; /*     8px  — cards, tables, panels */
-  --radius-xl: 0.5rem; /*     8px  */
-  --radius-2xl: 0.75rem; /*  12px  — dialogs, picture tiles: the largest shape */
-  --radius-3xl: 0.75rem; /*  12px  */
+  --radius-md: 0.625rem; /*  10px  — buttons, inputs, badges */
+  --radius-lg: 0.75rem; /*   12px  — cards, tables, panels */
+  --radius-xl: 0.875rem; /*  14px  — picture tiles */
+  --radius-2xl: 1rem; /*     16px  — dialogs and Home's top: the largest shape */
+  --radius-3xl: 1rem; /*     16px  */
 
   /*
    * One type scale. Use these instead of text-[15px] and friends:
@@ -718,9 +737,9 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
     --muted-foreground: #a4a7ad; /* 8.4:1 on surface */
     --faint-foreground: #858a92; /* 5.9:1 on surface */
 
-    --accent: #f1f2f3;
-    --accent-hover: #d9dbde;
-    --accent-foreground: #111214;
+    --accent: #3564dc; /* white text on it: 5.2:1 */
+    --accent-hover: #2a55c6;
+    --accent-foreground: #ffffff;
     --accent-soft: #292c31;
     --accent-soft-foreground: #f1f2f3;
 
@@ -786,9 +805,9 @@ html [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:hover [data-c
   --muted-foreground: #a4a7ad; /* 8.4:1 on surface */
   --faint-foreground: #858a92; /* 5.9:1 on surface */
 
-  --accent: #f1f2f3;
-  --accent-hover: #d9dbde;
-  --accent-foreground: #111214;
+  --accent: #3564dc;
+  --accent-hover: #2a55c6;
+  --accent-foreground: #ffffff;
   --accent-soft: #292c31;
   --accent-soft-foreground: #f1f2f3;
 

@@ -59,7 +59,7 @@ export function groupTiles(
 export function StockGroupTiles({ tiles, current = null }: { tiles: GroupTile[]; current?: string | null }) {
   return (
     <section aria-label="Inventory groups">
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-6">
         {tiles.map((tile) => {
           const isCurrent = tile.key === current;
           return (
@@ -70,10 +70,9 @@ export function StockGroupTiles({ tiles, current = null }: { tiles: GroupTile[];
                 detail={tile.detail}
                 photo={tile.photo}
                 className={isCurrent ? "border-accent bg-accent-soft" : undefined}
-                // The pill takes the chevron's place: one trailing element, and the detail keeps its width.
                 trailing={
                   isCurrent ? (
-                    // Just the word: the outline and tint already mark it, and a narrow tile keeps its detail line.
+                    // Just the word: the outline and tint already mark it.
                     <span className="inline-flex items-center rounded-full bg-accent px-2 py-0.5 text-[11.5px] font-semibold text-accent-foreground">
                       Current
                     </span>

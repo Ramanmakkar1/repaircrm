@@ -261,7 +261,7 @@ describe("Repairs board (the default view)", () => {
 
   it("opens on four fixed columns, each counted once in its header, with no list tabs, and New repair in the title row on a phone only", async () => {
     const html = await render();
-    const columns = [...html.matchAll(/<h2 id="board-[a-z-]+"[^>]*><span[^>]*>([^<]+)<\/span><span[^>]*>(\d+)<\/span><\/h2>/g)].map((match) => [match[1], match[2]]);
+    const columns = [...html.matchAll(/<h2 id="board-[a-z-]+"[^>]*><span[^>]*><span aria-hidden="true"[^>]*><\/span><span[^>]*>([^<]+)<\/span><\/span><span[^>]*>(\d+)<\/span><\/h2>/g)].map((match) => [match[1], match[2]]);
     expect(columns).toEqual([
       ["Checked in", "2"],
       ["In progress", "1"],

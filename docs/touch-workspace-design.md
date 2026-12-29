@@ -43,7 +43,7 @@ Phones have a compact header and persistent Home, Repairs, Sales (Customers for
 technicians), Stock and Assistant navigation. The header and navigation remain
 visible while the page scrolls. Safe-area spacing supports installed use. Action
 dialogs become full-width bottom sheets. Controls target 48px; inputs use 16px
-text. Surfaces stay white, with black primary actions and blue navigation accents.
+text. Surfaces stay white, with one blue primary action.
 Easy-mode list tables become labelled cards on phones, keeping balances, statuses,
 quantities and actions visible. Desktop lists retain their table layout.
 

@@ -105,7 +105,7 @@ export function WarrantiesCard({
                 <Td>
                   <Link
                     href={`/invoices/${row.invoiceId}`}
-                    className="font-semibold tabular-nums text-accent hover:underline"
+                    className="font-semibold tabular-nums text-accent-soft-foreground hover:underline"
                   >
                     #{row.invoiceNumber}
                   </Link>

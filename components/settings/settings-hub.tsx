@@ -56,7 +56,7 @@ export function SettingsHub({
                 scroll={false}
                 data-hub-tile={panel.value}
                 icon={panel.icon}
-                visual={panel.value === "profile" && me ? <InitialsVisual name={me} className="size-7 text-[11px]" /> : undefined}
+                visual={panel.value === "profile" && me ? <InitialsVisual name={me} className="size-10" /> : undefined}
                 title={panel.label}
                 detail={line?.detail ?? panel.blurb}
                 trailing={line?.state ? <StatusPill tone={line.state.tone} label={line.state.label} /> : undefined}

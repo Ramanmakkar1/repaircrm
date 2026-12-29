@@ -74,7 +74,7 @@ describe("public search metadata", () => {
     const disallow = (Array.isArray(rules.rules) ? rules.rules[0] : rules.rules).disallow as string[];
     expect(disallow).toContain("/api/");
     // Public pages, their images and opted-in shop pages must stay crawlable.
-    for (const open of ["/pricing", "/features", "/s/", "/marketing/screens/", "/shop-logo/", "/login", "/signup"])
+    for (const open of ["/pricing", "/features", "/s/", "/marketing/app/", "/shop-logo/", "/login", "/signup"])
       expect(disallow.some((rule) => !rule.endsWith("$") && open.startsWith(rule))).toBe(false);
   });
 });

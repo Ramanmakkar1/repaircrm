@@ -405,7 +405,7 @@ export default async function CampaignDetailPage({
                       <Td>
                         <Link
                           href={`/customers/${send.customer.id}`}
-                          className="font-semibold text-foreground transition-colors hover:text-accent"
+                          className="font-semibold text-foreground transition-colors hover:text-accent-soft-foreground"
                         >
                           {customerLabel(send.customer)}
                         </Link>
@@ -414,7 +414,7 @@ export default async function CampaignDetailPage({
                         {send.ticket ? (
                           <Link
                             href={`/tickets/${send.ticket.id}`}
-                            className="inline-flex items-center gap-1 font-semibold tabular-nums text-foreground transition-colors hover:text-accent"
+                            className="inline-flex items-center gap-1 font-semibold tabular-nums text-foreground transition-colors hover:text-accent-soft-foreground"
                           >
                             <ICONS.serial className="size-3.5 text-faint-foreground" />
                             {send.ticket.number}
@@ -422,7 +422,7 @@ export default async function CampaignDetailPage({
                         ) : send.invoice ? (
                           <Link
                             href={`/invoices/${send.invoice.id}`}
-                            className="inline-flex items-center gap-1 font-semibold tabular-nums text-foreground transition-colors hover:text-accent"
+                            className="inline-flex items-center gap-1 font-semibold tabular-nums text-foreground transition-colors hover:text-accent-soft-foreground"
                           >
                             <ICONS.serial className="size-3.5 text-faint-foreground" />
                             {send.invoice.number}

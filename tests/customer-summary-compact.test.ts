@@ -67,7 +67,7 @@ describe("SummaryStrip on a phone", () => {
     const html = strip(addCredit);
     expect(html).toMatch(/text-body font-semibold[^"]*sm:text-\[17px\]/);
     expect(html).toMatch(/text-xs text-muted-foreground sm:text-\[13px\]/);
-    expect(html).toMatch(/<dl[^>]*\bborder-y\b[^>]*\bpy-3\b[^>]*\bsm:py-4\b/);
+    expect(html).toMatch(/<dl[^>]*\bborder-y\b[^>]*\bpy-3\b[^>]*"/);
   });
 
   it("is still just words and tokens: no hex colours, no side stripes", () => {

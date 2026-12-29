@@ -453,7 +453,7 @@ function UsageCard({ appUrl }: { appUrl: string }) {
           The full endpoint list is served as JSON from{" "}
           <a
             href={`${base}/api/v1`}
-            className="font-semibold text-accent hover:underline"
+            className="font-semibold text-accent-soft-foreground hover:underline"
           >
             {base}/api/v1
           </a>

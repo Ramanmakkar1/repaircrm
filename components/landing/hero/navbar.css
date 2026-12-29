@@ -10,8 +10,8 @@
   --nav-accent: #1b46b4;
   --nav-bg: #ffffff;
   --nav-line: transparent;
-  --nav-cta: #10151f;
-  --nav-cta-hover: #2b3445;
+  --nav-cta: #1b46b4;
+  --nav-cta-hover: #15378f;
   --nav-cta-ink: #ffffff;
   font-family: var(--site-font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
   /* Clear of the notch and rounded corners in the phone apps and the installed web app. */
@@ -31,7 +31,7 @@
 .site-nav-link[aria-current="page"], .site-nav-panel-link[aria-current="page"] { color: var(--nav-accent); font-weight: 700; }
 .site-nav-signin { font-weight: 650; color: var(--nav-ink); }
 .site-nav-cta {
-  display: inline-flex; align-items: center; min-height: 44px; padding-inline: 1.1rem; border-radius: 6px;
+  display: inline-flex; align-items: center; min-height: 44px; padding-inline: 1.1rem; border-radius: 10px;
   background: var(--nav-cta); color: var(--nav-cta-ink); font-size: 0.9375rem; font-weight: 700; white-space: nowrap;
   transition: background-color 150ms ease-out;
 }
@@ -52,12 +52,12 @@
 
 /* The sign-in family follows the visitor's light or dark setting. */
 :root[data-theme="dark"] .public-site .site-nav-bar {
-  --nav-ink: #f2f4f8; --nav-muted: #c3cad6; --nav-hover: #1e2128; --nav-accent: #8fb0ff; --nav-bg: #101216; --nav-cta: #f2f4f8; --nav-cta-hover: #d9dde5; --nav-cta-ink: #10151f;
+  --nav-ink: #f2f4f8; --nav-muted: #c3cad6; --nav-hover: #1e2128; --nav-accent: #8fb0ff; --nav-bg: #101216; --nav-cta: #3564dc; --nav-cta-hover: #2a55c6; --nav-cta-ink: #ffffff;
 }
 :root[data-theme="dark"] .public-site .site-nav-wordmark-accent { color: #8fb0ff; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .public-site .site-nav-bar {
-    --nav-ink: #f2f4f8; --nav-muted: #c3cad6; --nav-hover: #1e2128; --nav-accent: #8fb0ff; --nav-bg: #101216; --nav-cta: #f2f4f8; --nav-cta-hover: #d9dde5; --nav-cta-ink: #10151f;
+    --nav-ink: #f2f4f8; --nav-muted: #c3cad6; --nav-hover: #1e2128; --nav-accent: #8fb0ff; --nav-bg: #101216; --nav-cta: #3564dc; --nav-cta-hover: #2a55c6; --nav-cta-ink: #ffffff;
   }
   :root:not([data-theme="light"]) .public-site .site-nav-wordmark-accent { color: #8fb0ff; }
 }

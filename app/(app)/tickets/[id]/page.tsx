@@ -833,9 +833,8 @@ export default async function TicketDetailPage({
           {...job.provider}
         >
           <JobScreen
+            notice={handoff}
             header={
-              <>
-              {handoff}
               <JobHeader
                 // No "Repairs" link here: the shell's Back is the one way back.
                 number={ticket.number}
@@ -863,7 +862,6 @@ export default async function TicketDetailPage({
                 extras={warrantyPill}
                 more={moreActions(!showsInvoiceButton)}
               />
-              </>
             }
             steps={<StatusSteps statuses={statuses} visited={visitedStatuses} />}
             side={

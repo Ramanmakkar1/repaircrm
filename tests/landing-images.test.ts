@@ -47,7 +47,7 @@ describe("website images", () => {
         expect(existsSync(onDisk(src)), `${src} is missing from public/`).toBe(true);
       }
     }
-    expect(sources.some((s) => s.startsWith("/marketing/screens/"))).toBe(true);
+    expect(sources.some((s) => s.startsWith("/marketing/app/"))).toBe(true);
   });
 
   it("never shows a screenshot of the old app", () => {
@@ -73,8 +73,8 @@ describe("website images", () => {
   });
 });
 
-describe("app screenshots in public/marketing/screens", () => {
-  const dir = join(publicDir, "marketing/screens");
+describe("app screenshots in public/marketing/app", () => {
+  const dir = join(publicDir, "marketing/app");
   const files = readdirSync(dir).filter((f) => f.endsWith(".webp"));
 
   it("are WebP files of 220 KB or less", () => {

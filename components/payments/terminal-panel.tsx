@@ -189,7 +189,7 @@ function StepIcon({ step }: { step: TerminalStep }) {
     );
   }
   return (
-    <span className="flex size-14 items-center justify-center rounded-full bg-surface text-accent">
+    <span className="flex size-14 items-center justify-center rounded-full bg-surface text-accent-soft-foreground">
       <Loader2 className="size-7 animate-spin" strokeWidth={2.25} />
     </span>
   );

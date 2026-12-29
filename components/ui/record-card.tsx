@@ -157,13 +157,29 @@ function ArtGlyph({ art }: { art: ArtKey }) {
   return <Icon className="size-1/2" strokeWidth={1.7} />;
 }
 
-/** Initials in a quiet neutral circle: the picture for a person or a business. */
+/** Five calm tints (the status tints, which are AA in light and dark). Red is left out: it means late. */
+const PERSON_TINT = [
+  "bg-status-new-bg text-status-new-fg",
+  "bg-status-ready-bg text-status-ready-fg",
+  "bg-status-waiting-bg text-status-waiting-fg",
+  "bg-status-in-progress-bg text-status-in-progress-fg",
+  "bg-status-resolved-bg text-status-resolved-fg",
+];
+
+/** The same person is the same tint everywhere, so a list can be scanned. */
+export function personTint(name: string): string {
+  let sum = 0;
+  for (const letter of name.trim().toLowerCase()) sum = (sum * 31 + letter.codePointAt(0)!) % 9973;
+  return PERSON_TINT[sum % PERSON_TINT.length];
+}
+
+/** Initials in a softly tinted circle: the picture for a person or a business. The tint only tells people apart; it has no meaning. */
 export function InitialsVisual({ name, className }: { name: string; className?: string }) {
   const initials = nameInitials(name);
   return (
     <span
       aria-hidden
-      className={cn("flex size-10 items-center justify-center rounded-full bg-avatar text-[13px] font-semibold text-muted-foreground", className)}
+      className={cn("flex size-10 items-center justify-center rounded-full text-[13px] font-semibold", personTint(name), className)}
     >
       {initials}
     </span>

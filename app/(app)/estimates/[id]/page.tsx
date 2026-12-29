@@ -45,7 +45,6 @@ import {
   FactList,
   LineList,
   Section,
-  TotalsBlock,
   type TotalRow,
 } from "@/components/billing/bill-lines";
 import { EstimateActionMenu } from "@/components/billing/estimate-action-menu";
@@ -569,11 +568,10 @@ export default async function EstimateDetailPage({
               }
             />
           ) : (
-            <LineList lines={estimate.lines} />
+            <LineList lines={estimate.lines} totals={totalRows} />
           )}
         </Section>
 
-        {estimate.lines.length > 0 ? <TotalsBlock rows={totalRows} /> : null}
 
         {/* What this quote turned into. A quote can be billed more than once (a
             deposit, then the balance), so the question is which invoice, in
@@ -975,7 +973,7 @@ export default async function EstimateDetailPage({
                 {estimate.customer.email ? (
                   <a
                     href={`mailto:${estimate.customer.email}`}
-                    className="text-accent hover:underline"
+                    className="text-accent-soft-foreground hover:underline"
                   >
                     {estimate.customer.email}
                   </a>

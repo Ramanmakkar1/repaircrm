@@ -152,8 +152,9 @@ describe("stock group boxes", () => {
     expect(markup).toContain('href="/inventory?group=batteries"');
     expect(markup).toContain("Batteries");
     expect(markup).toContain("14 in stock · 1 item");
-    // Compact cards: about 72px tall from `sm`.
-    expect(markup).toContain("sm:min-h-[72px]");
+    // The photo above the name at every size, and no count cut short.
+    expect(markup).toContain("aspect-[16/10]");
+    expect(markup).not.toContain("line-clamp-1");
   });
 });
 

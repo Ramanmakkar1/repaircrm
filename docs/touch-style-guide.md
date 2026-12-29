@@ -9,7 +9,7 @@ picture helps, plain words.
 
 1. **Pictures first.** Things you pick are shown as pictures (a device, a product,
    a person's initials), not as rows of text.
-2. **One primary action per screen.** One black button (`Button` default). Anything
+2. **One primary action per screen.** One blue button (`Button` default). Anything
    else is outline or lives behind "More".
 3. **Few choices at a time.** A tab row shows the 4-6 views people use all day;
    the rest sit behind one "More" or in the tab row's scroll. A card shows a title,

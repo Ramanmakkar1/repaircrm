@@ -67,11 +67,13 @@ export interface BillLine {
 /**
  * One panel, a row per line: the description large, the serial under it when there
  * is one, "2 × $60.00" and the tax flag in words under that, and the amount on
- * the right. `struck` is for a voided bill.
+ * the right. `struck` is for a voided bill. `totals` close the same panel, so
+ * the bill reads top to bottom as one piece of paper.
  */
-export function LineList({ lines, struck = false }: { lines: ReadonlyArray<BillLine>; struck?: boolean }) {
+export function LineList({ lines, struck = false, totals }: { lines: ReadonlyArray<BillLine>; struck?: boolean; totals?: ReadonlyArray<TotalRow> }) {
   return (
-    <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
+    <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-xs">
+    <ul className="divide-y divide-border">
       {lines.map((line) => {
         const row = lineRow(line);
         return (
@@ -106,6 +108,8 @@ export function LineList({ lines, struck = false }: { lines: ReadonlyArray<BillL
         );
       })}
     </ul>
+    {totals ? <TotalsBlock rows={totals} className="max-w-none border-t border-border bg-surface-hover/40 py-4 sm:pl-[45%]" /> : null}
+    </div>
   );
 }
 
@@ -123,7 +127,7 @@ export interface TotalRow {
 }
 
 /**
- * The receipt block under the lines, its amounts on the same right edge: label left, amount right. Subtotal and Tax with
+ * The receipt block that closes the lines, its amounts on the same right edge: label left, amount right. Subtotal and Tax with
  * its rate, then the Total; what has been paid and refunded and the balance go
  * under a rule when the page passes them.
  */
@@ -199,7 +203,7 @@ export function MoneyRows({
 }) {
   if (rows.length === 0) {
     return empty ? (
-      <p className="text-[14px] leading-snug text-muted-foreground [text-wrap:pretty]">
+      <p className="rounded-xl border border-border bg-surface px-4 py-3.5 text-[14px] leading-snug text-muted-foreground [text-wrap:pretty]">
         {empty}
       </p>
     ) : null;

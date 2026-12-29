@@ -58,7 +58,9 @@ function FigureTile({
       )}
     >
       <span className="flex items-center gap-2">
-        <Icon aria-hidden className="size-4 shrink-0 text-faint-foreground max-sm:hidden" />
+        <span aria-hidden className={cn("flex shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-foreground max-sm:hidden", large ? "size-9" : "size-8")}>
+          <Icon className="size-[18px]" />
+        </span>
         <span
           className={cn(
             "min-w-0 font-medium text-muted-foreground",
@@ -172,7 +174,7 @@ export function CardLink({
   download?: boolean;
 }) {
   const className =
-    "inline-flex items-center gap-1 text-label font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 rounded-xs";
+    "inline-flex items-center gap-1 text-label font-semibold text-accent-soft-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 rounded-xs";
 
   // A CSV route is a download, not a route transition — a plain <a> keeps the
   // router out of it so the browser handles Content-Disposition itself.

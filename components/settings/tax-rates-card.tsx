@@ -115,7 +115,7 @@ export function TaxRatesCard({ rates }: { rates: TaxRateOption[] }) {
                       className={cn(
                         "size-4 shrink-0",
                         rate.isDefault
-                          ? "fill-accent text-accent"
+                          ? "fill-accent text-accent-soft-foreground"
                           : "text-faint-foreground",
                       )}
                     />

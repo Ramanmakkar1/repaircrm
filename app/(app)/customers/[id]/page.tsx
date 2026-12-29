@@ -424,13 +424,14 @@ export default async function CustomerHubPage({
 
         {/*
           A POS-style customer screen. Top to bottom: who they are and how to
-          reach them, ONE black action ("New repair", this customer already
+          reach them, ONE filled action ("New repair", this customer already
           chosen) beside four quick tiles, a summary in words, then the
           sections as big tabs (?tab=). Nothing from the old page is gone: the
           rest of the actions are under "More", and every card now lives in a
           section (Details holds contact, notes, contacts, card on file,
           warranties, payments and messages).
         */}
+        <div className="flex flex-col gap-4 sm:rounded-2xl sm:border sm:border-border sm:bg-surface sm:p-5 sm:shadow-xs">
         <CustomerHeader
           visual={
             isPlaceholderName(title) ? (
@@ -476,6 +477,7 @@ export default async function CustomerHubPage({
           })}
           creditAction={creditDialog}
         />
+        </div>
 
         {/*
           The scroll target of every tab (each tab links to #sections): the new

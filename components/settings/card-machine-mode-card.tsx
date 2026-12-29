@@ -113,7 +113,7 @@ export function CardMachineModeCard({
                       "h-10 rounded-md border px-4 text-[14px] font-semibold transition-colors",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                       selected
-                        ? "border-accent bg-accent-soft text-accent"
+                        ? "border-accent bg-accent-soft text-accent-soft-foreground"
                         : "border-border-strong bg-surface text-foreground hover:bg-surface-hover",
                     )}
                   >
@@ -165,7 +165,7 @@ function ModeOption({
       <span className="flex items-center justify-between gap-2">
         <span className="text-body font-bold text-foreground">{title}</span>
         {selected ? (
-          <span className="flex items-center gap-1 text-[14px] font-semibold text-accent">
+          <span className="flex items-center gap-1 text-[14px] font-semibold text-accent-soft-foreground">
             <CheckCircle2 className="size-4" /> In use
           </span>
         ) : null}

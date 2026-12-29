@@ -102,10 +102,11 @@ describe("design guards", () => {
     expect(toaster).not.toContain("top-center");
   });
 
-  it("uses one solid accent: black in Light, near-white in Dark (DESIGN.md)", () => {
+  it("uses one action colour, the brand blue, in Light and Dark (DESIGN.md)", () => {
     const css = readFileSync(path.join(root, "app/globals.css"), "utf8");
-    expect(css.match(/--accent: #111111;/g)?.length).toBe(1);
-    expect(css.match(/--accent: #f1f2f3;/g)?.length).toBe(2);
+    expect(css.match(/--accent: #1b46b4;/g)?.length).toBe(1);
+    expect(css.match(/--accent: #3564dc;/g)?.length).toBe(2);
+    expect(css).not.toMatch(/--accent: #111111;/);
     expect(css).not.toMatch(/--accent: #2563eb;/);
   });
 });

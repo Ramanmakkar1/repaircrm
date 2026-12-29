@@ -740,7 +740,7 @@ function EmailPreview({
       <button
         type="button"
         onClick={onTogglePlainText}
-        className="w-fit text-caption font-semibold text-accent hover:underline"
+        className="w-fit text-caption font-semibold text-accent-soft-foreground hover:underline"
       >
         {plainText ? "Show the formatted email" : "Show the plain-text version"}
       </button>

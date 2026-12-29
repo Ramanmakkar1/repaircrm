@@ -64,7 +64,7 @@ export function StaffMenu({ chips, className, compact = false }: { chips: StaffC
                 )}
               </span>
               <span className="min-w-0 flex-1 truncate">{chip.label}</span>
-              {chip.active ? <Check aria-hidden className="size-4 shrink-0 text-accent" /> : null}
+              {chip.active ? <Check aria-hidden className="size-4 shrink-0 text-accent-soft-foreground" /> : null}
             </Link>
           </DropdownMenuItem>
         ))}

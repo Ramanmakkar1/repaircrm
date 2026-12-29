@@ -76,7 +76,7 @@ export function StartButtons({ canSell = true }: { canSell?: boolean }) {
   const primary = primaryActionFor(ctx?.preset);
   const secondary = secondaryActionFor(ctx?.preset, canSell, ctx?.profile.enabledModules);
   return (
-    <div className={cn("grid gap-3 lg:grid-cols-1", secondary ? "grid-cols-2" : "grid-cols-1")}>
+    <div className={cn("grid gap-3", secondary ? "grid-cols-2" : "grid-cols-1")}>
       <StartButton action={primary} primary />
       {secondary ? <StartButton action={secondary} /> : null}
     </div>
@@ -99,7 +99,7 @@ function StartButton({ action, primary = false }: { action: PrimaryActionDef; pr
     >
       <span
         className={cn(
-          "flex shrink-0 items-center justify-center self-start sm:self-auto lg:size-11 lg:rounded-xl",
+          "flex shrink-0 items-center justify-center self-start sm:self-auto lg:size-11 lg:rounded-lg",
           primary ? "lg:bg-accent-foreground/12" : "lg:bg-surface-hover",
         )}
       >
@@ -108,8 +108,7 @@ function StartButton({ action, primary = false }: { action: PrimaryActionDef; pr
       <span className="min-w-0">
         <span className="block text-lead font-semibold sm:text-heading">{action.label}</span>
         <span className={cn("mt-0.5 block text-sm leading-snug", primary ? "opacity-85" : "text-muted-foreground")}>
-          <span className="sm:hidden">{action.shortSubtitle}</span>
-          <span className="hidden sm:inline">{action.subtitle}</span>
+          {action.shortSubtitle}
         </span>
       </span>
       <LinkPending />

@@ -327,7 +327,7 @@ export default async function LeadDetailPage({
                     <Td className="max-w-[10.5rem]">
                       <Link
                         href={`/customers/${lead.customer.id}`}
-                        className="block truncate font-medium text-foreground hover:text-accent hover:underline"
+                        className="block truncate font-medium text-foreground hover:text-accent-soft-foreground hover:underline"
                       >
                         {lead.customer.businessName ||
                           `${lead.customer.firstName} ${lead.customer.lastName}`.trim()}
@@ -344,7 +344,7 @@ export default async function LeadDetailPage({
                     <Td className="max-w-[10.5rem]">
                       <Link
                         href={`/tickets/${lead.ticket.id}`}
-                        className="block truncate font-medium text-foreground hover:text-accent hover:underline"
+                        className="block truncate font-medium text-foreground hover:text-accent-soft-foreground hover:underline"
                       >
                         <span className="rf-num">#{lead.ticket.number}</span>{" "}
                         {lead.ticket.subject}

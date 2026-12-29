@@ -223,7 +223,7 @@ export function AttachmentsCard({
           <Upload
             className={cn(
               "size-5",
-              dragging ? "text-accent" : "text-faint-foreground",
+              dragging ? "text-accent-soft-foreground" : "text-faint-foreground",
             )}
           />
           <p className="text-label font-semibold text-foreground">

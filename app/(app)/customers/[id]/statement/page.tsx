@@ -353,7 +353,7 @@ export default async function CustomerStatementPage({
                         <Td>
                           <Link
                             href={`/invoices/${invoice.id}`}
-                            className="inline-flex items-center gap-1 font-semibold tabular-nums text-foreground transition-colors hover:text-accent"
+                            className="inline-flex items-center gap-1 font-semibold tabular-nums text-foreground transition-colors hover:text-accent-soft-foreground"
                           >
                             <Hash className="size-3.5 text-faint-foreground" />
                             {invoice.number}
@@ -442,7 +442,7 @@ export default async function CustomerStatementPage({
                       <Td>
                         <Link
                           href={`/invoices/${payment.invoiceId}`}
-                          className="font-semibold tabular-nums text-foreground transition-colors hover:text-accent"
+                          className="font-semibold tabular-nums text-foreground transition-colors hover:text-accent-soft-foreground"
                         >
                           #{payment.invoiceNumber}
                         </Link>
@@ -472,7 +472,7 @@ export default async function CustomerStatementPage({
                       <Td>
                         <Link
                           href={`/invoices/${refund.invoiceId}`}
-                          className="font-semibold tabular-nums text-foreground transition-colors hover:text-accent"
+                          className="font-semibold tabular-nums text-foreground transition-colors hover:text-accent-soft-foreground"
                         >
                           #{refund.invoiceNumber}
                         </Link>

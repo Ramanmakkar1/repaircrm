@@ -612,13 +612,15 @@ export default async function InventoryPage({
       ) : null}
 
       {prefs.simple && showCost ? (
-        <p className="text-center text-[14px] text-muted-foreground">
-          Have a product list in a spreadsheet?{" "}
-          <Link href="/inventory/import" data-touch-control className="inline-flex min-h-10 items-center gap-1.5 font-semibold text-foreground underline underline-offset-4">
-            <ACTIONS.upload className="size-4" aria-hidden />
-            Import it
-          </Link>
-        </p>
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[14px] text-muted-foreground">
+          Have a product list in a spreadsheet?
+          <Button asChild variant="outline">
+            <Link href="/inventory/import">
+              <ACTIONS.upload aria-hidden />
+              Import it
+            </Link>
+          </Button>
+        </div>
       ) : null}
     </div>
   );

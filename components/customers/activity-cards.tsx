@@ -97,7 +97,7 @@ export function TicketsCard({
                   <Td className="max-w-[13rem]">
                     <Link
                       href={`/tickets/${ticket.id}`}
-                      className="block truncate font-semibold text-foreground hover:text-accent hover:underline"
+                      className="block truncate font-semibold text-foreground hover:text-accent-soft-foreground hover:underline"
                     >
                       {ticket.subject}
                     </Link>
@@ -180,7 +180,7 @@ export function InvoicesCard({
                     <Td>
                       <Link
                         href={`/invoices/${invoice.id}`}
-                        className="font-semibold tabular-nums text-foreground hover:text-accent hover:underline"
+                        className="font-semibold tabular-nums text-foreground hover:text-accent-soft-foreground hover:underline"
                       >
                         {invoice.number}
                       </Link>
@@ -265,7 +265,7 @@ export function EstimatesCard({
                     <Td>
                       <Link
                         href={`/estimates/${estimate.id}`}
-                        className="font-semibold tabular-nums text-foreground hover:text-accent hover:underline"
+                        className="font-semibold tabular-nums text-foreground hover:text-accent-soft-foreground hover:underline"
                       >
                         {estimate.number}
                       </Link>
@@ -393,7 +393,7 @@ export function PaymentsCard({
                   <Td>
                     <Link
                       href={`/invoices/${payment.invoice.id}`}
-                      className="tabular-nums text-muted-foreground hover:text-accent hover:underline"
+                      className="tabular-nums text-muted-foreground hover:text-accent-soft-foreground hover:underline"
                     >
                       #{payment.invoice.number}
                     </Link>

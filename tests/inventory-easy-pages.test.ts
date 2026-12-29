@@ -444,8 +444,9 @@ describe("Stock page, Easy mode", () => {
     const html = await render(InventoryPage);
 
     expect(html).toContain('aria-label="Inventory groups"');
-    // The shelves are compact cards: about 72px tall from `sm`.
-    expect(html).toContain("sm:min-h-[72px]");
+    // The shelves are picture boxes: the photo above the name, the same shape as Home's, at every size.
+    expect(html).toContain("aspect-[16/10]");
+    expect(html).not.toContain("sm:flex-row sm:items-center sm:gap-3 sm:py-2");
     expect(html).toContain('href="/inventory?group=screens"');
     expect(html).toContain("Add product");
     expect(html).not.toContain("New product");

@@ -15,7 +15,7 @@ import { artIcon } from "./art";
  *     actionHref="/tickets"
  *   />
  *
- * One plain icon, no box round it and no photo: `icon` takes any Lucide icon,
+ * One icon on a soft blue circle, no photo: `icon` takes any Lucide icon,
  * `photo` a picture name from components/ui/art.tsx, drawn as its icon. `action` still takes any
  * node, but one primary action is the rule.
  *
@@ -23,7 +23,7 @@ import { artIcon } from "./art";
  * title, a 14px hint and a 40px button (48px under a finger). An empty list
  * should be quiet, never the biggest thing on the screen.
  */
-const GLYPH = { "aria-hidden": true, className: "mb-0.5 size-7 text-faint-foreground" };
+const GLYPH = { "aria-hidden": true, className: "size-7" };
 
 export function EmptyState({
   icon: Icon,
@@ -53,7 +53,9 @@ export function EmptyState({
         className,
       )}
     >
-      {Icon || photo ? React.createElement(Icon ?? artIcon(photo), GLYPH) : null}
+      {Icon || photo ? (
+        <span className="mb-1 flex size-14 items-center justify-center rounded-full bg-accent-soft text-accent-soft-foreground">{React.createElement(Icon ?? artIcon(photo), GLYPH)}</span>
+      ) : null}
       <div className="flex max-w-md flex-col gap-1">
         <p className="text-body font-semibold leading-snug text-foreground">
           {title}

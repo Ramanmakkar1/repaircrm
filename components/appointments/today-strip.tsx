@@ -128,7 +128,7 @@ export function TodayStrip({
             "hover:border-accent/40 hover:bg-accent-soft/50",
           )}
         >
-          <Clock className="size-4 shrink-0 text-accent" />
+          <Clock className="size-4 shrink-0 text-accent-soft-foreground" />
           <div className="flex min-w-0 flex-col">
             <span className="text-[11.5px] font-semibold tracking-[0.02em] text-muted-foreground">
               {started ? "In progress" : `Next · ${shortTime(next.startsAt, zone)}`}

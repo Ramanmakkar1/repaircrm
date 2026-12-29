@@ -12,7 +12,7 @@ import Image from "next/image";
 import { nameInitials } from "@/lib/initials";
 import { postUpdateAction } from "@/app/(app)/tickets/actions";
 import { EMPTY_STATE } from "./action-state";
-import { boardNextStep, boardStatusNote, groupBoard, type BoardStep } from "./repair-board-logic";
+import { boardNextStep, boardStatusNote, groupBoard, type BoardColumnId, type BoardStep } from "./repair-board-logic";
 import { withOpen } from "./tickets-href";
 
 /**
@@ -132,8 +132,11 @@ export function RepairBoard({
               )}
             >
               {/* The count, once, beside the column's name: a grey number, not a badge. */}
-              <h2 id={headingId} className="flex items-baseline justify-between gap-2 px-2 pb-0.5 pt-1.5 text-label font-semibold text-foreground">
-                <span className="truncate">{column.label}</span>
+              <h2 id={headingId} className="flex items-center justify-between gap-2 px-2 pb-0.5 pt-1.5 text-label font-semibold text-foreground">
+                <span className="flex min-w-0 items-center gap-2">
+                  <span aria-hidden className={cn("size-2 shrink-0 rounded-full", COLUMN_DOT[column.id])} />
+                  <span className="truncate">{column.label}</span>
+                </span>
                 <span className="rf-num font-medium text-muted-foreground">{column.cards.length}</span>
               </h2>
               {column.cards.length === 0 ? (
@@ -166,6 +169,14 @@ export function RepairBoard({
     </div>
   );
 }
+
+/** The same hue each status wears everywhere else. The column's name says it too. */
+const COLUMN_DOT: Record<BoardColumnId, string> = {
+  "checked-in": "bg-status-new",
+  "in-progress": "bg-status-in-progress",
+  waiting: "bg-status-waiting",
+  ready: "bg-status-ready",
+};
 
 function BoardCardItem({
   card,
@@ -233,10 +244,10 @@ function BoardCardItem({
         </span>
       </Link>
       {step ? (
-        <div className="border-t border-border p-2">
+        <div className="px-2 pb-2">
           <Button
             type="button"
-            variant="outline"
+            variant="soft"
             size={easy ? "xl" : "sm"}
             className="w-full"
             disabled={busy}

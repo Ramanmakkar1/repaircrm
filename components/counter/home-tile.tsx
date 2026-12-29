@@ -31,8 +31,8 @@ export function HomeTile({ href, title, detail, picture, alert, mark: Mark, pref
       href={href}
       prefetch={prefetch === false ? false : undefined}
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface",
-        "transition-[border-color,transform] duration-150 hover:border-foreground/30 active:scale-[0.98]",
+        "group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xs",
+        "transition-[border-color,box-shadow,transform] duration-150 hover:border-ring/50 hover:shadow-md active:scale-[0.98]",
         "motion-reduce:transition-none motion-reduce:active:scale-100",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         className,

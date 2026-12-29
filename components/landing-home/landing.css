@@ -56,10 +56,13 @@ body:has(.hm) { background: #fff; }
 
 .hm-signup { margin-top: 2rem; max-width: 30rem; }
 .hm-signup-row { display: flex; gap: 0.5rem; }
-.hm-signup input { flex: 1; min-width: 0; min-height: 54px; padding: 0 1rem; border: 1px solid #8a94a4; border-radius: 6px; background: #fff; color: var(--ink); font-size: 1.0625rem; }
+.hm-signup input { flex: 1; min-width: 0; min-height: 54px; padding: 0 1rem; border: 1px solid #8a94a4; border-radius: 10px; background: #fff; color: var(--ink); font-size: 1.0625rem; }
 .hm-signup input::placeholder { color: #5b6473; opacity: 1; }
-.hm-signup button { min-height: 54px; padding: 0 1.5rem; border-radius: 6px; background: var(--tag); color: var(--ink); font-size: 1.0625rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color 150ms ease-out; }
-.hm-signup button:hover { background: var(--tag-deep); }
+.hm-signup button { min-height: 54px; padding: 0 1.5rem; border-radius: 10px; background: var(--mat); color: #fff; font-size: 1.0625rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color 150ms ease-out; }
+.hm-signup button:hover { background: var(--mat-deep); }
+/* On the blue close a blue button would vanish, so the tag's yellow takes over. */
+.hm-close .hm-signup button { background: var(--tag); color: var(--ink); }
+.hm-close .hm-signup button:hover { background: var(--tag-deep); }
 .hm-signup > p { margin-top: 0.75rem; font-size: 0.9375rem; color: var(--body); }
 .hm-signup > .hm-signup-error { color: #b91c1c; font-weight: 600; }
 .hm-close .hm-signup input { border-color: #fff; }

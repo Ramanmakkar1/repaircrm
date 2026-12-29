@@ -11,7 +11,7 @@ import { safeTimeZone } from "@/lib/dashboard/logic";
 import { taxLabel } from "@/lib/tax";
 import { primaryPhone } from "@/components/customers/customer-facts";
 import { BillSummary, PinnedAction } from "@/components/billing/bill-hero";
-import { EmptyLines, LineList, Section, TotalsBlock, type TotalRow as BillTotalRow } from "@/components/billing/bill-lines";
+import { EmptyLines, LineList, Section, type TotalRow as BillTotalRow } from "@/components/billing/bill-lines";
 import { DocumentGrid, InvoiceCard } from "@/components/billing/document-cards";
 import { shopNow, shopWall } from "@/components/billing/shop-clock";
 import { BIG_BUTTON_SLOT, TILE_CLASS } from "@/components/billing/tile-style";
@@ -213,10 +213,9 @@ export default async function ScheduleDetailPage({
                   }
                 />
               ) : (
-                <LineList lines={schedule.lines} />
+                <LineList lines={schedule.lines} totals={totalRows} />
               )}
             </Section>
-            {schedule.lines.length > 0 ? <TotalsBlock rows={totalRows} /> : null}
 
             <Section title="Bills made so far">
               {schedule.invoices.length === 0 ? (
@@ -516,7 +515,7 @@ export default async function ScheduleDetailPage({
                         <Td>
                           <Link
                             href={`/invoices/${invoice.id}`}
-                            className="inline-flex items-center gap-1 font-semibold tabular-nums text-foreground transition-colors hover:text-accent"
+                            className="inline-flex items-center gap-1 font-semibold tabular-nums text-foreground transition-colors hover:text-accent-soft-foreground"
                           >
                             <ICONS.serial className="size-3.5 text-faint-foreground" />
                             {invoice.number}

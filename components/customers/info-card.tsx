@@ -232,7 +232,7 @@ function ContactLine({
         <span className="flex min-w-0 items-baseline gap-2">
           <a
             href={href}
-            className="truncate text-sm font-medium text-foreground hover:text-accent hover:underline"
+            className="truncate text-sm font-medium text-foreground hover:text-accent-soft-foreground hover:underline"
           >
             {value}
           </a>

@@ -411,7 +411,7 @@ function WebsiteSnippet({
         <button
           type="button"
           onClick={() => setShowForm((current) => !current)}
-          className="inline-flex min-h-10 w-fit items-center text-[14px] font-semibold text-accent hover:underline pointer-coarse:min-h-12"
+          className="inline-flex min-h-10 w-fit items-center text-[14px] font-semibold text-accent-soft-foreground hover:underline pointer-coarse:min-h-12"
         >
           {showForm ? "Hide the plain form" : "Rather have a plain form on your page?"}
         </button>

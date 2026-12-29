@@ -27,12 +27,15 @@ import { JOB_TABS, jobTabCount, jobTabHref, type JobTab, type JobTabCounts } fro
  * left and the big button, the facts and the quick actions on the right.
  */
 export function JobScreen({
+  notice,
   header,
   steps,
   side,
   main,
   pinned,
 }: {
+  /** The hand-off card right after check-in, above the repair. */
+  notice?: React.ReactNode;
   header: React.ReactNode;
   /** The status row. */
   steps: React.ReactNode;
@@ -44,20 +47,25 @@ export function JobScreen({
   pinned?: React.ReactNode;
 }) {
   return (
-    // The DOM is in reading order (and so is the tab key); from `lg` the status row spans both columns and the
+    // The DOM is in reading order (and so is the tab key); from `lg` the top panel spans both columns and the
     // grid puts the side panel to the right of the section. 21rem: two quick-action tiles to a row, each wide
     // enough for "Message customer" on one line.
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_auto_1fr] lg:gap-x-6">
-      {/* The hand-off card (just checked in) and the header stack with a gap, never touching. */}
-      <div className="flex flex-col gap-3 lg:col-span-2">{header}</div>
-      <div className="min-w-0 lg:col-span-2 lg:row-start-2">{steps}</div>
+    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr] lg:gap-x-6">
+      {/* Who, what and where it stands: one panel from sm. On a phone the parts sit on the page. */}
+      <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
+        {notice}
+        <div className="flex min-w-0 flex-col gap-4 sm:rounded-2xl sm:border sm:border-border sm:bg-surface sm:px-5 sm:pb-2 sm:pt-5 sm:shadow-xs">
+          <div className="flex flex-col gap-3">{header}</div>
+          <div className="min-w-0">{steps}</div>
+        </div>
+      </div>
       <aside
         aria-label="Next step and facts"
-        className="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-3 lg:self-start"
+        className="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-2 lg:self-start"
       >
         {side}
       </aside>
-      <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-3">{main}</div>
+      <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-2">{main}</div>
       {pinned}
     </div>
   );

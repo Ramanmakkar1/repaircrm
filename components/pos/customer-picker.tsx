@@ -509,7 +509,7 @@ export function CustomerPicker({
                     </div>
                   </div>
                   {!customerId ? (
-                    <Check className="size-4 text-accent shrink-0" />
+                    <Check className="size-4 text-accent-soft-foreground shrink-0" />
                   ) : null}
                 </button>
 
@@ -578,7 +578,7 @@ export function CustomerPicker({
                             </div>
 
                             {isCurrent ? (
-                              <Check className="size-4 text-accent shrink-0" />
+                              <Check className="size-4 text-accent-soft-foreground shrink-0" />
                             ) : null}
                           </button>
                         </li>

@@ -595,7 +595,7 @@ export default async function ReportsPage({
   const techNote = !canSeeMoney ? (
     <p className="text-[14px] text-muted-foreground">
       Money figures are for owners and the front desk.{" "}
-      <Link href="/tickets" className="font-semibold text-accent hover:underline">
+      <Link href="/tickets" className="font-semibold text-accent-soft-foreground hover:underline">
         Go to repairs
       </Link>
     </p>

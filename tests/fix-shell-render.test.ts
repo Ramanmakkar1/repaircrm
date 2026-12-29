@@ -32,7 +32,8 @@ describe("EmptyState: a picture, plain words, one action", () => {
     expect(out).not.toContain("<img");
     // A 28px icon with no box round it, and a card-title size line.
     expect(out).toContain("size-7");
-    expect(out).not.toMatch(/size-(?:10|16)|bg-accent-soft/);
+    expect(out).not.toMatch(/size-(?:10|16)/);
+    expect(out.match(/bg-accent-soft/g)).toHaveLength(1); // the icon on its one soft circle
     expect(out).toContain("text-body font-semibold");
     // An old picture path still resolves to the same icon.
     expect(html(createElement(EmptyState, { photo: "/images/home/pickup-bag.webp", title: "x" }))).toContain("lucide-shopping-bag");

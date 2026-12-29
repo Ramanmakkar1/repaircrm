@@ -44,7 +44,6 @@ import {
   LineList,
   MoneyRows,
   Section,
-  TotalsBlock,
   type MoneyRowData,
   type TotalRow,
 } from "@/components/billing/bill-lines";
@@ -853,11 +852,10 @@ export default async function InvoiceDetailPage({
               }
             />
           ) : (
-            <LineList lines={invoice.lines} struck={isVoid} />
+            <LineList lines={invoice.lines} totals={totalRows} struck={isVoid} />
           )}
         </Section>
 
-        {invoice.lines.length > 0 ? <TotalsBlock rows={totalRows} /> : null}
 
 
         <Section
@@ -1605,7 +1603,7 @@ export default async function InvoiceDetailPage({
                 {invoice.customer.email ? (
                   <a
                     href={`mailto:${invoice.customer.email}`}
-                    className="text-accent hover:underline"
+                    className="text-accent-soft-foreground hover:underline"
                   >
                     {invoice.customer.email}
                   </a>
@@ -1625,7 +1623,7 @@ export default async function InvoiceDetailPage({
                 <Fact label="From quote">
                   <Link
                     href={`/estimates/${invoice.estimate.id}`}
-                    className="inline-flex items-center gap-1.5 text-accent hover:underline"
+                    className="inline-flex items-center gap-1.5 text-accent-soft-foreground hover:underline"
                   >
                     <ICONS.estimate className="size-4" />#
                     {invoice.estimate.number}

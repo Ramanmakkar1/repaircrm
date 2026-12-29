@@ -1,7 +1,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { CircleCheck, Inbox, Search } from "lucide-react";
+import { CircleCheck, Inbox, MessagesSquare, Search } from "lucide-react";
 
 import { BigPager } from "@/components/customers/big-pager";
 import { Button } from "@/components/ui/button";
@@ -132,9 +132,7 @@ export async function InboxScreen({ searchParams, open }: { searchParams: InboxS
             earlierHref={conversation.hasEarlier ? inboxHref(here, conversation.key, { show: String(size + THREAD_STEP) }) : null}
           />
         ) : (
-          <p className="px-6 text-center text-[14px] text-muted-foreground">
-            {list.rows.length > 0 ? "Choose a conversation to read it and reply." : "Conversations open here."}
-          </p>
+          <EmptyState icon={MessagesSquare} title={list.rows.length > 0 ? "Choose a conversation" : "Conversations open here"} hint={list.rows.length > 0 ? "It opens here, and you can reply." : undefined} />
         )}
       </section>
     </div>

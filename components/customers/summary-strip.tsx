@@ -32,7 +32,7 @@ export function SummaryStrip({ items, creditAction }: { items: SummaryItem[]; cr
     <dl
       aria-label="Summary"
       className={cn(
-        "grid grid-cols-3 gap-x-2 gap-y-3 border-y border-border py-3 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-4 sm:py-4 lg:gap-x-4",
+        "grid grid-cols-3 gap-x-2 gap-y-3 border-y border-border py-3 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-4 sm:border-b-0 sm:pb-0 sm:pt-4 lg:gap-x-4",
         // The store-credit pair is a little wider when it carries the "Add credit" button, so the button sits beside the
         // amount, while the four columns still start at a near-even rhythm.
         creditAction ? "lg:grid-cols-[1fr_1fr_1.2fr_1fr]" : "lg:grid-cols-4",

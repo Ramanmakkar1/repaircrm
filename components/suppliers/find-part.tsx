@@ -122,7 +122,7 @@ export function FindPart({
                 <span className="font-semibold text-foreground">{line.vendorName}</span>: {line.message}
               </span>
               {isOwner ? (
-                <Link href="/settings/integrations/suppliers" className="inline-flex items-center font-semibold text-accent hover:underline pointer-coarse:min-h-11">
+                <Link href="/settings/integrations/suppliers" className="inline-flex items-center font-semibold text-accent-soft-foreground hover:underline pointer-coarse:min-h-11">
                   Set up
                 </Link>
               ) : null}

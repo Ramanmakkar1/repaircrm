@@ -159,7 +159,7 @@ export function ContactsCard({
                     {contact.email ? (
                       <a
                         href={`mailto:${contact.email}`}
-                        className="flex items-center gap-2 truncate hover:text-accent hover:underline"
+                        className="flex items-center gap-2 truncate hover:text-accent-soft-foreground hover:underline"
                       >
                         <Mail className="size-4 shrink-0 text-faint-foreground" />
                         {contact.email}
@@ -168,7 +168,7 @@ export function ContactsCard({
                     {contact.phone ? (
                       <a
                         href={`tel:${contact.phone}`}
-                        className="flex items-center gap-2 hover:text-accent hover:underline"
+                        className="flex items-center gap-2 hover:text-accent-soft-foreground hover:underline"
                       >
                         <Phone className="size-4 shrink-0 text-faint-foreground" />
                         {contact.phone}

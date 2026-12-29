@@ -346,7 +346,7 @@ body:has(.site) {
 .site .site-product-image img {
   display: block;
   border: 1px solid #d4dae3;
-  border-radius: 6px;
+  border-radius: 10px;
   width: 100%;
   height: auto;
 }
@@ -388,7 +388,7 @@ body:has(.site) {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 6px;
+  border-radius: 10px;
 }
 .site .site-shot-note {
   margin-top: 28px;
@@ -466,7 +466,7 @@ body:has(.site) {
   border-radius: 12px;
 }
 .site .site-assistant-preview img {
-  border-radius: 6px;
+  border-radius: 10px;
   border: 1px solid #b8c3d4;
   width: 100%;
   height: auto;
@@ -652,7 +652,7 @@ body:has(.site) {
   /* The helper panel sits mid-screen: show the middle of the capture, larger. */
   .site .site-assistant-preview .site-assistant-crop {
     overflow: hidden;
-    border-radius: 6px;
+    border-radius: 10px;
   }
   .site .site-assistant-preview .site-assistant-crop img {
     width: 170%;
@@ -813,7 +813,7 @@ body:has(.site) {
   .site .site-page-hero { padding-block: 2rem 4.5rem; }
   .site .site-page-hero-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 5rem; align-items: start; margin-top: 1.5rem; }
 }
-.site .site-button, .site .site-button-secondary { border-radius: 6px; font-size: 1rem; font-weight: 700; }
+.site .site-button, .site .site-button-secondary { border-radius: 10px; font-size: 1rem; font-weight: 700; }
 .site .site-button { background: var(--site-ink); }
 .site .site-button:hover { background: #2b3445; }
 .site .site-button > svg { display: none; }
@@ -844,6 +844,6 @@ body:has(.site) {
   .site .site-closing-words { align-self: center; width: auto; max-width: 36rem; margin-inline: max(1.25rem, (100vw - 1240px) / 2) 3.5rem; }
   .site .site-closing img { height: 30rem; }
 }
-.site .site-closing-button { display: inline-flex; align-items: center; min-height: 54px; margin-top: 2rem; padding-inline: 1.5rem; border-radius: 6px; background: #f8cf3b; color: #10151f; font-size: 1.0625rem; font-weight: 700; }
+.site .site-closing-button { display: inline-flex; align-items: center; min-height: 54px; margin-top: 2rem; padding-inline: 1.5rem; border-radius: 10px; background: #f8cf3b; color: #10151f; font-size: 1.0625rem; font-weight: 700; }
 .site .site-closing-button:hover { background: #e6b91c; }
 .site .site-closing a:focus-visible { outline-color: #fff; }
