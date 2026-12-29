@@ -186,7 +186,7 @@ function QuickNote({ label, pressed, onClick }: { label: string; pressed: boolea
       className={cn(
         "h-10 rounded-lg border text-[14px] font-semibold tabular-nums transition-colors pointer-coarse:h-12",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-        pressed ? "border-foreground bg-foreground text-background" : "border-border bg-surface text-foreground hover:border-border-strong hover:bg-surface-hover",
+        pressed ? "border-accent bg-accent-soft text-accent-soft-foreground" : "border-border bg-surface text-foreground hover:border-border-strong hover:bg-surface-hover",
       )}
     >
       {label}

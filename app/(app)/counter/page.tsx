@@ -80,7 +80,7 @@ export default async function CounterPage({ searchParams }: { searchParams: Prom
         The top of Home is brand blue at every size. On a phone it is a band flush with the bar above it, and the two
         jobs sit under it; from md it is one panel that holds the greeting, the two jobs and today's money.
       */}
-      <div data-home-top="" className="flex flex-col gap-4 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] md:items-center md:gap-x-8 md:gap-y-5 md:rounded-2xl md:p-6">
+      <div data-home-top="" className="flex flex-col gap-4 md:grid md:grid-cols-[minmax(12rem,1fr)_minmax(0,34rem)] md:items-center md:gap-x-8 md:gap-y-5 md:rounded-2xl md:p-6">
         <div data-brand-band="" className="rf-bleed flex flex-col gap-3 max-md:-mt-3.5 max-md:pb-3 max-md:pt-2 sm:max-md:-mt-4">
           <h1 className="text-title font-semibold md:text-[2rem] md:font-bold md:leading-tight md:tracking-tight">{firstName ? `Hello, ${firstName}` : "Your shop"}</h1>
           <div className="md:hidden">

@@ -382,9 +382,9 @@ function ComposeChoice({
       className={cn(
         "inline-flex min-h-9 items-center justify-center gap-2 rounded-md px-4 text-[14px] font-semibold transition-colors disabled:opacity-50",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        // Chosen = filled dark, the same as the tabs: blue is kept for the one button that posts.
+        // Chosen = soft blue, the same as the tabs: solid blue is kept for the one button that posts.
         active
-          ? "bg-foreground text-background"
+          ? "bg-accent-soft text-accent-soft-foreground"
           : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
       )}
     >

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { Check } from "lucide-react";
 
-import { SHOTS } from "@/components/landing/media";
+import { PHOTOS } from "@/components/landing/media";
 
 const BENEFITS = [
   "Check in a repair, track it on the bench and hand it back",
@@ -13,14 +13,19 @@ const BENEFITS = [
   "Every staff account and location included during the beta",
 ] as const;
 
-/** The blue half of the screen from 1024px: the app, and for a new shop what it does today. */
+/**
+ * The other half of the screen from 1024px: the same shop as the website's
+ * photographs. Signing in shows a repair about to be handed back; creating a
+ * shop says what it does today.
+ */
 export function AuthAside() {
   const isNew = useSelectedLayoutSegment() === "signup";
-  const shot = isNew ? SHOTS.newRepair : SHOTS.home;
+  const photo = isNew ? PHOTOS.owner : PHOTOS.frontDesk;
   return (
-    <aside className="auth-aside" aria-label={isNew ? "What your shop can do today" : undefined} aria-hidden={isNew ? undefined : true}>
+    <aside className="auth-aside" data-new={isNew || undefined} aria-label={isNew ? "What your shop can do today" : undefined} aria-hidden={isNew ? undefined : true}>
+      <Image src={photo.src} alt="" width={photo.width} height={photo.height} sizes="(min-width: 1024px) 58vw, 1px" priority />
       {isNew ? (
-        <div>
+        <div className="auth-aside-words">
           <h2>What your shop can do today</h2>
           <ul>
             {BENEFITS.map((line) => (
@@ -31,8 +36,15 @@ export function AuthAside() {
             ))}
           </ul>
         </div>
-      ) : null}
-      <Image src={shot.src} alt="" width={2048} height={1536} sizes="900px" priority />
+      ) : (
+        <div className="auth-aside-ticket">
+          <strong>#1001 iPhone 14 Pro</strong>
+          <span>Cracked screen</span>
+          <em>
+            <Check size={16} strokeWidth={3} /> Ready for pickup
+          </em>
+        </div>
+      )}
     </aside>
   );
 }

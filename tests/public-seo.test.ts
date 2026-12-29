@@ -26,7 +26,7 @@ describe("public search metadata", () => {
       url: "/",
       images: [
         {
-          url: "/marketing/repair-shop-software-share.png",
+          url: "/marketing/share-people.jpg",
           width: 1200,
           height: 630,
         },
