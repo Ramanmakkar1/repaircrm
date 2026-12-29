@@ -66,15 +66,24 @@ export const AROUND = [
     body: "The repair is already on the bill. Add a case or a screen guard, then take cash, card or both, and the till works out the change.",
     link: "How the till works",
     href: "/features/point-of-sale",
-    photo: PHOTOS.payment,
+    photo: PHOTOS.payLaugh,
+    card: { label: "Total", value: "$264.12", note: "Screen and glass guard on one bill" },
   },
   {
     title: "Know what is in the drawer",
     body: "Parts come off your stock as you use them. Low ones line up for reordering, and the order goes to your supplier as a PDF.",
     link: "How stock works",
     href: "/features/inventory-management",
-    photo: PHOTOS.parts,
+    photo: PHOTOS.stockShelf,
+    card: { label: "iPhone 12 Battery", value: "14 in stock", note: "Counts down as you use them" },
   },
+] as const;
+
+/** Who uses the shop's tablet. `key` picks that person's column in ROLE_ROWS. */
+export const ROLES = [
+  { key: "tech", name: "Technician", photo: PHOTOS.technician },
+  { key: "desk", name: "Front desk", photo: PHOTOS.frontDesk },
+  { key: "owner", name: "Owner", photo: PHOTOS.owner },
 ] as const;
 
 /** What each role can see, as enforced on the server (lib/money-access.ts). */

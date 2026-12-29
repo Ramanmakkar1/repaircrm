@@ -1,7 +1,8 @@
+import { PHOTOS } from "@/components/landing/media";
 import Link from "next/link";
 import { Mail } from "lucide-react";
 
-import { Band, ClosingCta, FaqSection, PageHero, Related } from "@/components/marketing/parts";
+import { Band, ClosingCta, FaqSection, HeroPhoto, PageHero, Related } from "@/components/marketing/parts";
 import { COMPARE_LINK, PRICING_LINK } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -63,6 +64,7 @@ export default function ContactPage() {
       <PageHero
         trail={TRAIL}
         title="Contact Repairs helper"
+        media={<HeroPhoto photo={PHOTOS.frontDesk} />}
         lede={
           <p>
             Email is the fastest way to reach us. Write to{" "}

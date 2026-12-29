@@ -45,14 +45,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** The printable templates show the sheet itself instead. */
 const GUIDE_PHOTO: Record<string, Photo> = {
-  "what-is-repair-shop-software": PHOTOS.counter,
-  "repair-intake-checklist": PHOTOS.phoneRepair,
-  "how-to-price-repairs": PHOTOS.payment,
-  "repair-warranty-policy": PHOTOS.boardRepair,
-  "unclaimed-repairs-policy": PHOTOS.parts,
+  "what-is-repair-shop-software": PHOTOS.askAloud,
+  "repair-intake-checklist": PHOTOS.technician,
+  "how-to-price-repairs": PHOTOS.payLaugh,
+  "repair-warranty-policy": PHOTOS.frontDesk,
+  "unclaimed-repairs-policy": PHOTOS.stockShelf,
   "how-much-do-repairs-cost": PHOTOS.laptopRepair,
   "check-iphone-battery-health-and-replaced-parts": PHOTOS.phoneRepair,
-  "how-to-start-a-phone-repair-business": PHOTOS.devices,
+  "how-to-start-a-phone-repair-business": PHOTOS.owner,
 };
 
 export default async function GuidePage({ params }: Props) {

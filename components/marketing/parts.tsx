@@ -87,7 +87,7 @@ export function PageHero({ trail, title, lede, media, children }: { trail: Crumb
 }
 
 /** A bench photograph beside a page's title (components/landing/media.ts PHOTOS). */
-export function HeroPhoto({ photo, focus = "50% 50%" }: { photo: Photo; focus?: string }) {
+export function HeroPhoto({ photo, focus = "50% 25%" }: { photo: Photo; focus?: string }) {
   return (
     <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="(min-width: 1024px) 52vw, 100vw" priority className="site-hero-photo" style={{ objectPosition: focus }} />
   );
@@ -322,18 +322,20 @@ export function Related({ links, title = "Keep reading" }: { links: readonly Rel
 /** Closing call to action. */
 export function ClosingCta({ title, body }: { title: string; body: string }) {
   return (
-    <section aria-labelledby="closing-title" className="site-closing">
-      <div className="site-wrap site-closing-words">
-        <h2 id="closing-title" className="site-h2 max-w-[22ch]">
+    <section aria-labelledby="closing-title" className="photo-panel site-closing">
+      <Image src={PHOTOS.team.src} alt={PHOTOS.team.alt} width={PHOTOS.team.width} height={PHOTOS.team.height} sizes="100vw" />
+      <div className="site-wrap photo-panel-words">
+        <h2 id="closing-title" className="site-h2">
           {title}
         </h2>
-        <p className="mt-4 max-w-[52ch] text-lead">{body}</p>
-        <Link href="/signup" className="site-closing-button">
-          Create your shop
-        </Link>
+        <p className="mt-4 text-lead">{body}</p>
+        <div className="mt-8">
+          <Link href="/signup" className="site-closing-button">
+            Create your shop
+          </Link>
+        </div>
         <p className="mt-3 text-body">Free during the beta. No credit card.</p>
       </div>
-      <Image src={PHOTOS.handover.src} alt={PHOTOS.handover.alt} width={PHOTOS.handover.width} height={PHOTOS.handover.height} sizes="(min-width: 1024px) 50vw, 100vw" />
     </section>
   );
 }

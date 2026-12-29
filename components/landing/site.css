@@ -838,15 +838,9 @@ body:has(.site) {
 .site .site-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 1.25rem; }
 @media (min-width: 640px) { .site .site-photo { aspect-ratio: 21 / 9; } }
 /* The same close as the home page: words on the mat, the bag going back over the counter. */
-.site .site-closing { position: relative; background: #1b46b4; color: #fff; }
-.site .site-closing-words { padding-block: 4rem 3rem; }
-.site .site-closing img { display: block; width: 100%; height: 20rem; object-fit: cover; object-position: 50% 55%; }
-@media (min-width: 1024px) {
-  .site .site-closing-words { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 28rem; padding-block: 4rem; }
-  .site .site-closing-words > * { max-width: calc(50% - 3.5rem); }
-  .site .site-closing img { position: absolute; inset: 0 0 0 auto; width: 50%; height: 100%; }
-}
-.site .site-closing-button { display: inline-flex; align-items: center; min-height: 3.375rem; margin-top: 2rem; padding-inline: 1.5rem; border-radius: 0.625rem; background: #f8cf3b; color: #10151f; font-size: 1.0625rem; font-weight: 700; }
+.site .site-closing { --focus-y: 62%; margin-bottom: var(--panel-gap); }
+@media (min-width: 1024px) { .site .site-closing { min-height: 32rem; } }
+.site .site-closing-button { display: inline-flex; align-items: center; min-height: 3.375rem; padding-inline: 1.5rem; border-radius: 0.625rem; background: #f8cf3b; color: #10151f; font-size: 1.0625rem; font-weight: 700; }
 .site .site-closing-button:hover { background: #e6b91c; }
 .site .site-closing a:focus-visible { outline-color: #fff; }
 
@@ -888,7 +882,7 @@ body:has(.site) {
 .site .site-tile-picture { display: block; overflow: hidden; aspect-ratio: 16 / 11; padding: 1.5rem 0 0 1.5rem; border-radius: 18px; background: #dbe5fa; transition: background-color 180ms ease-out; }
 .site .site-tile-picture img { display: block; width: 135%; max-width: none; height: auto; border-radius: 10px 0 0 0; box-shadow: 0 10px 24px -14px rgb(16 21 31 / 0.45); }
 .site .site-tile.is-photo .site-tile-picture { padding: 0; }
-.site .site-tile.is-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; box-shadow: none; }
+.site .site-tile.is-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; border-radius: 0; box-shadow: none; }
 .site .site-tile:hover .site-tile-picture { background: #c5d5f7; }
 .site .site-tile h3 { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.1rem; font-size: 1.25rem; line-height: 1.3; font-weight: 700; letter-spacing: -0.012em; }
 .site .site-tile h3 svg { flex: none; color: var(--site-accent-ink); transition: transform 180ms ease-out; }

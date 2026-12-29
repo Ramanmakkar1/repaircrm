@@ -73,7 +73,7 @@ export default function FeaturesIndexPage() {
       <PageHero
         trail={TRAIL}
         title="Repair shop management software, feature by feature"
-        media={<HeroPhoto photo={PHOTOS.counter} focus="82% 45%" />}
+        media={<HeroPhoto photo={PHOTOS.payLaugh} />}
         lede={
           <p>
             Repairs helper covers the work of an independent repair shop: checking devices in, fixing them,

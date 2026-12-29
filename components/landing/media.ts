@@ -21,11 +21,13 @@ const older = "/marketing/screens";
 /**
  * Photographs of a repair bench, made for this site with an image generator:
  * one set in one light, with the blue mat and the yellow tag in every picture.
- * They show the kind of work, never a real shop, customer or member of staff,
- * so do not caption them as one. The tablet in `counter` shows the real Home
+ * They show the kind of work, never a real shop, customer or member of staff
+ * (the people do not exist), so do not caption them as one, name them or put a
+ * quote beside them. The tablet in `counter` shows the real Home
  * screen of the demo shop.
  */
 const photos = "/marketing/photos";
+const people = "/marketing/people";
 export type Photo = { src: string; alt: string; width: number; height: number };
 export const PHOTOS = {
   counter: { src: `${photos}/counter-app.webp`, width: 2600, height: 1733, alt: "A phone is handed across a white repair counter, beside a tablet showing the Repairs helper Home screen." },
@@ -37,6 +39,16 @@ export const PHOTOS = {
   parts: { src: `${photos}/parts.webp`, width: 1536, height: 1024, alt: "A drawer of phone screens and batteries pulled out of a wall of small parts drawers." },
   payment: { src: `${photos}/payment.webp`, width: 1536, height: 1024, alt: "A card held to a small card reader on the counter, beside a repaired phone with a yellow tag." },
   handover: { src: `${photos}/handover.webp`, width: 1122, height: 1402, alt: "A white paper bag with a yellow tag is handed over the counter." },
+  // People, from one second shoot: the same three staff appear in heroPeople, team and their own portraits.
+  heroPeople: { src: `${people}/hero-wide.webp`, width: 1672, height: 941, alt: "A repair shop worker hands a repaired phone to a smiling customer across the counter, with a technician at the bench behind." },
+  team: { src: `${people}/team-wide.webp`, width: 1672, height: 941, alt: "Three repair shop staff in aprons laughing together behind the counter." },
+  technician: { src: `${people}/technician.webp`, width: 1122, height: 1402, alt: "A technician with safety glasses pushed up on her head, holding a small screwdriver over an opened phone." },
+  frontDesk: { src: `${people}/frontdesk.webp`, width: 1122, height: 1402, alt: "A front desk worker laughing as he hands over a paper bag with a yellow tag." },
+  owner: { src: `${people}/owner.webp`, width: 1122, height: 1402, alt: "A shop owner leaning on the counter with a tablet in her hand." },
+  customer: { src: `${people}/customer-phone.webp`, width: 1122, height: 1402, alt: "A man on a city bench smiling at his phone, about to tap it." },
+  payLaugh: { src: `${people}/pay-laugh.webp`, width: 1536, height: 1024, alt: "A customer taps a card on a small reader while sharing a joke with the shop worker." },
+  askAloud: { src: `${people}/ask-aloud.webp`, width: 1536, height: 1024, alt: "A technician with both gloved hands busy soldering turns his head to talk to a tablet beside him." },
+  stockShelf: { src: `${people}/stock-shelf.webp`, width: 1536, height: 1024, alt: "A worker with a tablet pulls a clear drawer of phone screens out of a wall of parts drawers." },
 } as const satisfies Record<string, Photo>;
 
 export const SHOTS = {

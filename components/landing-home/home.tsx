@@ -8,7 +8,7 @@ import { siteFont } from "@/components/landing/fonts";
 import { SiteFooter } from "@/components/landing/footer";
 import { Navbar } from "@/components/landing/hero/navbar";
 import { PHOTOS, SHOTS } from "@/components/landing/media";
-import { AROUND, ASSISTANT_EXAMPLES, CONNECTS, FAQ_ITEMS, PRICE_CHECKED, PRICE_ROWS, ROLE_ROWS, SHOP_KINDS } from "./data";
+import { AROUND, ASSISTANT_EXAMPLES, CONNECTS, FAQ_ITEMS, PRICE_CHECKED, PRICE_ROWS, ROLE_ROWS, ROLES, SHOP_KINDS } from "./data";
 import { RepairStory } from "./repair-story";
 import { SignupForm } from "./signup-form";
 
@@ -28,8 +28,9 @@ export function LandingHome({ year }: { year: number }) {
         <Navbar />
       </header>
       <main id="main">
-        <section id="top" className="site-wrap hm-hero" aria-labelledby="hero-title">
-          <div className="hm-hero-words">
+        <section id="top" className="photo-panel hm-hero" aria-labelledby="hero-title">
+          <Image src={PHOTOS.heroPeople.src} alt={PHOTOS.heroPeople.alt} width={PHOTOS.heroPeople.width} height={PHOTOS.heroPeople.height} sizes="100vw" priority />
+          <div className="site-wrap photo-panel-words">
             <h1 id="hero-title">Repair shop software that keeps up with the counter</h1>
             <p>Check a device in, quote it, fix it, take the payment and hand it back. The whole job stays on one ticket.</p>
             <SignupForm id="hero-email" note="Free during the beta. No credit card." />
@@ -37,7 +38,14 @@ export function LandingHome({ year }: { year: number }) {
               Or try the live demo
             </Link>
           </div>
-          <Image className="hm-hero-photo" src={PHOTOS.counter.src} alt={PHOTOS.counter.alt} width={PHOTOS.counter.width} height={PHOTOS.counter.height} sizes="(min-width: 1024px) 70vw, 100vw" priority />
+          {/* The ticket in the photo, as the app shows it. Decorative: the same steps are told below. */}
+          <div className="hm-float hm-float-ticket" aria-hidden="true">
+            <strong>#1001 iPhone 14 Pro</strong>
+            <span>Cracked screen</span>
+            <em>
+              <Check size={16} strokeWidth={3} /> Ready for pickup
+            </em>
+          </div>
         </section>
 
         <section className="site-wrap hm-connects" aria-labelledby="connects-title">
@@ -57,6 +65,27 @@ export function LandingHome({ year }: { year: number }) {
               <h2 id="story-title">Follow one repair through your shop</h2>
               <p>Pick a step on the tag. These are the real screens, with a demo shop’s records.</p>
             </RepairStory>
+          </div>
+        </section>
+
+        <section id="approve" className="hm-section" aria-labelledby="approve-title">
+          <div className="site-wrap">
+            <div className="hm-approve">
+              <div className="hm-approve-words">
+                <h2 id="approve-title">Your customer says yes from wherever they are</h2>
+                <p>
+                  Send the quote as a link. They see every line, tap Approve and can sign it too. There is nothing to
+                  install and no password, and the answer lands on the ticket.
+                </p>
+                <Link href="/features/customer-portal" className="hm-button">
+                  See the customer side <ArrowRight size={18} aria-hidden="true" />
+                </Link>
+              </div>
+              <Image className="hm-approve-person" src={PHOTOS.customer.src} alt={PHOTOS.customer.alt} width={PHOTOS.customer.width} height={PHOTOS.customer.height} sizes="(min-width: 1024px) 30vw, 80vw" />
+              <div className="hm-approve-screen">
+                <Image src={SHOTS.quotePhone.src} alt={SHOTS.quotePhone.alt} width={1170} height={2532} sizes="(min-width: 1024px) 18vw, 45vw" />
+              </div>
+            </div>
           </div>
         </section>
 
@@ -82,7 +111,14 @@ export function LandingHome({ year }: { year: number }) {
           <div className="site-wrap hm-around">
             {AROUND.map((item) => (
               <article key={item.href}>
-                <Image src={item.photo.src} alt={item.photo.alt} width={item.photo.width} height={item.photo.height} sizes="(min-width: 1024px) 52vw, 100vw" />
+                <div className="hm-shot">
+                  <Image src={item.photo.src} alt={item.photo.alt} width={item.photo.width} height={item.photo.height} sizes="(min-width: 1024px) 52vw, 100vw" />
+                  <p className="hm-float">
+                    <span>{item.card.label}</span>
+                    <strong>{item.card.value}</strong>
+                    <span>{item.card.note}</span>
+                  </p>
+                </div>
                 <div>
                   <h2>{item.title}</h2>
                   <p>{item.body}</p>
@@ -115,7 +151,7 @@ export function LandingHome({ year }: { year: number }) {
         </section>
 
         <section id="roles" className="hm-section hm-grey" aria-labelledby="roles-title">
-          <div className="site-wrap hm-split">
+          <div className="site-wrap">
             <div className="hm-head">
               <h2 id="roles-title">One tablet, three kinds of staff</h2>
               <p>
@@ -123,37 +159,31 @@ export function LandingHome({ year }: { year: number }) {
                 shouldn’t see is never sent to their screen.
               </p>
             </div>
-            <div className="hm-table-scroll" role="region" aria-labelledby="roles-title" tabIndex={0}>
-              <table className="hm-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Can see and use</th>
-                    <th scope="col">Technician</th>
-                    <th scope="col">Front desk</th>
-                    <th scope="col">Owner</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ROLE_ROWS.map((row) => (
-                    <tr key={row.what}>
-                      <th scope="row">{row.what}</th>
-                      {[row.tech, row.desk, row.owner].map((yes, i) => (
-                        <td key={i}>
-                          {yes ? <Check size={20} strokeWidth={2.6} aria-hidden="true" /> : <Minus size={20} aria-hidden="true" className="hm-no" />}
-                          <span className="sr-only">{yes ? "Yes" : "No"}</span>
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ul className="hm-people">
+              {ROLES.map((role) => (
+                <li key={role.key}>
+                  <Image src={role.photo.src} alt={role.photo.alt} width={role.photo.width} height={role.photo.height} sizes="(min-width: 1024px) 30vw, 100vw" />
+                  <h3>{role.name}</h3>
+                  <ul>
+                    {ROLE_ROWS.map((row) => (
+                      <li key={row.what} data-no={row[role.key] ? undefined : ""}>
+                        {row[role.key] ? <Check size={18} strokeWidth={2.8} aria-hidden="true" /> : <Minus size={18} aria-hidden="true" />}
+                        <span className="sr-only">{row[role.key] ? "Sees" : "Doesn’t see"}</span> {row.what}
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
         <section id="assistant" className="hm-section" aria-labelledby="assistant-title">
           <div className="site-wrap hm-assistant">
-            <Image src={PHOTOS.boardRepair.src} alt={PHOTOS.boardRepair.alt} width={PHOTOS.boardRepair.width} height={PHOTOS.boardRepair.height} sizes="(min-width: 1024px) 52vw, 100vw" />
+            <div className="hm-shot is-round">
+              <Image src={PHOTOS.askAloud.src} alt={PHOTOS.askAloud.alt} width={PHOTOS.askAloud.width} height={PHOTOS.askAloud.height} sizes="(min-width: 1024px) 52vw, 100vw" />
+              <p className="hm-say" aria-hidden="true">Which repairs are late?</p>
+            </div>
             <div className="hm-head">
               <h2 id="assistant-title">Ask out loud when your hands are full</h2>
               <ul className="hm-asks">
@@ -235,12 +265,12 @@ export function LandingHome({ year }: { year: number }) {
           </div>
         </section>
 
-        <section className="hm-close" aria-labelledby="close-title">
-          <div className="site-wrap hm-close-words">
+        <section className="photo-panel hm-close" aria-labelledby="close-title">
+          <Image src={PHOTOS.team.src} alt={PHOTOS.team.alt} width={PHOTOS.team.width} height={PHOTOS.team.height} sizes="100vw" />
+          <div className="site-wrap photo-panel-words">
             <h2 id="close-title">Book in your next repair with it</h2>
             <SignupForm id="close-email" note="Free during the beta. No credit card." />
           </div>
-          <Image src={PHOTOS.handover.src} alt={PHOTOS.handover.alt} width={PHOTOS.handover.width} height={PHOTOS.handover.height} sizes="(min-width: 1024px) 50vw, 100vw" />
         </section>
       </main>
       <SiteFooter year={year} />

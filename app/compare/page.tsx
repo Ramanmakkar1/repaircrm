@@ -1,6 +1,7 @@
+import { PHOTOS } from "@/components/landing/media";
 import { COMPARE_PAGES } from "@/components/marketing/content/compare";
 import { VERSUS } from "@/components/marketing/content/versus";
-import { Band, ClosingCta, FaqSection, HeroActions, Note, PageHero, PageRow, PointGrid, Related } from "@/components/marketing/parts";
+import { Band, ClosingCta, FaqSection, HeroActions, Note, HeroPhoto, PageHero, PageRow, PointGrid, Related } from "@/components/marketing/parts";
 import { CONTACT_LINK, PRICING_LINK } from "@/components/marketing/related";
 import { MarketingShell } from "@/components/marketing/shell";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -74,6 +75,7 @@ export default function CompareIndexPage() {
       <PageHero
         trail={TRAIL}
         title="Repair shop software, compared side by side"
+        media={<HeroPhoto photo={PHOTOS.owner} />}
         lede={
           <p>
             Looking for an alternative to the repair software you use now, or choosing your first one? Each page
