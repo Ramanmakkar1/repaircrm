@@ -79,7 +79,7 @@ describe("deviceName and devicePicture", () => {
 
   it("finds a family picture and falls back to the toolbox", () => {
     expect(devicePicture({ type: "Phone", make: "Apple", model: "iPhone 14" })).toMatch(/^\/images\//);
-    expect(devicePicture(null)).toBe("/images/products/repair-tools.webp");
+    expect(devicePicture(null)).toBe("/images/products/repair-tools.svg");
   });
 });
 

@@ -33,7 +33,7 @@ export default function RootError({
 
   return (
     <FriendlyScreen
-      picture="/images/products/repair-tools.webp"
+      picture="/images/products/repair-tools.svg"
       title="Something went wrong"
       body="This page did not load properly. Nothing you saved has been lost. Try again, and if it keeps happening, call the shop."
       footer={

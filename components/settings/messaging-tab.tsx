@@ -39,7 +39,7 @@ export function MessagingTab({ config }: { config: MessagingConfig }) {
   return (
     <div className="flex flex-col gap-4">
       <StatusTile
-        photo="/images/home/megaphone.webp"
+        photo="/images/home/megaphone.svg"
         title="Emails to customers"
         state={emailLive ? "Sending" : "Not sending yet"}
         tone={emailLive ? "success" : "neutral"}
@@ -51,7 +51,7 @@ export function MessagingTab({ config }: { config: MessagingConfig }) {
       />
 
       <StatusTile
-        photo="/images/products/phone.webp"
+        photo="/images/products/phone.svg"
         title="Text messages"
         state={smsLive ? "Sending" : "Not sending yet"}
         tone={smsLive ? "success" : "neutral"}

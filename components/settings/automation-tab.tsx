@@ -107,7 +107,7 @@ export function AutomationTab({ config }: { config: AutomationConfig }) {
   return (
     <div className="flex flex-col gap-5">
       <StatusTile
-        photo="/images/home/gears.webp"
+        photo="/images/home/gears.svg"
         title="Reminders and follow-ups"
         state={health.label}
         tone={health.state === "running" ? "success" : "active"}

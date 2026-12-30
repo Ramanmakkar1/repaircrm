@@ -286,7 +286,7 @@ describe("AssetsCard in Easy mode", () => {
     expect(html).toContain("Laptop · C02ZK1TXQ05N");
     expect(html).toContain("Coffee spill");
     // The device family's photo, on the light photo frame.
-    expect(html).toContain("laptop.webp");
+    expect(html).toContain("laptop.svg");
     expect(html).toContain("rf-photo-frame");
     expect(html).toContain("Edit Apple MacBook Pro 13");
     expect(html.indexOf("Add a device")).toBeGreaterThan(html.indexOf("Apple MacBook Pro 13"));
@@ -295,7 +295,7 @@ describe("AssetsCard in Easy mode", () => {
   it("uses an icon, not a made-up picture, for a device with no matching photo", () => {
     const html = render([{ ...asset, type: "Thing", make: null, model: "Widget", serial: null, notes: null }]);
     expect(html).toContain("Widget");
-    expect(html).not.toContain(".webp");
+    expect(html).not.toContain("images/products");
     expect(html).not.toContain("bg-white");
   });
 

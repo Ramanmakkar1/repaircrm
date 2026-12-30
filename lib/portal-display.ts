@@ -155,7 +155,7 @@ function capital(text: string): string {
 /** The family picture for a device (a phone, a laptop, a console), the toolbox when nothing fits. */
 export function devicePicture(asset: { type?: string | null; make?: string | null; model?: string | null } | null | undefined): string {
   const words = asset ? [asset.type, asset.make, asset.model].filter(Boolean).join(" ") : "";
-  return (words && deviceImageSource(words)?.src) || "/images/products/repair-tools.webp";
+  return (words && deviceImageSource(words)?.src) || "/images/products/repair-tools.svg";
 }
 
 /** "Apple iPhone 14 Pro", else the kind ("Laptop"), else null. */
@@ -326,20 +326,20 @@ export function linkExpiredWords(doc: string): { title: string; body: string; pi
     return {
       title: "This payment link has expired",
       body: "Ask the shop for a new one, or sign in with your email to see and pay your bills.",
-      picture: "/images/home/card-terminal.webp",
+      picture: "/images/home/card-terminal.svg",
     };
   }
   if (doc === "estimate") {
     return {
       title: "This quote link has expired",
       body: "Ask the shop to send the quote again, or sign in with your email to see it.",
-      picture: "/images/home/price-tag.webp",
+      picture: "/images/home/price-tag.svg",
     };
   }
   return {
     title: "This link has expired",
     body: "Ask the shop for a new one, or sign in with your email to see your repairs.",
-    picture: "/images/home/pickup-bag.webp",
+    picture: "/images/home/pickup-bag.svg",
   };
 }
 

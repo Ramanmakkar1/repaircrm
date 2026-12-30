@@ -133,7 +133,7 @@ describe("stock group boxes", () => {
     expect(tiles[0]).toMatchObject({ key: "all", title: "All products", detail: "65 in stock · 4 items" });
     expect(tiles.map((tile) => tile.key)).toEqual(["all", ...groups.map((group) => group.key)]);
     for (const tile of tiles) {
-      expect(tile.photo).toMatch(/^\/images\/(products|home)\/.+\.webp$/);
+      expect(tile.photo).toMatch(/^\/images\/(products|home)\/.+\.svg$/);
     }
   });
 

@@ -660,14 +660,14 @@ function PaymentsStep({ data, onDone, onSkip, nextTitle }: StepProps) {
     <>
       <ul className="grid gap-3 sm:grid-cols-3">
         <MethodTile
-          photo="/images/home/cash-register.webp"
+          photo="/images/home/cash-register.svg"
           title="Cash and cheque"
           state="Ready"
           tone="success"
           body="Works today. Record the payment on the invoice and the balance keeps itself."
         />
         <MethodTile
-          photo="/images/products/phone.webp"
+          photo="/images/products/phone.svg"
           title="Card payments"
           state={cardsOn ? "On" : data.paymentsLive ? "Not connected yet" : "Not set up yet"}
           tone={cardsOn ? "success" : "neutral"}
@@ -680,7 +680,7 @@ function PaymentsStep({ data, onDone, onSkip, nextTitle }: StepProps) {
           }
         />
         <MethodTile
-          photo="/images/home/card-terminal.webp"
+          photo="/images/home/card-terminal.svg"
           title="Card machine"
           state={cardsOn ? "Can be added" : "After card payments"}
           tone="neutral"
@@ -886,7 +886,7 @@ function ReadyStep({
       <ul className="grid gap-3 md:grid-cols-3">
         {/* The shop link leads: it is the one thing here that brings customers in. */}
         <ReadyTile
-          photo="/images/home/display-screen.webp"
+          photo="/images/home/display-screen.svg"
           title="Share your link"
           state={data.shopLinkLive ? "On" : "Off"}
           tone={data.shopLinkLive ? "success" : "neutral"}
@@ -911,7 +911,7 @@ function ReadyStep({
         </ReadyTile>
 
         <ReadyTile
-          photo="/images/products/repair-tools.webp"
+          photo="/images/products/repair-tools.svg"
           title="Print a test repair"
           body="One test page now, rather than with a customer waiting at the counter."
         >
@@ -929,7 +929,7 @@ function ReadyStep({
         </ReadyTile>
 
         <ReadyTile
-          photo="/images/home/toolbox.webp"
+          photo="/images/home/toolbox.svg"
           title="Open your shop"
           body="Home has everything one tap away. Anything you skipped waits there, and all of it lives in Settings."
         />

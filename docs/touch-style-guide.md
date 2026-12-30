@@ -191,7 +191,7 @@ inputs, everything else behind one toggle.
 
 ## Pictures
 
-`public/images/products/*.webp` (device and part photos) and
-`public/images/home/*.webp` (tile photos): 768x768 WebP on white, generic and
+`public/images/products/*.svg` (device and part photos) and
+`public/images/home/*.svg` (tile photos): 768x768 WebP on white, generic and
 unbranded, with provenance in `docs/catalog-*-provenance.json`. A new picture
 needs the same style (photoreal studio shot on white, no logos, no text).

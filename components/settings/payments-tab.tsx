@@ -284,7 +284,7 @@ function PaymentsSummary({
   return (
     <div className="grid gap-3 lg:grid-cols-3">
       <StatusTile
-        photo="/images/products/phone.webp"
+        photo="/images/products/phone.svg"
         title="Card payments"
         state={blocked ? "Needs your details" : cardsOn ? "On" : "Not set up yet"}
         tone={blocked ? "danger" : cardsOn ? "success" : "neutral"}
@@ -315,7 +315,7 @@ function PaymentsSummary({
         ) : null}
       </StatusTile>
       <StatusTile
-        photo="/images/home/card-terminal.webp"
+        photo="/images/home/card-terminal.svg"
         title="Card machine"
         state={machines === 0 ? "None connected" : online > 0 ? `${online} switched on` : `${machines} connected`}
         tone={machines === 0 ? "neutral" : "success"}
@@ -327,7 +327,7 @@ function PaymentsSummary({
         className="lg:col-span-2"
       />
       <StatusTile
-        photo="/images/home/cash-register.webp"
+        photo="/images/home/cash-register.svg"
         title="Cash and cheque"
         state="Ready"
         tone="success"

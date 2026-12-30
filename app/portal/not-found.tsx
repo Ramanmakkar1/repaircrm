@@ -15,7 +15,7 @@ import { cn } from "@/components/ui/cn";
 export default function PortalNotFound() {
   return (
     <FriendlyScreen
-      picture="/images/home/pickup-bag.webp"
+      picture="/images/home/pickup-bag.svg"
       title="We could not find that"
       body="It is not on your account. It may have been removed, or the link may belong to a different email address."
     >

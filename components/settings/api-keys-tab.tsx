@@ -71,7 +71,7 @@ export function ApiKeysTab({
   return (
     <div className="flex flex-col gap-5">
       <StatusTile
-        photo="/images/products/laptop.webp"
+        photo="/images/products/laptop.svg"
         title="Other programs"
         state={activeKeys === 0 ? "None connected" : `${activeKeys} connected`}
         tone={activeKeys === 0 ? "neutral" : "success"}

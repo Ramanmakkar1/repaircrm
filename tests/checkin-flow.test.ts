@@ -100,18 +100,18 @@ describe("problem boxes", () => {
 
   it("gives every box a photo, never an icon beside a photo", () => {
     const photo = (label: string) => problemVisual(label);
-    expect(photo("Screen Repair")).toEqual({ kind: "photo", src: "/images/products/display-assembly.webp" });
-    expect(photo("Screen")).toEqual({ kind: "photo", src: "/images/products/display-assembly.webp" });
-    expect(photo("Battery Replacement")).toEqual({ kind: "photo", src: "/images/products/phone-battery.webp" });
-    expect(photo("Charging Port Repair")).toEqual({ kind: "photo", src: "/images/products/charging-port.webp" });
-    expect(photo("Diagnostic")).toEqual({ kind: "photo", src: "/images/products/repair-tools.webp" });
-    expect(photo("HDMI Port Repair")).toEqual({ kind: "photo", src: "/images/products/hdmi-port.webp" });
-    expect(photo("Water Damage")).toEqual({ kind: "photo", src: "/images/catalog/water-damage.webp" });
-    expect(photo("Software / Virus")).toEqual({ kind: "photo", src: "/images/catalog/unlock-service.webp" });
-    expect(photo("Data Recovery")).toEqual({ kind: "photo", src: "/images/catalog/external-hard-drive.webp" });
-    expect(photo("Other")).toEqual({ kind: "photo", src: "/images/home/toolbox.webp" });
+    expect(photo("Screen Repair")).toEqual({ kind: "photo", src: "/images/products/display-assembly.svg" });
+    expect(photo("Screen")).toEqual({ kind: "photo", src: "/images/products/display-assembly.svg" });
+    expect(photo("Battery Replacement")).toEqual({ kind: "photo", src: "/images/products/phone-battery.svg" });
+    expect(photo("Charging Port Repair")).toEqual({ kind: "photo", src: "/images/products/charging-port.svg" });
+    expect(photo("Diagnostic")).toEqual({ kind: "photo", src: "/images/products/repair-tools.svg" });
+    expect(photo("HDMI Port Repair")).toEqual({ kind: "photo", src: "/images/products/hdmi-port.svg" });
+    expect(photo("Water Damage")).toEqual({ kind: "photo", src: "/images/catalog/water-damage.svg" });
+    expect(photo("Software / Virus")).toEqual({ kind: "photo", src: "/images/catalog/unlock-service.svg" });
+    expect(photo("Data Recovery")).toEqual({ kind: "photo", src: "/images/catalog/external-hard-drive.svg" });
+    expect(photo("Other")).toEqual({ kind: "photo", src: "/images/home/toolbox.svg" });
     // Something nobody planned for gets the toolbox, never a broken picture.
-    expect(photo("Squeaky hinge")).toEqual({ kind: "photo", src: "/images/products/repair-tools.webp" });
+    expect(photo("Squeaky hinge")).toEqual({ kind: "photo", src: "/images/products/repair-tools.svg" });
   });
 
   it("only points at pictures that exist", () => {
@@ -121,7 +121,7 @@ describe("problem boxes", () => {
       const visual = problemVisual(label);
       if (visual.kind === "photo") expect(() => readFileSync(`public${visual.src}`)).not.toThrow();
     }
-    for (const kind of INTAKE_DEVICE_KINDS) expect(() => readFileSync(`public/images/products/${kind.photo}.webp`)).not.toThrow();
+    for (const kind of INTAKE_DEVICE_KINDS) expect(() => readFileSync(`public/images/products/${kind.photo}.svg`)).not.toThrow();
   });
 });
 

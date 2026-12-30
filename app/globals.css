@@ -183,10 +183,20 @@
   :root:not([data-theme="light"]) .rf-photo-frame { background: #e8edf4; }
   :root:not([data-theme="light"]) .rf-photo-frame img { mix-blend-mode: multiply; }
 }
-/* No photo (a service's icon fallback): no light slab in Dark, just the quiet chip colour. */
-:root[data-theme="dark"] .rf-photo-frame:not(:has(img)) { background: var(--surface-hover); }
+/*
+ * The app's own pictures (public/images) are blue line icons, not photos: they
+ * sit on the same pale blue square as Home's icons. In Dark the square takes
+ * the theme's tint and the lines turn near-white.
+ */
+.rf-photo-frame:has(> img[src*="/images/"]),
+.rf-photo-frame:not(:has(img)) { background: var(--accent-soft); }
+:root[data-theme="dark"] .rf-photo-frame:not(:has(img)),
+:root[data-theme="dark"] .rf-photo-frame:has(> img[src*="/images/"]) { background: var(--accent-soft); }
+:root[data-theme="dark"] img[src*="/images/"] { mix-blend-mode: normal !important; filter: brightness(0) invert(0.88); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .rf-photo-frame:not(:has(img)) { background: var(--surface-hover); }
+  :root:not([data-theme="light"]) .rf-photo-frame:not(:has(img)),
+  :root:not([data-theme="light"]) .rf-photo-frame:has(> img[src*="/images/"]) { background: var(--accent-soft); }
+  :root:not([data-theme="light"]) img[src*="/images/"] { mix-blend-mode: normal !important; filter: brightness(0) invert(0.88); }
 }
 
 /* Home's picture boxes are large: in Dark their white is taken down further, so six of them never glare. */

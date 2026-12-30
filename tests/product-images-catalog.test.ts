@@ -11,20 +11,20 @@ describe("which picture a product shows, in order", () => {
 
   it("2. a catalog picture chosen on purpose beats the name", () => {
     const source = productImageSource({ name: "iPhone 14", catalogImage: "tripod" });
-    expect(source).toMatchObject({ src: "/images/catalog/tripod.webp", illustrative: true, catalogKey: "tripod" });
+    expect(source).toMatchObject({ src: "/images/catalog/tripod.svg", illustrative: true, catalogKey: "tripod" });
     expect(source.alt).toBe("Tripod / selfie stick category illustration");
     // It also beats the category and a service name.
-    expect(productImageSource({ name: "TV repair", category: "Services", catalogImage: "tv-remote" }).src).toBe("/images/products/tv-remote.webp");
+    expect(productImageSource({ name: "TV repair", category: "Services", catalogImage: "tv-remote" }).src).toBe("/images/products/tv-remote.svg");
   });
 
   it("works with the older pictures too", () => {
-    expect(productImageSource({ name: "Whatever", catalogImage: "screen-protector" }).src).toBe("/images/products/screen-protector.webp");
+    expect(productImageSource({ name: "Whatever", catalogImage: "screen-protector" }).src).toBe("/images/products/screen-protector.svg");
   });
 
   it("3. otherwise the picture matched from the name", () => {
-    expect(productImageSource({ name: "Glass guard Redmi Note 11" })).toMatchObject({ src: "/images/products/screen-protector.webp", catalogKey: "screen-protector", illustrative: true });
-    expect(productImageSource({ name: "Wall mount TV 43 inch" }).src).toBe("/images/catalog/tv-wall-mount.webp");
-    expect(productImageSource({ name: "JBL speaker" }).src).toBe("/images/catalog/bluetooth-speaker.webp");
+    expect(productImageSource({ name: "Glass guard Redmi Note 11" })).toMatchObject({ src: "/images/products/screen-protector.svg", catalogKey: "screen-protector", illustrative: true });
+    expect(productImageSource({ name: "Wall mount TV 43 inch" }).src).toBe("/images/catalog/tv-wall-mount.svg");
+    expect(productImageSource({ name: "JBL speaker" }).src).toBe("/images/catalog/bluetooth-speaker.svg");
   });
 
   it("4. otherwise no picture, so the app shows its normal placeholder", () => {
@@ -33,15 +33,15 @@ describe("which picture a product shows, in order", () => {
   });
 
   it("ignores a catalog key that does not exist, or is not a key", () => {
-    for (const catalogImage of ["nope", "", "  ", null, undefined, "/images/catalog/tripod.webp", "TRIPOD", "__proto__"]) {
+    for (const catalogImage of ["nope", "", "  ", null, undefined, "/images/catalog/tripod.svg", "TRIPOD", "__proto__"]) {
       expect(productImageSource({ name: "Mystery gadget", catalogImage }).src, String(catalogImage)).toBeNull();
-      expect(productImageSource({ name: "Tripod", catalogImage }).src, String(catalogImage)).toBe("/images/catalog/tripod.webp");
+      expect(productImageSource({ name: "Tripod", catalogImage }).src, String(catalogImage)).toBe("/images/catalog/tripod.svg");
     }
   });
 
   it("only trusts the authenticated file endpoint as an uploaded photo", () => {
-    expect(productImageSource({ name: "Mouse", imageUrl: "https://example.com/a.png", catalogImage: "keyboard" }).src).toBe("/images/catalog/keyboard.webp");
-    expect(productImageSource({ name: "Mouse", imageUrl: "/files/../../etc/passwd" }).src).toBe("/images/catalog/mouse.webp");
+    expect(productImageSource({ name: "Mouse", imageUrl: "https://example.com/a.png", catalogImage: "keyboard" }).src).toBe("/images/catalog/keyboard.svg");
+    expect(productImageSource({ name: "Mouse", imageUrl: "/files/../../etc/passwd" }).src).toBe("/images/catalog/mouse.svg");
   });
 });
 
@@ -106,8 +106,8 @@ describe("the kind of product, for the placeholder icon and the label", () => {
 
   it("is a service whatever picture it gets, and a repair card is not a product for sale", () => {
     expect(productImageKind({ name: "Screen repair", category: "Services" })).toBe("service");
-    expect(productImageSource({ name: "iPad repair" })).toMatchObject({ kind: "service", src: "/images/products/tablet.webp" });
-    expect(productImageSource({ name: "Water damage repair" })).toMatchObject({ kind: "service", src: "/images/catalog/water-damage.webp" });
+    expect(productImageSource({ name: "iPad repair" })).toMatchObject({ kind: "service", src: "/images/products/tablet.svg" });
+    expect(productImageSource({ name: "Water damage repair" })).toMatchObject({ kind: "service", src: "/images/catalog/water-damage.svg" });
   });
 
   it("follows a catalog picture chosen on purpose", () => {
@@ -118,14 +118,14 @@ describe("the kind of product, for the placeholder icon and the label", () => {
 
 describe("deviceImageSource (repair cards: asset type and model)", () => {
   it("returns the device family's picture, label and kind", () => {
-    expect(deviceImageSource("Phone iPhone 14 Pro")).toEqual({ src: "/images/products/phone.webp", label: "Phone", kind: "phone" });
-    expect(deviceImageSource("Laptop Dell XPS 13")).toEqual({ src: "/images/products/laptop.webp", label: "Laptop", kind: "laptop" });
-    expect(deviceImageSource("Game console PlayStation 5")).toEqual({ src: "/images/products/game-console.webp", label: "Game console", kind: "console" });
-    expect(deviceImageSource("Nintendo Switch")).toEqual({ src: "/images/products/handheld-console.webp", label: "Handheld console", kind: "console" });
-    expect(deviceImageSource("Watch Apple Watch SE")).toEqual({ src: "/images/products/smartwatch.webp", label: "Smartwatch", kind: "watch" });
-    expect(deviceImageSource("AirPods Pro")).toEqual({ src: "/images/products/earbuds.webp", label: "Earbuds", kind: "audio" });
-    expect(deviceImageSource("Computer Custom Build Ryzen 5600 / RTX 3060")).toMatchObject({ src: "/images/products/desktop-computer.webp", kind: "computer" });
-    expect(deviceImageSource("TV Samsung 55 inch")).toMatchObject({ src: "/images/products/television.webp", kind: "television" });
+    expect(deviceImageSource("Phone iPhone 14 Pro")).toEqual({ src: "/images/products/phone.svg", label: "Phone", kind: "phone" });
+    expect(deviceImageSource("Laptop Dell XPS 13")).toEqual({ src: "/images/products/laptop.svg", label: "Laptop", kind: "laptop" });
+    expect(deviceImageSource("Game console PlayStation 5")).toEqual({ src: "/images/products/game-console.svg", label: "Game console", kind: "console" });
+    expect(deviceImageSource("Nintendo Switch")).toEqual({ src: "/images/products/handheld-console.svg", label: "Handheld console", kind: "console" });
+    expect(deviceImageSource("Watch Apple Watch SE")).toEqual({ src: "/images/products/smartwatch.svg", label: "Smartwatch", kind: "watch" });
+    expect(deviceImageSource("AirPods Pro")).toEqual({ src: "/images/products/earbuds.svg", label: "Earbuds", kind: "audio" });
+    expect(deviceImageSource("Computer Custom Build Ryzen 5600 / RTX 3060")).toMatchObject({ src: "/images/products/desktop-computer.svg", kind: "computer" });
+    expect(deviceImageSource("TV Samsung 55 inch")).toMatchObject({ src: "/images/products/television.svg", kind: "television" });
   });
 
   it("gives nothing for an unknown device, and never a part picture", () => {

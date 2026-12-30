@@ -118,7 +118,7 @@ describe("groupPhoto", () => {
 
   it("uses the fixed picture for each common shelf and for the 'all' tile", () => {
     for (const key of ["all", "screen-guards", "batteries", "screens", "ports", "charging"]) {
-      expect(groupPhoto(key, "Anything", never)).toMatch(/^\/images\/(?:products|home)\/.+\.webp$/);
+      expect(groupPhoto(key, "Anything", never)).toMatch(/^\/images\/(?:products|home)\/.+\.svg$/);
     }
   });
 
@@ -126,30 +126,30 @@ describe("groupPhoto", () => {
     const asked: string[] = [];
     const photo = groupPhoto("category:Tools", "Tools", (label) => {
       asked.push(label);
-      return "/images/products/repair-tools.webp";
+      return "/images/products/repair-tools.svg";
     });
 
-    expect(photo).toBe("/images/products/repair-tools.webp");
+    expect(photo).toBe("/images/products/repair-tools.svg");
     expect(asked).toEqual(["Tools"]);
   });
 
   it("falls back to the parts organiser when there is no better picture, so no shelf shows a bare icon", () => {
-    expect(groupPhoto("category:Odds", "Odds", () => null)).toBe("/images/home/parts-bin.webp");
+    expect(groupPhoto("category:Odds", "Odds", () => null)).toBe("/images/home/parts-bin.svg");
   });
 });
 
 describe("distinctPhotos", () => {
-  const organiser = "/images/home/parts-bin.webp";
+  const organiser = "/images/home/parts-bin.svg";
 
   it("keeps a shelf's own picture, and gives look-alikes one that fits their name, then a spare", () => {
     const photos = distinctPhotos([
       { label: "All products", photo: organiser },
-      { label: "Batteries", photo: "/images/products/phone-battery.webp" },
+      { label: "Batteries", photo: "/images/products/phone-battery.svg" },
       { label: "Parts / Storage", photo: organiser },
       { label: "Odds", photo: organiser },
       { label: "Ends", photo: organiser },
     ]);
-    expect(photos.slice(0, 3)).toEqual([organiser, "/images/products/phone-battery.webp", "/images/catalog/ssd-drive.webp"]);
+    expect(photos.slice(0, 3)).toEqual([organiser, "/images/products/phone-battery.svg", "/images/catalog/ssd-drive.svg"]);
     expect(new Set(photos).size).toBe(5);
     for (const photo of photos) expect(existsSync(`public${photo}`), photo).toBe(true);
   });

@@ -36,7 +36,7 @@ describe("EmptyState: a picture, plain words, one action", () => {
     expect(out.match(/bg-accent-soft/g)).toHaveLength(1); // the icon on its one soft circle
     expect(out).toContain("text-body font-semibold");
     // An old picture path still resolves to the same icon.
-    expect(html(createElement(EmptyState, { photo: "/images/home/pickup-bag.webp", title: "x" }))).toContain("lucide-shopping-bag");
+    expect(html(createElement(EmptyState, { photo: "/images/home/pickup-bag.svg", title: "x" }))).toContain("lucide-shopping-bag");
     // 40px with a mouse, 48px under a finger.
     expect(out).toMatch(/<a href="\/tickets"[^>]*min-h-10[^>]*pointer-coarse:min-h-12[^>]*>See all repairs<\/a>/);
   });

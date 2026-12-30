@@ -1167,7 +1167,7 @@ describe("catalogEntryByKey", () => {
   it("finds an entry by its key and nothing else", () => {
     expect(catalogEntryByKey("screen-protector")?.label).toBe("Screen protector");
     expect(catalogEntryByKey(" wall-charger ")?.key).toBe("wall-charger");
-    for (const key of ["", "nope", "Screen-Protector", "__proto__", "constructor", "/images/catalog/mouse.webp", null, undefined]) expect(catalogEntryByKey(key as string)).toBeNull();
+    for (const key of ["", "nope", "Screen-Protector", "__proto__", "constructor", "/images/catalog/mouse.svg", null, undefined]) expect(catalogEntryByKey(key as string)).toBeNull();
   });
 });
 
@@ -1308,11 +1308,11 @@ describe("catalog data", () => {
     expect(old.length + added.length).toBe(CATALOG.length);
   });
 
-  it("has unique keys, and every image is /images/<folder>/<key>.webp", () => {
+  it("has unique keys, and every image is /images/<folder>/<key>.svg", () => {
     expect(new Set(CATALOG.map((entry) => entry.key)).size).toBe(CATALOG.length);
     for (const entry of CATALOG) {
       expect(entry.key, entry.key).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
-      expect(entry.image, entry.key).toBe(`${LEGACY_KEYS.includes(entry.key) ? "/images/products" : "/images/catalog"}/${entry.key}.webp`);
+      expect(entry.image, entry.key).toBe(`${LEGACY_KEYS.includes(entry.key) ? "/images/products" : "/images/catalog"}/${entry.key}.svg`);
       expect(entry.label.trim(), entry.key).not.toBe("");
     }
   });

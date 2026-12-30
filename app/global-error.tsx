@@ -37,7 +37,7 @@ export default function GlobalError({
       <body className="flex min-h-full flex-col">
         <title>Something went wrong · Repairs helper</title>
         <FriendlyScreen
-          picture="/images/products/repair-tools.webp"
+          picture="/images/products/repair-tools.svg"
           title="Something went wrong"
           body="Repairs helper could not open this page. Nothing you saved has been lost. Try again in a moment."
           header={null}

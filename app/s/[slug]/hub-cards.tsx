@@ -38,22 +38,22 @@ const VIEWS: Record<HubCardKey, { title: string; blurb: string; photo: string }>
   status: {
     title: "Check my repair",
     blurb: "We email or text you a link to your repair. No password needed.",
-    photo: "/images/home/pickup-bag.webp",
+    photo: "/images/home/pickup-bag.svg",
   },
   booking: {
     title: "Book a visit",
     blurb: "Tell us when suits you and we will confirm the time.",
-    photo: "/images/home/diary.webp",
+    photo: "/images/home/diary.svg",
   },
   quote: {
     title: "Get a price",
     blurb: "Tell us what is wrong and we will come back with a price.",
-    photo: "/images/home/price-tag.webp",
+    photo: "/images/home/price-tag.svg",
   },
   pay: {
     title: "Pay a bill",
     blurb: "We email you your invoice with a Pay button on it.",
-    photo: "/images/home/card-terminal.webp",
+    photo: "/images/home/card-terminal.svg",
   },
 };
 
@@ -142,7 +142,7 @@ export function HubCards({
           All options
         </button>
         <div className="flex items-center gap-4">
-          <span className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-white">
+          <span className="rf-photo-frame relative size-20 shrink-0 overflow-hidden rounded-xl">
             <Image src={meta.photo} alt="" fill sizes="80px" className="object-contain p-1.5" />
           </span>
           <div className="min-w-0">
@@ -172,7 +172,7 @@ export function HubCards({
                 // Inside the embed the check-in desk has to break out of the
                 // widget, or the customer signs their intake in a 380px box.
                 target={embed ? "_blank" : undefined}
-                photo="/images/home/toolbox.webp"
+                photo="/images/home/toolbox.svg"
                 title="Check in a device"
                 detail="Leave it with us. About a minute."
               />
@@ -242,7 +242,7 @@ function HubTile({
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
       )}
     >
-      <span className="relative block aspect-[4/3] w-full bg-white">
+      <span className="rf-photo-frame relative block aspect-[4/3] w-full">
         <Image src={photo} alt="" fill sizes="(max-width: 640px) 45vw, 220px" className="object-contain p-3" />
       </span>
       <span className="flex flex-col gap-0.5 px-3 pb-3 pt-2 sm:px-4 sm:pb-4 sm:pt-3">

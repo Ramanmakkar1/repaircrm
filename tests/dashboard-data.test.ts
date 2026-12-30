@@ -752,12 +752,12 @@ describe("team and demand", () => {
           { productId: "p2", quantity: 3, unitPriceCents: 1000, product: { name: "Case" } },
           { productId: "p2", quantity: 1, unitPriceCents: 1000, product: { name: "Case" } },
         ],
-        productRows: [{ id: "p1", category: "Parts", catalogImage: "/images/catalog/iphone-screen.webp", attachments: [{ id: "att_9" }] }],
+        productRows: [{ id: "p1", category: "Parts", catalogImage: "/images/catalog/iphone-screen.svg", attachments: [{ id: "att_9" }] }],
       }),
     );
     const { selling } = await load();
     expect(selling?.rows).toEqual([
-      { productId: "p1", name: "iPhone 14 Screen Assembly", units: 1, cents: 18_900, category: "Parts", catalogImage: "/images/catalog/iphone-screen.webp", imageUrl: "/files/att_9" },
+      { productId: "p1", name: "iPhone 14 Screen Assembly", units: 1, cents: 18_900, category: "Parts", catalogImage: "/images/catalog/iphone-screen.svg", imageUrl: "/files/att_9" },
       { productId: "p2", name: "Case", units: 4, cents: 4000, category: null, catalogImage: null, imageUrl: null },
     ]);
     expect(selling?.href).toBe("/reports?period=custom&from=2026-09-27&to=2026-10-03");

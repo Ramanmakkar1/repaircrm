@@ -294,7 +294,7 @@ export default async function InventoryPage({
                     title: "Running low",
                     detail: `${plural(lowStockCount, "item")} to order`,
                     href: hrefFor("low", "", "", ""),
-                    photo: "/images/home/delivery-boxes.webp",
+                    photo: "/images/home/delivery-boxes.svg",
                     alert: true,
                     current: filter === "low",
                   }
@@ -303,21 +303,21 @@ export default async function InventoryPage({
                     title: "Order stock",
                     detail: "Buy from a supplier",
                     href: "/inventory/purchase-orders/new",
-                    photo: "/images/home/delivery-boxes.webp",
+                    photo: "/images/home/delivery-boxes.svg",
                   },
               {
                 key: "orders",
                 title: "Orders",
                 detail: "On the way and to order",
                 href: "/inventory/purchase-orders",
-                photo: "/images/home/invoice-pad.webp",
+                photo: "/images/home/invoice-pad.svg",
               },
               {
                 key: "suppliers",
                 title: "Suppliers",
                 detail: "Who you buy from",
                 href: "/inventory/vendors",
-                photo: "/images/home/delivery-van.webp",
+                photo: "/images/home/delivery-van.svg",
               },
             ]}
           />

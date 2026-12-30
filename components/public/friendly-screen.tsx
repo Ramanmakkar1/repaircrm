@@ -49,7 +49,7 @@ export function FriendlyScreen({
           {art ? (
             <div className="flex w-full justify-center px-6 pt-8">{art}</div>
           ) : picture ? (
-            <div className="relative aspect-[16/9] w-full bg-white">
+            <div className="rf-photo-frame relative aspect-[16/9] w-full">
               <Image src={picture} alt="" fill sizes="(max-width: 480px) 100vw, 448px" className="object-contain p-5" priority />
             </div>
           ) : Icon ? (

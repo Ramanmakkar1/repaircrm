@@ -30,7 +30,7 @@ describe("product explorer", () => {
 describe("product screenshots on phones", () => {
   const out = renderToStaticMarkup(React.createElement(ProductExplorer));
   it("swaps in phone captures where they exist and crops the rest", () => {
-    for (const src of ["home-phone-2.webp", "job-phone.webp", "invoice-phone.webp"]) {
+    for (const src of ["home-phone-2.webp", "job-phone-2.webp", "invoice-phone.webp"]) {
       expect(out).toContain(`/marketing/app/${src}`);
     }
     expect(out.match(/site-shot-crop/g)).toHaveLength(2);

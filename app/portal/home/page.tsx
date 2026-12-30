@@ -361,7 +361,7 @@ function NowCard({
   }
   if (quote) {
     return (
-      <Hero picture="/images/home/price-tag.webp" kicker="Waiting for your answer" title={`Quote: ${formatCents(quote.totalCents)}`} body="Read what the shop would do and say yes or no. Nothing starts until you approve.">
+      <Hero picture="/images/home/price-tag.svg" kicker="Waiting for your answer" title={`Quote: ${formatCents(quote.totalCents)}`} body="Read what the shop would do and say yes or no. Nothing starts until you approve.">
         <Button asChild size="lg" className={HUGE_BUTTON}>
           <Link href={`/portal/estimates/${quote.id}`}>Review quote #{quote.number}</Link>
         </Button>
@@ -388,7 +388,7 @@ function NowCard({
   if (bill) {
     const due = bill.dueDate ? dueWords(bill.dueDate, nowMs, shop.timezone).text : "";
     return (
-      <Hero picture="/images/home/card-terminal.webp" kicker={due || "To pay"} title={`${formatCents(bill.owed)} to pay`} body={`Invoice #${bill.number} from ${shop.name}.`}>
+      <Hero picture="/images/home/card-terminal.svg" kicker={due || "To pay"} title={`${formatCents(bill.owed)} to pay`} body={`Invoice #${bill.number} from ${shop.name}.`}>
         <Button asChild size="lg" className={HUGE_BUTTON}>
           <Link href={`/portal/invoices/${bill.id}`}>See the bill</Link>
         </Button>
@@ -405,7 +405,7 @@ function NowCard({
     );
   }
   return (
-    <Hero picture="/images/home/toolbox.webp" kicker="All caught up" title="Nothing needs you right now" body={`Something else broken? Tell ${shop.name} what is wrong and they will get back to you.`}>
+    <Hero picture="/images/home/toolbox.svg" kicker="All caught up" title="Nothing needs you right now" body={`Something else broken? Tell ${shop.name} what is wrong and they will get back to you.`}>
       <Button asChild size="lg" className={HUGE_BUTTON}>
         <Link href="/portal/tickets/new">Start a repair request</Link>
       </Button>

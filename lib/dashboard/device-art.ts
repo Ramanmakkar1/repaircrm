@@ -13,11 +13,11 @@ const DEVICE_NAMES: ReadonlySet<string> = new Set(DEVICE_ART_NAMES);
 
 /**
  * The photo for a device family, from a bare name ("phone") or the
- * catalog path (/images/products/phone.webp); null for anything else, which
+ * catalog path (/images/products/phone.svg); null for anything else, which
  * keeps its own picture.
  */
 export function deviceArt(src: string | null | undefined): string | null {
   if (!src) return null;
-  const name = src.startsWith("/") ? /^\/images\/products\/([a-z0-9-]+)\.webp$/.exec(src)?.[1] : src;
-  return name && DEVICE_NAMES.has(name) ? `/images/products/${name}.webp` : null;
+  const name = src.startsWith("/") ? /^\/images\/products\/([a-z0-9-]+)\.svg$/.exec(src)?.[1] : src;
+  return name && DEVICE_NAMES.has(name) ? `/images/products/${name}.svg` : null;
 }

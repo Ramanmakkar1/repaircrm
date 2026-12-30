@@ -13,31 +13,31 @@ export const STEPS = [
     key: "shop",
     title: "Your shop",
     blurb: "The name, address and sales tax that go on every receipt.",
-    photo: "/images/home/cash-register.webp",
+    photo: "/images/home/cash-register.svg",
   },
   {
     key: "team",
     title: "Your team",
     blurb: "The people who will use Repairs helper with you.",
-    photo: "/images/home/customers-cards.webp",
+    photo: "/images/home/customers-cards.svg",
   },
   {
     key: "payments",
     title: "Getting paid",
     blurb: "Cash works today. Card payments when you are ready.",
-    photo: "/images/home/card-terminal.webp",
+    photo: "/images/home/card-terminal.svg",
   },
   {
     key: "items",
     title: "Your first items",
     blurb: "Two or three of the jobs and parts you sell most.",
-    photo: "/images/home/price-tag.webp",
+    photo: "/images/home/price-tag.svg",
   },
   {
     key: "ready",
     title: "Ready",
     blurb: "Three things worth doing before your first customer.",
-    photo: "/images/home/pickup-bag.webp",
+    photo: "/images/home/pickup-bag.svg",
   },
 ] as const;
 

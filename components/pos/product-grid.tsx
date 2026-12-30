@@ -513,7 +513,7 @@ function ShelfBox({ label, detail, photo, onClick, compact = false }: { label: s
         onClick={onClick}
         className="flex min-h-12 flex-col gap-1.5 rounded-2xl border border-border bg-surface p-1.5 text-left transition-[border-color,transform] hover:border-ring active:scale-[0.98] active:bg-surface-hover motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        {/* Product photos are shot on white, so a photo sits on a white canvas in every theme. */}
+        {/* A picture sits on the shared frame (globals.css, .rf-photo-frame) in every theme. */}
         <span className={cn("relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-xl", photo ? "rf-photo-frame" : "bg-surface-hover")}>
           {photo ? <Image src={photo} alt="" fill sizes="(max-width: 640px) 45vw, 160px" className="object-contain p-1.5" />
             : label === "All products" ? <LayoutGrid className="size-8 text-muted-foreground" aria-hidden /> : <Package className="size-8 text-muted-foreground" aria-hidden />}
@@ -531,7 +531,7 @@ function ShelfBox({ label, detail, photo, onClick, compact = false }: { label: s
       onClick={onClick}
       className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-3 text-left transition-colors hover:border-ring active:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="relative flex aspect-[3/2] items-center justify-center overflow-hidden rounded-xl bg-surface-hover">
+      <span className="rf-photo-frame relative flex aspect-[3/2] items-center justify-center overflow-hidden rounded-xl">
         {photo ? <Image src={photo} alt="" fill sizes="(max-width: 640px) 45vw, 220px" className="object-contain p-3" />
           : label === "All products" ? <LayoutGrid className="size-10 text-muted-foreground" aria-hidden /> : <Package className="size-10 text-muted-foreground" aria-hidden />}
       </span>

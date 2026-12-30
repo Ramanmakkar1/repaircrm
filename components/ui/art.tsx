@@ -82,7 +82,7 @@ import { IconChip, type IconChipSize, type IconTone } from "./chip";
  * Dark mode. Each of those pictures now has a name here and is drawn as one
  * icon in a tinted square (IconChip), so every screen reads the same in both
  * themes. The names are the old photo files' names, so a list that still says
- * "/images/home/cash-register.webp" keeps working through `artKeyFromSrc`.
+ * "/images/home/cash-register.svg" keeps working through `artKeyFromSrc`.
  *
  * Real pictures of real things (a product's own photo, a customer's device
  * photo, a shop logo) are NOT art: they stay photos (see ProductPhotoFrame).
@@ -181,7 +181,7 @@ export function isArtKey(value: string | null | undefined): value is ArtKey {
 }
 
 /** Decorative photo folders. A picture from here is always art, never a real item. */
-const DECORATIVE = /\/images\/(?:home|products)\/([a-z0-9-]+)\.webp$/;
+const DECORATIVE = /\/images\/(?:home|products)\/([a-z0-9-]+)\.svg$/;
 /**
  * The art for a picture reference: an ArtKey as-is, an old decorative photo
  * path (/images/home, /images/products) by its file name, or null for a real
@@ -195,8 +195,8 @@ export function artKeyFromSrc(src: string | null | undefined): ArtKey | null {
   return null;
 }
 
-/** Any picture in the app's picture library (/images/<folder>/<name>.webp). */
-const LIBRARY = /\/images\/[a-z]+\/([a-z0-9-]+)\.webp$/;
+/** Any picture in the app's picture library (/images/<folder>/<name>.svg). */
+const LIBRARY = /\/images\/[a-z]+\/([a-z0-9-]+)\.svg$/;
 
 /**
  * For the check-in boxes only (device and problem tiles, and the picture
@@ -234,7 +234,7 @@ export function pictureSrc(src: string | null | undefined): string | null {
   if (value.startsWith("/")) return value;
   const entry = catalogEntryByKey(value);
   if (entry) return deviceArt(entry.image) ?? entry.image;
-  return HOME_PICTURES.has(value) ? `/images/home/${value}.webp` : null;
+  return HOME_PICTURES.has(value) ? `/images/home/${value}.svg` : null;
 }
 
 /** A Home hub picture (decorative art, drawn as an icon), as opposed to a device or part photo. */

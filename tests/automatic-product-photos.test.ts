@@ -59,7 +59,7 @@ describe("automatic catalogue photos and persistent cache", () => {
     attachmentIds = ["uploaded_photo"];
     expect(await getAutomaticProductPhoto("product_a", session)).toMatchObject({ status: "skipped", imageUrl: "/files/uploaded_photo" });
     attachmentIds = []; name = "Tempered screen protector";
-    expect(await getAutomaticProductPhoto("product_a", session)).toMatchObject({ status: "skipped", imageUrl: "/images/products/screen-protector.webp" });
+    expect(await getAutomaticProductPhoto("product_a", session)).toMatchObject({ status: "skipped", imageUrl: "/images/products/screen-protector.svg" });
     name = "Data Recovery — Level 1";
     handlers["product.findFirst"] = () => ({ id: "product_a", name, category: "Labour", attachments: [], automaticPhoto: null });
     expect(await getAutomaticProductPhoto("product_a", session)).toMatchObject({ status: "skipped", imageUrl: null });

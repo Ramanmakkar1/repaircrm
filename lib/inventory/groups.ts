@@ -44,12 +44,12 @@ export function inventoryGroups(products: GroupProduct[]): StockGroup[] {
 }
 
 const GROUP_PHOTOS: Record<string, string> = {
-  all: "/images/home/parts-bin.webp",
-  "screen-guards": "/images/products/screen-protector.webp",
-  batteries: "/images/products/phone-battery.webp",
-  screens: "/images/products/display-assembly.webp",
-  ports: "/images/products/charging-port.webp",
-  charging: "/images/products/charger.webp",
+  all: "/images/home/parts-bin.svg",
+  "screen-guards": "/images/products/screen-protector.svg",
+  batteries: "/images/products/phone-battery.svg",
+  screens: "/images/products/display-assembly.svg",
+  ports: "/images/products/charging-port.svg",
+  charging: "/images/products/charger.svg",
 };
 
 /**
@@ -57,22 +57,22 @@ const GROUP_PHOTOS: Record<string, string> = {
  * ones for the rest, so no two boxes on the Stock screen look the same.
  */
 const LABEL_PHOTOS: [RegExp, string][] = [
-  [/labou?r|service|bench/i, "/images/products/repair-tools.webp"],
-  [/input|keyboard|mouse/i, "/images/catalog/keyboard.webp"],
-  [/storage|ssd|hard drive/i, "/images/catalog/ssd-drive.webp"],
-  [/accessor|case/i, "/images/products/clear-case.webp"],
+  [/labou?r|service|bench/i, "/images/products/repair-tools.svg"],
+  [/input|keyboard|mouse/i, "/images/catalog/keyboard.svg"],
+  [/storage|ssd|hard drive/i, "/images/catalog/ssd-drive.svg"],
+  [/accessor|case/i, "/images/products/clear-case.svg"],
 ];
 const SPARE_PHOTOS = [
-  "/images/home/delivery-boxes.webp",
-  "/images/catalog/screw-set.webp",
-  "/images/products/circuit-board.webp",
-  "/images/catalog/usb-hub.webp",
-  "/images/home/toolbox.webp",
-  "/images/catalog/motherboard.webp",
-  "/images/catalog/wall-charger.webp",
-  "/images/catalog/sim-tray.webp",
-  "/images/home/price-tag.webp",
-  "/images/products/camera-module.webp",
+  "/images/home/delivery-boxes.svg",
+  "/images/catalog/screw-set.svg",
+  "/images/products/circuit-board.svg",
+  "/images/catalog/usb-hub.svg",
+  "/images/home/toolbox.svg",
+  "/images/catalog/motherboard.svg",
+  "/images/catalog/wall-charger.svg",
+  "/images/catalog/sim-tray.svg",
+  "/images/home/price-tag.svg",
+  "/images/products/camera-module.svg",
 ];
 
 /** The photo for each shelf in order, never the same one twice while there is another to give. */
@@ -87,7 +87,7 @@ export function distinctPhotos(shelves: readonly { label: string; photo: string 
 }
 
 /** The parts organiser: the picture for any shelf with no better one ("Parts / Input", a shop's own category). */
-const GENERIC_SHELF_PHOTO = "/images/home/parts-bin.webp";
+const GENERIC_SHELF_PHOTO = "/images/home/parts-bin.svg";
 
 /** A picture for a stock group box, so staff can find a shelf by sight. Every shelf gets one. */
 export function groupPhoto(key: string, label: string, fallback: (label: string) => string | null): string {

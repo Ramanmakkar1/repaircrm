@@ -123,7 +123,7 @@ describe("Sell: the cart lines", () => {
 describe("Sell: the shelf boxes", () => {
   const grid = (products: PosProduct[], layout: "classic" | "terminal") =>
     html(createElement(ProductGrid, { products, onAdd: vi.fn(), inputRef: { current: null }, layout }));
-  const PARTS_BIN = "/images/home/parts-bin.webp";
+  const PARTS_BIN = "/images/home/parts-bin.svg";
 
   it("a shelf with no picture of its own borrows the chosen picture of its first product", () => {
     const chosen = catalogEntryByKey("wall-charger")!.image;

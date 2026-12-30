@@ -114,11 +114,11 @@ describe("the device step with the shop's own boxes", () => {
   it("draws a custom box with a picture from its picture, and one without as the neutral icon", () => {
     const html = device(ctxWith({ deviceKinds: cleanDeviceKinds([{ id: "scooter", label: "E-scooter", image: "" }, { id: "drone", label: "Drone", image: "drone" }]) }));
     expect(text(html)).toContain("E-scooter");
-    expect(html).toContain("drone.webp");
+    expect(html).toContain("drone.svg");
     expect(html).toContain("<svg"); // the icon box
     // Drone and Other have pictures, E-scooter has none
     expect(count(html, "<img")).toBe(2);
-    expect(html).not.toContain("e-scooter.webp");
+    expect(html).not.toContain("e-scooter.svg");
   });
 
   it("saves a custom box's type with the repair, exactly like a built-in", () => {
@@ -187,28 +187,28 @@ describe("the problem step with chosen pictures", () => {
     const html = problems(ctxWith({ problemPictures: { "Charging port": "drone" } }), state);
     // a phone offers "Charging Port Repair" and "Screen Repair": the shop's "Charging port" is the same box
     const box = (label: string) => html.split("<button").find((chunk) => text(chunk).includes(label)) ?? "";
-    expect(box("Charging Port Repair")).toContain("drone.webp");
-    expect(box("Screen Repair")).toContain("display-assembly.webp");
-    expect(box("Other")).toContain("toolbox.webp");
+    expect(box("Charging Port Repair")).toContain("drone.svg");
+    expect(box("Screen Repair")).toContain("display-assembly.svg");
+    expect(box("Other")).toContain("toolbox.svg");
   });
 
   it("without a choice it looks as it always did", () => {
     const html = problems(ctxWith(), state);
-    expect(html).toContain("charging-port.webp");
-    expect(html).toContain("display-assembly.webp");
-    expect(html).not.toContain("drone.webp");
+    expect(html).toContain("charging-port.svg");
+    expect(html).toContain("display-assembly.svg");
+    expect(html).not.toContain("drone.svg");
   });
 
   it("finds the choice for the shop's own wording of a box the device also offers", () => {
     // a phone offers "Screen Repair"; the shop calls the same box "Screen"
     const html = problems(ctxWith({ problemPictures: { Screen: "camera" } }), state);
-    expect(html).toContain("camera.webp");
-    expect(html).not.toContain("display-assembly.webp");
+    expect(html).toContain("camera.svg");
+    expect(html).not.toContain("display-assembly.svg");
   });
 
   it("falls back to the usual picture when the chosen one is no longer in the library", () => {
     const html = problems(ctxWith({ problemPictures: { Screen: "deleted-key" } }), state);
-    expect(html).toContain("display-assembly.webp");
+    expect(html).toContain("display-assembly.svg");
   });
 });
 
@@ -229,10 +229,10 @@ describe("the editor in Settings", () => {
     expect(html.match(/<li[\s>]/g) ?? []).toHaveLength(standard.length + 4 + 2); // every box, plus an Add box in each grid
     // the pictures are the ones staff see
     for (const picture of ["phone", "tablet", "laptop", "desktop-computer", "game-console", "television", "smartwatch", "handheld-console", "headphones", "camera", "drone", "printer", "repair-tools"]) {
-      expect(html, picture).toContain(`${picture}.webp`);
+      expect(html, picture).toContain(`${picture}.svg`);
     }
-    expect(html).toContain("water-damage.webp"); // the problem with a chosen picture
-    expect(html).toContain("display-assembly.webp"); // the guessed one
+    expect(html).toContain("water-damage.svg"); // the problem with a chosen picture
+    expect(html).toContain("display-assembly.svg"); // the guessed one
   });
 
   it("gives every box Edit, Earlier, Later and Hide or Remove, as real buttons with full names", () => {
@@ -319,7 +319,7 @@ describe("the add sheet", () => {
     const html = body({ initialName: "Drone", nameIssue: (name: string) => (name ? "" : "Type a name first.") });
     expect(text(html)).toContain("What staff will see");
     expect(text(html)).toContain("Tap a picture to use it.");
-    expect(html).toContain("drone.webp");
+    expect(html).toContain("drone.svg");
     // the best match is the one chosen; the others are there to tap
     expect(html).toMatch(/aria-pressed="true"[^>]*>(?:(?!<\/button>)[\s\S])*Drone(?:(?!<\/button>)[\s\S])*Selected/);
     expect(count(html, 'aria-pressed="false"')).toBeGreaterThanOrEqual(3);
@@ -354,7 +354,7 @@ describe("the add sheet", () => {
     expect(text(html)).toContain("Add problem");
     expect(html).toContain('maxLength="60"');
     expect(text(html)).toContain("Standard icon");
-    expect(html).toContain("charging-port.webp");
+    expect(html).toContain("charging-port.svg");
   });
 
   it("edits a box with what it has now, and lets a custom device be removed", () => {
@@ -362,7 +362,7 @@ describe("the add sheet", () => {
     expect(text(html)).toContain("Save");
     expect(text(html)).not.toContain("Add device");
     expect(text(html)).toContain("Remove this device");
-    expect(html).toContain("drone.webp");
+    expect(html).toContain("drone.svg");
     expect(text(body({ mode: "edit", initialName: "Phone", initialImage: "phone" }))).not.toContain("Remove this device");
   });
 });

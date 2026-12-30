@@ -93,7 +93,7 @@ export function ProductImage({ productId, name, category, imageUrl, catalogImage
           onError={() => { if (image.src) setFailedSources((previous) => previous.includes(image.src!) ? previous : [...previous, image.src!]); }}
         />
       ) : (
-        <div className="flex flex-col items-center justify-center gap-2 px-3 text-muted-foreground" role="img" aria-label={`No photo for ${name}`}>
+        <div className="flex flex-col items-center justify-center gap-2 px-3 text-accent-soft-foreground" role="img" aria-label={`No photo for ${name}`}>
           <Icon className="size-8" strokeWidth={1.4} aria-hidden />
           {showFallbackLabel ? <span className="text-center text-xs">{image.kind === "service" ? "Service" : "No product photo"}</span> : null}
         </div>

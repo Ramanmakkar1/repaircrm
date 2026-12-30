@@ -3,7 +3,7 @@ import type { CatalogEntry, CatalogTier } from "./types";
 /**
  * Every picture the shop owns, with the words people type for it.
  *
- * To add a picture: put /images/catalog/<key>.webp in public/, then add ONE row below.
+ * To add a picture: put /images/catalog/<key>.svg in public/, then add ONE row below.
  *  - keywords: lowercase, singular, how people really say it (slang, trade names, spellings).
  *    Spacing, hyphens, plurals and one-letter typos are handled for you.
  *  - tier: 1 whole device, 2 broad category, 3 specific item or part (more specific wins).
@@ -57,7 +57,7 @@ const csv = (text: string | undefined) => (text ? text.split(",").map((part) => 
 type Extra = { excludes?: string; devices?: string };
 
 function row(dir: string, key: string, label: string, group: string, tier: CatalogTier, keywords: string, extra: Extra = {}): CatalogEntry {
-  const entry: CatalogEntry = { key, label, group, image: `${dir}/${key}.webp`, keywords: csv(keywords) ?? [], tier };
+  const entry: CatalogEntry = { key, label, group, image: `${dir}/${key}.svg`, keywords: csv(keywords) ?? [], tier };
   const excludes = csv(extra.excludes);
   const devices = csv(extra.devices);
   if (excludes) entry.excludes = excludes;

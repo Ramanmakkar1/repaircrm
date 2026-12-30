@@ -4,7 +4,7 @@
  * app (tablet 1024x768 @2x, phone 390x844 @3x) with the fictional "Demo Repair
  * Shop" data, so nothing here is a real customer.
  *
- * public/marketing/app/dashboard.webp is the Shop overview and is re-captured
+ * public/marketing/app/dashboard-2.webp is the Shop overview and is re-captured
  * whenever that screen changes; keep the file name.
  *
  * /marketing/* is served with a one-year immutable cache (next.config.ts).
@@ -63,11 +63,11 @@ export const SHOTS = {
     alt: "The same Home screen on a phone: today's takings and what is owed on a blue band, New repair and New sale side by side, and the Needs you list.",
   },
   newRepair: {
-    src: `${app}/new-repair-tablet.webp`,
+    src: `${app}/new-repair-tablet-2.webp`,
     alt: "Checking a device in, step two of four: picture boxes for Phone, Tablet, Watch, Headphones, Laptop and Computer, with a This repair summary on the right.",
   },
   newRepairPhone: {
-    src: `${app}/new-repair-phone.webp`,
+    src: `${app}/new-repair-phone-2.webp`,
     alt: "Checking a device in on a phone, step two of four: picture boxes for Phone, Tablet, Watch, Headphones, Laptop and Computer.",
   },
   quotePhone: {
@@ -75,11 +75,11 @@ export const SHOTS = {
     alt: "A quote on the customer's own phone, with the total, each line, and a big Approve button.",
   },
   posPhone: {
-    src: `${app}/pos-phone.webp`,
+    src: `${app}/pos-phone-2.webp`,
     alt: "The POS on a phone: product pictures to tap, with the sale's total and a Pay button pinned below.",
   },
   pickupPhone: {
-    src: `${app}/pickup-list-phone.webp`,
+    src: `${app}/pickup-list-phone-2.webp`,
     alt: "The Ready for pickup list on a phone, with Create invoice, Open repair and Hand over anyway buttons on each repair.",
   },
   quote: {
@@ -87,19 +87,19 @@ export const SHOTS = {
     alt: "A quote as the customer sees it: the total, what the shop would do line by line with tax, and buttons to approve it or say no thanks.",
   },
   job: {
-    src: `${app}/job-tablet.webp`,
+    src: `${app}/job-tablet-2.webp`,
     alt: "A repair job on a tablet: the device, the customer with Call and Text buttons, the status steps, and a big Make invoice button above Hand over anyway, Add part, Add photo, Message customer, Add note and Print.",
   },
   jobPhone: {
-    src: `${app}/job-phone.webp`,
+    src: `${app}/job-phone-2.webp`,
     alt: "The same repair job on a phone, showing Step 5 of 6, Ready for Pickup, with one big button pinned above the tab bar.",
   },
   pickup: {
-    src: `${app}/pickup-list-tablet.webp`,
+    src: `${app}/pickup-list-tablet-2.webp`,
     alt: "The Ready for pickup list: two repairs, one with no invoice yet and one whose logged time is not billed yet, each with a Create invoice button.",
   },
   sell: {
-    src: `${app}/pos-tablet.webp`,
+    src: `${app}/pos-tablet-2.webp`,
     alt: "The POS screen: product pictures to tap on the left, and a sale with a screen assembly and a glass protector, its total and Cash, Card and Split buttons on the right.",
   },
   invoicePhone: {
@@ -107,15 +107,15 @@ export const SHOTS = {
     alt: "An invoice on a phone showing the amount due and a big Take payment button.",
   },
   dashboard: {
-    src: `${app}/dashboard.webp`,
+    src: `${app}/dashboard-2.webp`,
     alt: "The Shop overview: takings today and for the last seven days, money owed, and repairs on the bench by status.",
   },
   stock: {
-    src: `${app}/inventory-tablet.webp`,
+    src: `${app}/inventory-tablet-2.webp`,
     alt: "The Stock screen: groups such as Screen guards, Screens and Batteries, each with how many are in stock, plus Running low, Orders and Suppliers.",
   },
   stockDesktop: {
-    src: `${app}/inventory-desktop.webp`,
+    src: `${app}/inventory-desktop-2.webp`,
     alt: "The Stock screen on a desktop at the front desk: groups of parts with counts on hand, Running low, Orders and Suppliers, and an Add product button.",
   },
   assistant: {
@@ -143,18 +143,18 @@ export const SHOTS = {
 
 /** Photoreal white-background product pictures from the app's built-in library. */
 export const SHELF = [
-  { src: "/images/products/phone.webp", label: "Phones", alt: "A smartphone" },
-  { src: "/images/products/tablet.webp", label: "Tablets", alt: "A tablet" },
-  { src: "/images/products/laptop.webp", label: "Laptops", alt: "A laptop" },
-  { src: "/images/products/game-console.webp", label: "Consoles", alt: "A game console with a controller" },
-  { src: "/images/products/television.webp", label: "TVs", alt: "A flat-screen television" },
-  { src: "/images/products/drone.webp", label: "Drones", alt: "A camera drone" },
-  { src: "/images/products/smartwatch.webp", label: "Watches", alt: "A smartwatch" },
-  { src: "/images/products/repair-tools.webp", label: "Parts and tools", alt: "Screwdrivers, a suction cup and tweezers" },
+  { src: "/images/products/phone.svg", label: "Phones", alt: "A smartphone" },
+  { src: "/images/products/tablet.svg", label: "Tablets", alt: "A tablet" },
+  { src: "/images/products/laptop.svg", label: "Laptops", alt: "A laptop" },
+  { src: "/images/products/game-console.svg", label: "Consoles", alt: "A game console with a controller" },
+  { src: "/images/products/television.svg", label: "TVs", alt: "A flat-screen television" },
+  { src: "/images/products/drone.svg", label: "Drones", alt: "A camera drone" },
+  { src: "/images/products/smartwatch.svg", label: "Watches", alt: "A smartwatch" },
+  { src: "/images/products/repair-tools.svg", label: "Parts and tools", alt: "Screwdrivers, a suction cup and tweezers" },
 ] as const;
 
 /** The picture the library suggests for "glass guard". */
 export const GLASS_GUARD = {
-  src: "/images/products/screen-protector.webp",
+  src: "/images/products/screen-protector.svg",
   alt: "A tempered glass screen protector",
 } as const;

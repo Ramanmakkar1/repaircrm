@@ -82,11 +82,11 @@ export type VisitTile = { kind: VisitKind; label: string; detail: string; photo:
 
 /** The boxes on the last step. The label is also what becomes the booking's title. */
 export const VISIT_KINDS: VisitTile[] = [
-  { kind: "dropoff", label: "Drop-off", detail: "Bringing a device in", photo: "/images/products/phone.webp" },
-  { kind: "pickup", label: "Pick-up", detail: "Collecting a repair", photo: "/images/home/pickup-bag.webp" },
-  { kind: "quote", label: "Quote", detail: "Wants a price", photo: "/images/home/price-tag.webp" },
-  { kind: "checkin", label: "Repair check-in", detail: "Starting a repair", photo: "/images/home/toolbox.webp" },
-  { kind: "other", label: "Other", detail: "Say what it is", photo: "/images/home/diary.webp" },
+  { kind: "dropoff", label: "Drop-off", detail: "Bringing a device in", photo: "/images/products/phone.svg" },
+  { kind: "pickup", label: "Pick-up", detail: "Collecting a repair", photo: "/images/home/pickup-bag.svg" },
+  { kind: "quote", label: "Quote", detail: "Wants a price", photo: "/images/home/price-tag.svg" },
+  { kind: "checkin", label: "Repair check-in", detail: "Starting a repair", photo: "/images/home/toolbox.svg" },
+  { kind: "other", label: "Other", detail: "Say what it is", photo: "/images/home/diary.svg" },
 ];
 
 function labelOf(kind: VisitKind): string {

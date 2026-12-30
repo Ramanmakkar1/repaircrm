@@ -161,8 +161,8 @@ describe("self check-in (item 5, 10)", () => {
     slug: "demo",
     shop,
     kinds: [
-      { label: "Phone", type: "Phone", photo: "/images/products/phone.webp" },
-      { label: "Laptop", type: "Laptop", photo: "/images/products/laptop.webp" },
+      { label: "Phone", type: "Phone", photo: "/images/products/phone.svg" },
+      { label: "Laptop", type: "Laptop", photo: "/images/products/laptop.svg" },
       { label: "Other", type: "Other", photo: null },
     ],
     problemTypes: ["Screen Repair", "Battery Replacement"],
@@ -177,7 +177,7 @@ describe("self check-in (item 5, 10)", () => {
     const out = html(createElement(CheckinForm, props));
     expect(out).toContain("Step 1 of 4");
     expect(out).toContain("What are you leaving with us?");
-    expect(out).toContain("phone.webp");
+    expect(out).toContain("phone.svg");
     expect(out).toContain('aria-pressed="false"');
     expect(out).not.toContain("<select");
     expect(out).not.toMatch(/Type of job|Serial \/ IMEI|>Make<|ticket/i);
@@ -197,8 +197,8 @@ describe("customer repair request (item 6)", () => {
     const out = html(
       createElement(NewRequestForm, {
         shopName: "Demo Repair Shop",
-        devices: [{ id: "a1", label: "Apple iPhone 14 Pro", type: "Phone", photo: "/images/products/phone.webp" }],
-        kinds: [{ label: "Laptop", type: "Laptop", photo: "/images/products/laptop.webp" }],
+        devices: [{ id: "a1", label: "Apple iPhone 14 Pro", type: "Phone", photo: "/images/products/phone.svg" }],
+        kinds: [{ label: "Laptop", type: "Laptop", photo: "/images/products/laptop.svg" }],
         problemTypes: ["Screen Repair"],
         problemPictures: {},
       }),

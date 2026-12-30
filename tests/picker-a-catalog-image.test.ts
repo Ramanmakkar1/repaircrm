@@ -22,7 +22,7 @@ describe("normalizeCatalogImage", () => {
   });
 
   it("treats an unknown key as automatic, never an error", () => {
-    for (const raw of ["nope", "glass guard", "/images/catalog/tripod.webp", "TRIPOD", "__proto__", "constructor", "../etc/passwd"]) {
+    for (const raw of ["nope", "glass guard", "/images/catalog/tripod.svg", "TRIPOD", "__proto__", "constructor", "../etc/passwd"]) {
       expect(normalizeCatalogImage(raw), raw).toBeNull();
     }
   });

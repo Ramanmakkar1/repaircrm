@@ -73,7 +73,7 @@ describe("design guards", () => {
   it("has an icon for every decorative picture file", () => {
     for (const folder of ["home", "products"]) {
       for (const file of readdirSync(path.join(root, "public/images", folder))) {
-        expect(artKeyFromSrc(`/images/${folder}/${file}`), file).toBe(file.replace(/\.webp$/, ""));
+        expect(artKeyFromSrc(`/images/${folder}/${file}`), file).toBe(file.replace(/\.svg$/, ""));
       }
     }
     expect(Object.keys(ART).length).toBeGreaterThan(40);

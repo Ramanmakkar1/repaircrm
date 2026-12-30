@@ -21,7 +21,7 @@ describe("hero", () => {
   it("leads with app screenshots, using the phone capture on phones", () => {
     expect(out).toContain("/marketing/app/home-tablet-2.webp");
     expect(out).toContain("/marketing/app/home-phone-2.webp");
-    expect(out).toContain("/marketing/app/job-phone.webp");
+    expect(out).toContain("/marketing/app/job-phone-2.webp");
     expect(out).toContain('media="(max-width: 639px)"');
     expect(out).toContain("Demo shop data");
     expect(out).not.toContain("/marketing/repair-film/");

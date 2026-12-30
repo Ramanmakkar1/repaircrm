@@ -6,17 +6,17 @@ const PNG_HEADER = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13,
 describe("product image choices", () => {
   it("prioritises private uploaded photos without allowing arbitrary URLs", () => {
     expect(productImageSource({ name: "My phone", imageUrl: "/files/photo_123" })).toMatchObject({ src: "/files/photo_123", alt: "My phone", illustrative: false });
-    expect(productImageSource({ name: "My phone", imageUrl: "https://tracker.example/photo.png" })).toMatchObject({ src: "/images/products/phone.webp", illustrative: true });
-    expect(productImageSource({ name: "My phone", imageUrl: "/files/../../secret" }).src).toBe("/images/products/phone.webp");
+    expect(productImageSource({ name: "My phone", imageUrl: "https://tracker.example/photo.png" })).toMatchObject({ src: "/images/products/phone.svg", illustrative: true });
+    expect(productImageSource({ name: "My phone", imageUrl: "/files/../../secret" }).src).toBe("/images/products/phone.svg");
   });
 
   it("keeps phone parts and repair categories from receiving a misleading phone photo", () => {
     expect(productImageKind({ name: "iPhone 14 screen assembly", category: "Repair parts" })).toBe("display");
     expect(productImageKind({ name: "Galaxy S23 Battery", category: "Parts" })).toBe("part");
     expect(productImageKind({ name: "USB-C cable" })).toBe("part");
-    expect(productImageSource({ name: "iPhone 14 screen assembly" }).src).toBe("/images/products/display-assembly.webp");
+    expect(productImageSource({ name: "iPhone 14 screen assembly" }).src).toBe("/images/products/display-assembly.svg");
     expect(productImageKind({ name: "iPhone 15 Pro Max Charging Port Replacement", category: "Parts" })).toBe("port");
-    expect(productImageSource({ name: "iPhone 6S Screen Replacement", category: "Screens" })).toMatchObject({ src: "/images/products/display-assembly.webp", illustrative: true });
+    expect(productImageSource({ name: "iPhone 6S Screen Replacement", category: "Screens" })).toMatchObject({ src: "/images/products/display-assembly.svg", illustrative: true });
     expect(productImageKind({ name: "Screen repair", category: "Services" })).toBe("service");
     expect(productImageKind({ name: "Tempered glass screen guard", category: "Repair parts" })).toBe("protector");
     expect(productImageKind({ name: "Clear case for iPhone 14", category: "Accessories" })).toBe("case");
@@ -34,49 +34,49 @@ describe("product image choices", () => {
     ["Mavic battery", "drone-battery"], ["Drone gimbal camera", "drone-camera-gimbal"], ["Drone motor", "drone-motor"],
     ["Drone controller", "drone-controller"],
   ])("chooses the right family and part for %s", (name, file) => {
-    expect(productImageSource({ name }).src).toBe(`/images/products/${file}.webp`);
+    expect(productImageSource({ name }).src).toBe(`/images/products/${file}.svg`);
   });
 
   it("uses device illustrations for services and leaves unsupported parts for lookup", () => {
-    expect(productImageSource({ name: "TV repair", category: "Services" }).src).toBe("/images/products/television.webp");
-    expect(productImageSource({ name: "Drone motor repair", category: "Services" }).src).toBe("/images/products/drone.webp");
+    expect(productImageSource({ name: "TV repair", category: "Services" }).src).toBe("/images/products/television.svg");
+    expect(productImageSource({ name: "Drone motor repair", category: "Services" }).src).toBe("/images/products/drone.svg");
     // The catalog now has a TV panel and a printer picture, so those two no longer wait for a photo lookup.
-    expect(productImageSource({ name: "TV replacement LCD panel", category: "Parts" }).src).toBe("/images/catalog/tv-panel.webp");
+    expect(productImageSource({ name: "TV replacement LCD panel", category: "Parts" }).src).toBe("/images/catalog/tv-panel.svg");
     expect(productImageSource({ name: "PS5 motherboard", category: "Parts" }).src).toBeNull();
-    expect(productImageSource({ name: "Laser printer" }).src).toBe("/images/catalog/printer.webp");
-    expect(deviceImageSource("Drone DJI Mavic")?.src).toBe("/images/products/drone.webp");
+    expect(productImageSource({ name: "Laser printer" }).src).toBe("/images/catalog/printer.svg");
+    expect(deviceImageSource("Drone DJI Mavic")?.src).toBe("/images/products/drone.svg");
   });
 });
 
 describe("cable photo", () => {
   // The catalog has a picture for each kind of cable, so a real cable gets the picture of its own kind.
   it.each([
-    ["Lightning cable", "/images/catalog/lightning-cable.webp"],
-    ["USB-C cable", "/images/products/usb-c-cable.webp"],
-    ["HDMI cable", "/images/catalog/hdmi-cable.webp"],
-    ["Micro USB cable", "/images/catalog/micro-usb-cable.webp"],
-    ["USB-C to Lightning cable", "/images/catalog/lightning-cable.webp"],
-    ["Replacement Lightning cable", "/images/catalog/lightning-cable.webp"],
-    ["Micro-USB 1m", "/images/catalog/micro-usb-cable.webp"],
-    ["Charging cable", "/images/products/usb-c-cable.webp"],
+    ["Lightning cable", "/images/catalog/lightning-cable.svg"],
+    ["USB-C cable", "/images/products/usb-c-cable.svg"],
+    ["HDMI cable", "/images/catalog/hdmi-cable.svg"],
+    ["Micro USB cable", "/images/catalog/micro-usb-cable.svg"],
+    ["USB-C to Lightning cable", "/images/catalog/lightning-cable.svg"],
+    ["Replacement Lightning cable", "/images/catalog/lightning-cable.svg"],
+    ["Micro-USB 1m", "/images/catalog/micro-usb-cable.svg"],
+    ["Charging cable", "/images/products/usb-c-cable.svg"],
   ])("still gives the real cable %s a cable photo", (name, src) => {
     expect(productImageSource({ name }).src).toBe(src);
   });
 
   // Only the name says whether it is a part: shops file real cables under "Cables & Connectors".
   it.each([
-    ["USB-C cable", "Cables & Connectors", "/images/products/usb-c-cable.webp"],
-    ["Lightning cable", "Ports & Connectors", "/images/catalog/lightning-cable.webp"],
-    ["iPhone charging cable", "Boards", "/images/catalog/lightning-cable.webp"],
-    ["Lightning to USB cable", "Charging Modules", "/images/catalog/lightning-cable.webp"],
-    ["Charging cable", "Boards", "/images/products/usb-c-cable.webp"],
+    ["USB-C cable", "Cables & Connectors", "/images/products/usb-c-cable.svg"],
+    ["Lightning cable", "Ports & Connectors", "/images/catalog/lightning-cable.svg"],
+    ["iPhone charging cable", "Boards", "/images/catalog/lightning-cable.svg"],
+    ["Lightning to USB cable", "Charging Modules", "/images/catalog/lightning-cable.svg"],
+    ["Charging cable", "Boards", "/images/products/usb-c-cable.svg"],
   ])("keeps the cable photo for the real cable %s filed under %s", (name, category, src) => {
     expect(productImageSource({ name, category }).src).toBe(src);
   });
 
   it("still withholds the cable photo from a part, whatever its category", () => {
-    expect(productImageSource({ name: "Lightning connector", category: "Cables" }).src).not.toBe("/images/products/usb-c-cable.webp");
-    expect(productImageSource({ name: "iPhone 12 Lightning Charging Port", category: "Cables & Connectors" }).src).toBe("/images/products/charging-port.webp");
+    expect(productImageSource({ name: "Lightning connector", category: "Cables" }).src).not.toBe("/images/products/usb-c-cable.svg");
+    expect(productImageSource({ name: "iPhone 12 Lightning Charging Port", category: "Cables & Connectors" }).src).toBe("/images/products/charging-port.svg");
   });
 
   it("labels a plain USB-C or charging cable as such", () => {
@@ -97,12 +97,12 @@ describe("cable photo", () => {
     "Charging Cable Flex",
     "USB-C Cable Connector",
   ])("does not give the repair part %s a cable photo", (name) => {
-    expect(productImageSource({ name }).src).not.toBe("/images/products/usb-c-cable.webp");
+    expect(productImageSource({ name }).src).not.toBe("/images/products/usb-c-cable.svg");
   });
 
   it("gives a charging port its port photo, not a cable's", () => {
-    expect(productImageSource({ name: "iPhone 12 Lightning Charging Port", category: "Parts" }).src).toBe("/images/products/charging-port.webp");
-    expect(productImageSource({ name: "Micro USB charging port" }).src).toBe("/images/products/charging-port.webp");
+    expect(productImageSource({ name: "iPhone 12 Lightning Charging Port", category: "Parts" }).src).toBe("/images/products/charging-port.svg");
+    expect(productImageSource({ name: "Micro USB charging port" }).src).toBe("/images/products/charging-port.svg");
   });
 
   it("leaves a part that has no illustration for the photo lookup", () => {
@@ -111,9 +111,9 @@ describe("cable photo", () => {
   });
 
   it("keeps the HDMI port and flex-cable rules as they were", () => {
-    expect(productImageSource({ name: "HDMI port" }).src).toBe("/images/products/hdmi-port.webp");
+    expect(productImageSource({ name: "HDMI port" }).src).toBe("/images/products/hdmi-port.svg");
     expect(productImageSource({ name: "HDMI flex cable" }).src).toBeNull();
-    expect(productImageSource({ name: "Lightning Charging Port Flex Cable" }).src).toBe("/images/products/charging-port.webp");
+    expect(productImageSource({ name: "Lightning Charging Port Flex Cable" }).src).toBe("/images/products/charging-port.svg");
   });
 });
 
@@ -139,18 +139,18 @@ describe("devices that used to show only an icon", () => {
     ["Wireless headphones", "headphones"], ["AirPods Pro", "earbuds"], ["Bluetooth earbuds", "earbuds"],
     ["Nikon DSLR", "camera"], ["GoPro Hero", "camera"],
   ])("gives %s the %s photo", (name, file) => {
-    expect(productImageSource({ name }).src).toBe(`/images/products/${file}.webp`);
+    expect(productImageSource({ name }).src).toBe(`/images/products/${file}.svg`);
   });
 
   it("shows the device for a repair service on it", () => {
-    expect(productImageSource({ name: "Laptop repair", category: "Services" }).src).toBe("/images/products/laptop.webp");
-    expect(productImageSource({ name: "Computer repair", category: "Services" }).src).toBe("/images/products/desktop-computer.webp");
+    expect(productImageSource({ name: "Laptop repair", category: "Services" }).src).toBe("/images/products/laptop.svg");
+    expect(productImageSource({ name: "Computer repair", category: "Services" }).src).toBe("/images/products/desktop-computer.svg");
   });
 
   it("never uses a device photo or a phone part photo for that device's parts", () => {
     // The catalog now has laptop parts of its own, so these get the laptop part, never the laptop or a phone part.
-    expect(productImageSource({ name: "Laptop battery", category: "Parts" }).src).toBe("/images/catalog/laptop-battery.webp");
-    expect(productImageSource({ name: "MacBook screen replacement", category: "Parts" }).src).toBe("/images/catalog/laptop-lcd.webp");
+    expect(productImageSource({ name: "Laptop battery", category: "Parts" }).src).toBe("/images/catalog/laptop-battery.svg");
+    expect(productImageSource({ name: "MacBook screen replacement", category: "Parts" }).src).toBe("/images/catalog/laptop-lcd.svg");
     // A part the catalog has no picture for still gets nothing, not a laptop and not a phone part.
     expect(productImageSource({ name: "Laptop charging port", category: "Parts" }).src).toBeNull();
     expect(productImageSource({ name: "MacBook logic board", category: "Parts" }).src).toBeNull();
@@ -160,22 +160,22 @@ describe("devices that used to show only an icon", () => {
   it("reads watches before phones (Galaxy Watch is not a Galaxy phone)", () => {
     expect(deviceImageSource("Galaxy Watch 6")?.kind).toBe("watch");
     expect(deviceImageSource("Galaxy S23")?.kind).toBe("phone");
-    expect(deviceImageSource("Laptop Dell XPS 13 9310")?.src).toBe("/images/products/laptop.webp");
-    expect(deviceImageSource("Computer Custom Build Ryzen 5600 / RTX 3060")?.src).toBe("/images/products/desktop-computer.webp");
+    expect(deviceImageSource("Laptop Dell XPS 13 9310")?.src).toBe("/images/products/laptop.svg");
+    expect(deviceImageSource("Computer Custom Build Ryzen 5600 / RTX 3060")?.src).toBe("/images/products/desktop-computer.svg");
   });
 });
 
 describe("category alone does not pick a device photo", () => {
   it("does not give a mouse or a hub filed under Computers a computer picture", () => {
     // They now get their own pictures; what matters is that the category never turns them into a computer, laptop or headphones.
-    expect(productImageSource({ name: "Wireless mouse", category: "Computers" }).src).toBe("/images/catalog/mouse.webp");
-    expect(productImageSource({ name: "USB hub", category: "Computers" }).src).toBe("/images/catalog/usb-hub.webp");
-    expect(productImageSource({ name: "Podcast microphone", category: "Audio" }).src).toBe("/images/catalog/microphone.webp");
+    expect(productImageSource({ name: "Wireless mouse", category: "Computers" }).src).toBe("/images/catalog/mouse.svg");
+    expect(productImageSource({ name: "USB hub", category: "Computers" }).src).toBe("/images/catalog/usb-hub.svg");
+    expect(productImageSource({ name: "Podcast microphone", category: "Audio" }).src).toBe("/images/catalog/microphone.svg");
     expect(productImageSource({ name: "Trackball", category: "Computers" }).src).toBeNull();
     expect(productImageSource({ name: "Studio thing", category: "Audio" }).src).toBeNull();
   });
 
   it("still uses the category when the name names the device", () => {
-    expect(productImageSource({ name: "ThinkPad T420", category: "Computers" }).src).toBe("/images/products/laptop.webp");
+    expect(productImageSource({ name: "ThinkPad T420", category: "Computers" }).src).toBe("/images/products/laptop.svg");
   });
 });

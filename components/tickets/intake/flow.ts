@@ -156,7 +156,7 @@ export function savedDeviceTitle(customerLabel: string, asset: AssetOption): str
 
 /** The device's family picture, from the words only; the toolbox when nothing fits. */
 export function devicePhoto(...words: (string | undefined)[]): string {
-  return deviceImageSource(words.filter(Boolean).join(" "))?.src ?? "/images/products/repair-tools.webp";
+  return deviceImageSource(words.filter(Boolean).join(" "))?.src ?? "/images/products/repair-tools.svg";
 }
 
 /** "iPhone 14" for a new device, the saved one's name, "No device", or "" when not chosen yet. */
@@ -253,8 +253,8 @@ export type ProblemVisual = { kind: "photo"; src: string } | { kind: "icon"; ico
  */
 export function problemVisual(label: string): ProblemVisual {
   const text = label.toLowerCase();
-  // Each default is a real photo of the part or problem (public/images/<folder>/<name>.webp).
-  const photo = (name: string): ProblemVisual => ({ kind: "photo", src: `/images/${name}.webp` });
+  // Each default is a real photo of the part or problem (public/images/<folder>/<name>.svg).
+  const photo = (name: string): ProblemVisual => ({ kind: "photo", src: `/images/${name}.svg` });
   if (isOtherProblem(label)) return photo("home/toolbox");
   if (/hdmi/.test(text)) return photo("products/hdmi-port");
   if (/charg/.test(text)) return photo("products/charging-port");

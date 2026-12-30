@@ -62,7 +62,7 @@ export const OWNER_PANELS: SettingsPanel[] = [
     blurb: "Your shop's name, address, time zone, sales tax and labour rate.",
     group: "Shop",
     icon: Store,
-    photo: `${HOME}/cash-register.webp`,
+    photo: `${HOME}/cash-register.svg`,
   },
   {
     value: "workflow",
@@ -71,7 +71,7 @@ export const OWNER_PANELS: SettingsPanel[] = [
       "The devices and problems staff tap on a new repair, the steps a repair goes through, how long each may take, and checklists.",
     group: "Shop",
     icon: ListChecks,
-    photo: `${PRODUCTS}/repair-tools.webp`,
+    photo: `${PRODUCTS}/repair-tools.svg`,
   },
   {
     value: "locations",
@@ -79,7 +79,7 @@ export const OWNER_PANELS: SettingsPanel[] = [
     blurb: "The branches you work out of, and which one each person starts in.",
     group: "Shop",
     icon: MapPin,
-    photo: `${CATALOG}/tracker-tag.webp`,
+    photo: `${CATALOG}/tracker-tag.svg`,
   },
   {
     value: "canned",
@@ -87,7 +87,7 @@ export const OWNER_PANELS: SettingsPanel[] = [
     blurb: "Messages your team sends often, ready to drop into a customer update.",
     group: "Shop",
     icon: MessageSquareText,
-    photo: `${CATALOG}/keyboard.webp`,
+    photo: `${CATALOG}/keyboard.svg`,
   },
   {
     value: "team",
@@ -95,7 +95,7 @@ export const OWNER_PANELS: SettingsPanel[] = [
     blurb: "Who can sign in, and what each person can do.",
     group: "People",
     icon: Users,
-    photo: `${HOME}/customers-cards.webp`,
+    photo: `${HOME}/customers-cards.svg`,
   },
   {
     value: "profile",
@@ -103,7 +103,7 @@ export const OWNER_PANELS: SettingsPanel[] = [
     blurb: "Your own name, your password and your two-step sign-in.",
     group: "People",
     icon: CircleUser,
-    photo: `${HOME}/time-clock.webp`,
+    photo: `${HOME}/time-clock.svg`,
   },
   {
     value: "payments",
@@ -111,7 +111,7 @@ export const OWNER_PANELS: SettingsPanel[] = [
     blurb: "Card payments, the card machine at the counter, and how customers pay an invoice.",
     group: "Money",
     icon: CreditCard,
-    photo: `${HOME}/card-terminal.webp`,
+    photo: `${HOME}/card-terminal.svg`,
   },
   {
     // The front door: one screen an owner can work top to bottom. It leads the
@@ -124,7 +124,7 @@ export const OWNER_PANELS: SettingsPanel[] = [
       "Your one link for customers, as a QR code and a sign, and everything else you can connect.",
     group: "Connections",
     icon: Link2,
-    photo: `${HOME}/display-screen.webp`,
+    photo: `${HOME}/display-screen.svg`,
   },
   {
     value: "messaging",
@@ -132,7 +132,7 @@ export const OWNER_PANELS: SettingsPanel[] = [
     blurb: "Whether your emails and text messages reach customers, and where their replies go.",
     group: "Connections",
     icon: Mail,
-    photo: `${HOME}/megaphone.webp`,
+    photo: `${HOME}/megaphone.svg`,
   },
   {
     value: "checkin",
@@ -140,7 +140,7 @@ export const OWNER_PANELS: SettingsPanel[] = [
     blurb: "The page customers book their own device in on, and the review request after pickup.",
     group: "Connections",
     icon: ClipboardCheck,
-    photo: `${PRODUCTS}/tablet.webp`,
+    photo: `${PRODUCTS}/tablet.svg`,
   },
   {
     value: "integrations",
@@ -149,7 +149,7 @@ export const OWNER_PANELS: SettingsPanel[] = [
       "Send your invoices and payments to QuickBooks or Xero, so nobody types them twice.",
     group: "Connections",
     icon: Plug,
-    photo: `${HOME}/invoice-pad.webp`,
+    photo: `${HOME}/invoice-pad.svg`,
   },
   {
     // Webhooks live on this panel too, and nobody found them under "API keys".
@@ -158,7 +158,7 @@ export const OWNER_PANELS: SettingsPanel[] = [
     blurb: "Only if another program needs to connect to your shop. For your web developer.",
     group: "Connections",
     icon: KeyRound,
-    photo: `${PRODUCTS}/laptop.webp`,
+    photo: `${PRODUCTS}/laptop.svg`,
   },
   {
     value: "automation",
@@ -166,7 +166,7 @@ export const OWNER_PANELS: SettingsPanel[] = [
     blurb: "The things Repairs helper does by itself: repeat invoices, review requests, marketing sends.",
     group: "System",
     icon: Timer,
-    photo: `${HOME}/gears.webp`,
+    photo: `${HOME}/gears.svg`,
   },
   {
     value: "audit",
@@ -174,7 +174,7 @@ export const OWNER_PANELS: SettingsPanel[] = [
     blurb: "Who changed what in this shop, and when, day by day.",
     group: "System",
     icon: ScrollText,
-    photo: `${CATALOG}/microscope.webp`,
+    photo: `${CATALOG}/microscope.svg`,
   },
 ];
 

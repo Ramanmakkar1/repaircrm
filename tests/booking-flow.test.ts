@@ -72,7 +72,7 @@ describe("steps", () => {
 describe("what the appointment is for", () => {
   it("offers Drop-off, Pick-up, Quote, Repair check-in and Other, each with a picture", () => {
     expect(VISIT_KINDS.map((tile) => tile.label)).toEqual(["Drop-off", "Pick-up", "Quote", "Repair check-in", "Other"]);
-    for (const tile of VISIT_KINDS) expect(tile.photo).toMatch(/^\/images\/(home|products)\/[a-z-]+\.webp$/);
+    for (const tile of VISIT_KINDS) expect(tile.photo).toMatch(/^\/images\/(home|products)\/[a-z-]+\.svg$/);
   });
 
   it("knows which box a saved title is", () => {

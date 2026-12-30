@@ -35,12 +35,12 @@ describe("every tile on a hub has its own picture", () => {
   it("device families are photos from the same set, and nothing else is swapped", () => {
     for (const name of DEVICE_ART_NAMES) {
       const src = deviceArt(name);
-      expect(src, name).toBe(`/images/products/${name}.webp`);
+      expect(src, name).toBe(`/images/products/${name}.svg`);
       expect(exists(src as string), name).toBe(true);
-      expect(deviceArt(`/images/products/${name}.webp`), name).toBe(src);
+      expect(deviceArt(`/images/products/${name}.svg`), name).toBe(src);
       expect(pictureSrc(name), name).toBe(src);
     }
-    expect(deviceArt("/images/products/phone-battery.webp")).toBeNull();
+    expect(deviceArt("/images/products/phone-battery.svg")).toBeNull();
     expect(deviceArt("/files/att_1")).toBeNull();
     expect(pictureSrc("/files/att_1")).toBe("/files/att_1");
   });

@@ -167,8 +167,8 @@ describe("Easy-mode check-in, opened for a customer", () => {
     expect(text(html)).toContain("Daniel’s Desktop");
     expect(text(html)).toContain("Different device");
     expect(text(html)).toContain("No device");
-    expect(html).toContain("laptop.webp");
-    expect(html).toContain("desktop-computer.webp");
+    expect(html).toContain("laptop.svg");
+    expect(html).toContain("desktop-computer.svg");
     // The kinds are one tap further: they are not asked until "Different device".
     expect(text(html)).not.toContain("Game console");
   });
@@ -218,7 +218,7 @@ describe("2 Device", () => {
   it("shows the first six kinds, then Other, then a More devices box (the standard list has more than eight)", () => {
     const html = render(DeviceStep, withDifferent(withCustomer));
     for (const label of ["Phone", "Tablet", "Laptop", "Computer", "Game console", "TV", "Other"]) expect(text(html)).toContain(label);
-    for (const photo of ["phone", "tablet", "laptop", "desktop-computer", "game-console", "television"]) expect(html).toContain(`${photo}.webp`);
+    for (const photo of ["phone", "tablet", "laptop", "desktop-computer", "game-console", "television"]) expect(html).toContain(`${photo}.svg`);
     expect(text(html)).toContain("More devices");
     expect(text(html)).toContain("No device");
     expect(text(html)).toContain("Add it later");
@@ -280,11 +280,11 @@ describe("3 Problem", () => {
 
   it("shows every problem as a photo", () => {
     const html = render(ProblemStep, state);
-    expect(html).toContain("display-assembly.webp");
-    expect(html).toContain("phone-battery.webp");
-    expect(html).toContain("charging-port.webp");
-    expect(html).toContain("repair-tools.webp");
-    expect(html).toContain("toolbox.webp"); // Other
+    expect(html).toContain("display-assembly.svg");
+    expect(html).toContain("phone-battery.svg");
+    expect(html).toContain("charging-port.svg");
+    expect(html).toContain("repair-tools.svg");
+    expect(html).toContain("toolbox.svg"); // Other
   });
 
   it("marks the problem chosen, and keeps the title and notes one toggle away", () => {

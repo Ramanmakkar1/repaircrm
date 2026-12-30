@@ -7,7 +7,7 @@
 export type CatalogTier = 1 | 2 | 3;
 
 export type CatalogEntry = {
-  /** Stable id, also the file name: /images/catalog/<key>.webp (older pictures: /images/products/<key>.webp). */
+  /** Stable id, also the file name: /images/catalog/<key>.svg (older pictures: /images/products/<key>.svg). */
   key: string;
   /** What staff see under the picture. */
   label: string;
