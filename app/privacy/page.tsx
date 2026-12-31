@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <LegalPage
-      eyebrow="Last updated October 29, 2026"
+      eyebrow="Last updated December 30, 2026"
       title="Privacy policy"
       intro="Repairs helper is repair shop management software operated by Town Media Labs of Edmonton, Alberta, Canada. This policy explains what information we handle, why we use it and the choices available to you."
     >
@@ -77,7 +77,8 @@ export default function PrivacyPage() {
           The Repairs helper application, its PostgreSQL database and uploaded
           files run on our own server in Alberta, Canada. We use service
           providers for the rest: Cloudflare for our network, content delivery
-          and DNS; Hostinger to send email; OpenAI to process the information
+          and DNS; Amazon Web Services to send email; Hostinger and Google to
+          receive the messages you send us; OpenAI to process the information
           an AI feature needs when AI features are enabled; and Microsoft
           Clarity for analytics (see below). When you connect a third-party
           service, information needed for that feature is also handled under
